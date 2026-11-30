@@ -59,9 +59,18 @@ A autenticação foi cancelada ou a senha estava errada. Rode a ação de novo. 
 
 O Docker não está instalado, não está rodando ou o seu usuário não tem acesso a ele. Instale o Docker em [Ambiente → Pré-requisitos](environment.md): ele adiciona o seu usuário ao grupo `docker`, o que só vale depois de você sair e entrar de novo na sessão.
 
+## A verificação do servidor do Moodle avisa do Composer, do roteador, do HTTPS ou do `zend.exception_ignore_args`
+
+- **"As dependências do Composer não foram encontradas":** a pasta não tem `vendor/`. Rode `mdle composer install` (o comando do app) ou **Recriar** no contêiner, que o roda quando falta o `vendor/`.
+- **"O roteador não está configurado":** acrescente `$CFG->routerconfigured = true;` ao `config.php`. O Nginx já roteia para o `r.php`.
+- **"Foi detectado que seu site não está seguro porque não utiliza HTTPS":** use `https://<url>` no `$CFG->wwwroot`.
+- **`zend.exception_ignore_args`:** use **Atualizar imagem** no aplicativo, para a imagem PHP ser reconstruída com a opção ligada.
+
+**Configuração do Moodle** (Docker → Gerenciar Contêineres) mostra as linhas do `config.php`. Veja [Docker → Moodle](docker.md#moodle).
+
 ## O Behat diz "http://<pasta>-behat.test is not available"
 
-A inicialização do Behat do Moodle não alcançou o site de testes de dentro do contêiner do aplicativo. Confira se o **Site de testes do Behat** está ligado no aplicativo (Docker → Gerenciar Contêineres → Editar), se o Nginx está rodando e se o `config.php` usa o endereço mostrado em **Configuração do Behat**, nunca um `*.localhost`. Quando o log de execução da última mudança avisou que os nomes de rede do Nginx não puderam ser atualizados, use **Recriar** no Nginx. O comando de conferência em [Docker → Behat](docker.md#behat) mostra onde falha.
+A inicialização do Behat do Moodle não alcançou o site de testes de dentro do contêiner do aplicativo. Confira se o **Site de testes do Behat** está ligado no aplicativo (Docker → Gerenciar Contêineres → Editar), se o Nginx está rodando e se o `config.php` usa o endereço mostrado em **Configuração do Moodle**, nunca um `*.localhost`. Quando o log de execução da última mudança avisou que os nomes de rede do Nginx não puderam ser atualizados, use **Recriar** no Nginx. O comando de conferência em [Docker → Behat](docker.md#behat) mostra onde falha.
 
 ## "secret-tool não encontrado — instale o Libsecret Tools em Ambiente → Pré-requisitos"
 

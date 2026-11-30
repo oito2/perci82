@@ -363,3 +363,37 @@ func TestBehatSetupFor(t *testing.T) {
 		t.Error("BehatSetupFor = true with the option off")
 	}
 }
+
+func TestMoodleSetupFor(t *testing.T) {
+	cfg := &config.Config{}
+	cases := []struct {
+		name   string
+		app    config.AppContainer
+		router bool
+		behat  bool
+	}{
+		{"5.1+ with Behat", behatMoodle("mdle", MoodleVersion51Plus), true, true},
+		{"5.0 without Behat", func() config.AppContainer { a := behatMoodle("mdle", MoodleVersion50); a.Behat = false; return a }(), true, false},
+		{"4.4-4.5", func() config.AppContainer { a := behatMoodle("mdle", MoodleVersion44to45); a.Behat = false; return a }(), false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			s, ok := MoodleSetupFor(cfg, tc.app)
+			if !ok {
+				t.Fatal("MoodleSetupFor refused a Moodle app")
+			}
+			if s.WWWRoot != "https://mdle.localhost" || !strings.HasPrefix(s.ConfigPHP, "$CFG->wwwroot = 'https://mdle.localhost';\n") {
+				t.Errorf("wwwroot = %q, config.php:\n%s", s.WWWRoot, s.ConfigPHP)
+			}
+			if got := strings.Contains(s.ConfigPHP, "$CFG->routerconfigured = true;\n"); got != tc.router || s.Router != tc.router {
+				t.Errorf("router line = %v, Router = %v; want %v", got, s.Router, tc.router)
+			}
+			if (s.Behat != nil) != tc.behat || strings.Contains(s.ConfigPHP, "behat_wwwroot") != tc.behat {
+				t.Errorf("Behat = %+v, config.php:\n%s", s.Behat, s.ConfigPHP)
+			}
+		})
+	}
+	if _, ok := MoodleSetupFor(cfg, config.AppContainer{Folder: "loja", URL: "loja.localhost", Type: config.AppTypePHP}); ok {
+		t.Error("MoodleSetupFor accepted a PHP app")
+	}
+}

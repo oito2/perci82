@@ -93,7 +93,7 @@ Versões do Moodle e PHP:
 | 5.0 | 8.2, 8.3, 8.4 |
 | 5.1+ | 8.3, 8.4 |
 
-Criar um aplicativo cria as pastas dele, constrói a imagem quando aquela versão é usada pela primeira vez (pode levar alguns minutos), inicia o contêiner, grava o comando dele e atualiza o roteamento do Nginx. O Perci82 Dev não instala o código do aplicativo: coloque-o na pasta do projeto.
+Criar um aplicativo cria as pastas dele, constrói a imagem quando aquela versão é usada pela primeira vez (pode levar alguns minutos), inicia o contêiner, grava o comando dele e atualiza o roteamento do Nginx. O Perci82 Dev não instala o código do aplicativo: coloque-o na pasta do projeto. Para um aplicativo Moodle cuja pasta já tem o código, veja [Moodle](#moodle).
 
 ## Gerenciar Contêineres
 
@@ -105,7 +105,7 @@ Uma tabela com cada contêiner (os aplicativos aparecem como `<nome> (<tipo>)`),
 | **Recriar** | todos | Remove o contêiner e cria de novo com os parâmetros salvos (e grava de novo o comando do app) |
 | **Atualizar imagem** | todos | Baixa ou reconstrói a imagem na correção mais recente da mesma versão e recria os contêineres que a usam; nada é recriado quando nada mudou. A imagem do Selenium tem uma tag fixa, que só muda com uma atualização do Perci82 Dev |
 | **Criar o comando do app** | aplicativos que ainda têm os comandos antigos `php-<pasta>`, `composer-<pasta>`… | Troca-os pelo [comando do app](#o-comando-do-app), sem recriar o contêiner |
-| **Configuração do Behat** | aplicativos Moodle com **Site de testes do Behat** ligado | Mostra as linhas a acrescentar ao `config.php` do aplicativo e os comandos que inicializam o site de testes e rodam os cenários, cada um com **Copiar** (veja [Behat](#behat)) |
+| **Configuração do Moodle** | aplicativos Moodle | Mostra as linhas a acrescentar ao `config.php` do aplicativo e, com o **Site de testes do Behat** ligado, os comandos que inicializam o site de testes e rodam os cenários, cada um com **Copiar** (veja [Moodle](#moodle) e [Behat](#behat)) |
 | **Ver Logs** | todos | Mostra as últimas 200 linhas do contêiner; **Atualizar** busca de novo e **Exportar** salva num arquivo `.txt` |
 | **Editar** | MariaDB e aplicativos | Abre os campos da criação com os valores atuais. Num aplicativo a pasta não muda; a imagem é construída e os dados conferidos antes de o contêiner em execução ser substituído. No MariaDB, credenciais novas são recusadas quando os dados foram criados com outras |
 | **Backup** | MariaDB | Salva todos os bancos num arquivo `.sql` que você escolhe (o MariaDB precisa estar rodando) |
@@ -140,6 +140,25 @@ O primeiro argumento escolhe a ferramenta quando é um dos subcomandos do tipo; 
 - **Conflitos:** quando outro programa já tem o nome do aplicativo (um arquivo em `~/.local/bin` que o Perci82 Dev não criou, ou um comando no `PATH`), o comando não é criado e os comandos antigos `<ferramenta>-<pasta>` são gravados no lugar.
 - **Ciclo de vida:** o comando é gravado quando o contêiner é criado, recriado ou editado, e apagado com **Remover**. `~/.local/bin` é adicionado ao arquivo rc do seu shell (`~/.bashrc`, `~/.zshrc` ou o `config.fish` do fish) quando não está no seu `PATH`.
 
+## Moodle
+
+O Perci82 Dev serve um aplicativo Moodle com a receita do Nginx da **Versão do Moodle** dele e deixa o código e o `config.php` com você. Para instalar um:
+
+1. Coloque o código do Moodle na pasta do projeto (por exemplo com `git clone`) antes de criar o contêiner, ou use **Recriar** depois.
+2. **Dependências do Composer:** quando o contêiner é criado ou recriado e a pasta tem `composer.json` mas não tem `vendor/`, o Perci82 Dev roda `composer install` nela, com os pacotes de desenvolvimento (o PHPUnit e o Behat precisam deles). O log de execução mostra o andamento; uma falha é só um aviso, e o contêiner continua criado. Depois de um `git pull` que mude o `composer.lock`, rode `mdle composer install` (com o [comando do app](#o-comando-do-app)). A ferramenta **Composer** do comando do app precisa estar marcada.
+3. **`config.php`:** **Configuração do Moodle**, na linha do aplicativo em Gerenciar Contêineres, mostra as linhas a acrescentar antes de `require_once(__DIR__ . '/lib/setup.php');`:
+
+   ```php
+   $CFG->wwwroot = 'https://mdle.localhost';
+   $CFG->routerconfigured = true;
+   ```
+
+   - O `wwwroot` usa HTTPS: o Nginx serve todo aplicativo em `https://<url>` com o certificado do mkcert. Use o mesmo endereço no instalador web.
+   - `$CFG->routerconfigured` aparece no Moodle 5.0 e `5.1+`: o Nginx já manda para o `r.php` as requisições que nenhum arquivo atende, como o roteador do Moodle precisa.
+   - Com o **Site de testes do Behat** ligado, as linhas do [Behat](#behat) vêm em seguida.
+
+As imagens PHP definem `zend.exception_ignore_args = On`, que a verificação de ambiente do Moodle recomenda. Uma imagem construída por um Perci82 Dev mais antigo passa a tê-lo com **Atualizar imagem**.
+
 ## Behat
 
 Os testes Behat do Moodle rodam contra um segundo site, o `$CFG->behat_wwwroot`, que serve a mesma pasta do Moodle. Com o **Site de testes do Behat** ligado, um aplicativo Moodle ganha um:
@@ -147,7 +166,7 @@ Os testes Behat do Moodle rodam contra um segundo site, o `$CFG->behat_wwwroot`,
 - **Endereço:** `http://<pasta>-behat.test` (a pasta em minúsculas), só HTTP. O Nginx o serve a partir da pasta e do PHP do aplicativo, com o mesmo roteamento do aplicativo. Ele não bloqueia `/behat/` e `/fixtures/`, que os testes usam; o site do próprio aplicativo continua bloqueando.
 - **Acessível pelos contêineres:** o nome é um alias de rede do contêiner Nginx na `docker-php-network`, então o contêiner do aplicativo (onde o Behat roda) e o Selenium (onde o Chrome roda) o alcançam. O navegador do host não o alcança. O nome fica fora de `.localhost` porque o curl do PHP e o Chrome resolvem todo nome `*.localhost` para o endereço de loopback, sem consultar o DNS. Ligar ou desligar a opção reconecta o contêiner Nginx à rede com os nomes novos, sem recriá-lo; se isso falhar, o log de execução avisa e **Recriar** no Nginx os aplica.
 
-O Perci82 Dev nunca altera o `config.php`. **Configuração do Behat**, na linha do aplicativo em Gerenciar Contêineres, mostra o que acrescentar antes de `require_once(__DIR__ . '/lib/setup.php');`:
+O Perci82 Dev nunca altera o `config.php`. **Configuração do Moodle**, na linha do aplicativo em Gerenciar Contêineres, também mostra o que acrescentar antes de `require_once(__DIR__ . '/lib/setup.php');`:
 
 ```php
 // Behat.
@@ -165,7 +184,7 @@ mdle vendor/bin/behat --config /var/www/data/behat/behatrun/behat/behat.yml --ta
 
 Há um comando de execução por plugin montado no aplicativo em [Pastas de Desenvolvimento](#pastas-de-desenvolvimento) (com um componente de exemplo quando não há nenhum). Rode o `init.php` de novo depois de atualizar o Moodle, instalar plugins ou criar definições de passos.
 
-**Cenários `@javascript`** precisam de um navegador. Crie o contêiner **Selenium** (Criar Contêiner → Selenium): um Chrome atende todos os aplicativos Moodle, em `http://selenium:4444/wd/hub`. Com ele, **Configuração do Behat** acrescenta o perfil abaixo e os comandos de execução deixam de excluir `@javascript`:
+**Cenários `@javascript`** precisam de um navegador. Crie o contêiner **Selenium** (Criar Contêiner → Selenium): um Chrome atende todos os aplicativos Moodle, em `http://selenium:4444/wd/hub`. Com ele, **Configuração do Moodle** acrescenta o perfil abaixo e os comandos de execução deixam de excluir `@javascript`:
 
 ```php
 $CFG->behat_profiles = [

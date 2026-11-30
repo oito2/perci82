@@ -465,7 +465,8 @@ func ensureMoodleDataDir(stdout io.Writer, dir string) error {
 // (+data/log for PHP-family types), starts its container, writes its
 // command (installAppCommand), persists app into cfg.Docker.Apps (replacing any existing
 // entry with the same Folder), and regenerates + reloads Nginx's routing
-// to include it.
+// to include it. A Moodle app then gets its missing Composer dependencies
+// (installMoodleDependencies), after stackMu is released.
 //
 // The image build runs before stackMu is taken, so a long build does not
 // block the other stack operations.
@@ -482,12 +483,16 @@ func CreateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, ap
 		return err
 	}
 	stackMu.Lock()
-	defer stackMu.Unlock()
 	apps, err := startAppContainer(ctx, exe, stdout, app, prep)
+	if err == nil {
+		err = ReloadNginxConfig(ctx, exe, stdout, apps)
+	}
+	stackMu.Unlock()
 	if err != nil {
 		return err
 	}
-	return ReloadNginxConfig(ctx, exe, stdout, apps)
+	installMoodleDependencies(ctx, exe, stdout, app, prep.workspace)
+	return nil
 }
 
 // startAppContainer runs app's container from its prepared image and
@@ -629,7 +634,8 @@ func registeredApp(folder string) (config.AppContainer, error) {
 // already persisted in cfg.Docker.Apps for folder, with no form and no
 // confirmation of its own. Errors if folder isn't registered. The image is
 // built before the running container is removed and before stackMu is
-// taken.
+// taken. Like CreateApp, it then installs a Moodle app's missing Composer
+// dependencies (installMoodleDependencies), after releasing stackMu.
 func RecreateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, folder string) error {
 	app, err := registeredApp(folder)
 	if err != nil {
@@ -640,12 +646,16 @@ func RecreateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, 
 		return err
 	}
 	stackMu.Lock()
-	defer stackMu.Unlock()
 	apps, err := replaceAppContainer(ctx, exe, stdout, app, prep)
+	if err == nil {
+		err = ReloadNginxConfig(ctx, exe, stdout, apps)
+	}
+	stackMu.Unlock()
 	if err != nil {
 		return err
 	}
-	return ReloadNginxConfig(ctx, exe, stdout, apps)
+	installMoodleDependencies(ctx, exe, stdout, app, prep.workspace)
+	return nil
 }
 
 // recreateAppContainer is RecreateApp minus the final ReloadNginxConfig

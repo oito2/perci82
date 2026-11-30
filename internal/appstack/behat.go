@@ -116,3 +116,43 @@ func BehatSetupFor(cfg *config.Config, app config.AppContainer) (BehatSetup, boo
 	}
 	return s, true
 }
+
+// MoodleSetup is what a Moodle app needs in its config.php: the site's
+// HTTPS address, the router flag of Moodle 5.0 and later and, with its
+// Behat option on, the Behat test site (BehatSetup).
+type MoodleSetup struct {
+	// WWWRoot is the site's URL ($CFG->wwwroot), always https.
+	WWWRoot string `json:"wwwroot"`
+	// Router reports whether ConfigPHP sets $CFG->routerconfigured: the
+	// Nginx recipe of Moodle 5.0 and later routes every other request to
+	// r.php.
+	Router bool `json:"router"`
+	// ConfigPHP holds the lines to add to the app's config.php, before the
+	// require_once of lib/setup.php: the Behat lines included.
+	ConfigPHP string `json:"configPhp"`
+	// Behat is the Behat test site's setup, nil when the app has none.
+	Behat *BehatSetup `json:"behat,omitempty"`
+}
+
+// MoodleSetupFor returns app's MoodleSetup, and false when app is not a
+// Moodle app. cfg provides the Behat state (BehatSetupFor).
+func MoodleSetupFor(cfg *config.Config, app config.AppContainer) (MoodleSetup, bool) {
+	if app.Type != config.AppTypeMoodle {
+		return MoodleSetup{}, false
+	}
+	s := MoodleSetup{
+		WWWRoot: "https://" + app.URL,
+		Router:  app.MoodleVersion == MoodleVersion50 || app.MoodleVersion == MoodleVersion51Plus || app.MoodleVersion == "",
+	}
+	var b strings.Builder
+	b.WriteString("$CFG->wwwroot = '" + s.WWWRoot + "';\n")
+	if s.Router {
+		b.WriteString("$CFG->routerconfigured = true;\n")
+	}
+	if behat, ok := BehatSetupFor(cfg, app); ok {
+		s.Behat = &behat
+		b.WriteString("\n" + behat.ConfigPHP)
+	}
+	s.ConfigPHP = b.String()
+	return s, true
+}

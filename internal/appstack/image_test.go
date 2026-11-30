@@ -248,3 +248,10 @@ func TestPHPImage_GeneratesMoodleLocales(t *testing.T) {
 		}
 	}
 }
+
+// The PHP images hide function arguments in exception traces.
+func TestPHPIni_ExceptionIgnoreArgs(t *testing.T) {
+	if !strings.Contains(phpIni, "\nzend.exception_ignore_args = On\n") {
+		t.Error("php.ini lacks zend.exception_ignore_args = On")
+	}
+}

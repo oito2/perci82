@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: creating or recreating a Moodle app whose folder has `composer.json` but no `vendor/` runs `composer install` in its container (development packages included), so Moodle's server checks find the Composer dependencies. A failure is only a warning in the run log.
+
+### Changed
+
+- Perci82 Dev: **Behat configuration** is now **Moodle configuration** and shows on every Moodle app. Its `config.php` lines start with `$CFG->wwwroot` at the app's `https://` address and, for Moodle 5.0 and `5.1+`, `$CFG->routerconfigured = true;`; the Behat lines and commands follow when the Behat test site is on.
+- Perci82 Dev: the PHP images set `zend.exception_ignore_args = On`, as Moodle's environment check recommends. **Update image** rebuilds an image with it.
+
 ## [Dev 1.3.0] - 2026-11-24
 
 ### Added

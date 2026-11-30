@@ -63,14 +63,16 @@ func TestDockerService_BehatAndSelenium(t *testing.T) {
 		t.Errorf("GetContainerForEdit = %+v, %v; want Behat on", edit, err)
 	}
 
-	setup, err := svc.GetBehatSetup("mdle")
-	if err != nil || setup.WWWRoot != "http://mdle-behat.test" || !strings.Contains(setup.ConfigPHP, "wd_host") {
-		t.Errorf("GetBehatSetup(mdle) = %+v, %v", setup, err)
+	setup, err := svc.GetMoodleSetup("mdle")
+	if err != nil || setup.WWWRoot != "https://mdle.localhost" || setup.Behat == nil ||
+		setup.Behat.WWWRoot != "http://mdle-behat.test" || !strings.Contains(setup.ConfigPHP, "wd_host") ||
+		!strings.Contains(setup.ConfigPHP, "$CFG->routerconfigured = true;") {
+		t.Errorf("GetMoodleSetup(mdle) = %+v, %v", setup, err)
 	}
-	if _, err := svc.GetBehatSetup("loja"); err == nil {
-		t.Error("GetBehatSetup accepted an app without Behat")
+	if _, err := svc.GetMoodleSetup("loja"); err == nil {
+		t.Error("GetMoodleSetup accepted an app that is not a Moodle app")
 	}
-	if _, err := svc.GetBehatSetup("nada"); err == nil {
-		t.Error("GetBehatSetup accepted an unregistered app")
+	if _, err := svc.GetMoodleSetup("nada"); err == nil {
+		t.Error("GetMoodleSetup accepted an unregistered app")
 	}
 }

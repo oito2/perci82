@@ -862,8 +862,8 @@ export class ContainerRow {
         }
         if (!("behat" in $$source)) {
             /**
-             * Behat is true for a Moodle app with its Behat test site on — enables
-             * the "Configuração do Behat" action.
+             * Behat is true for a Moodle app with its Behat test site on: the
+             * "Configuração do Moodle" action then also shows the Behat commands.
              * @member
              * @type {boolean}
              */

@@ -93,7 +93,7 @@ Moodle versions and PHP:
 | 5.0 | 8.2, 8.3, 8.4 |
 | 5.1+ | 8.3, 8.4 |
 
-Creating an app creates its folders, builds the image when that version is used for the first time (this can take a few minutes), starts the container, writes its command and updates Nginx's routing. Perci82 Dev doesn't install the app's code: put it in the project folder.
+Creating an app creates its folders, builds the image when that version is used for the first time (this can take a few minutes), starts the container, writes its command and updates Nginx's routing. Perci82 Dev doesn't install the app's code: put it in the project folder. For a Moodle app whose folder already has the code, see [Moodle](#moodle).
 
 ## Manage Containers
 
@@ -105,7 +105,7 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 | **Recreate** | all | Removes the container and creates it again with the saved parameters (and writes the app's command again) |
 | **Update image** | all | Pulls or rebuilds the image at the newest fix of the same version and recreates the containers that use it; nothing is recreated when nothing changed. Selenium's image has a fixed tag, which changes only with a Perci82 Dev update |
 | **Create the app's command** | apps that still have the old `php-<folder>`, `composer-<folder>`… commands | Replaces them with the [app's command](#the-apps-command), without recreating the container |
-| **Behat configuration** | Moodle apps with **Behat test site** on | Shows the lines to add to the app's `config.php` and the commands that initialize the test site and run the scenarios, each with **Copy** (see [Behat](#behat)) |
+| **Moodle configuration** | Moodle apps | Shows the lines to add to the app's `config.php` and, with **Behat test site** on, the commands that initialize the test site and run the scenarios, each with **Copy** (see [Moodle](#moodle) and [Behat](#behat)) |
 | **View Logs** | all | Shows the container's last 200 lines; **Update** fetches them again and **Export** saves them to a `.txt` file |
 | **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
 | **Backup** | MariaDB | Saves every database to a `.sql` file you choose (MariaDB must be running) |
@@ -140,6 +140,25 @@ The first argument picks the tool when it is one of the type's subcommands; anyt
 - **Collisions:** when another program already has the app's name (a file in `~/.local/bin` that Perci82 Dev didn't write, or a command on `PATH`), the command isn't created and the old `<tool>-<folder>` commands are written instead.
 - **Lifecycle:** the command is written when the container is created, recreated or edited, and deleted with **Remove**. `~/.local/bin` is added to your shell's rc file (`~/.bashrc`, `~/.zshrc` or fish's `config.fish`) when it isn't on your `PATH`.
 
+## Moodle
+
+Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version** and leaves the code and `config.php` to you. To install one:
+
+1. Put Moodle's code in the project folder (for example with `git clone`) before creating the container, or use **Recreate** after.
+2. **Composer dependencies:** when the container is created or recreated and the folder has `composer.json` but no `vendor/`, Perci82 Dev runs `composer install` in it, development packages included (PHPUnit and Behat need them). The run log shows the progress; a failure is only a warning, and the container stays created. After a `git pull` that changes `composer.lock`, run `mdle composer install` (with the [app's command](#the-apps-command)). The **Composer** tool of the app's command must be checked.
+3. **`config.php`:** **Moodle configuration**, in the app's row of Manage Containers, shows the lines to add before `require_once(__DIR__ . '/lib/setup.php');`:
+
+   ```php
+   $CFG->wwwroot = 'https://mdle.localhost';
+   $CFG->routerconfigured = true;
+   ```
+
+   - `wwwroot` uses HTTPS: Nginx serves every app at `https://<url>` with the mkcert certificate. Use the same address in the web installer.
+   - `$CFG->routerconfigured` appears for Moodle 5.0 and `5.1+`: Nginx already sends the requests no file answers to `r.php`, which Moodle's router needs.
+   - With **Behat test site** on, the [Behat](#behat) lines follow.
+
+The PHP images set `zend.exception_ignore_args = On`, which Moodle's environment check recommends. An image built by an older Perci82 Dev gets it with **Update image**.
+
 ## Behat
 
 Moodle's Behat tests run against a second site, `$CFG->behat_wwwroot`, that serves the same Moodle folder. With **Behat test site** on, a Moodle app gets one:
@@ -147,7 +166,7 @@ Moodle's Behat tests run against a second site, `$CFG->behat_wwwroot`, that serv
 - **Address:** `http://<folder>-behat.test` (the folder in lowercase), HTTP only. Nginx serves it from the app's folder and PHP, with the same routing as the app. It doesn't block `/behat/` and `/fixtures/`, which the tests use; the app's own site still does.
 - **Reachable from the containers:** the name is a network alias of the Nginx container on `docker-php-network`, so the app container (where Behat runs) and Selenium (where Chrome runs) reach it. It is not reachable from the host's browser. The name is outside `.localhost` because PHP's curl and Chrome resolve every `*.localhost` name to the loopback address without asking DNS. Turning the option on or off reconnects the Nginx container to the network with the new names, without recreating it; if that fails, the run log says so and **Recreate** on Nginx applies them.
 
-Perci82 Dev never edits `config.php`. **Behat configuration**, in the app's row of Manage Containers, shows what to add before `require_once(__DIR__ . '/lib/setup.php');`:
+Perci82 Dev never edits `config.php`. **Moodle configuration**, in the app's row of Manage Containers, also shows what to add before `require_once(__DIR__ . '/lib/setup.php');`:
 
 ```php
 // Behat.
@@ -165,7 +184,7 @@ mdle vendor/bin/behat --config /var/www/data/behat/behatrun/behat/behat.yml --ta
 
 There is one run command per plugin mounted in the app in [Development Folders](#development-folders) (with a placeholder component when there is none). Run `init.php` again after Moodle upgrades, plugin installs or new step definitions.
 
-**`@javascript` scenarios** need a browser. Create the **Selenium** container (Create Container → Selenium): one Chrome serves every Moodle app, reached at `http://selenium:4444/wd/hub`. With it, **Behat configuration** adds the profile below and the run commands no longer leave `@javascript` out:
+**`@javascript` scenarios** need a browser. Create the **Selenium** container (Create Container → Selenium): one Chrome serves every Moodle app, reached at `http://selenium:4444/wd/hub`. With it, **Moodle configuration** adds the profile below and the run commands no longer leave `@javascript` out:
 
 ```php
 $CFG->behat_profiles = [

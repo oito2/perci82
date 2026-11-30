@@ -237,8 +237,8 @@ type ContainerRow struct {
 	// LegacyCommands is true for an app that still has the older
 	// <tool>-<app> wrappers instead of its command.
 	LegacyCommands bool `json:"legacyCommands"`
-	// Behat is true for a Moodle app with its Behat test site on — enables
-	// the "Configuração do Behat" action.
+	// Behat is true for a Moodle app with its Behat test site on: the
+	// "Configuração do Moodle" action then also shows the Behat commands.
 	Behat bool `json:"behat"`
 }
 
@@ -498,23 +498,23 @@ func (s *DockerService) updateImages(stdout io.Writer, target appstack.ImageUpda
 	return nil
 }
 
-// ── Configuração do Behat ─────────────────────────────────────────────────
+// ── Configuração do Moodle ────────────────────────────────────────────────
 
-// GetBehatSetup returns what the registered Moodle app folder needs in its
-// config.php and on the command line to run Behat (appstack.BehatSetupFor).
-// An app without a Behat test site is an error.
-func (s *DockerService) GetBehatSetup(folder string) (appstack.BehatSetup, error) {
+// GetMoodleSetup returns what the registered Moodle app folder needs in its
+// config.php (appstack.MoodleSetupFor), with the Behat commands when its
+// Behat test site is on. An app that is not a Moodle app is an error.
+func (s *DockerService) GetMoodleSetup(folder string) (appstack.MoodleSetup, error) {
 	cfg, err := config.Load()
 	if err != nil {
-		return appstack.BehatSetup{}, err
+		return appstack.MoodleSetup{}, err
 	}
 	app, found := appstack.FindAppByFolder(cfg.Docker.Apps, folder)
 	if !found {
-		return appstack.BehatSetup{}, errors.New(i18n.Tr("docker.appNotRegistered", i18n.Args{"app": folder}))
+		return appstack.MoodleSetup{}, errors.New(i18n.Tr("docker.appNotRegistered", i18n.Args{"app": folder}))
 	}
-	setup, ok := appstack.BehatSetupFor(cfg, app)
+	setup, ok := appstack.MoodleSetupFor(cfg, app)
 	if !ok {
-		return appstack.BehatSetup{}, errors.New(i18n.Tr("docker.behatOff", i18n.Args{"app": folder}))
+		return appstack.MoodleSetup{}, errors.New(i18n.Tr("docker.notMoodle", i18n.Args{"app": folder}))
 	}
 	return setup, nil
 }

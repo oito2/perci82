@@ -65,19 +65,6 @@ export function GenMariaDBPassword() {
 }
 
 /**
- * GetBehatSetup returns what the registered Moodle app folder needs in its
- * config.php and on the command line to run Behat (appstack.BehatSetupFor).
- * An app without a Behat test site is an error.
- * @param {string} folder
- * @returns {$CancellablePromise<appstack$0.BehatSetup>}
- */
-export function GetBehatSetup(folder) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetBehatSetup", folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType0($result);
-    }));
-}
-
-/**
  * GetContainerForEdit returns the current field values for the "Editar"
  * modal, pre-filling it. kind must be "mariadb" or "app" (Nginx has no
  * Editar).
@@ -87,7 +74,7 @@ export function GetBehatSetup(folder) {
  */
 export function GetContainerForEdit(kind, folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetContainerForEdit", kind, folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType0($result);
     }));
 }
 
@@ -113,7 +100,7 @@ export function GetContainerLogsSnapshot(folder) {
  */
 export function GetContainerRows() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetContainerRows").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType2($result);
     }));
 }
 
@@ -122,7 +109,7 @@ export function GetContainerRows() {
  */
 export function GetDockerCreateCatalog() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetDockerCreateCatalog").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType3($result);
     }));
 }
 
@@ -133,6 +120,19 @@ export function GetDockerCreateCatalog() {
  */
 export function GetExportItems() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetExportItems").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType4($result);
+    }));
+}
+
+/**
+ * GetMoodleSetup returns what the registered Moodle app folder needs in its
+ * config.php (appstack.MoodleSetupFor), with the Behat commands when its
+ * Behat test site is on. An app that is not a Moodle app is an error.
+ * @param {string} folder
+ * @returns {$CancellablePromise<appstack$0.MoodleSetup>}
+ */
+export function GetMoodleSetup(folder) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetMoodleSetup", folder).then(/** @type {($result: any) => any} */(($result) => {
         return $$createType5($result);
     }));
 }
@@ -230,7 +230,7 @@ export function PickRestorePath() {
  */
 export function PreviewImportConfig(path) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.PreviewImportConfig", path).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType5($result);
+        return $$createType4($result);
     }));
 }
 
@@ -340,10 +340,10 @@ export function UpdateDockerContainerImage(kind, folder) {
 }
 
 // Private type creation functions
-const $$createType0 = appstack$0.BehatSetup.createFrom;
-const $$createType1 = $models.ContainerFormRequest.createFrom;
-const $$createType2 = $models.ContainerRow.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $models.DockerCreateCatalog.createFrom;
-const $$createType5 = $models.TransferItems.createFrom;
+const $$createType0 = $models.ContainerFormRequest.createFrom;
+const $$createType1 = $models.ContainerRow.createFrom;
+const $$createType2 = $Create.Array($$createType1);
+const $$createType3 = $models.DockerCreateCatalog.createFrom;
+const $$createType4 = $models.TransferItems.createFrom;
+const $$createType5 = appstack$0.MoodleSetup.createFrom;
 const $$createType6 = $Create.Array($Create.Any);

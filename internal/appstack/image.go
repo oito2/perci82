@@ -263,6 +263,7 @@ error_reporting = E_ALL
 date.timezone = America/Sao_Paulo
 expose_php = Off
 cgi.fix_pathinfo = 1
+zend.exception_ignore_args = On
 
 file_uploads = On
 max_file_uploads = 20

@@ -88,5 +88,72 @@ export class BehatSetup {
     }
 }
 
+/**
+ * MoodleSetup is what a Moodle app needs in its config.php: the site's
+ * HTTPS address, the router flag of Moodle 5.0 and later and, with its
+ * Behat option on, the Behat test site (BehatSetup).
+ */
+export class MoodleSetup {
+    /**
+     * Creates a new MoodleSetup instance.
+     * @param {Partial<MoodleSetup>} [$$source = {}] - The source object to create the MoodleSetup.
+     */
+    constructor($$source = {}) {
+        if (!("wwwroot" in $$source)) {
+            /**
+             * WWWRoot is the site's URL ($CFG->wwwroot), always https.
+             * @member
+             * @type {string}
+             */
+            this["wwwroot"] = "";
+        }
+        if (!("router" in $$source)) {
+            /**
+             * Router reports whether ConfigPHP sets $CFG->routerconfigured: the
+             * Nginx recipe of Moodle 5.0 and later routes every other request to
+             * r.php.
+             * @member
+             * @type {boolean}
+             */
+            this["router"] = false;
+        }
+        if (!("configPhp" in $$source)) {
+            /**
+             * ConfigPHP holds the lines to add to the app's config.php, before the
+             * require_once of lib/setup.php: the Behat lines included.
+             * @member
+             * @type {string}
+             */
+            this["configPhp"] = "";
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * Behat is the Behat test site's setup, nil when the app has none.
+             * @member
+             * @type {BehatSetup | null | undefined}
+             */
+            this["behat"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MoodleSetup instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {MoodleSetup}
+     */
+    static createFrom($$source = {}) {
+        const $$createField3_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("behat" in $$parsedSource) {
+            $$parsedSource["behat"] = $$createField3_0($$parsedSource["behat"]);
+        }
+        return new MoodleSetup(/** @type {Partial<MoodleSetup>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = $Create.Array($Create.Any);
+const $$createType1 = BehatSetup.createFrom;
+const $$createType2 = $Create.Nullable($$createType1);

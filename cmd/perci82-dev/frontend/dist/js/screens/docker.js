@@ -217,10 +217,10 @@ function buildDockerRow(row) {
     wrap.appendChild(btnMigrate);
   }
 
-  if (row.behat) {
-    const btnBehat = iconButton("flaskConical", t("docker.behat.title"));
-    btnBehat.addEventListener("click", function () { openBehatSetup(row); });
-    wrap.appendChild(btnBehat);
+  if (row.family === "app" && row.type === "moodle") {
+    const btnMoodle = iconButton("settings", t("docker.moodle.title"));
+    btnMoodle.addEventListener("click", function () { openMoodleSetup(row); });
+    wrap.appendChild(btnMoodle);
   }
 
   const btnLogs = iconButton("scrollText", t("docker.logs"));
@@ -291,45 +291,51 @@ function updateImageMessage(row) {
   return t("docker.updateImageApp", { name: row.name }) + kept;
 }
 
-// --- "Configuração do Behat" ----------------------------------------------
+// --- "Configuração do Moodle" ---------------------------------------------
 
-// __behatSetup holds the BehatSetup shown in the Behat modal, for its copy
-// buttons.
-let __behatSetup = null;
+// __moodleSetup holds the MoodleSetup shown in the Moodle modal, for its
+// copy buttons.
+let __moodleSetup = null;
 
-// behatCommandsText is the text of the modal's command block: the test
-// site's initialization, then one run command per plugin component.
-function behatCommandsText(setup) {
-  return [setup.initCommand].concat(setup.runCommands || []).join("\n");
+// behatCommandsText is the text of the modal's Behat command block: the
+// test site's initialization, then one run command per plugin component.
+function behatCommandsText(behat) {
+  return [behat.initCommand].concat(behat.runCommands || []).join("\n");
 }
 
-// openBehatSetup fills and shows the Behat modal of a Moodle app row: the
-// config.php lines, the commands and whether @javascript scenarios run.
-function openBehatSetup(row) {
-  App.GetBehatSetup(row.folder).then(function (setup) {
-    __behatSetup = setup;
-    behatModalTitle.textContent = t("docker.behat.titleFor", { name: row.name });
-    behatModalIntro.textContent = t("docker.behat.intro", { url: setup.wwwroot });
-    behatModalConfig.textContent = setup.configPhp;
-    behatModalCommands.textContent = behatCommandsText(setup);
-    behatModalNote.textContent = setup.selenium ? t("docker.behat.withSelenium") : t("docker.behat.withoutSelenium");
-    showDialog(behatModal);
+// openMoodleSetup fills and shows the Moodle modal of a Moodle app row: the
+// config.php lines, how the Composer dependencies are installed and, with
+// the Behat test site on, the Behat commands and whether @javascript
+// scenarios run.
+function openMoodleSetup(row) {
+  App.GetMoodleSetup(row.folder).then(function (setup) {
+    __moodleSetup = setup;
+    moodleModalTitle.textContent = t("docker.moodle.titleFor", { name: row.name });
+    moodleModalIntro.textContent = t("docker.moodle.intro", { url: setup.wwwroot });
+    moodleModalConfig.textContent = setup.configPhp;
+    moodleModalComposer.textContent = t("docker.moodle.composer", { folder: row.folder });
+    const behat = setup.behat;
+    moodleModalBehat.classList.toggle("hidden", !behat);
+    moodleModalCommands.textContent = behat ? behatCommandsText(behat) : "";
+    moodleModalNote.textContent = !behat ? "" :
+      t(behat.selenium ? "docker.moodle.withSelenium" : "docker.moodle.withoutSelenium", { url: behat.wwwroot });
+    showDialog(moodleModal);
   }).catch(function (err) { openError(String(err)); });
 }
 
-// copyBehatText copies text to the clipboard and briefly says so on btn.
-function copyBehatText(btn, text) {
+// copyMoodleText copies text to the clipboard and briefly says so on btn.
+function copyMoodleText(btn, text) {
   Clipboard.SetText(text).then(function () {
-    btn.textContent = t("docker.behat.copied");
-    setTimeout(function () { btn.textContent = t("docker.behat.copy"); }, 1500);
+    btn.textContent = t("docker.moodle.copied");
+    setTimeout(function () { btn.textContent = t("docker.moodle.copy"); }, 1500);
   }).catch(function (err) { openError(String(err)); });
 }
 
-btnBehatCopyConfig.addEventListener("click", function () {
-  if (__behatSetup) copyBehatText(btnBehatCopyConfig, __behatSetup.configPhp);
+btnMoodleCopyConfig.addEventListener("click", function () {
+  if (__moodleSetup) copyMoodleText(btnMoodleCopyConfig, __moodleSetup.configPhp);
 });
-btnBehatCopyCommands.addEventListener("click", function () {
-  if (__behatSetup) copyBehatText(btnBehatCopyCommands, behatCommandsText(__behatSetup));
+btnMoodleCopyCommands.addEventListener("click", function () {
+  if (__moodleSetup && __moodleSetup.behat) copyMoodleText(btnMoodleCopyCommands, behatCommandsText(__moodleSetup.behat));
 });
 
 btnDockerlistUpdateAll.addEventListener("click", function () {

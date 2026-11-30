@@ -59,9 +59,18 @@ The authentication was cancelled or the password was wrong. Run the action again
 
 Docker isn't installed, isn't running, or your user can't reach it. Install Docker in [Environment → Prerequisites](environment.md): it adds your user to the `docker` group, which only takes effect after you log out and back in.
 
+## Moodle's server checks warn about Composer, the router, HTTPS or `zend.exception_ignore_args`
+
+- **"Composer dependencies were not found":** the folder has no `vendor/`. Run `mdle composer install` (the app's command), or **Recreate** the container, which runs it when `vendor/` is missing.
+- **"The router is not configured":** add `$CFG->routerconfigured = true;` to `config.php`. Nginx already routes to `r.php`.
+- **"It has been detected that your site is not secured using HTTPS":** set `$CFG->wwwroot` to `https://<url>`.
+- **`zend.exception_ignore_args`:** use **Update image** on the app, so its PHP image is rebuilt with the setting on.
+
+**Moodle configuration** (Docker → Manage Containers) shows the `config.php` lines. See [Docker → Moodle](docker.md#moodle).
+
 ## Behat says "http://<folder>-behat.test is not available"
 
-Moodle's Behat initialization couldn't reach the test site from inside the app container. Check that **Behat test site** is on for the app (Docker → Manage Containers → Edit), that Nginx is running, and that `config.php` uses the address shown in **Behat configuration**, never a `*.localhost` one. When the run log of the last change warned that the Nginx network names couldn't be updated, use **Recreate** on Nginx. The check command in [Docker → Behat](docker.md#behat) shows where it fails.
+Moodle's Behat initialization couldn't reach the test site from inside the app container. Check that **Behat test site** is on for the app (Docker → Manage Containers → Edit), that Nginx is running, and that `config.php` uses the address shown in **Moodle configuration**, never a `*.localhost` one. When the run log of the last change warned that the Nginx network names couldn't be updated, use **Recreate** on Nginx. The check command in [Docker → Behat](docker.md#behat) shows where it fails.
 
 ## "secret-tool not found — install Libsecret Tools in Environment → Prerequisites"
 

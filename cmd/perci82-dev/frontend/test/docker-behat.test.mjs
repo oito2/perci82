@@ -19,13 +19,20 @@ import { loadScripts, scriptOrder } from "./harness.mjs";
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-const SETUP = {
+const BEHAT = {
   host: "mdle-behat.test",
   wwwroot: "http://mdle-behat.test",
   configPhp: "// Behat.\n$CFG->behat_wwwroot  = 'http://mdle-behat.test';\n",
   initCommand: "mdle admin/tool/behat/cli/init.php",
   runCommands: ["mdle vendor/bin/behat --config /var/www/data/behat/behatrun/behat/behat.yml --tags='@local_x&&~@javascript'"],
   selenium: false,
+};
+
+const SETUP = {
+  wwwroot: "https://mdle.localhost",
+  router: true,
+  configPhp: "$CFG->wwwroot = 'https://mdle.localhost';\n$CFG->routerconfigured = true;\n\n" + BEHAT.configPhp,
+  behat: BEHAT,
 };
 
 const CATALOG = { moodleVersions: ["5.1+"], phpVersions: ["8.3"], nodeVersions: ["24"], mariadbReady: true, tools: {} };
@@ -66,21 +73,35 @@ test("Criar: Selenium has no parameters and the screen renders with it already c
   assert.match(element("dc-fields").innerHTML, /id="dc-behat"/);
 });
 
-test("Gerenciar: a Moodle app with Behat opens its configuration; Selenium updates its image", async () => {
-  const { ctx, element, calls } = loadScripts(scriptOrder(), { fixtures: { GetBehatSetup: SETUP } });
+test("Gerenciar: every Moodle app opens its configuration, with the Behat commands when on; Selenium updates its image", async () => {
+  const noBehat = { wwwroot: "https://outro.localhost", router: true, configPhp: "$CFG->wwwroot = 'https://outro.localhost';\n$CFG->routerconfigured = true;\n" };
+  const { ctx, element, calls } = loadScripts(scriptOrder(), {
+    fixtures: { GetMoodleSetup: (folder) => (folder === "mdle" ? SETUP : noBehat) },
+  });
+  const label = "Configuração do Moodle";
   const withBehat = ctx.buildDockerRow({ family: "app", type: "moodle", name: "Moodle", folder: "mdle", status: "running", canEdit: true, behat: true });
   const without = ctx.buildDockerRow({ family: "app", type: "moodle", name: "Outro", folder: "outro", status: "running", canEdit: true });
-  assert.equal(buttons(without).filter((b) => b.getAttribute("aria-label") === "Configuração do Behat").length, 0);
+  const php = ctx.buildDockerRow({ family: "app", type: "php", name: "Loja", folder: "loja", status: "running", canEdit: true });
+  assert.equal(buttons(php).filter((b) => b.getAttribute("aria-label") === label).length, 0);
 
-  const btn = buttons(withBehat).find((b) => b.getAttribute("aria-label") === "Configuração do Behat");
-  assert.ok(btn, "no Behat button");
+  const btn = buttons(withBehat).find((b) => b.getAttribute("aria-label") === label);
+  assert.ok(btn, "no Moodle button");
   btn.listeners.click.forEach((fn) => fn());
   await tick();
-  assert.deepEqual(calls.filter((c) => c.name === "GetBehatSetup").map((c) => c.args), [["mdle"]]);
-  assert.match(element("behat-modal-intro").textContent, /http:\/\/mdle-behat\.test/);
-  assert.equal(element("behat-modal-config").textContent, SETUP.configPhp);
-  assert.equal(element("behat-modal-commands").textContent, SETUP.initCommand + "\n" + SETUP.runCommands[0]);
-  assert.match(element("behat-modal-note").textContent, /deixam de fora os cenários @javascript/);
+  assert.deepEqual(calls.filter((c) => c.name === "GetMoodleSetup").map((c) => c.args), [["mdle"]]);
+  assert.match(element("moodle-modal-intro").textContent, /https:\/\/mdle\.localhost/);
+  assert.equal(element("moodle-modal-config").textContent, SETUP.configPhp);
+  assert.match(element("moodle-modal-composer").textContent, /mdle composer install/);
+  assert.equal(element("moodle-modal-commands").textContent, BEHAT.initCommand + "\n" + BEHAT.runCommands[0]);
+  assert.match(element("moodle-modal-note").textContent, /http:\/\/mdle-behat\.test[\s\S]*deixam de fora os cenários @javascript/);
+
+  const btn2 = buttons(without).find((b) => b.getAttribute("aria-label") === label);
+  assert.ok(btn2, "a Moodle app without Behat has no Moodle button");
+  btn2.listeners.click.forEach((fn) => fn());
+  await tick();
+  assert.equal(element("moodle-modal-config").textContent, noBehat.configPhp);
+  assert.equal(element("moodle-modal-commands").textContent, "");
+  assert.equal(element("moodle-modal-note").textContent, "");
 
   assert.match(ctx.updateImageMessage({ family: "selenium", name: "Selenium" }), /imagem do Selenium/);
 });
