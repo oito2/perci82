@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.3.1] - 2026-11-30
+
 ### Added
 
 - Perci82 Dev: creating or recreating a Moodle app whose folder has `composer.json` but no `vendor/` runs `composer install` in its container (development packages included), so Moodle's server checks find the Composer dependencies. A failure is only a warning in the run log.
@@ -255,7 +257,8 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.3.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.3.1...HEAD
+[Dev 1.3.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.3.1
 [Dev 1.3.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.3.0
 [Dev 1.2.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.2.0
 [System 1.2.0]: https://github.com/oito2/perci82/releases/tag/system-v1.2.0
