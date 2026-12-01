@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.4.0] - 2026-12-01
+
+### Added
+
+- Perci82 Dev: an **About** tab, after Settings, with the oito2 LABS logo, the app's version and description, its copyright and license, links to the repository, the documentation, issue reporting and the release notes, and the third-party credits.
+- Perci82 Dev: **Filter by app** in Docker → Development Folders → Mounted folders, shown when two or more apps have mounted folders.
+- Perci82 Dev: **Normalize permissions** in Settings removes the group and other write permission from your folders and files in the workspace folders MEGAsync syncs, chosen in a window that counts what will change. Execution permission, private files, links, the MariaDB data and the mounted development folders are left as they are.
+
+### Changed
+
+- Perci82 Dev: the PHP images pin PHPUnit 10.5.67, 11.5.58 and 12.5.44; **Update image** rebuilds an image with them.
+
+### Fixed
+
+- Perci82 Dev: **Update image** now also runs `composer install` in a running Moodle app whose folder has `composer.json` but no `vendor/`, as creating or recreating it does.
+
+## [System 1.3.0] - 2026-12-01
+
+### Added
+
+- Perci82 System: an **About** tab, after Settings, with the oito2 LABS logo, the app's version and description, its copyright and license, links to the repository, the documentation, issue reporting and the release notes, and the third-party credits.
+
 ## [Dev 1.3.1] - 2026-11-30
 
 ### Added
@@ -257,7 +279,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.3.1...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.4.0...HEAD
+[Dev 1.4.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.0
+[System 1.3.0]: https://github.com/oito2/perci82/releases/tag/system-v1.3.0
 [Dev 1.3.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.3.1
 [Dev 1.3.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.3.0
 [Dev 1.2.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.2.0

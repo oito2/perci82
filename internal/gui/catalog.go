@@ -140,8 +140,9 @@ func devSections(locale string, accounts []config.GitAccount) []Section {
 	return sections
 }
 
-// overviewSection and settingsSection are the first and last sections of
-// both applications; the item descriptions differ per application.
+// overviewSection and settingsSection are the first sections and the
+// second-to-last section of both applications; the item descriptions
+// differ per application.
 func overviewSection(desc string) sectionDef {
 	return sectionDef{id: "overview", label: "nav.overview", icon: "house", items: []MenuItem{{
 		// "dashboard" mode (#dashboard-container — also the screen shown
@@ -158,6 +159,17 @@ func settingsSection(desc string) sectionDef {
 		Title:    "nav.settings",
 		Desc:     desc,
 		ActionID: "self-config",
+	}}}
+}
+
+// aboutSection is the last section of both applications: the logo, the
+// version, the project links and the third-party credits.
+func aboutSection(desc string) sectionDef {
+	return sectionDef{id: "about", label: "nav.about", icon: "info", items: []MenuItem{{
+		// "about" mode (#about-container).
+		Title:    "nav.about",
+		Desc:     desc,
+		ActionID: "about",
 	}}}
 }
 
@@ -202,6 +214,7 @@ var systemCatalog = []sectionDef{
 		Tab:      "nav.tab.items",
 	}}},
 	settingsSection("nav.settings.systemDesc"),
+	aboutSection("nav.about.systemDesc"),
 }
 
 // devCatalog is Perci82 Dev's static catalog; devSections adds the Git
@@ -363,4 +376,5 @@ var devCatalog = []sectionDef{
 		},
 	}},
 	settingsSection("nav.settings.devDesc"),
+	aboutSection("nav.about.devDesc"),
 }

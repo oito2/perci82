@@ -46,6 +46,7 @@ test("screenFor resolves each System screen to its container", () => {
   const el = (id) => ctx.screenFor({ actionId: id }).el;
   assert.equal(el("dashboard"), element("dashboard-container"));
   assert.equal(el("self-config"), element("selfconfig-container"));
+  assert.equal(el("about"), element("about-container"));
   assert.equal(el("postinstall"), element("postinstall-container"));
   assert.equal(el("system-update"), element("simple-container"));
   for (const id of ["fonts", "templates", "flatpak-apps"]) assert.equal(el(id), element("multiselect-container"), id);
@@ -245,4 +246,29 @@ test("a failed uninstall shows no package command", async () => {
   ctx.finishRun({ ok: false, error: "x" });
   await tick();
   assert.equal(element("uninstall-done-cmd").textContent, "");
+});
+
+test("Sobre: name, version, license and the project links and credits, opened in the browser", async () => {
+  const info = {
+    name: "Perci82 System", version: "1.3.0", description: "Gerencia o sistema.", copyright: "© 2026 oito2",
+    license: "GPL-3.0", licenseUrl: "https://github.com/oito2/perci82/blob/main/LICENSE",
+    links: [{ id: "repository", url: "https://github.com/oito2/perci82" }, { id: "docs", url: "https://github.com/oito2/perci82/blob/main/docs/pt-br/index.md" }],
+    credits: [{ name: "Wails", version: "v3.0.0-beta.28", license: "MIT", url: "https://wails.io" }, { name: "xterm.js", version: "", license: "MIT", url: "https://xtermjs.org" }],
+  };
+  const { ctx, element } = load({ GetAboutInfo: info });
+  const opened = [];
+  ctx.Browser.OpenURL = (url) => opened.push(url);
+  ctx.renderAboutScreen();
+  await tick();
+  assert.equal(element("about-name").textContent, "Perci82 System");
+  assert.equal(element("about-version").textContent, "Versão 1.3.0");
+  assert.equal(element("about-license").textContent, "GPL-3.0");
+  const links = element("about-links").children;
+  assert.deepEqual(links.map((b) => b.textContent), ["Repositório", "Documentação"]);
+  links[1].listeners.click.forEach((fn) => fn());
+  element("about-license").listeners.click.forEach((fn) => fn({ preventDefault() {} }));
+  const rows = element("about-credits").children;
+  assert.deepEqual(rows.map((r) => r.children[1].textContent), ["v3.0.0-beta.28", "—"]);
+  rows[0].children[0].children[0].listeners.click.forEach((fn) => fn({ preventDefault() {} }));
+  assert.deepEqual(opened, [info.links[1].url, info.licenseUrl, "https://wails.io"]);
 });

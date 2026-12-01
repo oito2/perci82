@@ -230,6 +230,33 @@
             </div>
           </div>
 
+          <!-- "about" mode (Sobre): filled from App.GetAboutInfo; the
+               links open in the browser. -->
+          <div id="about-container" class="hidden">
+            <img class="o2-about-logo o2-about-logo-light" src="./img/oito2-labs-horizontal-fundo-claro.svg" alt="oito2 LABS" />
+            <img class="o2-about-logo o2-about-logo-dark" src="./img/oito2-labs-horizontal-fundo-escuro.svg" alt="oito2 LABS" />
+            <h2 id="about-name" class="text-xl font-bold"></h2>
+            <p id="about-version" class="opacity-70 text-sm mb-2"></p>
+            <p id="about-desc" class="mb-2 max-w-2xl"></p>
+            <p class="text-sm opacity-80"><span id="about-copyright"></span> · <a id="about-license" class="link" href="#"></a></p>
+            <div id="about-links" class="o2-about-links"></div>
+            <div class="o2-sec">
+              <h3 data-i18n="about.credits">Créditos de terceiros</h3>
+              <div class="overflow-x-auto">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th data-i18n="about.col.name">Componente</th>
+                      <th data-i18n="about.col.version">Versão</th>
+                      <th data-i18n="about.col.license">Licença</th>
+                    </tr>
+                  </thead>
+                  <tbody id="about-credits"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- "self-config" mode (Home :: Configurações): Tema applies (and
                persists) immediately on swatch click. Workspace is an alert
                card (same pattern as "Dev Tools :: IA: Contextos") that persists
@@ -281,6 +308,14 @@
                 </div>
               </div>
               <p class="text-xs opacity-60" data-i18n="notes.hint">Depois de mudar esta pasta, use Atualizar em Contextos de IA → Aplicar Contexto → Contextos aplicados.</p>
+            </div>
+
+            <!-- Normalizar permissões: opens #perm-modal, which lists the
+                 workspace's MEGA sync folders to adjust. -->
+            <div class="o2-sec">
+              <h3 data-i18n="perm.title">Normalizar permissões</h3>
+              <p class="text-sm opacity-80 mb-2" data-i18n="perm.intro">Tira a permissão de escrita do grupo e de outros usuários (777 vira 755, 666 vira 644) das pastas e arquivos seus nas pastas do workspace sincronizadas pelo MEGA. A execução e os arquivos privados ficam como estão; links, os dados do MariaDB e as Pastas de Desenvolvimento montadas não são alterados.</p>
+              <button id="btn-perm-open" type="button" class="btn btn-sm" data-i18n="perm.apply">Aplicar ajustes</button>
             </div>
 
             <!-- System tray toggle: opt-in, off by default. Turns on/off
@@ -889,6 +924,14 @@
             <span id="mp-units-text"></span>
             <button id="btn-mp-units" class="btn btn-sm" data-i18n="devfolders.unitsUpdate">Corrigir</button>
           </div>
+          <!-- Filters the rows by app; hidden while fewer than two apps
+               have mounted folders. -->
+          <div id="mp-filter-row" class="flex items-end gap-2 mb-4 flex-wrap hidden">
+            <label class="form-control">
+              <div class="label"><span class="label-text" data-i18n="devfolders.filter">Filtrar por app</span></div>
+              <select id="mp-filter" class="select select-bordered select-sm"></select>
+            </label>
+          </div>
           <div class="overflow-x-auto">
             <table class="table">
               <thead>
@@ -1186,6 +1229,21 @@
 <!-- Confirmation of Aplicar, Atualizar and Importar of AI Contexts: the
      files that change and, when existing files are replaced, whether to
      keep a .perci-bak copy of them (unchecked each time). -->
+<!-- Normalizar permissões: the workspace's MEGA sync folders, each with
+     how many items would change; the ones under localhost/ start checked. -->
+<dialog id="perm-modal" class="modal">
+  <div class="modal-box max-w-2xl">
+    <h3 class="font-bold text-lg mb-2" data-i18n="perm.title">Normalizar permissões</h3>
+    <p id="perm-status" class="opacity-80 text-sm mb-4"></p>
+    <div id="perm-list" class="flex flex-col gap-2"></div>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn" data-i18n="oito2.cancel">Cancelar</button></form>
+      <button id="btn-perm-apply" type="button" class="btn btn-primary" disabled data-i18n="perm.apply">Aplicar ajustes</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button data-i18n="oito2.close">fechar</button></form>
+</dialog>
+
 <dialog id="aic-confirm-modal" class="modal">
   <div class="modal-box">
     <h3 id="aic-confirm-title" class="font-bold text-lg mb-2"></h3>
@@ -1487,6 +1545,7 @@
 <script defer src="./js/screens/dev-setup.js"></script>
 <script defer src="./js/screens/home-app.js"></script>
 <script defer src="./js/screens/home.js"></script>
+<script defer src="./js/screens/about.js"></script>
 <script defer src="./js/navigation.js"></script>
 <script defer src="./js/widgets.js"></script>
 <script defer src="./js/dev-widgets.js"></script>

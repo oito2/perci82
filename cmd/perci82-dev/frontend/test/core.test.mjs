@@ -151,6 +151,8 @@ test("screenFor resolves each family to its container", () => {
   assert.equal(ctx.screenFor({ actionId: "git-transfer" }).alsoShow[0], element("tab-label-git-import"));
   assert.equal(ctx.screenFor({ actionId: "moodleplugins" }).alsoShow[0], element("tab-label-mp-mounted"));
   assert.equal(ctx.screenFor({ actionId: "self-config" }).noTerminal, true);
+  assert.equal(el({ actionId: "about" }), element("about-container"));
+  assert.equal(ctx.screenFor({ actionId: "about" }).noTerminal, true);
   assert.equal(evalIn(ctx, "typeof SINGLE_APP_SCREENS"), "undefined");
   assert.equal(evalIn(ctx, "typeof IDE_SCREENS"), "undefined");
 });
@@ -423,4 +425,35 @@ test("shell: a language switch reloads the sections and relabels the open screen
   assert.equal(element("section-tabs").children[0].children[0].textContent, "Settings");
   assert.equal(element("screen-title").textContent, "Settings");
   assert.equal(ctx.__selectedItem.title, "Settings");
+});
+
+test("Configurações: Normalizar permissões lists the MEGA folders and runs on the checked ones", async () => {
+  const folders = [
+    { path: "/ws/localhost/html", label: "localhost/html", toFix: 3, foreign: 1, checked: true },
+    { path: "/ws/MyProjects", label: "MyProjects", toFix: 2, foreign: 0, checked: false },
+    { path: "/ws/MySpace", label: "MySpace", toFix: 0, foreign: 0, checked: false },
+  ];
+  const { element, calls } = load({ GetPermissionFolders: folders });
+  element("perm-modal").close = () => {};
+  element("btn-perm-open").listeners.click.forEach((fn) => fn());
+  await tick();
+  const rows = element("perm-list").children;
+  assert.deepEqual(rows.map((r) => r.children[1].textContent), ["localhost/html", "MyProjects", "MySpace"]);
+  assert.deepEqual(rows.map((r) => r.children[2].textContent), ["3 itens", "2 itens", "0 itens"]);
+  assert.equal(element("btn-perm-apply").disabled, false);
+
+  // Only a folder with nothing to change checked: nothing to apply.
+  const boxes = rows.map((r) => r.children[0]);
+  boxes[0].checked = false;
+  boxes[2].checked = true;
+  boxes[2].listeners.change.forEach((fn) => fn());
+  assert.equal(element("btn-perm-apply").disabled, true);
+
+  boxes[1].checked = true;
+  boxes[1].listeners.change.forEach((fn) => fn());
+  assert.equal(element("btn-perm-apply").disabled, false);
+  element("btn-perm-apply").listeners.click.forEach((fn) => fn());
+  await tick();
+  // The arguments come from the page's realm: compared as JSON.
+  assert.equal(JSON.stringify(calls.filter((c) => c.name === "NormalizePermissions").map((c) => c.args)), JSON.stringify([[["/ws/MyProjects", "/ws/MySpace"]]]));
 });

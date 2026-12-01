@@ -236,14 +236,66 @@ function buildMpRow(row) {
   return tr;
 }
 
+// MP_FILTER_ALL is the "Filtrar por app" value that shows every row.
+const MP_FILTER_ALL = "";
+
+// mpAllRows holds the rows of the last GetDevFolders, and mpFilterValue
+// the app the table shows (MP_FILTER_ALL for every app).
+let mpAllRows = [];
+let mpFilterValue = MP_FILTER_ALL;
+
+// fillMpFilter lists "Todos" and each app that has mounted folders, in
+// the order of the rows, keeping the chosen app while it still has some.
+// The filter shows only when two or more apps have mounted folders.
+function fillMpFilter() {
+  const apps = [];
+  const labels = {};
+  mpAllRows.forEach(function (row) {
+    if (!(row.app in labels)) {
+      apps.push(row.app);
+      labels[row.app] = row.appLabel;
+    }
+  });
+  if (!(mpFilterValue in labels)) mpFilterValue = MP_FILTER_ALL;
+  mpFilter.innerHTML = "";
+  const all = document.createElement("option");
+  all.value = MP_FILTER_ALL;
+  all.textContent = t("devfolders.filterAll");
+  mpFilter.appendChild(all);
+  apps.forEach(function (app) {
+    const opt = document.createElement("option");
+    opt.value = app;
+    opt.textContent = labels[app];
+    mpFilter.appendChild(opt);
+  });
+  mpFilter.value = mpFilterValue;
+  mpFilterRow.classList.toggle("hidden", apps.length < 2);
+}
+
+// renderMpRows fills the table with the rows of the app chosen in the
+// filter; fillMpFilter only offers apps that have rows, so a filtered
+// table is never empty.
+function renderMpRows() {
+  mpRows.innerHTML = "";
+  const visible = mpAllRows.filter(function (row) {
+    return mpFilterValue === MP_FILTER_ALL || row.app === mpFilterValue;
+  });
+  visible.forEach(function (row) { mpRows.appendChild(buildMpRow(row)); });
+  mpEmpty.classList.toggle("hidden", mpAllRows.length > 0);
+}
+
+mpFilter.addEventListener("change", function () {
+  mpFilterValue = mpFilter.value;
+  renderMpRows();
+});
+
 // showMpRows fills the table with the mounted folders of screen, and
 // shows the update warning when some of their units predate the checks
 // against links.
 function showMpRows(screen) {
-  mpRows.innerHTML = "";
-  const rows = screen.rows || [];
-  rows.forEach(function (row) { mpRows.appendChild(buildMpRow(row)); });
-  mpEmpty.classList.toggle("hidden", rows.length > 0);
+  mpAllRows = screen.rows || [];
+  fillMpFilter();
+  renderMpRows();
   const outdated = screen.outdatedUnits || 0;
   mpUnitsText.textContent = t("devfolders.unitsOutdated", { count: outdated });
   mpUnitsAlert.classList.toggle("hidden", outdated === 0);

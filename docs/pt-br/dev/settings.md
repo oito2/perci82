@@ -37,6 +37,19 @@ Uma pasta fora dos repositórios com uma subpasta por projeto que tem contexto d
 
 **Selecionar pasta** salva a pasta na hora (só uma pasta escolhida nessa janela, não uma escolhida para outra configuração); **Desativar** a remove, e cada projeto volta a guardar as regras no próprio `.instructions/PROJECT.md`. Depois de mudar esta pasta, use **Atualizar** em **Contextos de IA → Gerenciar Projetos → Contextos aplicados**.
 
+## Normalizar permissões
+
+**Aplicar ajustes** tira a permissão de escrita do grupo e de outros usuários das pastas e arquivos seus nas pastas do workspace que o MEGAsync sincroniza: 777 vira 755, 666 vira 644 e 775 vira 755. Isso resolve um projeto que uma cópia ou um arquivo compactado deixou gravável por todos.
+
+A janela lista cada pasta do workspace sincronizada pelo MEGA (uma pasta com `.megaignore` na raiz, até três níveis abaixo), com quantos itens dela serão alterados. As pastas de `localhost/` vêm marcadas. Depois:
+
+- o ajuste roda no log de execução e não pede senha;
+- a permissão de execução e os arquivos privados (600) ficam como estão, então `vendor/bin`, scripts e chaves continuam funcionando, e o Git não vê mudança;
+- links simbólicos não são seguidos nem alterados;
+- itens de outro usuário são só contados;
+- os dados do MariaDB (`localhost/databases`) e as [Pastas de Desenvolvimento](docker.md#pastas-de-desenvolvimento) montadas ficam de fora;
+- pastas que o MEGA não sincroniza, como uma pasta de repositórios, nunca aparecem na lista.
+
 ## Bandeja do sistema
 
 **Mostrar o Perci82 Dev na bandeja do sistema** liga ou desliga o ícone da bandeja na hora (vem desligado). Quando ligado:

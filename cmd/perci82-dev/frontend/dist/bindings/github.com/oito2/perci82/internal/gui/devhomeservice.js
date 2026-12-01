@@ -25,6 +25,16 @@ import * as theme$0 from "../theme/models.js";
 import * as $models from "./models.js";
 
 /**
+ * GetAboutInfo returns what Perci82 Dev's "Sobre" screen shows.
+ * @returns {$CancellablePromise<$models.AboutInfo>}
+ */
+export function GetAboutInfo() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetAboutInfo").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType0($result);
+    }));
+}
+
+/**
  * GetAppVersion returns the running binary's own version (internal/version)
  * with no network access — used by "Home :: Visão Geral" (dashboard), which
  * must stay useful offline, unlike GetSelfUpdateInfo below.
@@ -41,7 +51,7 @@ export function GetAppVersion() {
  */
 export function GetLanguage() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetLanguage").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType0($result);
+        return $$createType1($result);
     }));
 }
 
@@ -52,7 +62,7 @@ export function GetLanguage() {
  */
 export function GetLanguageOptions() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetLanguageOptions").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType2($result);
+        return $$createType3($result);
     }));
 }
 
@@ -63,7 +73,18 @@ export function GetLanguageOptions() {
  */
 export function GetPackageInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetPackageInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType4($result);
+    }));
+}
+
+/**
+ * GetPermissionFolders lists the workspace's MEGA sync folders with how
+ * many of their items have group or other write permission.
+ * @returns {$CancellablePromise<$models.PermissionFolder[]>}
+ */
+export function GetPermissionFolders() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetPermissionFolders").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
     }));
 }
 
@@ -84,7 +105,7 @@ export function GetProjectNotesPath() {
  */
 export function GetRepositorySummary() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetRepositorySummary").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType7($result);
     }));
 }
 
@@ -96,7 +117,7 @@ export function GetRepositorySummary() {
  */
 export function GetSections() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetSections").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType9($result);
     }));
 }
 
@@ -107,7 +128,7 @@ export function GetSections() {
  */
 export function GetSelfUpdateInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetSelfUpdateInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType10($result);
     }));
 }
 
@@ -119,7 +140,7 @@ export function GetSelfUpdateInfo() {
  */
 export function GetSystemScheme() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetSystemScheme").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType11($result);
     }));
 }
 
@@ -140,7 +161,7 @@ export function GetTheme() {
  */
 export function GetThemeOptions() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetThemeOptions").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType13($result);
     }));
 }
 
@@ -151,6 +172,17 @@ export function GetThemeOptions() {
  */
 export function GetWorkspacePath() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetWorkspacePath");
+}
+
+/**
+ * NormalizePermissions removes the group and other write bits from the
+ * user's folders and files under each of folders, which must be MEGA sync
+ * folders of the workspace, reporting each folder's counts in the run log.
+ * @param {string[]} folders
+ * @returns {$CancellablePromise<void>}
+ */
+export function NormalizePermissions(folders) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.NormalizePermissions", folders);
 }
 
 /**
@@ -260,7 +292,7 @@ export function RunSelfUninstall(removeConfig, removeDocker, backupPath, reposBa
  */
 export function SetLanguage(choice) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.SetLanguage", choice).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType0($result);
+        return $$createType1($result);
     }));
 }
 
@@ -305,14 +337,17 @@ export function SetWorkspacePath(path) {
 }
 
 // Private type creation functions
-const $$createType0 = $models.LanguageState.createFrom;
-const $$createType1 = i18n$0.Option.createFrom;
-const $$createType2 = $Create.Array($$createType1);
-const $$createType3 = $models.PackageInfo.createFrom;
-const $$createType4 = $models.RepositorySummary.createFrom;
-const $$createType5 = $models.Section.createFrom;
+const $$createType0 = $models.AboutInfo.createFrom;
+const $$createType1 = $models.LanguageState.createFrom;
+const $$createType2 = i18n$0.Option.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = $models.PackageInfo.createFrom;
+const $$createType5 = $models.PermissionFolder.createFrom;
 const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = $models.SelfUpdateInfo.createFrom;
-const $$createType8 = theme$0.SystemScheme.createFrom;
-const $$createType9 = $models.ThemeOption.createFrom;
-const $$createType10 = $Create.Array($$createType9);
+const $$createType7 = $models.RepositorySummary.createFrom;
+const $$createType8 = $models.Section.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $models.SelfUpdateInfo.createFrom;
+const $$createType11 = theme$0.SystemScheme.createFrom;
+const $$createType12 = $models.ThemeOption.createFrom;
+const $$createType13 = $Create.Array($$createType12);

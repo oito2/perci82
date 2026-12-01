@@ -10,6 +10,9 @@ export {
 };
 
 export {
+    AboutCredit,
+    AboutInfo,
+    AboutLink,
     LanguageState,
     MenuItem,
     MultiSelectItemInfo,

@@ -141,3 +141,12 @@
   --input-color: var(--color-primary);
   outline: none;
 }
+
+/* "Sobre": the oito2 LABS logo in the variant for the scheme's background
+   (light schemes show the light-background logo, dark schemes the
+   dark-background one), and the project links. */
+.o2-about-logo { width: 280px; max-width: 100%; height: auto; margin-bottom: 16px; }
+.o2-about-logo-dark { display: none; }
+:root[data-oito2-scheme^='dark'] .o2-about-logo-light { display: none; }
+:root[data-oito2-scheme^='dark'] .o2-about-logo-dark { display: block; }
+.o2-about-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 22px; }

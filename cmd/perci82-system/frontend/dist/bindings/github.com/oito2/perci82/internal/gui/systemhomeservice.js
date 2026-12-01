@@ -23,6 +23,16 @@ import * as theme$0 from "../theme/models.js";
 import * as $models from "./models.js";
 
 /**
+ * GetAboutInfo returns what Perci82 System's "Sobre" screen shows.
+ * @returns {$CancellablePromise<$models.AboutInfo>}
+ */
+export function GetAboutInfo() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetAboutInfo").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType0($result);
+    }));
+}
+
+/**
  * GetAppVersion returns the running binary's own version (internal/version)
  * with no network access — used by "Home :: Visão Geral" (dashboard), which
  * must stay useful offline, unlike GetSelfUpdateInfo below.
@@ -48,7 +58,7 @@ export function GetFlatpakScope() {
  */
 export function GetLanguage() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetLanguage").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType0($result);
+        return $$createType1($result);
     }));
 }
 
@@ -59,7 +69,7 @@ export function GetLanguage() {
  */
 export function GetLanguageOptions() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetLanguageOptions").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType2($result);
+        return $$createType3($result);
     }));
 }
 
@@ -70,7 +80,7 @@ export function GetLanguageOptions() {
  */
 export function GetPackageInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetPackageInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType4($result);
     }));
 }
 
@@ -80,7 +90,7 @@ export function GetPackageInfo() {
  */
 export function GetSections() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSections").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType5($result);
+        return $$createType6($result);
     }));
 }
 
@@ -91,7 +101,7 @@ export function GetSections() {
  */
 export function GetSelfUpdateInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSelfUpdateInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType7($result);
     }));
 }
 
@@ -101,7 +111,7 @@ export function GetSelfUpdateInfo() {
  */
 export function GetSystemInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSystemInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType8($result);
     }));
 }
 
@@ -113,7 +123,7 @@ export function GetSystemInfo() {
  */
 export function GetSystemScheme() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSystemScheme").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType9($result);
     }));
 }
 
@@ -134,7 +144,7 @@ export function GetTheme() {
  */
 export function GetThemeOptions() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetThemeOptions").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType11($result);
     }));
 }
 
@@ -178,7 +188,7 @@ export function SetFlatpakScope(scope) {
  */
 export function SetLanguage(choice) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.SetLanguage", choice).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType0($result);
+        return $$createType1($result);
     }));
 }
 
@@ -193,14 +203,15 @@ export function SetTheme(choice) {
 }
 
 // Private type creation functions
-const $$createType0 = $models.LanguageState.createFrom;
-const $$createType1 = i18n$0.Option.createFrom;
-const $$createType2 = $Create.Array($$createType1);
-const $$createType3 = $models.PackageInfo.createFrom;
-const $$createType4 = $models.Section.createFrom;
-const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = $models.SelfUpdateInfo.createFrom;
-const $$createType7 = $models.SystemInfo.createFrom;
-const $$createType8 = theme$0.SystemScheme.createFrom;
-const $$createType9 = $models.ThemeOption.createFrom;
-const $$createType10 = $Create.Array($$createType9);
+const $$createType0 = $models.AboutInfo.createFrom;
+const $$createType1 = $models.LanguageState.createFrom;
+const $$createType2 = i18n$0.Option.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = $models.PackageInfo.createFrom;
+const $$createType5 = $models.Section.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = $models.SelfUpdateInfo.createFrom;
+const $$createType8 = $models.SystemInfo.createFrom;
+const $$createType9 = theme$0.SystemScheme.createFrom;
+const $$createType10 = $models.ThemeOption.createFrom;
+const $$createType11 = $Create.Array($$createType10);

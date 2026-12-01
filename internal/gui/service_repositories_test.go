@@ -276,10 +276,10 @@ func TestDevSections_Layout(t *testing.T) {
 		ids = append(ids, s.ID)
 		labels = append(labels, s.Label)
 	}
-	if got := strings.Join(ids, ","); got != "overview,environment,docker,repositories,ai-contexts,skills-mcps,settings" {
+	if got := strings.Join(ids, ","); got != "overview,environment,docker,repositories,ai-contexts,skills-mcps,settings,about" {
 		t.Errorf("section IDs: %s", got)
 	}
-	if got := strings.Join(labels, ","); got != "Visão Geral,Ambiente,Docker,Repositórios,Contextos de IA,Skills & MCPs,Configurações" {
+	if got := strings.Join(labels, ","); got != "Visão Geral,Ambiente,Docker,Repositórios,Contextos de IA,Skills & MCPs,Configurações,Sobre" {
 		t.Errorf("section labels: %s", got)
 	}
 	items := sections[3].Items
@@ -314,9 +314,9 @@ func TestSections_Translated(t *testing.T) {
 	}
 }
 
-// Each application shows only its own screens: Visão Geral and
-// Configurações are the only items in both, and System has the seven
-// approved sections.
+// Each application shows only its own screens: Visão Geral, Configurações
+// and Sobre are the only items in both, and System has the eight approved
+// sections.
 func TestSections_SplitBetweenApps(t *testing.T) {
 	var ids []string
 	system := map[string]bool{}
@@ -326,17 +326,17 @@ func TestSections_SplitBetweenApps(t *testing.T) {
 			system[it.ActionID] = true
 		}
 	}
-	if got := strings.Join(ids, ","); got != "overview,postinstall,update,fonts,templates,flatpaks,settings" {
+	if got := strings.Join(ids, ","); got != "overview,postinstall,update,fonts,templates,flatpaks,settings,about" {
 		t.Errorf("System sections: %s", got)
 	}
-	for _, want := range []string{"dashboard", "self-config", "system-update", "postinstall", "fonts", "templates", "flatpak-apps"} {
+	for _, want := range []string{"dashboard", "self-config", "about", "system-update", "postinstall", "fonts", "templates", "flatpak-apps"} {
 		if !system[want] {
 			t.Errorf("System has no %q item", want)
 		}
 	}
 	for _, s := range devSections(i18n.PtBR, nil) {
 		for _, it := range s.Items {
-			if system[it.ActionID] && it.ActionID != "dashboard" && it.ActionID != "self-config" {
+			if system[it.ActionID] && it.ActionID != "dashboard" && it.ActionID != "self-config" && it.ActionID != "about" {
 				t.Errorf("%q is in both applications", it.ActionID)
 			}
 		}

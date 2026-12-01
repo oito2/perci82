@@ -145,7 +145,7 @@ The first argument picks the tool when it is one of the type's subcommands; anyt
 Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version** and leaves the code and `config.php` to you. To install one:
 
 1. Put Moodle's code in the project folder (for example with `git clone`) before creating the container, or use **Recreate** after.
-2. **Composer dependencies:** when the container is created or recreated and the folder has `composer.json` but no `vendor/`, Perci82 Dev runs `composer install` in it, development packages included (PHPUnit and Behat need them). The run log shows the progress; a failure is only a warning, and the container stays created. After a `git pull` that changes `composer.lock`, run `mdle composer install` (with the [app's command](#the-apps-command)). The **Composer** tool of the app's command must be checked.
+2. **Composer dependencies:** when the container is created or recreated (**Update image** included) and the folder has `composer.json` but no `vendor/`, Perci82 Dev runs `composer install` in it, development packages included (PHPUnit and Behat need them). The run log shows the progress; a failure is only a warning, and the container stays created. After a `git pull` that changes `composer.lock`, run `mdle composer install` (with the [app's command](#the-apps-command)). The **Composer** tool of the app's command must be checked.
 3. **`config.php`:** **Moodle configuration**, in the app's row of Manage Containers, shows the lines to add before `require_once(__DIR__ . '/lib/setup.php');`:
 
    ```php
@@ -222,7 +222,7 @@ The destination must be empty or not exist yet, and paths with spaces, backslash
 
 When a folder above the destination has a `.megaignore` (MEGA sync), a rule excluding the destination (`-dpG:<path>`) is added to it before mounting and removed with the mount; when it can't be written, the mount is refused.
 
-**Create** mounts the folder; it is applied on the container's next restart. The **Mounted folders** tab lists each mount with its status and the actions **Restart container** (restarts the app's container, and Nginx when it serves the app) and **Remove** (unmounts the folder, removes the unit and the destination folder when it is left empty, and restarts the containers). The development folder itself is never changed. Nginx serves the files of every type but Node, so it is restarted for those apps only; containers that aren't running aren't started. When mounts made by an earlier version use units without the check against links, the tab shows a warning with **Fix**, which rewrites them (one password prompt) without unmounting anything.
+**Create** mounts the folder; it is applied on the container's next restart. The **Mounted folders** tab lists each mount with its status and the actions **Restart container** (restarts the app's container, and Nginx when it serves the app) and **Remove** (unmounts the folder, removes the unit and the destination folder when it is left empty, and restarts the containers). The development folder itself is never changed. Nginx serves the files of every type but Node, so it is restarted for those apps only; containers that aren't running aren't started. When mounts made by an earlier version use units without the check against links, the tab shows a warning with **Fix**, which rewrites them (one password prompt) without unmounting anything. When two or more apps have mounted folders, **Filter by app** above the table shows only one app's mounts (**All** shows every mount).
 
 | Status | Meaning |
 |---|---|

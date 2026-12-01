@@ -10,7 +10,7 @@ A primeira tela do Perci82 System: o que ele detectou, a versão, as atualizaç�
 
 ## A janela
 
-As seções do Perci82 System são abas no alto da janela: **Visão Geral**, **Pós-instalação**, **Atualizar**, **Fontes**, **Templates**, **Flatpaks** e **Configurações**. As telas que executam ações têm duas abas internas:
+As seções do Perci82 System são abas no alto da janela: **Visão Geral**, **Pós-instalação**, **Atualizar**, **Fontes**, **Templates**, **Flatpaks**, **Configurações** e **Sobre**. As telas que executam ações têm duas abas internas:
 
 - **Itens** — o que aplicar, instalar ou remover, e o botão que inicia a ação.
 - **Execução** — a ação em andamento: a barra de progresso e a saída dos comandos.

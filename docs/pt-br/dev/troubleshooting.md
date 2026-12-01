@@ -61,7 +61,7 @@ O Docker não está instalado, não está rodando ou o seu usuário não tem ace
 
 ## A verificação do servidor do Moodle avisa do Composer, do roteador, do HTTPS ou do `zend.exception_ignore_args`
 
-- **"As dependências do Composer não foram encontradas":** a pasta não tem `vendor/`. Rode `mdle composer install` (o comando do app) ou **Recriar** no contêiner, que o roda quando falta o `vendor/`.
+- **"As dependências do Composer não foram encontradas":** a pasta não tem `vendor/`. Rode `mdle composer install` (o comando do app) ou **Recriar** ou **Atualizar imagem** no contêiner, que o rodam quando falta o `vendor/`.
 - **"O roteador não está configurado":** acrescente `$CFG->routerconfigured = true;` ao `config.php`. O Nginx já roteia para o `r.php`.
 - **"Foi detectado que seu site não está seguro porque não utiliza HTTPS":** use `https://<url>` no `$CFG->wwwroot`.
 - **`zend.exception_ignore_args`:** use **Atualizar imagem** no aplicativo, para a imagem PHP ser reconstruída com a opção ligada.

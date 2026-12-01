@@ -1,4 +1,13 @@
 {
+	"about.col.license": "License",
+	"about.col.name": "Component",
+	"about.col.version": "Version",
+	"about.credits": "Third-party credits",
+	"about.link.changelog": "Release notes",
+	"about.link.docs": "Documentation",
+	"about.link.issues": "Report a problem",
+	"about.link.repository": "Repository",
+	"about.version": "Version {version}",
 	"action.noHandler": "The \"{id}\" action has no registered function.",
 	"action.notImplemented": "This screen isn't implemented yet.",
 	"action.run": "Run",

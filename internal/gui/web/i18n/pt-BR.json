@@ -1,4 +1,13 @@
 {
+	"about.col.license": "Licença",
+	"about.col.name": "Componente",
+	"about.col.version": "Versão",
+	"about.credits": "Créditos de terceiros",
+	"about.link.changelog": "Notas de versão",
+	"about.link.docs": "Documentação",
+	"about.link.issues": "Relatar problema",
+	"about.link.repository": "Repositório",
+	"about.version": "Versão {version}",
 	"action.noHandler": "A ação \"{id}\" não tem função registrada.",
 	"action.notImplemented": "Esta tela ainda não foi implementada.",
 	"action.run": "Executar",

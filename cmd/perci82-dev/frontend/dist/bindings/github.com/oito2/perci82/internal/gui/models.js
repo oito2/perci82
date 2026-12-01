@@ -549,6 +549,186 @@ export class AIContextRow {
 }
 
 /**
+ * AboutCredit is one third-party component bundled with or used by the
+ * application. Version is empty when the bundled copy does not state one.
+ */
+export class AboutCredit {
+    /**
+     * Creates a new AboutCredit instance.
+     * @param {Partial<AboutCredit>} [$$source = {}] - The source object to create the AboutCredit.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("version" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["version"] = "";
+        }
+        if (!("license" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["license"] = "";
+        }
+        if (!("url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AboutCredit instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AboutCredit}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AboutCredit(/** @type {Partial<AboutCredit>} */($$parsedSource));
+    }
+}
+
+/**
+ * AboutInfo is what the "Sobre" screen shows.
+ */
+export class AboutInfo {
+    /**
+     * Creates a new AboutInfo instance.
+     * @param {Partial<AboutInfo>} [$$source = {}] - The source object to create the AboutInfo.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("version" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["version"] = "";
+        }
+        if (!("description" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["description"] = "";
+        }
+        if (!("copyright" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["copyright"] = "";
+        }
+        if (!("license" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["license"] = "";
+        }
+        if (!("licenseUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["licenseUrl"] = "";
+        }
+        if (!("links" in $$source)) {
+            /**
+             * @member
+             * @type {AboutLink[]}
+             */
+            this["links"] = [];
+        }
+        if (!("credits" in $$source)) {
+            /**
+             * @member
+             * @type {AboutCredit[]}
+             */
+            this["credits"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AboutInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AboutInfo}
+     */
+    static createFrom($$source = {}) {
+        const $$createField6_0 = $$createType7;
+        const $$createField7_0 = $$createType9;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("links" in $$parsedSource) {
+            $$parsedSource["links"] = $$createField6_0($$parsedSource["links"]);
+        }
+        if ("credits" in $$parsedSource) {
+            $$parsedSource["credits"] = $$createField7_0($$parsedSource["credits"]);
+        }
+        return new AboutInfo(/** @type {Partial<AboutInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * AboutLink is one of the project links of the "Sobre" screen: ID names
+ * its label (i18n key "about.link.<ID>") and URL is opened in the browser.
+ */
+export class AboutLink {
+    /**
+     * Creates a new AboutLink instance.
+     * @param {Partial<AboutLink>} [$$source = {}] - The source object to create the AboutLink.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AboutLink instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AboutLink}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AboutLink(/** @type {Partial<AboutLink>} */($$parsedSource));
+    }
+}
+
+/**
  * AgentSkillRow is one row of "Skills & MCPs :: SKILLs". Agents lists, by
  * name, the agents that accepted the skill (empty for a record written
  * before they were recorded); Partial is set when some agent is missing;
@@ -1139,8 +1319,8 @@ export class DevFoldersScreen {
      * @returns {DevFoldersScreen}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType7;
-        const $$createField1_0 = $$createType9;
+        const $$createField0_0 = $$createType11;
+        const $$createField1_0 = $$createType13;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("apps" in $$parsedSource) {
             $$parsedSource["apps"] = $$createField0_0($$parsedSource["apps"]);
@@ -1245,7 +1425,7 @@ export class DockerCreateCatalog {
         const $$createField5_0 = $$createType4;
         const $$createField6_0 = $$createType4;
         const $$createField7_0 = $$createType4;
-        const $$createField8_0 = $$createType10;
+        const $$createField8_0 = $$createType14;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("phpVersions" in $$parsedSource) {
             $$parsedSource["phpVersions"] = $$createField5_0($$parsedSource["phpVersions"]);
@@ -2035,6 +2215,68 @@ export class PackageInfo {
 }
 
 /**
+ * PermissionFolder is one MEGA sync folder of the "Normalizar permissões"
+ * window: Path is absolute and Label relative to the workspace, ToFix
+ * counts the items Aplicar ajustes would change, and Checked is the
+ * default choice (the folders under localhost/).
+ */
+export class PermissionFolder {
+    /**
+     * Creates a new PermissionFolder instance.
+     * @param {Partial<PermissionFolder>} [$$source = {}] - The source object to create the PermissionFolder.
+     */
+    constructor($$source = {}) {
+        if (!("path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["path"] = "";
+        }
+        if (!("label" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["label"] = "";
+        }
+        if (!("toFix" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["toFix"] = 0;
+        }
+        if (!("foreign" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["foreign"] = 0;
+        }
+        if (!("checked" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["checked"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new PermissionFolder instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {PermissionFolder}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new PermissionFolder(/** @type {Partial<PermissionFolder>} */($$parsedSource));
+    }
+}
+
+/**
  * RemoteRepoList is the account's repositories on its provider, for
  * Novo Repositório.
  */
@@ -2078,7 +2320,7 @@ export class RemoteRepoList {
      * @returns {RemoteRepoList}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType12;
+        const $$createField0_0 = $$createType16;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("repos" in $$parsedSource) {
             $$parsedSource["repos"] = $$createField0_0($$parsedSource["repos"]);
@@ -2122,7 +2364,7 @@ export class RepoExportItems {
      * @returns {RepoExportItems}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType14;
+        const $$createField0_0 = $$createType18;
         const $$createField1_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("accounts" in $$parsedSource) {
@@ -2270,8 +2512,8 @@ export class RepoFilesView {
      * @returns {RepoFilesView}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType16;
-        const $$createField1_0 = $$createType18;
+        const $$createField0_0 = $$createType20;
+        const $$createField1_0 = $$createType22;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("rows" in $$parsedSource) {
             $$parsedSource["rows"] = $$createField0_0($$parsedSource["rows"]);
@@ -2373,7 +2615,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType20;
+        const $$createField3_0 = $$createType24;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -2688,8 +2930,8 @@ export class TransferItems {
      * @returns {TransferItems}
      */
     static createFrom($$source = {}) {
-        const $$createField4_0 = $$createType22;
-        const $$createField5_0 = $$createType24;
+        const $$createField4_0 = $$createType26;
+        const $$createField5_0 = $$createType28;
         const $$createField9_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("apps" in $$parsedSource) {
@@ -2849,22 +3091,26 @@ const $$createType2 = ai$0.ImportContext.createFrom;
 const $$createType3 = $Create.Array($$createType2);
 const $$createType4 = $Create.Array($Create.Any);
 const $$createType5 = $Create.Map($Create.Any, $Create.Any);
-const $$createType6 = DevFolderApp.createFrom;
+const $$createType6 = AboutLink.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = DevFolderRow.createFrom;
+const $$createType8 = AboutCredit.createFrom;
 const $$createType9 = $Create.Array($$createType8);
-const $$createType10 = $Create.Map($Create.Any, $$createType4);
-const $$createType11 = gitaccount$0.RemoteRepo.createFrom;
-const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = gitaccount$0.TransferAccount.createFrom;
-const $$createType14 = $Create.Array($$createType13);
-const $$createType15 = repofiles$0.Row.createFrom;
+const $$createType10 = DevFolderApp.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = DevFolderRow.createFrom;
+const $$createType13 = $Create.Array($$createType12);
+const $$createType14 = $Create.Map($Create.Any, $$createType4);
+const $$createType15 = gitaccount$0.RemoteRepo.createFrom;
 const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = repofiles$0.License.createFrom;
+const $$createType17 = gitaccount$0.TransferAccount.createFrom;
 const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = MenuItem.createFrom;
+const $$createType19 = repofiles$0.Row.createFrom;
 const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = TransferApp.createFrom;
+const $$createType21 = repofiles$0.License.createFrom;
 const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = TransferPlugin.createFrom;
+const $$createType23 = MenuItem.createFrom;
 const $$createType24 = $Create.Array($$createType23);
+const $$createType25 = TransferApp.createFrom;
+const $$createType26 = $Create.Array($$createType25);
+const $$createType27 = TransferPlugin.createFrom;
+const $$createType28 = $Create.Array($$createType27);

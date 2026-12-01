@@ -176,6 +176,93 @@ btnScPickNotes.addEventListener("click", function () {
 });
 btnScClearNotes.addEventListener("click", function () { saveScNotes(""); });
 
+// --- Normalizar permissões -------------------------------------------------
+
+const permModal = document.getElementById("perm-modal");
+const permStatus = document.getElementById("perm-status");
+const permList = document.getElementById("perm-list");
+const btnPermOpen = document.getElementById("btn-perm-open");
+const btnPermApply = document.getElementById("btn-perm-apply");
+
+// permFolders holds the folders of the last GetPermissionFolders.
+let permFolders = [];
+
+// checkedPermFolders returns the paths of the checked folders.
+function checkedPermFolders() {
+  return Array.from(permList.querySelectorAll("input[data-path]"))
+    .filter(function (box) { return box.checked; })
+    .map(function (box) { return box.dataset.path; });
+}
+
+// updatePermApply enables Aplicar ajustes when a checked folder has
+// items to change.
+function updatePermApply() {
+  const chosen = checkedPermFolders();
+  btnPermApply.disabled = !permFolders.some(function (f) {
+    return f.toFix > 0 && chosen.indexOf(f.path) >= 0;
+  });
+}
+
+// buildPermRow returns the checkbox row of one folder: its label relative
+// to the workspace and how many items would change.
+function buildPermRow(folder) {
+  const label = document.createElement("label");
+  label.className = "label cursor-pointer justify-start gap-3";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.className = "checkbox";
+  box.dataset.path = folder.path;
+  box.checked = folder.checked;
+  box.addEventListener("change", updatePermApply);
+  label.appendChild(box);
+  const name = document.createElement("span");
+  name.className = "label-text grow";
+  name.textContent = folder.label;
+  name.title = folder.path;
+  label.appendChild(name);
+  const count = document.createElement("span");
+  count.className = "badge badge-sm " + (folder.toFix > 0 ? "badge-warning" : "badge-ghost");
+  count.textContent = t("perm.count", { count: folder.toFix });
+  if (folder.foreign > 0) count.title = t("perm.foreign", { count: folder.foreign });
+  label.appendChild(count);
+  return label;
+}
+
+// openPermModal lists the workspace's MEGA sync folders, counting their
+// items first.
+function openPermModal() {
+  permFolders = [];
+  permList.innerHTML = "";
+  btnPermApply.disabled = true;
+  permStatus.textContent = t("perm.scanning");
+  showDialog(permModal);
+  App.GetPermissionFolders().then(function (folders) {
+    permFolders = folders || [];
+    permStatus.textContent = permFolders.length ? t("perm.choose") : t("perm.none");
+    permFolders.forEach(function (f) { permList.appendChild(buildPermRow(f)); });
+    updatePermApply();
+  }).catch(function (err) {
+    permStatus.textContent = "";
+    permModal.close();
+    openError(String(err));
+  });
+}
+
+btnPermOpen.addEventListener("click", function () {
+  if (running) return;
+  openPermModal();
+});
+
+btnPermApply.addEventListener("click", function () {
+  const chosen = checkedPermFolders();
+  if (running || !chosen.length) return;
+  permModal.close();
+  // Configurações has no inner tabs; the run log needs them.
+  tabLabelDesc.classList.remove("hidden");
+  tabLabelTerminal.classList.remove("hidden");
+  beginRun(t("perm.title"), function () { return App.NormalizePermissions(chosen); });
+});
+
 // renderAppSelfConfig fills the tray toggle, the workspace card and the
 // project notes folder of Configurações.
 function renderAppSelfConfig() {

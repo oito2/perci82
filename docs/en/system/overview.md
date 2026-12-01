@@ -10,7 +10,7 @@ The first screen of Perci82 System: what it detected, its version, its updates a
 
 ## The window
 
-Perci82 System's sections are tabs at the top of the window: **Overview**, **Post-install**, **Update**, **Fonts**, **Templates**, **Flatpaks** and **Settings**. Screens that run actions have two inner tabs:
+Perci82 System's sections are tabs at the top of the window: **Overview**, **Post-install**, **Update**, **Fonts**, **Templates**, **Flatpaks**, **Settings** and **About**. Screens that run actions have two inner tabs:
 
 - **Items** — what to apply, install or remove, and the button that starts it.
 - **Run** — the running action: its progress bar and the commands' output.

@@ -144,9 +144,9 @@ const (
 // needs 8.2 and 12.5 needs 8.3.
 const phpunitSelect = `case "$PHP_VERSION" in \
       7.*|8.0.*) VER=9.6.39; HASH=4c744cafd21b1a1f85f2a05e764fadba001a7e0758e2369fff71748988aa2187;; \
-      8.1.*) VER=10.5.66; HASH=42bcac97bbf9fb1aecf5a7d6a1b37123a11e7e295458978f0e268999f6d9e50f;; \
-      8.2.*|8.3.*) VER=11.5.57; HASH=c704fdd37c6c6ab7adb386f31b4e186cd51156801fa9028b5ea8099a2cd7f106;; \
-      *) VER=12.5.43; HASH=55350db3736f8d42170d9f7989ccd8b8e19ab4ba6be96e8c1c9cbcad430cb6d5;; \
+      8.1.*) VER=10.5.67; HASH=0635a0a340df88ea3a2c4e726a0df14160fbb542550a36cbda70921dbd756f95;; \
+      8.2.*|8.3.*) VER=11.5.58; HASH=9d488cd5e62b8eea20dd50ea1e2b65ff6e3837183922f152c7264407f82c368e;; \
+      *) VER=12.5.44; HASH=15714cd301c8d19377e8e5e5cd72712b8f921f4889621389f3a17344ddd2f1db;; \
     esac;`
 
 // phpDockerfileBody is the Dockerfile every perci-php<version> image builds

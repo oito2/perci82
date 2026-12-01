@@ -61,7 +61,7 @@ Docker isn't installed, isn't running, or your user can't reach it. Install Dock
 
 ## Moodle's server checks warn about Composer, the router, HTTPS or `zend.exception_ignore_args`
 
-- **"Composer dependencies were not found":** the folder has no `vendor/`. Run `mdle composer install` (the app's command), or **Recreate** the container, which runs it when `vendor/` is missing.
+- **"Composer dependencies were not found":** the folder has no `vendor/`. Run `mdle composer install` (the app's command), or **Recreate** the container or use **Update image**, which run it when `vendor/` is missing.
 - **"The router is not configured":** add `$CFG->routerconfigured = true;` to `config.php`. Nginx already routes to `r.php`.
 - **"It has been detected that your site is not secured using HTTPS":** set `$CFG->wwwroot` to `https://<url>`.
 - **`zend.exception_ignore_args`:** use **Update image** on the app, so its PHP image is rebuilt with the setting on.

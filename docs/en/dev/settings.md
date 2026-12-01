@@ -37,6 +37,19 @@ A folder outside the repositories with one subfolder per project that has an AI 
 
 **Choose folder** saves the folder at once (only a folder chosen in this dialog, not one chosen for another setting); **Turn off** clears it, and each project keeps its rules in its own `.instructions/PROJECT.md`. After changing this folder, use **Update** in **AI Contexts → Manage Projects → Applied contexts**.
 
+## Normalize permissions
+
+**Apply adjustments** removes the write permission of the group and other users from your folders and files in the workspace folders that MEGAsync syncs: 777 becomes 755, 666 becomes 644 and 775 becomes 755. It answers a project that a copy or an archive left writable by everyone.
+
+The window lists each MEGA sync folder of the workspace (a folder with a `.megaignore` at its root, up to three levels deep), with how many of its items will change. The folders under `localhost/` start checked. Then:
+
+- the adjustment runs in the run log and needs no password;
+- execution permission and private files (600) stay as they are, so `vendor/bin`, scripts and keys keep working, and Git sees no change;
+- symbolic links are neither followed nor changed;
+- items of another user are only counted;
+- the MariaDB data (`localhost/databases`) and the mounted [Development Folders](docker.md#development-folders) are left out;
+- folders that MEGA doesn't sync, such as a repositories folder, are never listed.
+
 ## System tray
 
 **Show Perci82 Dev in the system tray** turns the tray icon on or off at once (it is off by default). When on:

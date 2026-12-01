@@ -21,6 +21,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/oito2/perci82/internal/config"
@@ -235,11 +236,39 @@ func containerOutdated(ctx context.Context, exe *executor.Executor, stdout io.Wr
 // routing.
 // Recreating keeps every bind-mounted folder (html, data, logs, the
 // MariaDB data directory, Moodle plugin mounts on the host). Containers
-// that were not running before are stopped again afterwards.
+// that were not running before are stopped again afterwards. Once stackMu
+// is released, each recreated app left running gets its missing Moodle
+// Composer dependencies (installMoodleDependencies).
 func ApplyImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.Writer, plan ImageUpdatePlan) error {
 	if plan.Empty() {
 		return nil
 	}
+	running, err := applyImageUpdate(ctx, exe, stdout, plan)
+	if err != nil {
+		return err
+	}
+	if len(running) == 0 {
+		return nil
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("load config: %w", err)
+	}
+	workspace, err := resolveWorkspace(cfg)
+	if err != nil {
+		return err
+	}
+	for _, folder := range running {
+		if app, ok := FindAppByFolder(cfg.Docker.Apps, folder); ok {
+			installMoodleDependencies(ctx, exe, stdout, app, workspace)
+		}
+	}
+	return nil
+}
+
+// applyImageUpdate is ApplyImageUpdate's work under stackMu. It returns
+// the folders of the recreated apps that are left running.
+func applyImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.Writer, plan ImageUpdatePlan) ([]string, error) {
 	stackMu.Lock()
 	defer stackMu.Unlock()
 
@@ -254,20 +283,20 @@ func ApplyImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.Wri
 		remember(MariaDBContainerName)
 		ui.Info(stdout, i18n.Tr("transfer.run.recreateMariaDB", nil))
 		if err := RecreateMariaDB(ctx, exe, stdout); err != nil {
-			return fmt.Errorf("recreate mariadb: %w", err)
+			return nil, fmt.Errorf("recreate mariadb: %w", err)
 		}
 	}
 
 	cfg, err := config.Load()
 	if err != nil {
-		return fmt.Errorf("load config: %w", err)
+		return nil, fmt.Errorf("load config: %w", err)
 	}
 	apps := cfg.Docker.Apps
 	for _, folder := range plan.Apps {
 		remember(folder)
 		ui.Info(stdout, i18n.Tr("transfer.run.recreateApp", i18n.Args{"app": folder}))
 		if apps, err = recreateAppContainer(ctx, exe, stdout, folder); err != nil {
-			return fmt.Errorf("recreate app %s: %w", folder, err)
+			return nil, fmt.Errorf("recreate app %s: %w", folder, err)
 		}
 	}
 
@@ -275,28 +304,34 @@ func ApplyImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.Wri
 		remember(NginxContainerName)
 		ui.Info(stdout, i18n.Tr("transfer.run.recreateNginx", nil))
 		if _, err := recreateNginx(ctx, exe, nil, stdout, false); err != nil {
-			return fmt.Errorf("recreate nginx: %w", err)
+			return nil, fmt.Errorf("recreate nginx: %w", err)
 		}
 	}
 	if plan.Selenium {
 		remember(SeleniumContainerName)
 		ui.Info(stdout, i18n.Tr("transfer.run.recreateSelenium", nil))
 		if err := RecreateSelenium(ctx, exe, stdout); err != nil {
-			return fmt.Errorf("recreate selenium: %w", err)
+			return nil, fmt.Errorf("recreate selenium: %w", err)
 		}
 	}
 	if plan.Nginx || len(plan.Apps) > 0 {
 		if err := ReloadNginxConfig(ctx, exe, stdout, apps); err != nil {
-			return fmt.Errorf("reload nginx: %w", err)
+			return nil, fmt.Errorf("reload nginx: %w", err)
 		}
 	}
 
 	for _, name := range stopped {
 		if err := StopContainer(ctx, exe, stdout, name); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	var running []string
+	for _, folder := range plan.Apps {
+		if !slices.Contains(stopped, folder) {
+			running = append(running, folder)
+		}
+	}
+	return running, nil
 }
 
 // MariaDBBackupDir returns ~/.perci/appstack/backups, where the automatic

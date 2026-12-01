@@ -957,3 +957,23 @@ func within(root, path string) bool {
 	rel, err := filepath.Rel(root, path)
 	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
+
+// DevFolderMountPaths returns the host folders where cfg's development
+// folders are mounted, inside the apps' project folders.
+func DevFolderMountPaths(cfg *config.Config) ([]string, error) {
+	workspace, err := resolveWorkspace(cfg)
+	if err != nil {
+		return nil, err
+	}
+	paths := make([]string, 0, len(cfg.MoodlePlugins))
+	for _, m := range cfg.MoodlePlugins {
+		paths = append(paths, filepath.Join(AppHTMLDir(workspace, m.App), m.RelPath))
+	}
+	return paths, nil
+}
+
+// MariaDBDataParent returns {workspace}/localhost/databases, the folder of
+// the MariaDB data, which belongs to the container's user.
+func MariaDBDataParent(workspace string) string {
+	return filepath.Dir(MariaDBDataDir(workspace))
+}

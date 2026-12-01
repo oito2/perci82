@@ -10,7 +10,7 @@ The first screen of Perci82 Dev: a summary of the Docker containers and reposito
 
 ## The window
 
-Perci82 Dev's sections are tabs at the top of the window: **Overview**, **Environment**, **Docker**, **Repositories**, **AI Contexts**, **Skills & MCPs** and **Settings**. Each section has a side list with its screens; in **Repositories**, the Git accounts are grouped under **Accounts**, one item per account. Screens that run actions have their own tabs plus **Run**, which shows the running action: its progress bar and the commands' output.
+Perci82 Dev's sections are tabs at the top of the window: **Overview**, **Environment**, **Docker**, **Repositories**, **AI Contexts**, **Skills & MCPs**, **Settings** and **About**. Each section has a side list with its screens; in **Repositories**, the Git accounts are grouped under **Accounts**, one item per account. Screens that run actions have their own tabs plus **Run**, which shows the running action: its progress bar and the commands' output.
 
 Only one action runs at a time, and the window doesn't close while one runs. Actions that need administrator rights never run in Perci82 Dev and Perci82 System at once: while one app runs such an action, the other refuses with a message naming that app.
 

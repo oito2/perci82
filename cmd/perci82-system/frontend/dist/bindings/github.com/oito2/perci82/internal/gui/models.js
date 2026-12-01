@@ -7,6 +7,186 @@
 import { Create as $Create } from "/wails/runtime.js";
 
 /**
+ * AboutCredit is one third-party component bundled with or used by the
+ * application. Version is empty when the bundled copy does not state one.
+ */
+export class AboutCredit {
+    /**
+     * Creates a new AboutCredit instance.
+     * @param {Partial<AboutCredit>} [$$source = {}] - The source object to create the AboutCredit.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("version" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["version"] = "";
+        }
+        if (!("license" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["license"] = "";
+        }
+        if (!("url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AboutCredit instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AboutCredit}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AboutCredit(/** @type {Partial<AboutCredit>} */($$parsedSource));
+    }
+}
+
+/**
+ * AboutInfo is what the "Sobre" screen shows.
+ */
+export class AboutInfo {
+    /**
+     * Creates a new AboutInfo instance.
+     * @param {Partial<AboutInfo>} [$$source = {}] - The source object to create the AboutInfo.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("version" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["version"] = "";
+        }
+        if (!("description" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["description"] = "";
+        }
+        if (!("copyright" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["copyright"] = "";
+        }
+        if (!("license" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["license"] = "";
+        }
+        if (!("licenseUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["licenseUrl"] = "";
+        }
+        if (!("links" in $$source)) {
+            /**
+             * @member
+             * @type {AboutLink[]}
+             */
+            this["links"] = [];
+        }
+        if (!("credits" in $$source)) {
+            /**
+             * @member
+             * @type {AboutCredit[]}
+             */
+            this["credits"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AboutInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AboutInfo}
+     */
+    static createFrom($$source = {}) {
+        const $$createField6_0 = $$createType1;
+        const $$createField7_0 = $$createType3;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("links" in $$parsedSource) {
+            $$parsedSource["links"] = $$createField6_0($$parsedSource["links"]);
+        }
+        if ("credits" in $$parsedSource) {
+            $$parsedSource["credits"] = $$createField7_0($$parsedSource["credits"]);
+        }
+        return new AboutInfo(/** @type {Partial<AboutInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * AboutLink is one of the project links of the "Sobre" screen: ID names
+ * its label (i18n key "about.link.<ID>") and URL is opened in the browser.
+ */
+export class AboutLink {
+    /**
+     * Creates a new AboutLink instance.
+     * @param {Partial<AboutLink>} [$$source = {}] - The source object to create the AboutLink.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AboutLink instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AboutLink}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AboutLink(/** @type {Partial<AboutLink>} */($$parsedSource));
+    }
+}
+
+/**
  * LanguageState is an application's language: the stored choice and the
  * locale it resolves to.
  */
@@ -137,7 +317,7 @@ export class MenuItem {
      * @returns {MenuItem}
      */
     static createFrom($$source = {}) {
-        const $$createField4_0 = $$createType0;
+        const $$createField4_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("notes" in $$parsedSource) {
             $$parsedSource["notes"] = $$createField4_0($$parsedSource["notes"]);
@@ -355,7 +535,7 @@ export class PostinstallProfileInfo {
      * @returns {PostinstallProfileInfo}
      */
     static createFrom($$source = {}) {
-        const $$createField2_0 = $$createType2;
+        const $$createField2_0 = $$createType6;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("actions" in $$parsedSource) {
             $$parsedSource["actions"] = $$createField2_0($$parsedSource["actions"]);
@@ -415,7 +595,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType4;
+        const $$createField3_0 = $$createType8;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -579,8 +759,12 @@ export class ThemeOption {
 }
 
 // Private type creation functions
-const $$createType0 = $Create.Array($Create.Any);
-const $$createType1 = PostinstallActionInfo.createFrom;
-const $$createType2 = $Create.Array($$createType1);
-const $$createType3 = MenuItem.createFrom;
-const $$createType4 = $Create.Array($$createType3);
+const $$createType0 = AboutLink.createFrom;
+const $$createType1 = $Create.Array($$createType0);
+const $$createType2 = AboutCredit.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = $Create.Array($Create.Any);
+const $$createType5 = PostinstallActionInfo.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = MenuItem.createFrom;
+const $$createType8 = $Create.Array($$createType7);

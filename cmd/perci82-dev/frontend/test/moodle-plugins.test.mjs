@@ -130,3 +130,36 @@ test("Plugins Moodle: mounts with old systemd units show a warning whose button 
   await tick();
   assert.ok(calls.some((c) => c.name === "UpdateDevFolderUnits"));
 });
+
+test("Pastas montadas: the app filter lists the apps with mounts and shows only the chosen one", async () => {
+  const two = {
+    apps: [],
+    rows: [
+      { app: "mdle", appLabel: "Moodle (mdle)", component: "local_a", devPath: "/ws/a", devLabel: "a", relPath: "local/a", destLabel: "mdle/local/a", status: "applied", declaredAs: "" },
+      { app: "loja", appLabel: "Loja (loja)", component: "", devPath: "/ws/m", devLabel: "m", relPath: "modules/m", destLabel: "loja/modules/m", status: "applied", declaredAs: "" },
+      { app: "mdle", appLabel: "Moodle (mdle)", component: "local_b", devPath: "/ws/b", devLabel: "b", relPath: "local/b", destLabel: "mdle/local/b", status: "applied", declaredAs: "" },
+    ],
+  };
+  const { ctx, element } = load({ ok: false });
+  trackClasses(element("mp-filter-row"));
+  ctx.showMpRows(two);
+  const filter = element("mp-filter");
+  assert.deepEqual(filter.children.map((o) => o.textContent), ["Todos", "Moodle (mdle)", "Loja (loja)"]);
+  assert.equal(element("mp-filter-row").classList.contains("hidden"), false);
+  assert.equal(element("mp-rows").children.length, 3);
+
+  filter.value = "mdle";
+  filter.listeners.change.forEach((fn) => fn());
+  assert.deepEqual(element("mp-rows").children.map((r) => r.children[0].textContent), ["local_a", "local_b"]);
+
+  // A reload keeps the chosen app while it still has mounts.
+  ctx.showMpRows(two);
+  assert.equal(element("mp-rows").children.length, 2);
+
+  // An app left without mounts falls back to every row, and one app alone
+  // hides the filter.
+  ctx.showMpRows({ apps: [], rows: [two.rows[1]] });
+  assert.equal(filter.value, "");
+  assert.equal(element("mp-rows").children.length, 1);
+  assert.equal(element("mp-filter-row").classList.contains("hidden"), true);
+});

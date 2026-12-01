@@ -278,6 +278,30 @@ func TestApplyImageUpdate_KeepsStoppedContainersStopped(t *testing.T) {
 	}
 }
 
+// Updating the image of a running Moodle app without vendor/ installs its
+// Composer dependencies; a stopped one is left alone.
+func TestApplyImageUpdate_InstallsMoodleDependencies(t *testing.T) {
+	moodle := config.AppContainer{Name: "Moodle", Folder: "mdle", URL: "mdle.localhost", Type: config.AppTypeMoodle, PHPVersion: "8.3", MoodleVersion: MoodleVersion51Plus}
+	for _, tc := range []struct {
+		status string
+		want   bool
+	}{{"running", true}, {"exited", false}} {
+		t.Run(tc.status, func(t *testing.T) {
+			ws := stackHome(t, moodle)
+			writeFile(t, filepath.Join(AppHTMLDir(ws, "mdle"), "composer.json"), "{}", 0o644)
+			log := fakeStack(t, stackOpts{status: tc.status})
+			exe, out := testExe()
+			if err := ApplyImageUpdate(t.Context(), exe, out, ImageUpdatePlan{Apps: []string{"mdle"}}); err != nil {
+				t.Fatalf("ApplyImageUpdate: %v\n%s", err, out)
+			}
+			c := calls(t, log)
+			if got := strings.Contains(c, "mdle composer install"); got != tc.want {
+				t.Errorf("composer install run = %v, want %v:\n%s", got, tc.want, c)
+			}
+		})
+	}
+}
+
 func TestMariaDBRunArgs_AutoUpgrade(t *testing.T) {
 	args := strings.Join(mariadbRunArgs("/data", "/init", nil), " ")
 	if !strings.Contains(args, "-e MARIADB_AUTO_UPGRADE=1") {

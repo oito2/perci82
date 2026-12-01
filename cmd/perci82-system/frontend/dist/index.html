@@ -222,6 +222,33 @@
             <p id="executar-hint" class="text-xs opacity-50 mt-2"></p>
           </div>
 
+          <!-- "about" mode (Sobre): filled from App.GetAboutInfo; the
+               links open in the browser. -->
+          <div id="about-container" class="hidden">
+            <img class="o2-about-logo o2-about-logo-light" src="./img/oito2-labs-horizontal-fundo-claro.svg" alt="oito2 LABS" />
+            <img class="o2-about-logo o2-about-logo-dark" src="./img/oito2-labs-horizontal-fundo-escuro.svg" alt="oito2 LABS" />
+            <h2 id="about-name" class="text-xl font-bold"></h2>
+            <p id="about-version" class="opacity-70 text-sm mb-2"></p>
+            <p id="about-desc" class="mb-2 max-w-2xl"></p>
+            <p class="text-sm opacity-80"><span id="about-copyright"></span> · <a id="about-license" class="link" href="#"></a></p>
+            <div id="about-links" class="o2-about-links"></div>
+            <div class="o2-sec">
+              <h3 data-i18n="about.credits">Créditos de terceiros</h3>
+              <div class="overflow-x-auto">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th data-i18n="about.col.name">Componente</th>
+                      <th data-i18n="about.col.version">Versão</th>
+                      <th data-i18n="about.col.license">Licença</th>
+                    </tr>
+                  </thead>
+                  <tbody id="about-credits"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- "self-config" mode (Home :: Configurações): Tema applies (and
                persists) immediately on swatch click, and Flatpak on select —
                none of this screen's actions are async/streamed, so the
@@ -385,6 +412,7 @@
 <script defer src="./js/screens/linux.js"></script>
 <script defer src="./js/screens/home-app.js"></script>
 <script defer src="./js/screens/home.js"></script>
+<script defer src="./js/screens/about.js"></script>
 <script defer src="./js/navigation.js"></script>
 <script defer src="./js/widgets.js"></script>
 <script defer src="./js/app.js"></script>

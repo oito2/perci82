@@ -20,6 +20,7 @@ O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** adminis
 - [Gerenciar Templates de Arquivos](system/templates.md) — arquivos vazios para o menu Novo Documento do gerenciador de arquivos.
 - [Flatpaks](system/flatpaks.md) — aplicativos desktop do Flathub.
 - [Configurações](system/settings.md) — idioma, tema, escopo do Flatpak e onde ficam salvos.
+- [Sobre](system/about.md) — a versão, a licença, os links do projeto e os créditos de terceiros.
 
 ## 🧰 Telas do Perci82 Dev
 
@@ -29,7 +30,8 @@ O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** adminis
 - [Repositórios](dev/repositories.md) — contas Git com chave SSH, identidade e token próprios, e os repositórios delas.
 - [Contextos de IA](dev/ai-contexts.md) — regras para os agentes de programação em cada projeto, anotações de projeto e o padrão PHP Perci82.
 - [Skills & MCPs](dev/skills-mcps.md) — skills e servidores MCP para os agentes de programação, incluindo o Build82 e o Sync82.
-- [Configurações](dev/settings.md) — idioma, tema, workspace, anotações de projeto, bandeja do sistema e onde ficam salvos.
+- [Configurações](dev/settings.md) — idioma, tema, workspace, anotações de projeto, normalização de permissões, bandeja do sistema e onde ficam salvos.
+- [Sobre](dev/about.md) — a versão, a licença, os links do projeto e os créditos de terceiros.
 
 ## 🛠️ Solução de problemas
 
