@@ -36,7 +36,7 @@ Principais recursos do Perci82 System:
 - **Pós-instalação** — a configuração recomendada do Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora e Pop!_OS, item por item.
 - **Atualizar SO & Apps** — pacotes da distribuição, Snap e Flatpak atualizados de uma vez, pedindo a senha uma só vez.
 - **Fontes, templates de arquivos e Flatpaks** — listas que instalam o que você marca e removem o que você desmarca.
-- **Aviso de atualização e desinstalação** na Visão Geral, com o comando do `apt`/`dnf` para copiar; interface em português e inglês; temas do oito2.
+- **Aviso de atualização e desinstalação** na Visão Geral, com o comando do `apt`/`dnf` para copiar; interface em português e inglês; temas do OITO2.
 
 Principais recursos do Perci82 Dev:
 
@@ -45,7 +45,7 @@ Principais recursos do Perci82 Dev:
 - **Repositórios** — contas Git com chave SSH, identidade e token de API próprios; os repositórios de cada conta, com clonar, atualizar (pull) e exportar/importar.
 - **Contextos de IA** — regras para Claude Code, Gemini, Codex, OpenCode e Antigravity em cada projeto, a partir dos padrões do Perci82 e dos seus contextos personalizados, com anotações de projeto guardadas fora do repositório.
 - **Skills & MCPs** — skills do skills.sh e servidores MCP, incluindo o Build82 e o Sync82, registrados nos agentes de programação.
-- **Bandeja do sistema** com uma janela compacta de Contêineres; aviso de atualização e desinstalação na Visão Geral; interface em português e inglês; temas do oito2.
+- **Bandeja do sistema** com uma janela compacta de Contêineres; aviso de atualização e desinstalação na Visão Geral; interface em português e inglês; temas do OITO2.
 
 ![Visão Geral do Perci82 System](../img/system-overview.png)
 

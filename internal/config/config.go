@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -39,7 +39,7 @@ type Config struct {
 	FlatpakScope  string       `yaml:"flatpak_scope,omitempty"`
 	Docker        DockerConfig `yaml:"docker,omitempty"`
 
-	// GUITheme is Perci82 Dev's theme: "system" or an oito2 preset ID
+	// GUITheme is Perci82 Dev's theme: "system" or an OITO2 preset ID
 	// (see the theme package). Any other value — unset, or a daisyUI
 	// theme saved by Perci 1.9 — reads as "system".
 	GUITheme string `yaml:"gui_theme,omitempty"`

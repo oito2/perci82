@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Perci82 System and Perci82 Dev are now part of OITO2 APPS: new app icons in the menu, the window and the packages, and the OITO2 APPS logo in the About tab. The copyright holder, shown in the About tab and the packages, is now written OITO2.
+
 ## [Dev 1.4.0] - 2026-12-01
 
 ### Added

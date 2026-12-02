@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -53,7 +53,7 @@ const ACTIONS = {};
 const compactAction = new URLSearchParams(location.search).get("compact");
 
 // --- theme -----------------------------------------------------------------
-// The theme choice ("system" or an oito2 preset ID), the presets offered
+// The theme choice ("system" or an OITO2 preset ID), the presets offered
 // and the scheme "system" resolves to. The scheme shown is the
 // data-oito2-scheme attribute of <html>; the selector grid is built by
 // renderSelfConfigScreen.

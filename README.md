@@ -36,7 +36,7 @@ Perci82 System's main features:
 - **Post-install** — the recommended setup of Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora and Pop!_OS, item by item.
 - **Update OS & Apps** — distribution packages, Snap and Flatpak updated in one run, with a single password prompt.
 - **Fonts, file templates and Flatpaks** — checklists that install what you check and remove what you uncheck.
-- **Update notice and uninstall** on the Overview screen, with the `apt`/`dnf` command to copy; Portuguese and English interface; oito2 themes.
+- **Update notice and uninstall** on the Overview screen, with the `apt`/`dnf` command to copy; Portuguese and English interface; OITO2 themes.
 
 Perci82 Dev's main features:
 
@@ -45,7 +45,7 @@ Perci82 Dev's main features:
 - **Repositories** — Git accounts with their own SSH key, identity and API token; each account's repositories, with clone, pull and export/import.
 - **AI Contexts** — rules for Claude Code, Gemini, Codex, OpenCode and Antigravity in each project, from Perci82's standards and your own custom contexts, with project notes kept outside the repository.
 - **Skills & MCPs** — skills from skills.sh and MCP servers, Build82 and Sync82 included, registered with the coding agents.
-- **System tray** with a compact Containers window; update notice and uninstall on the Overview screen; Portuguese and English interface; oito2 themes.
+- **System tray** with a compact Containers window; update notice and uninstall on the Overview screen; Portuguese and English interface; OITO2 themes.
 
 ![Perci82 System's Overview](docs/img/system-overview.png)
 

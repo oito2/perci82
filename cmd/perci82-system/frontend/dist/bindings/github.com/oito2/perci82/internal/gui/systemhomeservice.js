@@ -139,7 +139,7 @@ export function GetTheme() {
 
 /**
  * GetThemeOptions returns the theme choices: "Definido pelo sistema",
- * then the oito2 presets.
+ * then the OITO2 presets.
  * @returns {$CancellablePromise<$models.ThemeOption[]>}
  */
 export function GetThemeOptions() {

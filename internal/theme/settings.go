@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -99,7 +99,7 @@ type SystemScheme struct {
 const defaultAccent = "blue"
 
 // Resolve returns the base scheme of s: its brightness (light without a
-// preference), the oito2 accent closest to its accent color (blue without
+// preference), the OITO2 accent closest to its accent color (blue without
 // one) and its contrast.
 func (s SystemSettings) Resolve() SystemScheme {
 	brightness := "light"
@@ -113,7 +113,7 @@ func (s SystemSettings) Resolve() SystemScheme {
 	return SystemScheme{Scheme: BaseSchemeName(brightness, accent, s.HighContrast), HighContrast: s.HighContrast}
 }
 
-// nearestAccent returns the name of the oito2 accent closest to c, by
+// nearestAccent returns the name of the OITO2 accent closest to c, by
 // distance in RGB.
 func nearestAccent(c rgb) string {
 	best, bestDist := defaultAccent, math.Inf(1)

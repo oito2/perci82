@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Package web embeds the frontend files both Perci82 applications share:
-// the vendored libraries, the oito2 and shell stylesheets, the common
+// the vendored libraries, the OITO2 and shell stylesheets, the common
 // scripts, the common message catalogs and the images of the "Sobre"
 // screen.
 // Each application serves them under its own frontend (see gui.Run).

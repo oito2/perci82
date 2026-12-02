@@ -21,7 +21,7 @@ The switch applies at once, without a restart. Technical error details are shown
 ## Theme
 
 - **System default** follows the desktop's light or dark preference, accent color and high contrast, and changes with them while the app is open.
-- The 13 oito2 presets: Everforest Light, Everforest Dark, Rosé Pine, Rosé Pine Moon, Rosé Pine Dawn, Nord Dark, Nord Light, Dracula, Alucard, Catppuccin Latte, Catppuccin Frappé, Catppuccin Macchiato and Catppuccin Mocha.
+- The 13 OITO2 presets: Everforest Light, Everforest Dark, Rosé Pine, Rosé Pine Moon, Rosé Pine Dawn, Nord Dark, Nord Light, Dracula, Alucard, Catppuccin Latte, Catppuccin Frappé, Catppuccin Macchiato and Catppuccin Mocha.
 
 Perci82 Dev keeps its theme apart from Perci82 System's.
 

@@ -6,7 +6,7 @@
 
 The last tab of Perci82 System's window shows:
 
-- the oito2 LABS logo, in the variant for the theme's light or dark background;
+- the OITO2 APPS logo, in the variant for the theme's light or dark background;
 - the app's name, the installed version and what the app does;
 - the copyright and the license (GPL-3.0); the license name opens its text;
 - **Repository**, **Documentation** (in the app's language), **Report a problem** and **Release notes**, which open the project's pages in the browser;

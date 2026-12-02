@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -212,7 +212,7 @@ type ThemeOption struct {
 }
 
 // GetThemeOptions returns the theme choices: "Definido pelo sistema",
-// then the oito2 presets.
+// then the OITO2 presets.
 func (h *homeCore) GetThemeOptions() []ThemeOption {
 	options := []ThemeOption{{ID: theme.SystemChoice, Label: "Definido pelo sistema"}}
 	for _, p := range theme.Presets() {

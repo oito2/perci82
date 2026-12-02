@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// "Sobre": the oito2 LABS logo, the application's name, version and
+// "Sobre": the OITO2 APPS logo, the application's name, version and
 // description, its copyright and license, the project links and the
 // third-party credits (App.GetAboutInfo).
 //

@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 // Catalog checks shared by both applications' tests: which message keys
 // a page uses (data-i18n* attributes in its index.html, t("…") and
 // setAttribute("data-i18n…", "…") in its scripts), and the catalogs of
-// each layer (oito2 base, shared, application) per locale.
+// each layer (OITO2 base, shared, application) per locale.
 
 import fs from "node:fs";
 import path from "node:path";

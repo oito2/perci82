@@ -9,8 +9,8 @@ version_schema: semver
 release: 1
 section: admin
 priority: optional
-maintainer: oito2 <oito2@users.noreply.github.com>
-vendor: oito2
+maintainer: OITO2 <oito2@users.noreply.github.com>
+vendor: OITO2
 homepage: https://github.com/oito2/perci82
 license: GPL-3.0-or-later
 description: |-

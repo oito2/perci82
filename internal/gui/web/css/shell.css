@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026  oito2
+ * Copyright (C) 2026  OITO2
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -142,7 +142,7 @@
   outline: none;
 }
 
-/* "Sobre": the oito2 LABS logo in the variant for the scheme's background
+/* "Sobre": the OITO2 APPS logo in the variant for the scheme's background
    (light schemes show the light-background logo, dark schemes the
    dark-background one), and the project links. */
 .o2-about-logo { width: 280px; max-width: 100%; height: auto; margin-bottom: 16px; }

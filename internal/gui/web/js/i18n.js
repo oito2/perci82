@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 "use strict";
 
 // Catalog folders merged for a locale, later ones overriding earlier
-// ones: the oito2 common base (generated from oito2_ui), the messages
+// ones: the OITO2 common base (generated from oito2_ui), the messages
 // both applications share, then the application's own.
 const I18N_SOURCES = ["./i18n/oito2/", "./i18n/", "./i18n/app/"];
 

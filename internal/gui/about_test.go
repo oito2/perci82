@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -73,7 +73,7 @@ func TestAboutCredits_MatchSources(t *testing.T) {
 func TestAboutInfo(t *testing.T) {
 	pt := aboutInfo(i18n.PtBR, "Perci82 Dev", "about.devDesc", devCredits())
 	en := aboutInfo(i18n.En, "Perci82 Dev", "about.devDesc", devCredits())
-	if pt.Name != "Perci82 Dev" || pt.Version == "" || pt.Copyright != "© 2026 oito2" || pt.License != "GPL-3.0" ||
+	if pt.Name != "Perci82 Dev" || pt.Version == "" || pt.Copyright != "© 2026 OITO2" || pt.License != "GPL-3.0" ||
 		pt.LicenseURL != repoURL+"/blob/main/LICENSE" || strings.HasPrefix(pt.Description, "about.") {
 		t.Errorf("about info = %+v", pt)
 	}

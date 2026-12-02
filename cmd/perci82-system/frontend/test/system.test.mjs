@@ -1,4 +1,4 @@
-// Copyright (C) 2026  oito2
+// Copyright (C) 2026  OITO2
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -197,7 +197,7 @@ test("theme: the saved choice sets data-oito2-scheme, following the system schem
   assert.equal(scheme(), "light-blue-hc");
 });
 
-test("theme: the stylesheet with the oito2 schemes is loaded, and daisyUI's theme file is not", () => {
+test("theme: the stylesheet with the OITO2 schemes is loaded, and daisyUI's theme file is not", () => {
   const html = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   assert.ok(html.includes('href="./css/oito2.css"'));
   assert.ok(!html.includes("themes.css"));
@@ -250,7 +250,7 @@ test("a failed uninstall shows no package command", async () => {
 
 test("Sobre: name, version, license and the project links and credits, opened in the browser", async () => {
   const info = {
-    name: "Perci82 System", version: "1.3.0", description: "Gerencia o sistema.", copyright: "© 2026 oito2",
+    name: "Perci82 System", version: "1.3.0", description: "Gerencia o sistema.", copyright: "© 2026 OITO2",
     license: "GPL-3.0", licenseUrl: "https://github.com/oito2/perci82/blob/main/LICENSE",
     links: [{ id: "repository", url: "https://github.com/oito2/perci82" }, { id: "docs", url: "https://github.com/oito2/perci82/blob/main/docs/pt-br/index.md" }],
     credits: [{ name: "Wails", version: "v3.0.0-beta.28", license: "MIT", url: "https://wails.io" }, { name: "xterm.js", version: "", license: "MIT", url: "https://xtermjs.org" }],
