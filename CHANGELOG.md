@@ -6,9 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.4.1] - 2026-12-02
+
 ### Changed
 
-- Perci82 System and Perci82 Dev are now part of OITO2 APPS: new app icons in the menu, the window and the packages, and the OITO2 APPS logo in the About tab. The copyright holder, shown in the About tab and the packages, is now written OITO2.
+- Perci82 Dev is now part of OITO2 APPS: new app icon in the menu, the window and the packages, and the OITO2 APPS logo in the About tab. The copyright holder, shown in the About tab and the package, is now written OITO2.
+
+## [System 1.3.1] - 2026-12-02
+
+### Changed
+
+- Perci82 System is now part of OITO2 APPS: new app icon in the menu, the window and the packages, and the OITO2 APPS logo in the About tab. The copyright holder, shown in the About tab and the package, is now written OITO2.
 
 ## [Dev 1.4.0] - 2026-12-01
 
@@ -283,7 +291,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.4.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.4.1...HEAD
+[Dev 1.4.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.1
+[System 1.3.1]: https://github.com/oito2/perci82/releases/tag/system-v1.3.1
 [Dev 1.4.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.0
 [System 1.3.0]: https://github.com/oito2/perci82/releases/tag/system-v1.3.0
 [Dev 1.3.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.3.1
