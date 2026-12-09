@@ -446,10 +446,13 @@ func RegenerateSharedFiles(dir string, active []Model, agentIDs []string, backup
 
 // writeOpts says how a run writes the generated files: overwrite replaces
 // existing files (otherwise they are kept), and backup first saves a
-// replaced file that differs as <file>.perci-bak.
+// replaced file that differs as <file>.perci-bak. With setNotes, notesDir
+// is the project's notes folder instead of the recorded one (NotesDir).
 type writeOpts struct {
 	overwrite bool
 	backup    bool
+	notesDir  string
+	setNotes  bool
 }
 
 // generate is GenerateSharedFiles writing into dir while taking the list
@@ -474,6 +477,9 @@ func generate(dir, gitDir string, active []Model, agentIDs []string, o writeOpts
 	// is regenerated: the notes folder's when the project has one, written
 	// only on a real run (a preview copy never reaches the notes folder).
 	notesDir := NotesDir(gitDir)
+	if o.setNotes {
+		notesDir = o.notesDir
+	}
 	g.notesDir = notesDir
 	switch {
 	case notesDir == "":
@@ -642,7 +648,7 @@ func writeAgentFiles(dir, gitDir string, selected map[string]bool, active []Mode
 			ui.Warning(stdout, i18n.Tr("aic.run.claudeignore", nil))
 		}
 	} else {
-		removeIfPristine(filepath.Join(dir, "CLAUDE.md"), stdout, claudeStub, oldClaudeStub, withNotes(claudeStub, NotesDir(gitDir)))
+		removeIfPristine(filepath.Join(dir, "CLAUDE.md"), stdout, claudeStub, oldClaudeStub, withNotes(claudeStub, NotesDir(gitDir)), withNotes(claudeStub, g.notesDir))
 		if err := syncClaudeRules(dir, nil, nil, o, stdout); err != nil {
 			return err
 		}
@@ -666,7 +672,7 @@ func writeAgentFiles(dir, gitDir string, selected map[string]bool, active []Mode
 			return err
 		}
 	} else {
-		removeIfPristine(filepath.Join(dir, "GEMINI.md"), stdout, geminiStub, withNotes(geminiStub, NotesDir(gitDir)))
+		removeIfPristine(filepath.Join(dir, "GEMINI.md"), stdout, geminiStub, withNotes(geminiStub, NotesDir(gitDir)), withNotes(geminiStub, g.notesDir))
 		oldIgnores := []string{aiexclude}
 		for _, path := range legacyIgnoreFiles {
 			old, err := readTpl(path)

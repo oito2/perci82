@@ -16,15 +16,18 @@
 package ai
 
 // Project notes: with the project_notes_path setting, each project with a
-// context gets a notes folder outside its repository,
-// <project_notes_path>/<project folder name>/, holding PROJECT.md (the
+// context gets a notes folder outside its repository, under
+// project_notes_path: <project folder name>/ by default, or the folder
+// chosen for it (any depth below project_notes_path), holding PROJECT.md (the
 // project rules, in place of .instructions/PROJECT.md), notes/, plans/ and
 // references/. AGENTS.md points the agents at it, and each agent's files
 // load its PROJECT.md and let the agent read and write the folder.
 
 import (
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -48,7 +51,15 @@ const notesPlaceholder = "{{NOTES_DIR}}"
 // empty or the config can't be read.
 func NotesDir(dir string) string {
 	cfg, err := config.Load()
-	if err != nil || cfg.ProjectNotesPath == "" {
+	if err != nil {
+		return ""
+	}
+	return notesDirIn(cfg, dir)
+}
+
+// notesDirIn is NotesDir with the settings of cfg.
+func notesDirIn(cfg *config.Config, dir string) string {
+	if cfg.ProjectNotesPath == "" {
 		return ""
 	}
 	abs, err := filepath.Abs(dir)
@@ -58,12 +69,180 @@ func NotesDir(dir string) string {
 	return filepath.Join(cfg.ProjectNotesPath, notesNames(cfg, abs)[abs])
 }
 
+// within reports whether path is strictly inside dir; both are clean.
+func within(path, dir string) bool {
+	rel, err := filepath.Rel(dir, path)
+	return err == nil && rel != "." && filepath.IsLocal(rel)
+}
+
+// notesOverlap reports whether the notes folders a and b (relative to
+// project_notes_path) are the same folder or one holds the other.
+func notesOverlap(a, b string) bool {
+	return a == b || within(a, b) || within(b, a)
+}
+
+// CheckNotesFolder checks notesDir as the notes folder of the project at
+// path and returns it relative to the project_notes_path setting of cfg.
+// The folder must be absolute and strictly inside project_notes_path
+// (links resolved), a folder when it exists, apart from the notes folder
+// of every other registered project (neither the same folder nor one
+// holding the other), not inside the project's current notes folder, and
+// apart from every registered project folder and path itself.
+func CheckNotesFolder(cfg *config.Config, path, notesDir string) (string, error) {
+	if cfg.ProjectNotesPath == "" {
+		return "", i18n.NewError("notes.err.noBase")
+	}
+	if !filepath.IsAbs(notesDir) {
+		return "", errors.New(i18n.Tr("notes.err.notAbs", i18n.Args{"path": notesDir}))
+	}
+	base := filepath.Clean(cfg.ProjectNotesPath)
+	notesDir = filepath.Clean(notesDir)
+	outside := errors.New(i18n.Tr("notes.err.outside", i18n.Args{"path": notesDir, "base": base}))
+	rel, err := filepath.Rel(base, notesDir)
+	if err != nil || rel == "." || !filepath.IsLocal(rel) {
+		return "", outside
+	}
+	if !within(resolveExisting(notesDir), resolveExisting(base)) {
+		return "", outside
+	}
+	info, err := os.Lstat(notesDir)
+	switch {
+	case err == nil && !info.IsDir():
+		return "", errors.New(i18n.Tr("notes.err.notFolder", i18n.Args{"path": notesDir}))
+	case err != nil && !errors.Is(err, fs.ErrNotExist):
+		return "", err
+	}
+	path = filepath.Clean(path)
+	names := notesNames(cfg, path)
+	registered := false
+	for _, c := range cfg.AIContexts {
+		if c.Path == path {
+			registered = true
+			continue
+		}
+		if notesOverlap(rel, names[c.Path]) {
+			return "", errors.New(i18n.Tr("notes.err.inUse", i18n.Args{"path": notesDir, "name": c.Name}))
+		}
+	}
+	if registered && within(rel, names[path]) {
+		return "", errors.New(i18n.Tr("notes.err.insideCurrent", i18n.Args{"path": notesDir}))
+	}
+	real := resolveExisting(notesDir)
+	projects := []config.AIContext{{Path: path}}
+	projects = append(projects, cfg.AIContexts...)
+	for _, c := range projects {
+		p := resolveExisting(c.Path)
+		if real == p || within(real, p) || within(p, real) {
+			return "", errors.New(i18n.Tr("notes.err.project", i18n.Args{"path": notesDir, "project": c.Path}))
+		}
+	}
+	return rel, nil
+}
+
+// notesMove tells what moveNotes(from, to) does: move is true when from
+// is an existing folder moved to to (to is missing or an empty folder),
+// keep is true when from stays where it is because to holds something.
+func notesMove(from, to string) (move, keep bool) {
+	if from == "" || from == to {
+		return false, false
+	}
+	if info, err := os.Lstat(from); err != nil || !info.IsDir() {
+		return false, false
+	}
+	entries, err := os.ReadDir(to)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return true, false
+	case err == nil && len(entries) == 0:
+		return true, false
+	default:
+		return false, true
+	}
+}
+
+// moveNotes moves the notes folder from to to when to is missing or an
+// empty folder (creating its parent folders); when to holds anything,
+// from stays where it is, with a warning. Nothing happens when from is
+// not a folder or both are the same.
+func moveNotes(from, to string, stdout io.Writer) error {
+	move, keep := notesMove(from, to)
+	if keep {
+		ui.Warning(stdout, i18n.Tr("notes.run.keptOld", i18n.Args{"from": from, "to": to}))
+		return nil
+	}
+	if !move {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+		return fmt.Errorf("create %s: %w", filepath.Dir(to), err)
+	}
+	if err := os.Remove(to); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("remove %s: %w", to, err)
+	}
+	if err := os.Rename(from, to); err != nil {
+		return fmt.Errorf("move %s to %s: %w", from, to, err)
+	}
+	ui.Info(stdout, i18n.Tr("notes.run.moved", i18n.Args{"from": from, "to": to}))
+	return nil
+}
+
+// RegenerateWithNotes is RegenerateSharedFiles for the project in dir
+// with notesDir as its notes folder (CheckNotesFolder). For a registered
+// project, its current notes folder is first moved there (moveNotes) and
+// its record set to it, so the record always names the folder that holds
+// the notes; an unregistered project only gets its files generated for
+// notesDir (SetContextNotes records it once the project is registered).
+func RegenerateWithNotes(dir string, active []Model, agentIDs []string, backup bool, notesDir string, stdout io.Writer) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	if _, err := CheckNotesFolder(cfg, dir, notesDir); err != nil {
+		return err
+	}
+	notesDir = filepath.Clean(notesDir)
+	if _, err := FindContext(dir); err == nil {
+		if err := moveNotes(notesDirIn(cfg, dir), notesDir, stdout); err != nil {
+			return err
+		}
+		if err := SetContextNotes(dir, notesDir); err != nil {
+			return err
+		}
+	} else if !errors.Is(err, ErrContextNotFound) {
+		return err
+	}
+	return generate(dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup, notesDir: notesDir, setNotes: true}, stdout)
+}
+
+// SetContextNotes records notesDir (CheckNotesFolder) as the notes folder
+// of the registered project at path, relative to project_notes_path.
+// Nothing on disk changes.
+func SetContextNotes(path, notesDir string) error {
+	path, err := cleanContextPath(path)
+	if err != nil {
+		return err
+	}
+	return config.Update(func(cfg *config.Config) error {
+		rel, err := CheckNotesFolder(cfg, path, notesDir)
+		if err != nil {
+			return err
+		}
+		for i, c := range cfg.AIContexts {
+			if c.Path == path {
+				cfg.AIContexts[i].Notes = rel
+				return nil
+			}
+		}
+		return ErrContextNotFound
+	})
+}
+
 // notesNames gives every registered context, and the folder extra when it
 // is not registered (extra may be ""), its notes folder name: the recorded
 // one, otherwise the project folder's name, with a -2, -3... suffix when
-// a context before it in the list (or a recorded name) already took it.
-// Two projects in different places with the same folder name never share
-// notes.
+// a context before it in the list (or a recorded name) already took it, or
+// holds it or lies inside it. Two projects in different places with the
+// same folder name never share notes.
 func notesNames(cfg *config.Config, extra string) map[string]string {
 	names := map[string]string{}
 	taken := map[string]bool{}
@@ -84,13 +263,24 @@ func notesNames(cfg *config.Config, extra string) map[string]string {
 		}
 		base := filepath.Base(p)
 		name := base
-		for n := 2; taken[name]; n++ {
+		for n := 2; notesTaken(taken, name); n++ {
 			name = fmt.Sprintf("%s-%d", base, n)
 		}
 		names[p] = name
 		taken[name] = true
 	}
 	return names
+}
+
+// notesTaken reports whether name overlaps a notes folder of taken
+// (notesOverlap).
+func notesTaken(taken map[string]bool, name string) bool {
+	for t := range taken {
+		if notesOverlap(name, t) {
+			return true
+		}
+	}
+	return false
 }
 
 // FreezeNotes records in every context of cfg the notes folder name it

@@ -90,7 +90,8 @@ test("IA: Contextos: Aplicar sends the checked agents and needs at least one", a
   element("btn-aic-confirm-ok").listeners.click.forEach((fn) => fn({}));
   const apply = calls.find((c) => c.name === "ApplyAIContext");
   assert.deepEqual(JSON.parse(JSON.stringify(apply.args[4])), ["claude", "codex"]);
-  assert.equal(apply.args[5], true, "the checked box asks for the backup");
+  assert.equal(apply.args[5], "", "an unchanged notes folder is not sent");
+  assert.equal(apply.args[6], true, "the checked box asks for the backup");
 
   evalIn(ctx, "running = false; activeRun = null");
   boxes.forEach((b) => { b.checked = false; });
@@ -138,3 +139,45 @@ test("IA: Contextos: Aplicar with nothing to change says so and runs nothing", a
   assert.equal(calls.filter((c) => c.name === "ApplyAIContext").length, 0);
 });
 
+
+test("IA: Contextos: the notes folder field is off without project notes", async () => {
+  const { element } = await render();
+  assert.equal(element("aic-notes").disabled, true);
+  assert.equal(element("btn-aic-notes-pick").disabled, true);
+  assert.match(element("aic-notes-hint").textContent, /Configurações/);
+});
+
+test("IA: Contextos: Aplicar sends a changed notes folder, picked or typed", async () => {
+  const record = {
+    registered: true, hasContext: true, name: "Proj", models: ["Rust + Tauri v2"], agents: ["claude"],
+    notesBase: "/notas", notes: "/notas/proj",
+  };
+  const { element, calls } = await render({ GetAIContextRecord: record, PickAIContextNotesFolder: "/notas/clientes/proj" });
+  assert.equal(element("aic-notes").disabled, false);
+  assert.equal(element("aic-notes").value, "/notas/proj");
+  assert.match(element("aic-notes-hint").textContent, /\/notas/);
+
+  element("btn-aic-notes-pick").listeners.click.forEach((fn) => fn({ preventDefault() {} }));
+  await tick();
+  assert.equal(element("aic-notes").value, "/notas/clientes/proj");
+  element("btn-aic-apply").onclick();
+  await tick();
+  const preview = calls.find((c) => c.name === "PreviewAIContext");
+  assert.equal(preview.args[3], "/notas/clientes/proj");
+  element("btn-aic-confirm-ok").listeners.click.forEach((fn) => fn({}));
+  const apply = calls.find((c) => c.name === "ApplyAIContext");
+  assert.equal(apply.args[5], "/notas/clientes/proj");
+});
+
+test("IA: Contextos: a typed notes folder equal to the current one is not sent", async () => {
+  const record = {
+    registered: true, hasContext: true, name: "Proj", models: ["Rust + Tauri v2"], agents: ["claude"],
+    notesBase: "/notas", notes: "/notas/proj",
+  };
+  const { element, calls } = await render({ GetAIContextRecord: record, PreviewAIContext: [] });
+  element("aic-notes").value = " /notas/proj/ ";
+  element("btn-aic-apply").onclick();
+  await tick();
+  assert.equal(calls.find((c) => c.name === "PreviewAIContext").args[3], "");
+  assert.equal(calls.filter((c) => c.name === "ApplyAIContext").length, 0, "nothing to change");
+});

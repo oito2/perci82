@@ -390,7 +390,9 @@ export class AIContextPreset {
  * Registered says it is in the list (Name, Models and Agents are then the
  * record); otherwise HasContext says its files hold a context Perci
  * generated (Models and Agents are then what they hold) that can be
- * registered with RegisterAIContext.
+ * registered with RegisterAIContext. NotesBase is the project notes
+ * folder (project_notes_path, "" when off) and Notes the project's notes
+ * folder under it: the recorded one, or the default one it would get.
  */
 export class AIContextRecord {
     /**
@@ -440,6 +442,20 @@ export class AIContextRecord {
              */
             this["agents"] = [];
         }
+        if (!("notesBase" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["notesBase"] = "";
+        }
+        if (!("notes" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["notes"] = "";
+        }
 
         Object.assign(this, $$source);
     }
@@ -468,7 +484,7 @@ export class AIContextRecord {
  * "applied", "outdated", "edited" or "pending" (managerai.ContextState),
  * Divergent says its files hold other standards or agents than the
  * recorded ones; Models and Agents are the recorded standards and agent
- * IDs.
+ * IDs; Notes is the project's notes folder ("" without project notes).
  */
 export class AIContextRow {
     /**
@@ -496,6 +512,13 @@ export class AIContextRow {
              * @type {string}
              */
             this["category"] = "";
+        }
+        if (!("notes" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["notes"] = "";
         }
         if (!("state" in $$source)) {
             /**
@@ -535,14 +558,14 @@ export class AIContextRow {
      * @returns {AIContextRow}
      */
     static createFrom($$source = {}) {
-        const $$createField5_0 = $$createType4;
         const $$createField6_0 = $$createType4;
+        const $$createField7_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("models" in $$parsedSource) {
-            $$parsedSource["models"] = $$createField5_0($$parsedSource["models"]);
+            $$parsedSource["models"] = $$createField6_0($$parsedSource["models"]);
         }
         if ("agents" in $$parsedSource) {
-            $$parsedSource["agents"] = $$createField6_0($$parsedSource["agents"]);
+            $$parsedSource["agents"] = $$createField7_0($$parsedSource["agents"]);
         }
         return new AIContextRow(/** @type {Partial<AIContextRow>} */($$parsedSource));
     }

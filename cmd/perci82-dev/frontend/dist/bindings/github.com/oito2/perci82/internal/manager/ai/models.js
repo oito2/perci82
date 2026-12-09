@@ -64,7 +64,10 @@ export class CustomContext {
  * ImportContext is one folder of an export file checked against this
  * machine: Path is its folder here, Models and Agents the ones this
  * version knows, Unknown the standards and agents it does not (left out),
- * Reason why it cannot be imported (State ImportInvalid).
+ * Reason why it cannot be imported (State ImportInvalid). Notes is the
+ * notes folder the folder gets here ("" without project_notes_path), and
+ * NotesDefault says the file's notes folder can't be used here (taken or
+ * invalid), so the default one is.
  */
 export class ImportContext {
     /**
@@ -127,6 +130,20 @@ export class ImportContext {
              * @type {string}
              */
             this["reason"] = "";
+        }
+        if (!("notes" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["notes"] = "";
+        }
+        if (!("notesDefault" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["notesDefault"] = false;
         }
 
         Object.assign(this, $$source);

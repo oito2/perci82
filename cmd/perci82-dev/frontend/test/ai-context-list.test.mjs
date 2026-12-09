@@ -31,7 +31,7 @@ const ITEMS = [
 const ROWS = [
   { name: "Perci", path: "/ws/perci", category: "Trabalho", state: "applied", divergent: false, models: ["Go"], agents: ["claude"] },
   { name: "Velho", path: "/ws/velho", category: "", state: "outdated", divergent: true, models: [], agents: ["codex"] },
-  { name: "Mexido", path: "/ws/mexido", category: "Trabalho", state: "edited", divergent: false, models: ["Go"], agents: ["claude", "codex"] },
+  { name: "Mexido", path: "/ws/mexido", category: "Trabalho", notes: "/notas/clientes/mexido", state: "edited", divergent: false, models: ["Go"], agents: ["claude", "codex"] },
   { name: "Longe", path: "/ws/longe", category: "", state: "pending", divergent: false, models: ["Go"], agents: ["claude"] },
 ];
 const CATEGORIES = [{ name: "Pessoal", uses: 0 }, { name: "Trabalho", uses: 2 }];
@@ -169,7 +169,7 @@ test("IA: Contextos: Aplicar sends the name; renaming without file changes asks 
   assert.match(element("confirm-modal-message").textContent, /só o registro de "Perci 2"/);
   confirm();
   const apply = called("ApplyAIContext")[0];
-  assert.deepEqual(JSON.parse(JSON.stringify(apply.args)), ["/ws/perci", "Perci 2", "", ["Go"], ["claude"], false], "nothing replaced: no backup");
+  assert.deepEqual(JSON.parse(JSON.stringify(apply.args)), ["/ws/perci", "Perci 2", "", ["Go"], ["claude"], "", false], "nothing replaced: no backup");
 });
 
 test("IA: Contextos: Exportar saves the checked folders", async () => {
@@ -201,8 +201,8 @@ test("IA: Contextos: Importar lists the file, edits names and folders, and impor
   const preview = {
     taken: ["Perci"],
     items: [
-      { name: "Perci", path: "/ws/perci2", models: ["Go"], agents: ["claude"], unknown: [], state: "apply", reason: "" },
-      { name: "Novo", path: "/ws/novo", models: [], agents: ["codex"], unknown: ["future"], state: "pending", reason: "" },
+      { name: "Perci", path: "/ws/perci2", models: ["Go"], agents: ["claude"], unknown: [], state: "apply", reason: "", notes: "/notas/clientes/perci", notesDefault: false },
+      { name: "Novo", path: "/ws/novo", models: [], agents: ["codex"], unknown: ["future"], state: "pending", reason: "", notes: "/notas/novo", notesDefault: true },
       { name: "Aqui", path: "/ws/perci", models: [], agents: ["codex"], unknown: [], state: "registered", reason: "pasta já registrada nesta máquina" },
     ],
   };
@@ -222,6 +222,8 @@ test("IA: Contextos: Importar lists the file, edits names and folders, and impor
   const input = (i) => list[i].children[1].children[2].children[0];
   assert.deepEqual([0, 1, 2].map((i) => [box(i).checked, !!box(i).disabled]), [[true, false], [true, false], [false, true]]);
   assert.match(list[1].children[1].children[1].textContent, /ficam de fora: future/);
+  assert.match(list[0].children[1].children[1].textContent, /Anotações: \/notas\/clientes\/perci$/);
+  assert.match(list[1].children[1].children[1].textContent, /Anotações: \/notas\/novo \(a pasta do arquivo não pode ser usada aqui/);
   assert.equal(element("btn-aic-import").disabled, true, "Perci is taken here");
   assert.match(element("aic-import-note-text").textContent, /"Perci" já é usado/);
 
@@ -282,16 +284,18 @@ test("IA: Contextos: Filtrar shows a category's folders, and Atualizar todos cov
   assert.equal(element("btn-aic-update-all").disabled, true);
 });
 
-test("IA: Contextos: + shows the folder's category, standards and agents as badges", async () => {
+test("IA: Contextos: + shows the folder's category, notes folder, standards and agents as badges", async () => {
   const { rows, actions, click, element } = await screen();
   click(actions(rows()[2])[2]);
   assert.equal(element("aic-details-title").textContent, "Mexido");
   assert.equal(element("aic-details-category").textContent, "Trabalho");
+  assert.equal(element("aic-details-notes").textContent, "/notas/clientes/mexido");
   const badges = (id) => element(id).children[0].children.map((b) => b.textContent);
   assert.deepEqual(badges("aic-details-models"), ["Go"]);
   assert.deepEqual(badges("aic-details-agents"), ["Claude Code", "ChatGPT CLI (Codex)"]);
   click(actions(rows()[1])[2]);
   assert.equal(element("aic-details-category").textContent, "Sem categoria");
+  assert.equal(element("aic-details-notes").textContent, "", "no notes folder without project notes");
 });
 
 test("IA: Contextos: Categorias adds, renames and deletes, telling how many projects lose it", async () => {

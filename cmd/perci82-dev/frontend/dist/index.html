@@ -799,10 +799,22 @@
             </label>
 
             <!-- Unique name of the folder in the Contextos aplicados list. -->
-            <label class="form-control max-w-md mb-6">
+            <label class="form-control max-w-md mb-4">
               <div class="label"><span class="label-text" data-i18n="aic.col.name">Nome</span></div>
               <input id="aic-name" type="text" class="input input-bordered" maxlength="80" placeholder="Ex.: Perci" data-i18n-placeholder="aic.namePlaceholder" disabled />
             </label>
+
+            <!-- The project's notes folder: a full path inside the project
+                 notes folder of Configurações, typed or picked; disabled
+                 while that setting is off. -->
+            <div class="form-control max-w-2xl mb-6">
+              <label class="label" for="aic-notes"><span class="label-text" data-i18n="aic.notes">Pasta de anotações</span></label>
+              <div class="flex gap-2">
+                <input id="aic-notes" type="text" class="input input-bordered flex-1 min-w-0" maxlength="4096" disabled />
+                <button id="btn-aic-notes-pick" class="btn" data-i18n="aic.notesPick" disabled>Selecionar</button>
+              </div>
+              <div class="label"><span id="aic-notes-hint" class="label-text-alt opacity-70 whitespace-normal"></span></div>
+            </div>
 
             <!-- A folder whose files hold a context Perci generated but
                  that is not in the list yet. -->
@@ -1261,13 +1273,18 @@
 </dialog>
 
 <!-- The details of one registered folder (the "+" of Contextos
-     aplicados): its category, and its standards and agents as badges. -->
+     aplicados): its category, its notes folder, and its standards and
+     agents as badges. -->
 <dialog id="aic-details-modal" class="modal">
   <div class="modal-box">
     <h3 id="aic-details-title" class="font-bold text-lg mb-1"></h3>
     <p id="aic-details-path" class="text-sm opacity-70 break-all mb-4"></p>
     <div class="label"><span class="label-text font-medium" data-i18n="aic.category">Categoria</span></div>
     <p id="aic-details-category" class="mb-4"></p>
+    <div id="aic-details-notes-wrap" class="hidden">
+      <div class="label"><span class="label-text font-medium" data-i18n="aic.notes">Pasta de anotações</span></div>
+      <p id="aic-details-notes" class="mb-4 break-all"></p>
+    </div>
     <div class="label"><span class="label-text font-medium" data-i18n="aic.col.models">Padrões</span></div>
     <div id="aic-details-models" class="flex flex-wrap gap-1 mb-4"></div>
     <div class="label"><span class="label-text font-medium" data-i18n="aic.col.agents">Agentes</span></div>

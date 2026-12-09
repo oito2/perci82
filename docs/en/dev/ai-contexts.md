@@ -36,6 +36,7 @@ The screen has three tabs: **Apply context** sets up one folder, [Applied contex
 1. Click **Choose folder** under **Choose the project folder** and pick the project folder (**Change folder** picks another one).
 2. Optionally pick a **Category** (**No category** by default).
 3. Enter a **Name**: up to 80 characters, unique among the registered folders (case is ignored).
+   - With [project notes](#project-notes) on, **Notes folder** shows the project's notes folder; type another full path or pick one with **Choose**.
 4. Check the **AI agents**: at least one. The list stays disabled until a folder is chosen.
 5. Choose a **Project type** or check the standards one by one, plus any [custom contexts](#custom-contexts).
 6. Click **Apply**. A confirmation lists each file that will be created, updated or removed and, when existing files are replaced, offers a `.perci-bak` copy of them.
@@ -177,7 +178,7 @@ In a project, a custom context is written to `.instructions/CUSTOM-<ID>.md`. For
 
 The screen has two tabs, **Export** and **Import**.
 
-**Export** lists each folder with its name, path, and its applied agents and contexts as badges. It saves the checked folders, with their names, categories, standards and agents, to a YAML file (`perci-contextos-ia.yaml` by default) readable only by you; `.yaml` is added when the name you type has no `.yaml` or `.yml` extension. The file also carries the text of the custom contexts those folders use. A folder inside the workspace (`workspace_path`, or `~/workspace` when it is not set) is saved with its path relative to the workspace; any other keeps its absolute path.
+**Export** lists each folder with its name, path, and its applied agents and contexts as badges. It saves the checked folders, with their names, categories, standards and agents, to a YAML file (`perci-contextos-ia.yaml` by default) readable only by you; `.yaml` is added when the name you type has no `.yaml` or `.yml` extension. The file also carries the text of the custom contexts those folders use, and the [notes folder](#project-notes) of each project that doesn't use the default one, relative to the project notes folder. A folder inside the workspace (`workspace_path`, or `~/workspace` when it is not set) is saved with its path relative to the workspace; any other keeps its absolute path.
 
 **Import** reads such a file (**Choose file**) and lists each folder:
 
@@ -188,11 +189,11 @@ The screen has two tabs, **Export** and **Import**.
 | **already registered here** | Kept as it is |
 | **unavailable** | It can't be imported; the reason is shown |
 
-Relative paths go into this machine's workspace. Each folder gets a name on this machine (**Name on this machine**), unique here and in the import, and **Change folder** picks another folder for it. Standards and agents this version doesn't know are left out and listed. Custom contexts the file carries are created here when the imported folders use them; one that already exists here (same ID) is kept as it is, with a warning when its text differs from the file's. A folder of the file that is your home folder, a folder above it or a hidden folder of it (such as `~/.claude`), or a relative folder that a link leads out of the workspace, is unavailable until you choose it with **Change folder**.
+Relative paths go into this machine's workspace. Each folder gets a name on this machine (**Name on this machine**), unique here and in the import, and **Change folder** picks another folder for it. Standards and agents this version doesn't know are left out and listed. Each folder also shows the notes folder it gets here: the file's one, inside this machine's project notes folder, or the default one when the file's one is taken here (the list says so). Custom contexts the file carries are created here when the imported folders use them; one that already exists here (same ID) is kept as it is, with a warning when its text differs from the file's. A folder of the file that is your home folder, a folder above it or a hidden folder of it (such as `~/.claude`), or a relative folder that a link leads out of the workspace, is unavailable until you choose it with **Change folder**.
 
 ## Project notes
 
-With **Settings → Project notes** set (saved as `project_notes_path`; see [Settings](settings.md)), each project gets a notes folder outside its repository, `<project notes folder>/<project folder name>/`. When another registered project already uses that name (two projects in different places with the same folder name), the new one gets `<project folder name>-2`, `-3`… The name is saved in the context's record (`notes` in `ai_contexts`), so it never changes afterwards:
+With **Settings → Project notes** set (saved as `project_notes_path`; see [Settings](settings.md)), each project gets a notes folder outside its repository, `<project notes folder>/<project folder name>/` by default. When another registered project already uses that name (two projects in different places with the same folder name), or its notes folder holds it or lies inside it, the new one gets `<project folder name>-2`, `-3`… The folder is saved in the context's record (`notes` in `ai_contexts`, relative to the project notes folder), so it never changes by itself:
 
 ```text
 <project notes folder>/<project>/
@@ -201,6 +202,8 @@ With **Settings → Project notes** set (saved as `project_notes_path`; see [Set
 ├── plans/          # implementation plans
 └── references/     # reference material
 ```
+
+**Notes folder**, in **Apply context**, chooses another folder for a project: a full path at any depth inside the project notes folder, such as `<project notes folder>/clients/<project>`. It may not exist yet: **Apply** creates it. It can't be the project notes folder itself, the notes folder of another project (nor hold it or lie inside it), or be, hold or lie inside a registered project's folder. When a project that already has notes gets another folder, **Apply** moves the current folder there if the new one doesn't exist or is empty; when it already holds files, nothing is moved: the project uses the new folder and the old one stays where it is (the confirmation and the log say so). **Details** (the **+** of **Applied contexts**) shows each project's notes folder.
 
 The folder is created on **Apply** or **Update**. `AGENTS.md` gets a "Project Notes" section, and `CLAUDE.md`, `GEMINI.md` and `opencode.json` load the notes `PROJECT.md`. The project's rules move there:
 

@@ -73,12 +73,12 @@ func TestApplyAIContext_RegistersTheFolder(t *testing.T) {
 	bash := []string{"Linux Bash"}
 	codex := []string{managerai.AgentCodex}
 
-	refusedAIC(t, "empty name", func(d *DevToolsService) error { return d.ApplyAIContext(a, " ", "", bash, codex, true) })
+	refusedAIC(t, "empty name", func(d *DevToolsService) error { return d.ApplyAIContext(a, " ", "", bash, codex, "", true) })
 	if _, err := os.Stat(filepath.Join(a, "AGENTS.md")); err == nil {
 		t.Error("refused Aplicar wrote AGENTS.md")
 	}
 
-	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(a, " Projeto A ", "", bash, codex, true) }); done["ok"] != true {
+	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(a, " Projeto A ", "", bash, codex, "", true) }); done["ok"] != true {
 		t.Fatalf("action-done = %v", done)
 	}
 	rows := aicRows(t)
@@ -87,11 +87,11 @@ func TestApplyAIContext_RegistersTheFolder(t *testing.T) {
 		t.Fatalf("rows = %+v", rows)
 	}
 
-	refusedAIC(t, "name in use", func(d *DevToolsService) error { return d.ApplyAIContext(b, "projeto a", "", bash, codex, true) })
+	refusedAIC(t, "name in use", func(d *DevToolsService) error { return d.ApplyAIContext(b, "projeto a", "", bash, codex, "", true) })
 
 	// Applying again to the same folder updates its record.
 	if _, done := runAIC(t, func(d *DevToolsService) error {
-		return d.ApplyAIContext(a, "Renomeado", "", nil, []string{managerai.AgentGemini}, true)
+		return d.ApplyAIContext(a, "Renomeado", "", nil, []string{managerai.AgentGemini}, "", true)
 	}); done["ok"] != true {
 		t.Fatalf("action-done = %v", done)
 	}
@@ -342,13 +342,13 @@ func TestAICategories_Service(t *testing.T) {
 		t.Fatalf("AddAICategory = %q, %v", saved, err)
 	}
 	refusedAIC(t, "unknown category", func(d *DevToolsService) error {
-		return d.ApplyAIContext(a, "A", "Nope", []string{"Linux Bash"}, []string{managerai.AgentCodex}, true)
+		return d.ApplyAIContext(a, "A", "Nope", []string{"Linux Bash"}, []string{managerai.AgentCodex}, "", true)
 	})
 	if _, err := os.Stat(filepath.Join(a, "AGENTS.md")); err == nil {
 		t.Error("a refused Aplicar wrote AGENTS.md")
 	}
 	if _, done := runAIC(t, func(d *DevToolsService) error {
-		return d.ApplyAIContext(a, "A", "Clientes", []string{"Linux Bash"}, []string{managerai.AgentCodex}, true)
+		return d.ApplyAIContext(a, "A", "Clientes", []string{"Linux Bash"}, []string{managerai.AgentCodex}, "", true)
 	}); done["ok"] != true {
 		t.Fatalf("action-done = %v", done)
 	}
@@ -373,4 +373,58 @@ func TestAICategories_Service(t *testing.T) {
 	if rows := aicRows(t); rows[0].Category != "" {
 		t.Errorf("category after delete = %q", rows[0].Category)
 	}
+}
+
+// Aplicar with a notes folder checks it before running, and the record,
+// the list and the form then show it.
+func TestApplyAIContext_NotesFolder(t *testing.T) {
+	isolateActions(t)
+	a, _ := approvePath(t.TempDir(), nil)
+	base := t.TempDir()
+	bash := []string{"Linux Bash"}
+	codex := []string{managerai.AgentCodex}
+
+	refusedAIC(t, "notes without a notes base", func(d *DevToolsService) error {
+		return d.ApplyAIContext(a, "A", "", bash, codex, filepath.Join(base, "a"), true)
+	})
+	if err := config.Update(func(c *config.Config) error { c.ProjectNotesPath = base; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := (&DevToolsService{}).GetAIContextRecord(a)
+	if err != nil || rec.NotesBase != base || rec.Notes != filepath.Join(base, filepath.Base(a)) {
+		t.Fatalf("record of a new folder = %+v, %v", rec, err)
+	}
+	refusedAIC(t, "notes outside the base", func(d *DevToolsService) error {
+		return d.ApplyAIContext(a, "A", "", bash, codex, filepath.Join(t.TempDir(), "a"), true)
+	})
+	if _, err := os.Stat(filepath.Join(a, "AGENTS.md")); err == nil {
+		t.Error("refused Aplicar wrote AGENTS.md")
+	}
+
+	notes := filepath.Join(base, "clientes", "a")
+	if _, err := (&DevToolsService{}).PreviewAIContext(a, bash, codex, notes); err != nil {
+		t.Fatal(err)
+	}
+	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(a, "A", "", bash, codex, notes, false) }); done["ok"] != true {
+		t.Fatalf("action-done = %v", done)
+	}
+	if rows := aicRows(t); len(rows) != 1 || rows[0].Notes != notes || rows[0].State != managerai.StatusApplied {
+		t.Errorf("rows = %+v", rows)
+	}
+	if rec, err := (&DevToolsService{}).GetAIContextRecord(a); err != nil || rec.Notes != notes {
+		t.Errorf("record = %+v, %v", rec, err)
+	}
+	if !strings.Contains(readTestFile(t, filepath.Join(a, "AGENTS.md")), filepath.Join(notes, "PROJECT.md")) {
+		t.Error("AGENTS.md doesn't name the chosen notes folder")
+	}
+}
+
+// readTestFile returns the content of path or fails the test.
+func readTestFile(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
 }

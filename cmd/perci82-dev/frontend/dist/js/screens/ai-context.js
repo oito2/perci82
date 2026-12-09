@@ -80,6 +80,11 @@ const aicDetailsModal = document.getElementById("aic-details-modal");
 const aicDetailsTitle = document.getElementById("aic-details-title");
 const aicDetailsPath = document.getElementById("aic-details-path");
 const aicDetailsCategory = document.getElementById("aic-details-category");
+const aicDetailsNotesWrap = document.getElementById("aic-details-notes-wrap");
+const aicDetailsNotes = document.getElementById("aic-details-notes");
+const aicNotes = document.getElementById("aic-notes");
+const btnAicNotesPick = document.getElementById("btn-aic-notes-pick");
+const aicNotesHint = document.getElementById("aic-notes-hint");
 const aicDetailsModels = document.getElementById("aic-details-models");
 const aicDetailsAgents = document.getElementById("aic-details-agents");
 const aicConfirmModal = document.getElementById("aic-confirm-modal");
@@ -203,7 +208,10 @@ function aicReplaces(changes) {
 }
 
 // AIC_ACTIONS maps a change's action to the message key of its verb.
-const AIC_ACTIONS = { create: "aic.act.create", update: "aic.act.update", remove: "aic.act.remove", skip: "aic.act.skip" };
+const AIC_ACTIONS = {
+  create: "aic.act.create", update: "aic.act.update", remove: "aic.act.remove", skip: "aic.act.skip",
+  move: "aic.act.move", keep: "aic.act.keep",
+};
 
 // aicChangeLines lists changes ({path, action}), one per line, indented by
 // indent.
@@ -293,12 +301,14 @@ function aicRemove(row) {
   }).catch(function (err) { openError(t("aic.previewFailed", { error: err })); });
 }
 
-// aicShowDetails opens the "+" window of row: its category, standards and
-// agents.
+// aicShowDetails opens the "+" window of row: its category, notes folder
+// (when project notes are on), standards and agents.
 function aicShowDetails(row) {
   aicDetailsTitle.textContent = row.name;
   aicDetailsPath.textContent = row.path;
   aicDetailsCategory.textContent = row.category || t("aic.noCategory");
+  aicDetailsNotes.textContent = row.notes || "";
+  aicDetailsNotesWrap.classList.toggle("hidden", !row.notes);
   aicDetailsModels.innerHTML = "";
   aicDetailsModels.appendChild(aicBadges(aicModelLabelList(row.models)));
   aicDetailsAgents.innerHTML = "";
@@ -650,9 +660,44 @@ function aicPreviewMessage(folder, changes) {
 // aicRecordOf is the AIContextRecord of rec, or an unregistered folder
 // without context when the backend sent none.
 function aicRecordOf(rec) {
-  if (!rec || Array.isArray(rec)) return { registered: false, hasContext: false, name: "", category: "", models: [], agents: [] };
+  if (!rec || Array.isArray(rec)) {
+    return { registered: false, hasContext: false, name: "", category: "", models: [], agents: [], notesBase: "", notes: "" };
+  }
   return rec;
 }
+
+// aicCleanPath is path without spaces at its ends and trailing slashes
+// (the root stays "/").
+function aicCleanPath(path) {
+  const p = (path || "").trim();
+  return p.length > 1 ? p.replace(/\/+$/, "") || "/" : p;
+}
+
+// aicNotesChoice is the notes folder an Aplicar sends for rec: the
+// field's path when project notes are on and it differs from the current
+// (or default) one, otherwise "" (keep it).
+function aicNotesChoice(rec) {
+  if (!rec.notesBase) return "";
+  const chosen = aicCleanPath(aicNotes.value);
+  return chosen && chosen !== aicCleanPath(rec.notes) ? chosen : "";
+}
+
+// renderAicNotes fills the notes folder field for rec: its folder, or a
+// hint that project notes are off.
+function renderAicNotes(rec) {
+  const on = !!rec.notesBase;
+  aicNotes.value = on ? rec.notes || "" : "";
+  aicNotes.disabled = !on;
+  btnAicNotesPick.disabled = !on;
+  aicNotesHint.textContent = on ? t("aic.notesHint", { base: rec.notesBase }) : t("aic.notesOff");
+}
+
+btnAicNotesPick.addEventListener("click", function (e) {
+  e.preventDefault();
+  App.PickAIContextNotesFolder().then(function (path) {
+    if (path) aicNotes.value = path;
+  }).catch(function (err) { openError(t("gt.pickFailed", { error: err })); });
+});
 
 // aicSameSet reports whether a and b hold the same strings.
 function aicSameSet(a, b) {
@@ -675,6 +720,10 @@ function resetAicDefine() {
   setAicPresetHint(null);
   aicName.value = "";
   aicName.disabled = true;
+  aicNotes.value = "";
+  aicNotes.disabled = true;
+  btnAicNotesPick.disabled = true;
+  aicNotesHint.textContent = "";
   aicUnregistered.classList.add("hidden");
 }
 
@@ -702,6 +751,7 @@ function renderAicDefine(folder, rec, agents, items) {
   aicName.value = rec.registered ? rec.name : "";
   aicCategory.disabled = false;
   aicCategory.value = rec.registered && aicCategories.some(function (c) { return c.name === rec.category; }) ? rec.category : "";
+  renderAicNotes(rec);
   aicUnregistered.classList.toggle("hidden", rec.registered || !rec.hasContext);
   if (!rec.registered && rec.hasContext) {
     aicUnregisteredDesc.textContent = t("aic.unregistered", { models: aicModelsText(rec.models), agents: aicAgentsText(rec.agents) });
@@ -769,16 +819,17 @@ function renderAicDefine(folder, rec, agents, items) {
       return;
     }
     const category = aicCategory.value;
+    const notes = aicNotesChoice(rec);
     const apply = function (backup) {
-      beginRun(t("aic.applyTitle"), function () { return App.ApplyAIContext(folder, name, category, selected, agentIDs, !!backup); });
+      beginRun(t("aic.applyTitle"), function () { return App.ApplyAIContext(folder, name, category, selected, agentIDs, notes, !!backup); });
     };
-    App.PreviewAIContext(folder, selected, agentIDs).then(function (changes) {
+    App.PreviewAIContext(folder, selected, agentIDs, notes).then(function (changes) {
       changes = changes || [];
       if (changes.length) {
         aicConfirmReplace(t("aic.applyTitle"), aicPreviewMessage(folder, changes), aicReplaces(changes), apply);
         return;
       }
-      if (rec.registered && rec.name === name && (rec.category || "") === category &&
+      if (rec.registered && rec.name === name && (rec.category || "") === category && !notes &&
           aicSameSet(rec.models, selected) && aicSameSet(rec.agents, agentIDs)) {
         openMessage(t("aic.nothingTitle"), t("aic.nothingSelection", { path: folder }), false);
         return;
@@ -952,6 +1003,10 @@ function buildAicImportRow(item) {
   let detail = item.path + " · " + aicModelsText(item.models) + " · " + aicAgentsText(item.agents);
   if (item.reason) detail += "\n" + t("transfer.unavailable", { reason: item.reason });
   if ((item.unknown || []).length) detail += "\n" + t("aic.imp.unknown", { names: item.unknown.join(", ") });
+  if (item.notes) {
+    detail += "\n" + t("aic.imp.notes", { path: item.notes });
+    if (item.notesDefault) detail += " " + t("aic.imp.notesDefault");
+  }
   const built = aicCheckRow(item.name, detail, disabled);
   built.text.children[1].className += " whitespace-pre-line";
 

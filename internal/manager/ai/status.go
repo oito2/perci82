@@ -19,6 +19,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -26,6 +27,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/oito2/perci82/internal/config"
 )
 
 // States of a standard in a project (GuideStatus).
@@ -148,16 +151,38 @@ func snapshot(root string) map[string][]byte {
 // to is written; a CLAUDE.md or GEMINI.md linked to AGENTS.md is left out
 // of the result (it changes with AGENTS.md).
 func Preview(dir string, active []Model, agentIDs []string) ([]Change, error) {
+	return preview(dir, active, agentIDs, writeOpts{overwrite: true, backup: true})
+}
+
+// PreviewWithNotes tells what RegenerateWithNotes(dir, active, agentIDs,
+// …, notesDir) would change, like Preview: for a registered project whose
+// notes folder moves, a "move" change ("<from> → <to>") and the notes
+// changes as they will be after the move, or a "keep" change naming its
+// current notes folder when notesDir already holds something.
+func PreviewWithNotes(dir string, active []Model, agentIDs []string, notesDir string) ([]Change, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := CheckNotesFolder(cfg, dir, notesDir); err != nil {
+		return nil, err
+	}
+	return preview(dir, active, agentIDs, writeOpts{overwrite: true, backup: true, notesDir: filepath.Clean(notesDir), setNotes: true})
+}
+
+// preview is Preview and PreviewWithNotes: o.setNotes says whether
+// o.notesDir replaces the recorded notes folder.
+func preview(dir string, active []Model, agentIDs []string, o writeOpts) ([]Change, error) {
 	if _, err := agentSet(agentIDs); err != nil {
 		return nil, err
 	}
 	changes, err := previewRun(dir, func(tmp string) error {
-		return generate(tmp, dir, active, agentIDs, writeOpts{overwrite: true, backup: true}, io.Discard)
+		return generate(tmp, dir, active, agentIDs, o, io.Discard)
 	})
 	if err != nil {
 		return nil, err
 	}
-	notes, err := notesChanges(dir, NotesDir(dir))
+	notes, err := previewNotes(dir, o)
 	if err != nil {
 		return nil, err
 	}
@@ -167,6 +192,39 @@ func Preview(dir string, active []Model, agentIDs []string) ([]Change, error) {
 		changes = append(changes, Change{Path: ".instructions/PHP-PERCI82.md", Action: "skip"})
 	}
 	return changes, nil
+}
+
+// previewNotes is the part of a preview about the notes folder (see
+// PreviewWithNotes).
+func previewNotes(dir string, o writeOpts) ([]Change, error) {
+	current := NotesDir(dir)
+	if !o.setNotes {
+		return notesChanges(dir, current)
+	}
+	from := ""
+	if _, err := FindContext(dir); err == nil {
+		from = current
+	} else if !errors.Is(err, ErrContextNotFound) {
+		return nil, err
+	}
+	move, keep := notesMove(from, o.notesDir)
+	if !move {
+		changes, err := notesChanges(dir, o.notesDir)
+		if keep {
+			changes = append([]Change{{Path: from, Action: "keep"}}, changes...)
+		}
+		return changes, err
+	}
+	changes, err := notesChanges(dir, from)
+	if err != nil {
+		return nil, err
+	}
+	for i, c := range changes {
+		if rel, err := filepath.Rel(from, c.Path); err == nil && filepath.IsLocal(rel) {
+			changes[i].Path = filepath.Join(o.notesDir, rel)
+		}
+	}
+	return append([]Change{{Path: from + " → " + o.notesDir, Action: "move"}}, changes...), nil
 }
 
 // previewRun tells what run changes when it works on a temporary copy of

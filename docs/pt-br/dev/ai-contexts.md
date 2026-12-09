@@ -36,6 +36,7 @@ A tela tem três abas: **Aplicar contexto** configura uma pasta, [Contextos apli
 1. Clique em **Selecionar pasta**, em **Selecione a pasta do projeto**, e escolha a pasta do projeto (**Trocar pasta** escolhe outra).
 2. Se quiser, escolha uma **Categoria** (**Sem categoria** por padrão).
 3. Informe o **Nome**: até 80 caracteres, único entre as pastas registradas (sem diferenciar maiúsculas).
+   - Com as [anotações de projeto](#anotações-de-projeto) ativas, **Pasta de anotações** mostra a pasta de anotações do projeto; digite outro caminho completo ou escolha um com **Selecionar**.
 4. Marque os **Agentes de IA**: ao menos um. A lista fica desabilitada até a pasta ser escolhida.
 5. Escolha um **Tipo de projeto** ou marque os padrões um a um, mais os [contextos personalizados](#contextos-personalizados) que quiser.
 6. Clique em **Aplicar**. Uma confirmação lista cada arquivo que será criado, atualizado ou removido e, quando arquivos existentes são substituídos, oferece uma cópia `.perci-bak` deles.
@@ -177,7 +178,7 @@ Num projeto, o contexto personalizado é gravado em `.instructions/CUSTOM-<ID>.m
 
 A tela tem duas abas, **Exportar** e **Importar**.
 
-**Exportar** lista cada pasta com o nome, o caminho e os agentes e contextos aplicados como selos. Grava as pastas marcadas, com nomes, categorias, padrões e agentes, num arquivo YAML (`perci-contextos-ia.yaml` por padrão) legível só por você; `.yaml` é acrescentado quando o nome digitado não termina em `.yaml` nem `.yml`. O arquivo também leva o texto dos contextos personalizados que essas pastas usam. Uma pasta dentro do workspace (`workspace_path`, ou `~/workspace` quando não definido) é gravada com o caminho relativo a ele; as demais mantêm o caminho absoluto.
+**Exportar** lista cada pasta com o nome, o caminho e os agentes e contextos aplicados como selos. Grava as pastas marcadas, com nomes, categorias, padrões e agentes, num arquivo YAML (`perci-contextos-ia.yaml` por padrão) legível só por você; `.yaml` é acrescentado quando o nome digitado não termina em `.yaml` nem `.yml`. O arquivo também leva o texto dos contextos personalizados que essas pastas usam e a [pasta de anotações](#anotações-de-projeto) de cada projeto que não usa a padrão, relativa à pasta de anotações. Uma pasta dentro do workspace (`workspace_path`, ou `~/workspace` quando não definido) é gravada com o caminho relativo a ele; as demais mantêm o caminho absoluto.
 
 **Importar** lê esse arquivo (**Selecionar arquivo**) e lista cada pasta:
 
@@ -188,11 +189,11 @@ A tela tem duas abas, **Exportar** e **Importar**.
 | **já registrada aqui** | Mantida como está |
 | **indisponível** | Não pode ser importada; o motivo é mostrado |
 
-Caminhos relativos vão para o workspace desta máquina. Cada pasta recebe um nome nesta máquina (**Nome nesta máquina**), único aqui e na importação, e **Trocar pasta** escolhe outra pasta para ela. Padrões e agentes que esta versão não conhece ficam de fora e são listados. Os contextos personalizados que o arquivo traz são criados aqui quando as pastas importadas os usam; um que já existe aqui (mesmo ID) é mantido como está, com um aviso quando o texto difere do arquivo. Uma pasta do arquivo que é a sua pasta pessoal, uma pasta acima dela ou uma pasta oculta dela (como `~/.claude`), ou uma pasta relativa que sai do workspace por um link, fica indisponível até você escolhê-la com **Trocar pasta**.
+Caminhos relativos vão para o workspace desta máquina. Cada pasta recebe um nome nesta máquina (**Nome nesta máquina**), único aqui e na importação, e **Trocar pasta** escolhe outra pasta para ela. Padrões e agentes que esta versão não conhece ficam de fora e são listados. Cada pasta mostra também a pasta de anotações que recebe aqui: a do arquivo, dentro da pasta de anotações desta máquina, ou a padrão quando a do arquivo já está em uso aqui (a lista avisa). Os contextos personalizados que o arquivo traz são criados aqui quando as pastas importadas os usam; um que já existe aqui (mesmo ID) é mantido como está, com um aviso quando o texto difere do arquivo. Uma pasta do arquivo que é a sua pasta pessoal, uma pasta acima dela ou uma pasta oculta dela (como `~/.claude`), ou uma pasta relativa que sai do workspace por um link, fica indisponível até você escolhê-la com **Trocar pasta**.
 
 ## Anotações de projeto
 
-Com **Configurações → Anotações de projeto** definida (salva como `project_notes_path`; veja [Configurações](settings.md)), cada projeto ganha uma pasta de anotações fora do repositório, `<pasta de anotações>/<nome da pasta do projeto>/`. Quando outro projeto registrado já usa esse nome (dois projetos em lugares diferentes com o mesmo nome de pasta), o novo ganha `<nome da pasta do projeto>-2`, `-3`… O nome fica salvo no registro do contexto (`notes` em `ai_contexts`), então não muda depois:
+Com **Configurações → Anotações de projeto** definida (salva como `project_notes_path`; veja [Configurações](settings.md)), cada projeto ganha uma pasta de anotações fora do repositório, por padrão `<pasta de anotações>/<nome da pasta do projeto>/`. Quando outro projeto registrado já usa esse nome (dois projetos em lugares diferentes com o mesmo nome de pasta), ou a pasta de anotações dele contém esse nome ou fica dentro dele, o novo ganha `<nome da pasta do projeto>-2`, `-3`… A pasta fica salva no registro do contexto (`notes` em `ai_contexts`, relativa à pasta de anotações), então não muda sozinha:
 
 ```text
 <pasta de anotações>/<projeto>/
@@ -201,6 +202,8 @@ Com **Configurações → Anotações de projeto** definida (salva como `project
 ├── plans/          # planos de implementação
 └── references/     # material de referência
 ```
+
+**Pasta de anotações**, em **Aplicar contexto**, escolhe outra pasta para um projeto: um caminho completo em qualquer profundidade dentro da pasta de anotações, como `<pasta de anotações>/clientes/<projeto>`. Ela pode ainda não existir: **Aplicar** a cria. Não pode ser a própria pasta de anotações, a pasta de anotações de outro projeto (nem conter ou ficar dentro dela), nem ser, conter ou ficar dentro da pasta de um projeto registrado. Quando um projeto que já tem anotações recebe outra pasta, **Aplicar** move a pasta atual para lá se a nova não existir ou estiver vazia; se ela já tiver arquivos, nada é movido: o projeto passa a usar a nova e a antiga fica onde está (a confirmação e o log avisam). Os **detalhes** (o **+** de **Contextos aplicados**) mostram a pasta de anotações de cada projeto.
 
 A pasta é criada ao **Aplicar** ou **Atualizar**. O `AGENTS.md` ganha uma seção "Project Notes", e o `CLAUDE.md`, o `GEMINI.md` e o `opencode.json` carregam o `PROJECT.md` das anotações. As regras do projeto passam para lá:
 

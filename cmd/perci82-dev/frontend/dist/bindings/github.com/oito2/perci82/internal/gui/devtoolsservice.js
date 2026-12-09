@@ -49,9 +49,12 @@ export function AddDevFolder(dev, folder, ptype, name, relPath) {
  * .instructions/*.md and the files of each checked agent, and removes what
  * Perci wrote for unchecked models and agents (see GenerateSharedFiles'
  * own doc comment), then registers folder as name with that selection
- * (managerai.RecordContext), filed under category ("" for none). The name
- * and the category are checked before anything is written. "Aplicar"
- * always replaces the existing files, saving each one that differs as
+ * (managerai.RecordContext), filed under category ("" for none). With
+ * notesDir, the project's notes folder becomes notesDir
+ * (managerai.RegenerateWithNotes, which moves the current one there);
+ * "" keeps the current or default one. The name, the category and the
+ * notes folder are checked before anything is written. "Aplicar" always
+ * replaces the existing files, saving each one that differs as
  * <file>.perci-bak only with backup; the confirmation the frontend shows
  * before calling it is where the user chooses.
  * @param {string} folder
@@ -59,11 +62,12 @@ export function AddDevFolder(dev, folder, ptype, name, relPath) {
  * @param {string} category
  * @param {string[]} selectedNames
  * @param {string[]} agentIDs
+ * @param {string} notesDir
  * @param {boolean} backup
  * @returns {$CancellablePromise<void>}
  */
-export function ApplyAIContext(folder, name, category, selectedNames, agentIDs, backup) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.ApplyAIContext", folder, name, category, selectedNames, agentIDs, backup);
+export function ApplyAIContext(folder, name, category, selectedNames, agentIDs, notesDir, backup) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.ApplyAIContext", folder, name, category, selectedNames, agentIDs, notesDir, backup);
 }
 
 /**
@@ -343,6 +347,17 @@ export function PickAIContextImportPath() {
 }
 
 /**
+ * PickAIContextNotesFolder opens the native folder picker on the project
+ * notes folder (project_notes_path) to choose a project's notes folder.
+ * The path is returned as chosen: ApplyAIContext checks it
+ * (managerai.CheckNotesFolder).
+ * @returns {$CancellablePromise<string>}
+ */
+export function PickAIContextNotesFolder() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PickAIContextNotesFolder");
+}
+
+/**
  * PickAgentSkillsFolder opens the native folder picker for a "Local"
  * install target, with CanCreateDirectories enabled.
  * @returns {$CancellablePromise<string>}
@@ -382,15 +397,16 @@ export function PickMCPServerParam(slug) {
 }
 
 /**
- * PreviewAIContext tells what ApplyAIContext(folder, selectedNames,
- * agentIDs) would change, without changing anything.
+ * PreviewAIContext tells what ApplyAIContext(folder, …, selectedNames,
+ * agentIDs, notesDir, …) would change, without changing anything.
  * @param {string} folder
  * @param {string[]} selectedNames
  * @param {string[]} agentIDs
+ * @param {string} notesDir
  * @returns {$CancellablePromise<$models.AIContextChange[]>}
  */
-export function PreviewAIContext(folder, selectedNames, agentIDs) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContext", folder, selectedNames, agentIDs).then(/** @type {($result: any) => any} */(($result) => {
+export function PreviewAIContext(folder, selectedNames, agentIDs, notesDir) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContext", folder, selectedNames, agentIDs, notesDir).then(/** @type {($result: any) => any} */(($result) => {
         return $$createType21($result);
     }));
 }

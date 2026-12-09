@@ -53,7 +53,9 @@ type TransferFile struct {
 
 // TransferContext is one folder of a TransferFile. With Relative, Path is
 // relative to the workspace folder (written with "/"); otherwise it is
-// absolute.
+// absolute. Notes, when set, is the project's notes folder relative to
+// project_notes_path (written with "/"); it is left out when the project
+// uses the default one, its folder's name.
 type TransferContext struct {
 	Name     string   `yaml:"name" json:"name"`
 	Path     string   `yaml:"path" json:"path"`
@@ -61,6 +63,7 @@ type TransferContext struct {
 	Models   []string `yaml:"models,omitempty" json:"models"`
 	Agents   []string `yaml:"agents" json:"agents"`
 	Category string   `yaml:"category,omitempty" json:"category"`
+	Notes    string   `yaml:"notes,omitempty" json:"notes"`
 }
 
 // ErrNothingToExport is returned when an export would hold no folder.
@@ -68,11 +71,14 @@ var ErrNothingToExport = i18n.NewError("aic.nothingToExport")
 
 // Exportable converts contexts into an export file: a folder inside
 // workspace gets its path relative to it, any other keeps its absolute
-// path.
+// path. A recorded notes folder other than the folder's name goes along.
 func Exportable(contexts []config.AIContext, workspace string) TransferFile {
 	f := TransferFile{Kind: TransferKind, Version: TransferVersion, Contexts: []TransferContext{}}
 	for _, c := range contexts {
 		t := TransferContext{Name: c.Name, Path: c.Path, Models: c.Models, Agents: c.Agents, Category: c.Category}
+		if c.Notes != "" && c.Notes != filepath.Base(c.Path) {
+			t.Notes = filepath.ToSlash(c.Notes)
+		}
 		if workspace != "" {
 			if rel, err := filepath.Rel(filepath.Clean(workspace), c.Path); err == nil && rel != "." && filepath.IsLocal(rel) {
 				t.Path, t.Relative = filepath.ToSlash(rel), true
@@ -203,8 +209,12 @@ func modelsIn(all []Model, names []string) []Model {
 }
 
 // checkTransferPath requires a clean path: relative, below the workspace
-// and written with "/" when t.Relative; absolute otherwise.
+// and written with "/" when t.Relative; absolute otherwise. A notes folder
+// must be relative, clean and written with "/".
 func checkTransferPath(t TransferContext) error {
+	if t.Notes != "" && (!filepath.IsLocal(filepath.FromSlash(t.Notes)) || filepath.ToSlash(filepath.Clean(t.Notes)) != t.Notes) {
+		return fmt.Errorf("invalid notes folder: %q", t.Notes)
+	}
 	if t.Relative {
 		if t.Path == "" || t.Path == "." || !filepath.IsLocal(filepath.FromSlash(t.Path)) || filepath.ToSlash(filepath.Clean(t.Path)) != t.Path {
 			return fmt.Errorf("invalid relative path: %q", t.Path)
@@ -237,16 +247,21 @@ const (
 // ImportContext is one folder of an export file checked against this
 // machine: Path is its folder here, Models and Agents the ones this
 // version knows, Unknown the standards and agents it does not (left out),
-// Reason why it cannot be imported (State ImportInvalid).
+// Reason why it cannot be imported (State ImportInvalid). Notes is the
+// notes folder the folder gets here ("" without project_notes_path), and
+// NotesDefault says the file's notes folder can't be used here (taken or
+// invalid), so the default one is.
 type ImportContext struct {
-	Name     string   `json:"name"`
-	Path     string   `json:"path"`
-	Models   []string `json:"models"`
-	Agents   []string `json:"agents"`
-	Category string   `json:"category"`
-	Unknown  []string `json:"unknown"`
-	State    string   `json:"state"`
-	Reason   string   `json:"reason"`
+	Name         string   `json:"name"`
+	Path         string   `json:"path"`
+	Models       []string `json:"models"`
+	Agents       []string `json:"agents"`
+	Category     string   `json:"category"`
+	Unknown      []string `json:"unknown"`
+	State        string   `json:"state"`
+	Reason       string   `json:"reason"`
+	Notes        string   `json:"notes"`
+	NotesDefault bool     `json:"notesDefault"`
 }
 
 // ImportPick names one folder of an export file (by its name in the file)
@@ -359,12 +374,50 @@ func resolveExisting(path string) string {
 	}
 }
 
+// notesConfig is the configuration of this machine with contexts as the
+// registered ones; an empty one when it can't be read.
+func notesConfig(contexts []config.AIContext) *config.Config {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = &config.Config{}
+	}
+	c := *cfg
+	c.AIContexts = contexts
+	return &c
+}
+
+// importNotes is the notes folder t gets when imported to path with the
+// settings of cfg: the file's one when CheckNotesFolder accepts it,
+// otherwise the default one (fallback is then true when the file gave
+// one); "" without project_notes_path.
+func importNotes(t TransferContext, path string, cfg *config.Config) (dir string, fallback bool) {
+	if cfg.ProjectNotesPath == "" {
+		return "", false
+	}
+	if t.Notes != "" {
+		want := filepath.Join(cfg.ProjectNotesPath, filepath.FromSlash(t.Notes))
+		if _, err := CheckNotesFolder(cfg, path, want); err == nil {
+			return filepath.Clean(want), false
+		}
+	}
+	return notesDirIn(cfg, path), t.Notes != ""
+}
+
+// planNotes fills plan's notes folder (importNotes) when it can be
+// imported.
+func planNotes(plan *ImportContext, t TransferContext, cfg *config.Config) {
+	if plan.State == ImportApply || plan.State == ImportPending {
+		plan.Notes, plan.NotesDefault = importNotes(t, plan.Path, cfg)
+	}
+}
+
 // PlanImport checks every folder of f against this machine, with paths
 // (keyed by the folder's name in f) replacing the folders the file gives
 // and relative paths placed under workspace — without applying anything.
 func PlanImport(f TransferFile, contexts []config.AIContext, workspace string, paths map[string]string) []ImportContext {
 	out := make([]ImportContext, len(f.Contexts))
 	all := f.fileModels()
+	cfg := notesConfig(contexts)
 	for i, t := range f.Contexts {
 		path := t.resolvePath(workspace)
 		picked := false
@@ -375,14 +428,17 @@ func PlanImport(f TransferFile, contexts []config.AIContext, workspace string, p
 		if !picked {
 			checkFileFolder(&out[i], t, workspace)
 		}
+		planNotes(&out[i], t, cfg)
 	}
 	return out
 }
 
-// importStep is one folder an Import handles.
+// importStep is one folder an Import handles; notes is the notes folder
+// the file gives it ("" for the default one).
 type importStep struct {
-	plan ImportContext
-	name string
+	plan  ImportContext
+	name  string
+	notes string
 }
 
 // planPicks checks picks against f and the registered contexts: each pick
@@ -395,6 +451,7 @@ func planPicks(f TransferFile, picks []ImportPick, contexts []config.AIContext, 
 	}
 	taken := slices.Clone(contexts)
 	all := f.fileModels()
+	cfg := notesConfig(contexts)
 	var steps []importStep
 	for _, p := range picks {
 		i := slices.IndexFunc(f.Contexts, func(t TransferContext) bool { return t.Name == p.Source })
@@ -427,7 +484,8 @@ func planPicks(f TransferFile, picks []ImportPick, contexts []config.AIContext, 
 			return nil, fmt.Errorf("%q: %w", p.Source, err)
 		}
 		taken = append(taken, config.AIContext{Name: name, Path: path})
-		steps = append(steps, importStep{plan: plan, name: name})
+		planNotes(&plan, t, cfg)
+		steps = append(steps, importStep{plan: plan, name: name, notes: t.Notes})
 	}
 	return steps, nil
 }
@@ -453,7 +511,13 @@ func PreviewImport(f TransferFile, picks []ImportPick, contexts []config.AIConte
 		plans[i].Name = s.name
 		changes[i] = []Change{}
 		if s.plan.State == ImportApply {
-			if changes[i], err = Preview(s.plan.Path, modelsIn(f.fileModels(), s.plan.Models), s.plan.Agents); err != nil {
+			ms := modelsIn(f.fileModels(), s.plan.Models)
+			if s.notes != "" && s.plan.Notes != "" && !s.plan.NotesDefault {
+				changes[i], err = PreviewWithNotes(s.plan.Path, ms, s.plan.Agents, s.plan.Notes)
+			} else {
+				changes[i], err = Preview(s.plan.Path, ms, s.plan.Agents)
+			}
+			if err != nil {
 				return nil, nil, fmt.Errorf("%s: %w", s.name, err)
 			}
 		}
@@ -486,8 +550,15 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 		if len(s.plan.Unknown) > 0 {
 			ui.Warning(stdout, i18n.Tr("aic.run.unknownLeftOut", i18n.Args{"names": strings.Join(s.plan.Unknown, ", ")}))
 		}
+		notesDir := importStepNotes(stdout, s)
 		if s.plan.State == ImportApply {
-			if err := RegenerateSharedFiles(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, stdout); err != nil {
+			var err error
+			if notesDir != "" {
+				err = RegenerateWithNotes(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, notesDir, stdout)
+			} else {
+				err = RegenerateSharedFiles(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, stdout)
+			}
+			if err != nil {
 				ui.Err(stdout, s.plan.Path+": "+err.Error())
 				failed = true
 				continue
@@ -500,6 +571,11 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 			failed = true
 			continue
 		}
+		if notesDir != "" {
+			if err := SetContextNotes(s.plan.Path, notesDir); err != nil {
+				ui.Warning(stdout, i18n.Tr("notes.run.importDefault", i18n.Args{"path": notesDir, "error": err.Error()}))
+			}
+		}
 		if err := importCategory(s.plan.Path, s.plan.Category); err != nil {
 			ui.Warning(stdout, i18n.Tr("aic.run.categoryFailed", i18n.Args{"path": s.plan.Path, "error": err.Error()}))
 		}
@@ -508,6 +584,26 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 		return executor.ErrCompletedWithWarnings
 	}
 	return nil
+}
+
+// importStepNotes is the notes folder the file gives step s, when it can
+// be used now (CheckNotesFolder against the current settings, which hold
+// the folders imported before it); otherwise "" (the default one), with a
+// warning when the file gave one.
+func importStepNotes(stdout io.Writer, s importStep) string {
+	if s.notes == "" {
+		return ""
+	}
+	cfg, err := config.Load()
+	if err != nil || cfg.ProjectNotesPath == "" {
+		return ""
+	}
+	want := filepath.Join(cfg.ProjectNotesPath, filepath.FromSlash(s.notes))
+	if _, err := CheckNotesFolder(cfg, s.plan.Path, want); err != nil {
+		ui.Warning(stdout, i18n.Tr("notes.run.importDefault", i18n.Args{"path": want, "error": err.Error()}))
+		return ""
+	}
+	return filepath.Clean(want)
 }
 
 // importCategory files the imported folder at path under category,
