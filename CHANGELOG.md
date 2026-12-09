@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.5.0] - 2026-12-09
+
 ### Added
 
 - Perci82 Dev: **Notes folder** in AI Contexts → Manage Projects → Apply context chooses each project's notes folder anywhere inside the project notes folder (for example `<notes folder>/clients/<project>`), typed or picked. The generated contexts point the agents at it; changing it moves the current notes there when the new folder is missing or empty. The project's details show it, and Export/Import carries it relative to the project notes folder.
@@ -295,7 +297,8 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.4.1...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.5.0...HEAD
+[Dev 1.5.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.5.0
 [Dev 1.4.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.1
 [System 1.3.1]: https://github.com/oito2/perci82/releases/tag/system-v1.3.1
 [Dev 1.4.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.0
