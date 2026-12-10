@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.6.0] - 2026-12-10
+
 ### Added
 
 - Perci82 Dev: **project groups** in AI Contexts. The new **Project groups** screen creates groups of projects that share a notes folder (name, folder inside the project notes folder, optional instructions) and adds projects to the chosen group, each with its own notes folder (with its `PROJECT.md`) inside the group folder. The agents of a group's projects may write the whole group folder, and their `AGENTS.md` tells them to use the group's `INDEX.md` to find, ask about and record the subfolders of shared work, plus the group's instructions. A project doesn't move between groups: it is removed and applied again on the other screen; one whose notes folder already is the chosen folder is added without moving anything. Export/Import carries the groups.
@@ -305,7 +307,8 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.5.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.6.0...HEAD
+[Dev 1.6.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.6.0
 [Dev 1.5.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.5.0
 [Dev 1.4.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.1
 [System 1.3.1]: https://github.com/oito2/perci82/releases/tag/system-v1.3.1
