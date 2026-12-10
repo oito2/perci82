@@ -169,7 +169,7 @@ test("IA: Contextos: Aplicar sends the name; renaming without file changes asks 
   assert.match(element("confirm-modal-message").textContent, /só o registro de "Perci 2"/);
   confirm();
   const apply = called("ApplyAIContext")[0];
-  assert.deepEqual(JSON.parse(JSON.stringify(apply.args)), ["/ws/perci", "Perci 2", "", ["Go"], ["claude"], "", false], "nothing replaced: no backup");
+  assert.deepEqual(JSON.parse(JSON.stringify(apply.args)), ["/ws/perci", "Perci 2", "", ["Go"], ["claude"], "", "", false], "nothing replaced: no backup");
 });
 
 test("IA: Contextos: Exportar saves the checked folders", async () => {
@@ -296,6 +296,7 @@ test("IA: Contextos: + shows the folder's category, notes folder, standards and 
   click(actions(rows()[1])[2]);
   assert.equal(element("aic-details-category").textContent, "Sem categoria");
   assert.equal(element("aic-details-notes").textContent, "", "no notes folder without project notes");
+  assert.equal(element("aic-details-group").textContent, "", "no group");
 });
 
 test("IA: Contextos: Categorias adds, renames and deletes, telling how many projects lose it", async () => {
@@ -324,6 +325,64 @@ test("IA: Contextos: Categorias adds, renames and deletes, telling how many proj
   confirm();
   await settle();
   assert.deepEqual(called("DeleteAICategory")[0].args, ["Trabalho"]);
+});
+
+test("IA: Contextos: Grupos de projetos lists the chosen group's projects and creates, edits and deletes groups", async () => {
+  const groups = [
+    { name: "Moodle", dir: "/notas/edu/mdle", instructions: "Plugins em plgn-<componente>.", members: 2 },
+    { name: "Vazio", dir: "/notas/vazio", instructions: "", members: 0 },
+  ];
+  const rows = [
+    { ...ROWS[0], path: "/ws/a", name: "A", group: "Moodle" },
+    { ...ROWS[0], path: "/ws/b", name: "B", group: "" },
+  ];
+  const { ctx, element, click, confirm, called } = await screen({
+    GetAIContexts: rows, GetAIContextGroups: groups, PickAIContextGroupFolder: "/notas/novo", SaveAIContextGroup: "Novo",
+  });
+  ctx.renderAicGroupsScreen();
+  await settle();
+  assert.deepEqual(element("aic-group-select").children.map((o) => o.textContent), ["Moodle", "Vazio"]);
+  assert.equal(element("aic-group-select").value, "Moodle");
+  assert.match(element("aic-group-info").textContent, /\/notas\/edu\/mdle.*2/);
+  assert.equal(element("aic-group-info-instructions").textContent, "Plugins em plgn-<componente>.");
+  assert.equal(element("btn-aic-group-delete").disabled, true, "a group with projects can't be deleted");
+  const names = () => element("aic-rows").children.map((tr) => tr.children[0].textContent);
+  assert.ok(names().some((n) => /A/.test(n)) && !names().some((n) => /^B/.test(n)), "only the group's projects");
+
+  click(element("btn-aic-group-add"));
+  element("aic-group-name").value = "  ";
+  click(element("btn-aic-group-save"));
+  assert.match(element("error-modal-message").textContent, /Informe o nome do grupo/);
+  element("aic-group-name").value = " Novo ";
+  click(element("btn-aic-group-pick"));
+  await settle();
+  assert.equal(element("aic-group-dir").value, "/notas/novo");
+  element("aic-group-instructions").value = "Regras.";
+  click(element("btn-aic-group-save"));
+  await settle();
+  assert.deepEqual(called("SaveAIContextGroup")[0].args, ["", "Novo", "/notas/novo", "Regras."]);
+
+  evalIn(ctx, 'aicGroupCurrent = "Moodle"; renderAicGroupHead();');
+  click(element("btn-aic-group-edit"));
+  assert.equal(element("aic-group-name").value, "Moodle");
+  assert.equal(element("aic-group-dir").disabled, true, "the folder of a group with projects is locked");
+  element("aic-group-instructions").value = "Outras.";
+  click(element("btn-aic-group-save"));
+  await settle();
+  assert.deepEqual(called("SaveAIContextGroup")[1].args, ["Moodle", "Moodle", "/notas/edu/mdle", "Outras."]);
+  assert.match(element("error-modal-message").textContent, /2 projeto\(s\) do grupo/);
+
+  element("aic-group-select").value = "Vazio";
+  element("aic-group-select").listeners.change.forEach((fn) => fn());
+  assert.equal(element("btn-aic-group-delete").disabled, false);
+  click(element("btn-aic-group-delete"));
+  confirm();
+  await settle();
+  assert.deepEqual(called("DeleteAIContextGroup")[0].args, ["Vazio"]);
+
+  ctx.renderAicDefineScreen();
+  await settle();
+  assert.ok(names().some((n) => /B/.test(n)) && !names().some((n) => /^A/.test(n)), "Projetos lists only the projects without a group");
 });
 
 test("IA: Contextos: the form shows the agents disabled until a folder is chosen, and sends the category", async () => {

@@ -44,11 +44,11 @@ func (t *DevToolsService) PickAIContextFolder() (string, error) {
 	return t.pickFolder(i18n.Tr("aic.dialog.folder", nil))
 }
 
-// PickAIContextNotesFolder opens the native folder picker on the project
-// notes folder (project_notes_path) to choose a project's notes folder.
-// The path is returned as chosen: ApplyAIContext checks it
-// (managerai.CheckNotesFolder).
-func (t *DevToolsService) PickAIContextNotesFolder() (string, error) {
+// PickAIContextNotesFolder opens the native folder picker on the folder
+// of the notes group ("" for none) or else on the project notes folder
+// (project_notes_path) to choose a project's notes folder. The path is
+// returned as chosen: ApplyAIContext checks it (managerai.CheckNotesFolder).
+func (t *DevToolsService) PickAIContextNotesFolder(group string) (string, error) {
 	cfg, err := config.Load()
 	if err != nil {
 		return "", err
@@ -56,27 +56,92 @@ func (t *DevToolsService) PickAIContextNotesFolder() (string, error) {
 	if cfg.ProjectNotesPath == "" {
 		return "", i18n.NewError("notes.err.noBase")
 	}
+	dir := cfg.ProjectNotesPath
+	if group != "" {
+		groups, err := managerai.Groups()
+		if err != nil {
+			return "", err
+		}
+		if i := slices.IndexFunc(groups, func(g managerai.NotesGroup) bool { return g.Name == group }); i >= 0 {
+			dir = groups[i].Dir
+		}
+	}
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		dir = cfg.ProjectNotesPath
+	}
+	return t.pickNotesFolder(i18n.Tr("notes.pickProjectTitle", nil), dir)
+}
+
+// PickAIContextGroupFolder opens the native folder picker on the project
+// notes folder (project_notes_path) to choose the folder of a notes
+// group. The path is returned as chosen: SaveAIContextGroup checks it.
+func (t *DevToolsService) PickAIContextGroupFolder() (string, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return "", err
+	}
+	if cfg.ProjectNotesPath == "" {
+		return "", i18n.NewError("notes.err.noBase")
+	}
+	return t.pickNotesFolder(i18n.Tr("notes.pickGroupTitle", nil), cfg.ProjectNotesPath)
+}
+
+// pickNotesFolder opens the native folder picker titled title on dir,
+// allowing new folders.
+func (t *DevToolsService) pickNotesFolder(title, dir string) (string, error) {
 	return t.wailsApp.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
-		Title:                i18n.Tr("notes.pickProjectTitle", nil),
-		Directory:            cfg.ProjectNotesPath,
+		Title:                title,
+		Directory:            dir,
 		CanChooseDirectories: true,
 		CanChooseFiles:       false,
 		CanCreateDirectories: true,
 	}).PromptForSingleSelection()
 }
 
-// checkContextNotes checks notesDir as the notes folder of the project in
-// folder; "" (the current or default one) is always accepted.
-func checkContextNotes(folder, notesDir string) error {
-	if notesDir == "" {
+// checkGroupFixed refuses group for the registered project in folder when
+// it is not the project's notes group: a project never joins, leaves or
+// changes groups (it is removed and created again instead).
+func checkGroupFixed(folder, group string) error {
+	if _, err := managerai.FindContext(folder); err != nil {
+		if errors.Is(err, managerai.ErrContextNotFound) {
+			return nil
+		}
+		return err
+	}
+	switch current := managerai.ContextGroup(folder); current {
+	case group:
 		return nil
+	case "":
+		return errors.New(i18n.Tr("notes.group.fixedSolo", i18n.Args{"path": folder}))
+	default:
+		return errors.New(i18n.Tr("notes.group.fixedIn", i18n.Args{"path": folder, "name": current}))
+	}
+}
+
+// contextNotes returns the notes folder an Aplicar of folder with notesDir
+// in the notes group gives the project, and whether it changes the
+// project's notes folder or group: notesDir, or the group's default
+// folder when notesDir is "" and the group changes; ("", false) when
+// notesDir is "" and the group stays. The folder is checked
+// (managerai.CheckNotesFolder).
+func contextNotes(folder, notesDir, group string) (string, bool, error) {
+	if err := checkGroupFixed(folder, group); err != nil {
+		return "", false, err
+	}
+	if notesDir == "" && group == managerai.ContextGroup(folder) {
+		return "", false, nil
 	}
 	cfg, err := config.Load()
 	if err != nil {
-		return err
+		return "", false, err
 	}
-	_, err = managerai.CheckNotesFolder(cfg, folder, notesDir)
-	return err
+	if notesDir == "" {
+		notesDir = managerai.DefaultNotesDir(cfg, folder, group)
+	}
+	if _, err := managerai.CheckNotesFolder(cfg, folder, notesDir, group); err != nil {
+		return "", false, err
+	}
+	return notesDir, true, nil
 }
 
 // AIContextItem is one standard of "Dev Tools :: IA: Contextos": Base is
@@ -124,15 +189,18 @@ type AIContextChange struct {
 }
 
 // PreviewAIContext tells what ApplyAIContext(folder, …, selectedNames,
-// agentIDs, notesDir, …) would change, without changing anything.
-func (t *DevToolsService) PreviewAIContext(folder string, selectedNames, agentIDs []string, notesDir string) ([]AIContextChange, error) {
+// agentIDs, notesDir, group, …) would change, without changing anything.
+func (t *DevToolsService) PreviewAIContext(folder string, selectedNames, agentIDs []string, notesDir, group string) ([]AIContextChange, error) {
 	if err := requireKnownFolder(folder); err != nil {
 		return nil, err
 	}
+	notes, set, err := contextNotes(folder, notesDir, group)
+	if err != nil {
+		return nil, err
+	}
 	var changes []managerai.Change
-	var err error
-	if notesDir != "" {
-		changes, err = managerai.PreviewWithNotes(folder, selectedModels(selectedNames), agentIDs, notesDir)
+	if set {
+		changes, err = managerai.PreviewWithNotes(folder, selectedModels(selectedNames), agentIDs, notes, group)
 	} else {
 		changes, err = managerai.Preview(folder, selectedModels(selectedNames), agentIDs)
 	}
@@ -207,14 +275,16 @@ func (t *DevToolsService) GetAIContextPresets() []AIContextPreset {
 // Perci wrote for unchecked models and agents (see GenerateSharedFiles'
 // own doc comment), then registers folder as name with that selection
 // (managerai.RecordContext), filed under category ("" for none). With
-// notesDir, the project's notes folder becomes notesDir
-// (managerai.RegenerateWithNotes, which moves the current one there);
-// "" keeps the current or default one. The name, the category and the
-// notes folder are checked before anything is written. "Aplicar" always
+// notesDir, the project's notes folder becomes notesDir in the notes
+// group ("" for none) (managerai.RegenerateWithNotes, which moves the
+// current one there); a new project in a group gets the group's default
+// one. A registered project never changes groups (checkGroupFixed). The
+// name, the category, the group and the notes folder are checked before
+// anything is written. "Aplicar" always
 // replaces the existing files, saving each one that differs as
 // <file>.perci-bak only with backup; the confirmation the frontend shows
 // before calling it is where the user chooses.
-func (t *DevToolsService) ApplyAIContext(folder, name, category string, selectedNames, agentIDs []string, notesDir string, backup bool) error {
+func (t *DevToolsService) ApplyAIContext(folder, name, category string, selectedNames, agentIDs []string, notesDir, group string, backup bool) error {
 	if err := requireKnownFolder(folder); err != nil {
 		return err
 	}
@@ -227,13 +297,14 @@ func (t *DevToolsService) ApplyAIContext(folder, name, category string, selected
 	if err := managerai.CheckCategory(category); err != nil {
 		return err
 	}
-	if err := checkContextNotes(folder, notesDir); err != nil {
+	notes, setNotes, err := contextNotes(folder, notesDir, group)
+	if err != nil {
 		return err
 	}
 	return t.runAction(func(stdout io.Writer) error {
 		var err error
-		if notesDir != "" {
-			err = managerai.RegenerateWithNotes(folder, selectedModels(selectedNames), agentIDs, backup, notesDir, stdout)
+		if setNotes {
+			err = managerai.RegenerateWithNotes(folder, selectedModels(selectedNames), agentIDs, backup, notes, group, stdout)
 		} else {
 			err = managerai.RegenerateSharedFiles(folder, selectedModels(selectedNames), agentIDs, backup, stdout)
 		}
@@ -243,8 +314,8 @@ func (t *DevToolsService) ApplyAIContext(folder, name, category string, selected
 		if err := managerai.RecordContext(name, folder, selectedNames, agentIDs); err != nil {
 			return fmt.Errorf("%s: %w", i18n.Tr("aic.registerFailed", nil), err)
 		}
-		if notesDir != "" {
-			if err := managerai.SetContextNotes(folder, notesDir); err != nil {
+		if setNotes {
+			if err := managerai.SetContextNotes(folder, notes, group); err != nil {
 				return fmt.Errorf("%s: %w", i18n.Tr("aic.registerFailed", nil), err)
 			}
 		}
@@ -260,12 +331,14 @@ func (t *DevToolsService) ApplyAIContext(folder, name, category string, selected
 // "applied", "outdated", "edited" or "pending" (managerai.ContextState),
 // Divergent says its files hold other standards or agents than the
 // recorded ones; Models and Agents are the recorded standards and agent
-// IDs; Notes is the project's notes folder ("" without project notes).
+// IDs; Notes is the project's notes folder ("" without project notes) and
+// Group its notes group ("" for none).
 type AIContextRow struct {
 	Name      string   `json:"name"`
 	Path      string   `json:"path"`
 	Category  string   `json:"category"`
 	Notes     string   `json:"notes"`
+	Group     string   `json:"group"`
 	State     string   `json:"state"`
 	Divergent bool     `json:"divergent"`
 	Models    []string `json:"models"`
@@ -285,7 +358,7 @@ func (t *DevToolsService) GetAIContexts() ([]AIContextRow, error) {
 		if err != nil {
 			return nil, err
 		}
-		rows[i] = AIContextRow{Name: c.Name, Path: c.Path, Category: c.Category, Notes: managerai.NotesDir(c.Path), State: st.State, Divergent: st.Divergent,
+		rows[i] = AIContextRow{Name: c.Name, Path: c.Path, Category: c.Category, Notes: managerai.NotesDir(c.Path), Group: managerai.ContextGroup(c.Path), State: st.State, Divergent: st.Divergent,
 			Models: nonNil(c.Models), Agents: nonNil(c.Agents)}
 	}
 	return rows, nil
@@ -307,15 +380,21 @@ func nonNil(s []string) []string {
 // registered with RegisterAIContext. NotesBase is the project notes
 // folder (project_notes_path, "" when off) and Notes the project's notes
 // folder under it: the recorded one, or the default one it would get.
+// Group is the project's notes group ("" for none), Groups the notes
+// groups and NotesDefaults the default notes folder the project gets in
+// each of them, keyed by group name ("" for none).
 type AIContextRecord struct {
-	Registered bool     `json:"registered"`
-	HasContext bool     `json:"hasContext"`
-	Name       string   `json:"name"`
-	Category   string   `json:"category"`
-	Models     []string `json:"models"`
-	Agents     []string `json:"agents"`
-	NotesBase  string   `json:"notesBase"`
-	Notes      string   `json:"notes"`
+	Registered    bool                   `json:"registered"`
+	HasContext    bool                   `json:"hasContext"`
+	Name          string                 `json:"name"`
+	Category      string                 `json:"category"`
+	Models        []string               `json:"models"`
+	Agents        []string               `json:"agents"`
+	NotesBase     string                 `json:"notesBase"`
+	Notes         string                 `json:"notes"`
+	Group         string                 `json:"group"`
+	Groups        []managerai.NotesGroup `json:"groups"`
+	NotesDefaults map[string]string      `json:"notesDefaults"`
 }
 
 // GetAIContextRecord returns the record of folder, or what its files hold
@@ -329,16 +408,25 @@ func (t *DevToolsService) GetAIContextRecord(folder string) (AIContextRecord, er
 		return AIContextRecord{}, err
 	}
 	notes := managerai.NotesDir(folder)
+	groups, err := managerai.Groups()
+	if err != nil {
+		return AIContextRecord{}, err
+	}
+	defaults := map[string]string{"": managerai.DefaultNotesDir(cfg, folder, "")}
+	for _, g := range groups {
+		defaults[g.Name] = managerai.DefaultNotesDir(cfg, folder, g.Name)
+	}
 	rec, err := managerai.FindContext(folder)
 	switch {
 	case err == nil:
 		return AIContextRecord{Registered: true, HasContext: managerai.HasContext(folder), Name: rec.Name, Category: rec.Category,
-			Models: nonNil(rec.Models), Agents: nonNil(rec.Agents), NotesBase: cfg.ProjectNotesPath, Notes: notes}, nil
+			Models: nonNil(rec.Models), Agents: nonNil(rec.Agents), NotesBase: cfg.ProjectNotesPath, Notes: notes,
+			Group: managerai.ContextGroup(folder), Groups: groups, NotesDefaults: defaults}, nil
 	case !errors.Is(err, managerai.ErrContextNotFound):
 		return AIContextRecord{}, err
 	}
 	out := AIContextRecord{HasContext: managerai.HasContext(folder), Models: []string{}, Agents: []string{},
-		NotesBase: cfg.ProjectNotesPath, Notes: notes}
+		NotesBase: cfg.ProjectNotesPath, Notes: notes, Groups: groups, NotesDefaults: defaults}
 	if out.HasContext {
 		ms, ids := managerai.Detected(folder)
 		out.Models, out.Agents = nonNil(ms), nonNil(ids)
@@ -410,6 +498,31 @@ func (t *DevToolsService) RenameAICategory(from, name string) error {
 // are left without a category.
 func (t *DevToolsService) DeleteAICategory(name string) error {
 	return runExclusive(func() error { return managerai.DeleteCategory(name) })
+}
+
+// GetAIContextGroups lists the notes groups, in alphabetical order, with
+// their folders and member counts.
+func (t *DevToolsService) GetAIContextGroups() ([]managerai.NotesGroup, error) {
+	return managerai.Groups()
+}
+
+// SaveAIContextGroup creates the notes group name (from "") or changes the
+// group from, with the folder dir and instructions, and returns the name
+// as saved (managerai.SaveGroup checks them).
+func (t *DevToolsService) SaveAIContextGroup(from, name, dir, instructions string) (string, error) {
+	var saved string
+	err := runExclusive(func() error {
+		var err error
+		saved, err = managerai.SaveGroup(from, name, dir, instructions)
+		return err
+	})
+	return saved, err
+}
+
+// DeleteAIContextGroup removes the notes group name, which must have no
+// members.
+func (t *DevToolsService) DeleteAIContextGroup(name string) error {
+	return runExclusive(func() error { return managerai.DeleteGroup(name) })
 }
 
 // requireRegisteredContext accepts only the path of a registered folder,

@@ -264,12 +264,12 @@ func ContextState(rec config.AIContext) (ContextStatus, error) {
 	if err != nil {
 		worse(StatusOutdated)
 	} else {
-		notesDir := NotesDir(rec.Path)
+		notesDir, group := notesOf(rec.Path)
 		own, err := projectContent(string(agentsMD), notesDir)
 		if err != nil {
 			return ContextStatus{}, err
 		}
-		want, err := agentsFile(active, set, notesDir)
+		want, err := agentsFile(active, set, notesDir, group)
 		if err != nil {
 			return ContextStatus{}, err
 		}

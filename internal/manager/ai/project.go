@@ -76,14 +76,15 @@ func generatedLines() (map[string]bool, error) {
 
 // projectContent returns the lines of the AGENTS.md text agents that no
 // Perci version generated — rules the project wrote by hand — with
-// consecutive lines kept together and a blank line between groups.
+// consecutive lines kept together and a blank line between groups; the
+// notes group block (withoutGroupSection) is generated as a whole.
 // notesDir is the project's notes folder the text may name ("" for none).
 func projectContent(agents, notesDir string) (string, error) {
 	known, err := generatedLines()
 	if err != nil {
 		return "", err
 	}
-	agents = normalizeNotes(agents, notesDir)
+	agents = normalizeNotes(withoutGroupSection(agents), notesDir)
 	var groups [][]string
 	var cur []string
 	flush := func() {

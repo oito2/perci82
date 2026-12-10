@@ -64,6 +64,7 @@ var ownedKeys = map[App][]string{
 		"moodle_plugins",
 		"ai_contexts",
 		"ai_context_categories",
+		"ai_context_groups",
 		"tray_enabled",
 		"gui_theme",
 		"language",

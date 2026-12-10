@@ -4,9 +4,9 @@
 
 # AI Contexts
 
-An AI context is the set of rule files Perci82 Dev writes into a project folder for coding agents: the shared rules in `AGENTS.md`, one standard per technology under `.instructions/`, and each agent's own files. The side list has three screens: **Manage Projects**, **Manage Contexts** and **Export/Import**.
+An AI context is the set of rule files Perci82 Dev writes into a project folder for coding agents: the shared rules in `AGENTS.md`, one standard per technology under `.instructions/`, and each agent's own files. The side list has five screens: **Manage Categories**, **Projects**, **Project groups**, **Manage Contexts** and **Export/Import**.
 
-![AI Contexts → Manage Projects](../../img/dev-ai-contexts.png)
+![AI Contexts → Projects](../../img/dev-ai-contexts.png)
 
 ## What a context writes
 
@@ -29,9 +29,9 @@ Codex and Antigravity read `AGENTS.md` as it is. The kept-out files are credenti
 
 When **Apply**, **Update**, **Update all** or **Import** replaces existing files, its confirmation offers **Keep a .perci-bak copy of the replaced files** (unchecked each time): checked, each replaced file that differs keeps a copy with the `.perci-bak` suffix; unchecked, it is replaced without a copy. The agents' settings files Perci82 Dev only merges its keys into (`.claude/settings.json`, `.gemini/settings.json`, `opencode.json`): they may hold tokens, so they get no copy and keep their permissions. A `CLAUDE.md` or `GEMINI.md` that is a link to `AGENTS.md` is kept. Perci82 Dev does not change `opencode.jsonc`; it tells you which entry to add by hand.
 
-## Manage Projects
+## Projects
 
-The screen has three tabs: **Apply context** sets up one folder, [Applied contexts](#applied-contexts) lists the registered folders, and [Categories](#categories) organizes them.
+The screen manages the projects without a [project group](#project-groups). It has two tabs: **Apply context** sets up one folder, and [Applied contexts](#applied-contexts) lists the registered folders. A folder registered in a group shows where it is managed instead of the form.
 
 1. Click **Choose folder** under **Choose the project folder** and pick the project folder (**Change folder** picks another one).
 2. Optionally pick a **Category** (**No category** by default).
@@ -140,15 +140,35 @@ A **different selection** badge means the folder's files hold other standards or
 |---|---|
 | **Update** | Regenerates the registered standards and agents, after a confirmation listing the changes; edited files are replaced, with a `.perci-bak` copy if you ask for one |
 | **Update all** | The same for every outdated or edited folder the filter shows; a missing folder is skipped |
-| **Change** | Opens the folder in the **Apply context** tab with its registered category, name, agents and standards |
+| **Change** | Opens the folder in the **Apply context** tab of its screen (**Projects**, or **Project groups** on its group) with its registered category, name, agents and standards |
 | **+** | Shows the folder's category, and its standards and agents as badges |
 | **Remove** | Removes the Perci files still unedited and drops the folder from the list; edited files and `.instructions/PROJECT.md` stay. A missing folder is only dropped from the list |
 
 **Update** and **Change** are off for a pending folder.
 
-### Categories
+## Manage Categories
 
 Categories organize the registered folders. Type a name (up to 40 characters, unique, case ignored) and click **Add**; each category shows how many projects use it. **Rename** also renames it in those projects. **Delete** asks first, telling how many projects will be left without a category; no project file changes. Categories are saved as `ai_context_categories` in `~/.perci/config.yaml`, and each folder's as `category` in `ai_contexts`.
+
+## Project groups
+
+A project group is a folder inside the [project notes folder](#project-notes) shared by several projects, such as `<project notes folder>/edu/moodle` for the Moodle sites that develop the same plugins, or `<project notes folder>/edu/learnerflow` for an app and its plugin. Each project of the group keeps its own notes folder (with its `PROJECT.md`) inside the group folder, and the group folder holds the notes of the work they share, in subfolders the agents choose:
+
+- The agents of each project may read and write the whole group folder (see [Agent grants](#agent-grants)).
+- `AGENTS.md` describes the group: before working on a shared subject, the agent reads the group's `INDEX.md` and uses the subfolder it names; when it names none, the agent works out which one applies or creates one, asks you when in doubt, and records the decision in `INDEX.md`. Perci creates `INDEX.md` once and never changes it.
+- The group's **instructions**, when set, go into the `AGENTS.md` of every project of the group, for example "the notes of each plugin under development live in `plgn-<component>`".
+
+The screen needs the project notes folder of **Settings**. At the top, **Group** chooses the group the screen works on and shows its folder, how many projects it has and its instructions:
+
+- **New group** asks for a name (up to 80 characters, unique, case ignored), the folder (a full path inside the project notes folder; **Choose** picks it) and the instructions (up to 4000 characters). The group folder can't be the project notes folder itself, overlap another group's folder or a project folder, or lie inside a project's notes folder.
+- **Edit** changes them; the folder of a group with projects is locked. Renaming the group or changing its instructions leaves its projects **outdated**: use **Update** in **Applied contexts**.
+- **Delete** works only for a group without projects; its folder and notes stay where they are.
+
+Groups are saved as `ai_context_groups` in `~/.perci/config.yaml` (folders relative to the project notes folder), and each project's as `group` in `ai_contexts`.
+
+Below, the **Apply context** and **Applied contexts** tabs work as in [Projects](#projects), on the projects of the chosen group. **Apply context** adds a project to the group or changes one of its projects; **Notes folder** starts on `<group folder>/<project folder name>`, and any folder inside the group folder may be typed or picked instead, as long as it is not another project's. **Applied contexts** lists only the projects of the group, and **Update all** covers only those. Registering an existing context is done in **Projects** only.
+
+A project doesn't move between **Projects** and a group, or between groups: a folder registered in another place shows where it is managed instead of the form. To move one, **Remove** it where it is (its notes and edited files stay) and apply the context again on the other screen. A project whose notes folder already is the chosen folder (for example, one set up by hand before the group existed) is added without moving anything.
 
 ## Manage Contexts
 
@@ -178,7 +198,7 @@ In a project, a custom context is written to `.instructions/CUSTOM-<ID>.md`. For
 
 The screen has two tabs, **Export** and **Import**.
 
-**Export** lists each folder with its name, path, and its applied agents and contexts as badges. It saves the checked folders, with their names, categories, standards and agents, to a YAML file (`perci-contextos-ia.yaml` by default) readable only by you; `.yaml` is added when the name you type has no `.yaml` or `.yml` extension. The file also carries the text of the custom contexts those folders use, and the [notes folder](#project-notes) of each project that doesn't use the default one, relative to the project notes folder. A folder inside the workspace (`workspace_path`, or `~/workspace` when it is not set) is saved with its path relative to the workspace; any other keeps its absolute path.
+**Export** lists each folder with its name, path, and its applied agents and contexts as badges. It saves the checked folders, with their names, categories, standards and agents, to a YAML file (`perci-contextos-ia.yaml` by default) readable only by you; `.yaml` is added when the name you type has no `.yaml` or `.yml` extension. The file also carries the text of the custom contexts those folders use, the [notes folder](#project-notes) of each project that doesn't use the default one, relative to the project notes folder, and the [project groups](#project-groups) of the projects, with their folders and instructions. Perci82 Dev 1.5 can't read a file that carries project groups. A folder inside the workspace (`workspace_path`, or `~/workspace` when it is not set) is saved with its path relative to the workspace; any other keeps its absolute path.
 
 **Import** reads such a file (**Choose file**) and lists each folder:
 
@@ -189,7 +209,7 @@ The screen has two tabs, **Export** and **Import**.
 | **already registered here** | Kept as it is |
 | **unavailable** | It can't be imported; the reason is shown |
 
-Relative paths go into this machine's workspace. Each folder gets a name on this machine (**Name on this machine**), unique here and in the import, and **Change folder** picks another folder for it. Standards and agents this version doesn't know are left out and listed. Each folder also shows the notes folder it gets here: the file's one, inside this machine's project notes folder, or the default one when the file's one is taken here (the list says so). Custom contexts the file carries are created here when the imported folders use them; one that already exists here (same ID) is kept as it is, with a warning when its text differs from the file's. A folder of the file that is your home folder, a folder above it or a hidden folder of it (such as `~/.claude`), or a relative folder that a link leads out of the workspace, is unavailable until you choose it with **Change folder**.
+Relative paths go into this machine's workspace. Each folder gets a name on this machine (**Name on this machine**), unique here and in the import, and **Change folder** picks another folder for it. Standards and agents this version doesn't know are left out and listed. Each folder also shows the project group and notes folder it gets here: the file's ones, inside this machine's project notes folder, or the default ones when the file's are taken here (the list says so). A project group of the file this machine doesn't have is created; one with the same name and another folder here leaves the project out of any group. Custom contexts the file carries are created here when the imported folders use them; one that already exists here (same ID) is kept as it is, with a warning when its text differs from the file's. A folder of the file that is your home folder, a folder above it or a hidden folder of it (such as `~/.claude`), or a relative folder that a link leads out of the workspace, is unavailable until you choose it with **Change folder**.
 
 ## Project notes
 
@@ -214,7 +234,7 @@ Without the setting, nothing changes: each project keeps its rules in `.instruct
 
 ## Agent grants
 
-A context lets each checked agent reach the project notes folder (read and write) and run the [PHP Perci82](#php-perci82) app command without asking. Each grant goes into the agent's per-project settings:
+A context lets each checked agent reach the project notes folder, or the folder of its [project group](#project-groups) (read and write), and run the [PHP Perci82](#php-perci82) app command without asking. Each grant goes into the agent's per-project settings:
 
 | Agent | File | Notes folder | App command |
 |---|---|---|---|

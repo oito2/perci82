@@ -82,13 +82,17 @@ func notesOverlap(a, b string) bool {
 }
 
 // CheckNotesFolder checks notesDir as the notes folder of the project at
-// path and returns it relative to the project_notes_path setting of cfg.
-// The folder must be absolute and strictly inside project_notes_path
-// (links resolved), a folder when it exists, apart from the notes folder
-// of every other registered project (neither the same folder nor one
-// holding the other), not inside the project's current notes folder, and
-// apart from every registered project folder and path itself.
-func CheckNotesFolder(cfg *config.Config, path, notesDir string) (string, error) {
+// path in the notes group ("" for none) and returns it relative to the
+// project_notes_path setting of cfg. The folder must be absolute and
+// strictly inside project_notes_path (links resolved), a folder when it
+// exists, apart from the notes folder of every other registered project
+// (neither the same folder nor one holding the other; a project whose
+// notes folder is still the group folder itself doesn't count), not
+// inside the project's current notes folder (unless that is the group
+// folder), and apart from every registered project folder and path
+// itself. In a group it must be strictly inside the group folder and not
+// its INDEX.md; out of a group, apart from every group folder.
+func CheckNotesFolder(cfg *config.Config, path, notesDir, group string) (string, error) {
 	if cfg.ProjectNotesPath == "" {
 		return "", i18n.NewError("notes.err.noBase")
 	}
@@ -112,6 +116,24 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir string) (string, error)
 	case err != nil && !errors.Is(err, fs.ErrNotExist):
 		return "", err
 	}
+	inGroup := ""
+	if group != "" {
+		if inGroup = groupRel(cfg, group); inGroup == "" {
+			return "", errors.New(i18n.Tr("notes.group.notFound", i18n.Args{"name": group}))
+		}
+		if !within(rel, inGroup) {
+			return "", errors.New(i18n.Tr("notes.err.outsideGroup", i18n.Args{"path": notesDir, "name": group}))
+		}
+		if rel == filepath.Join(inGroup, groupIndexName) {
+			return "", errors.New(i18n.Tr("notes.err.notFolder", i18n.Args{"path": notesDir}))
+		}
+	} else {
+		for _, g := range cfg.AIContextGroups {
+			if notesOverlap(rel, filepath.FromSlash(g.Path)) {
+				return "", errors.New(i18n.Tr("notes.err.inGroup", i18n.Args{"path": notesDir, "name": g.Name}))
+			}
+		}
+	}
 	path = filepath.Clean(path)
 	names := notesNames(cfg, path)
 	registered := false
@@ -120,11 +142,14 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir string) (string, error)
 			registered = true
 			continue
 		}
+		if inGroup != "" && names[c.Path] == inGroup {
+			continue
+		}
 		if notesOverlap(rel, names[c.Path]) {
 			return "", errors.New(i18n.Tr("notes.err.inUse", i18n.Args{"path": notesDir, "name": c.Name}))
 		}
 	}
-	if registered && within(rel, names[path]) {
+	if registered && within(rel, names[path]) && names[path] != inGroup {
 		return "", errors.New(i18n.Tr("notes.err.insideCurrent", i18n.Args{"path": notesDir}))
 	}
 	real := resolveExisting(notesDir)
@@ -142,8 +167,10 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir string) (string, error)
 // notesMove tells what moveNotes(from, to) does: move is true when from
 // is an existing folder moved to to (to is missing or an empty folder),
 // keep is true when from stays where it is because to holds something.
+// Nothing moves when to lies inside from (a group folder that was the
+// project's notes folder).
 func notesMove(from, to string) (move, keep bool) {
-	if from == "" || from == to {
+	if from == "" || from == to || within(to, from) {
 		return false, false
 	}
 	if info, err := os.Lstat(from); err != nil || !info.IsDir() {
@@ -187,17 +214,22 @@ func moveNotes(from, to string, stdout io.Writer) error {
 }
 
 // RegenerateWithNotes is RegenerateSharedFiles for the project in dir
-// with notesDir as its notes folder (CheckNotesFolder). For a registered
-// project, its current notes folder is first moved there (moveNotes) and
-// its record set to it, so the record always names the folder that holds
-// the notes; an unregistered project only gets its files generated for
-// notesDir (SetContextNotes records it once the project is registered).
-func RegenerateWithNotes(dir string, active []Model, agentIDs []string, backup bool, notesDir string, stdout io.Writer) error {
+// with notesDir as its notes folder in the notes group ("" for none)
+// (CheckNotesFolder); notesDir "" is the group's DefaultNotesDir. For a
+// registered project, its current notes folder is first moved there
+// (moveNotes) and its record set to it, so the record always names the
+// folder that holds the notes; an unregistered project only gets its
+// files generated for notesDir (SetContextNotes records it once the
+// project is registered).
+func RegenerateWithNotes(dir string, active []Model, agentIDs []string, backup bool, notesDir, group string, stdout io.Writer) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
-	if _, err := CheckNotesFolder(cfg, dir, notesDir); err != nil {
+	if notesDir == "" {
+		notesDir = DefaultNotesDir(cfg, dir, group)
+	}
+	if _, err := CheckNotesFolder(cfg, dir, notesDir, group); err != nil {
 		return err
 	}
 	notesDir = filepath.Clean(notesDir)
@@ -205,31 +237,35 @@ func RegenerateWithNotes(dir string, active []Model, agentIDs []string, backup b
 		if err := moveNotes(notesDirIn(cfg, dir), notesDir, stdout); err != nil {
 			return err
 		}
-		if err := SetContextNotes(dir, notesDir); err != nil {
+		if err := SetContextNotes(dir, notesDir, group); err != nil {
 			return err
 		}
 	} else if !errors.Is(err, ErrContextNotFound) {
 		return err
 	}
-	return generate(dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup, notesDir: notesDir, setNotes: true}, stdout)
+	return generate(dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup, notesDir: notesDir, group: groupNamed(cfg, group), setNotes: true}, stdout)
 }
 
 // SetContextNotes records notesDir (CheckNotesFolder) as the notes folder
-// of the registered project at path, relative to project_notes_path.
-// Nothing on disk changes.
-func SetContextNotes(path, notesDir string) error {
+// of the registered project at path, relative to project_notes_path, and
+// group as its notes group ("" for none). Nothing on disk changes.
+func SetContextNotes(path, notesDir, group string) error {
 	path, err := cleanContextPath(path)
 	if err != nil {
 		return err
 	}
 	return config.Update(func(cfg *config.Config) error {
-		rel, err := CheckNotesFolder(cfg, path, notesDir)
+		rel, err := CheckNotesFolder(cfg, path, notesDir, group)
 		if err != nil {
 			return err
+		}
+		if group != "" {
+			group = cfg.AIContextGroups[groupIndex(cfg, group)].Name
 		}
 		for i, c := range cfg.AIContexts {
 			if c.Path == path {
 				cfg.AIContexts[i].Notes = rel
+				cfg.AIContexts[i].Group = group
 				return nil
 			}
 		}
@@ -240,12 +276,15 @@ func SetContextNotes(path, notesDir string) error {
 // notesNames gives every registered context, and the folder extra when it
 // is not registered (extra may be ""), its notes folder name: the recorded
 // one, otherwise the project folder's name, with a -2, -3... suffix when
-// a context before it in the list (or a recorded name) already took it, or
-// holds it or lies inside it. Two projects in different places with the
-// same folder name never share notes.
+// a context before it in the list (or a recorded name, or a group folder)
+// already took it, or holds it or lies inside it. Two projects in
+// different places with the same folder name never share notes.
 func notesNames(cfg *config.Config, extra string) map[string]string {
 	names := map[string]string{}
 	taken := map[string]bool{}
+	for _, g := range cfg.AIContextGroups {
+		taken[filepath.FromSlash(g.Path)] = true
+	}
 	for _, c := range cfg.AIContexts {
 		if c.Notes != "" {
 			names[c.Path] = c.Notes
@@ -327,13 +366,22 @@ func withNotes(text, notesDir string) string {
 	return strings.ReplaceAll(text, filepath.ToSlash(projectRulesPath), rules)
 }
 
-// notesSection is the AGENTS.md section describing notesDir.
-func notesSection(notesDir string) (string, error) {
+// notesSection is the AGENTS.md section describing notesDir and, when g
+// is not nil, its notes group (groupSection).
+func notesSection(notesDir string, g *notesGroup) (string, error) {
 	tpl, err := readTpl("templates/NOTES.md")
 	if err != nil {
 		return "", err
 	}
-	return strings.ReplaceAll(strings.TrimRight(tpl, "\n"), notesPlaceholder, notesDir), nil
+	text := strings.ReplaceAll(strings.TrimRight(tpl, "\n"), notesPlaceholder, notesDir)
+	if g == nil {
+		return text, nil
+	}
+	group, err := groupSection(g)
+	if err != nil {
+		return "", err
+	}
+	return text + "\n\n" + group, nil
 }
 
 // notesPathRe matches an absolute path in a code span: what a notes
@@ -441,11 +489,15 @@ func notesRules(dir, notesDir string, overwrite bool) (content string, changed b
 	return content, !exists || content != string(current), nil
 }
 
-// ensureNotes sets up notesDir for the project in dir: its folders, its
-// PROJECT.md (notesRules) and, when dir has a .instructions/PROJECT.md,
-// that file's move: its rules join the notes PROJECT.md and it is renamed
-// to PROJECT.md.perci-bak (deleted when it was the untouched template).
-func ensureNotes(dir, notesDir string, overwrite bool, stdout io.Writer) error {
+// ensureNotes sets up notesDir for the project in dir: the INDEX.md of its
+// notes group g (nil for none), its folders, its PROJECT.md (notesRules)
+// and, when dir has a .instructions/PROJECT.md, that file's move: its
+// rules join the notes PROJECT.md and it is renamed to
+// PROJECT.md.perci-bak (deleted when it was the untouched template).
+func ensureNotes(dir, notesDir string, g *notesGroup, overwrite bool, stdout io.Writer) error {
+	if err := ensureGroupIndex(g, stdout); err != nil {
+		return err
+	}
 	for _, sub := range append([]string{""}, notesSubdirs...) {
 		if err := os.MkdirAll(filepath.Join(notesDir, sub), 0o755); err != nil {
 			return fmt.Errorf("create %s: %w", filepath.Join(notesDir, sub), err)
@@ -479,13 +531,13 @@ func ensureNotes(dir, notesDir string, overwrite bool, stdout io.Writer) error {
 }
 
 // notesChanges tells what ensureNotes would change for the project in dir:
-// the notes PROJECT.md (by its absolute path) and dir's
-// .instructions/PROJECT.md. Nothing is written.
-func notesChanges(dir, notesDir string) ([]Change, error) {
+// the INDEX.md of its notes group g, the notes PROJECT.md (by its absolute
+// path) and dir's .instructions/PROJECT.md. Nothing is written.
+func notesChanges(dir, notesDir string, g *notesGroup) ([]Change, error) {
 	if notesDir == "" {
 		return nil, nil
 	}
-	var out []Change
+	out := groupChanges(g)
 	path := filepath.Join(notesDir, "PROJECT.md")
 	_, changed, err := notesRules(dir, notesDir, true)
 	if err != nil {

@@ -332,12 +332,30 @@ var devCatalog = []sectionDef{
 	}},
 	{id: "ai-contexts", label: "nav.aiContexts", icon: "brain", items: []MenuItem{
 		{
-			// #aicdefine-container: the folder, agents and standards of one
-			// context, plus the "Contextos aplicados" inner tab (the
-			// registered folders).
+			// #aiccategories-container: the categories the projects are
+			// filed under.
+			Title:    "nav.aicCategories",
+			Desc:     "nav.aicCategories.desc",
+			ActionID: "aicontext-categories",
+			Tab:      "nav.aicCategories",
+		},
+		{
+			// #aicdefine-container for the projects without a notes group:
+			// the folder, agents and standards of one context, plus the
+			// "Contextos aplicados" inner tab (those registered folders).
 			Title:    "nav.aicApply",
 			Desc:     "nav.aicApply.desc",
 			ActionID: "aicontext-define",
+			Tab:      "nav.tab.aicApply",
+		},
+		{
+			// #aicdefine-container for the projects of one notes group: the
+			// group (with Novo grupo / Editar / Apagar) above the same form,
+			// plus the "Contextos aplicados" inner tab (that group's
+			// projects).
+			Title:    "nav.aicGroups",
+			Desc:     "nav.aicGroups.desc",
+			ActionID: "aicontext-groups",
 			Tab:      "nav.tab.aicApply",
 		},
 		{

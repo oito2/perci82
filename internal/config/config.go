@@ -99,6 +99,9 @@ type Config struct {
 	// filed under, in alphabetical order.
 	AIContextCategories []string `yaml:"ai_context_categories,omitempty"`
 
+	// AIContextGroups lists the notes groups, in alphabetical order.
+	AIContextGroups []AIContextGroup `yaml:"ai_context_groups,omitempty"`
+
 	// PostinstallApplied lists, per post-install profile ID, the IDs of the
 	// post-install actions without a detectable system state that finished
 	// successfully.
@@ -144,6 +147,19 @@ type AIContext struct {
 	Notes string `yaml:"notes,omitempty"`
 	// Category is one of Config.AIContextCategories, or empty.
 	Category string `yaml:"category,omitempty"`
+	// Group is the name of one of Config.AIContextGroups the project's
+	// notes folder belongs to, or empty.
+	Group string `yaml:"group,omitempty"`
+}
+
+// AIContextGroup is a notes folder shared by several projects: each member
+// keeps its own notes folder inside Path, and its agents may write all of
+// Path. Path is relative to project_notes_path; Instructions is added to
+// the AGENTS.md of every member.
+type AIContextGroup struct {
+	Name         string `yaml:"name"`
+	Path         string `yaml:"path"`
+	Instructions string `yaml:"instructions,omitempty"`
 }
 
 // GitAccount is one registered Git hosting account: its identity and SSH

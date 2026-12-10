@@ -50,10 +50,12 @@ export function AddDevFolder(dev, folder, ptype, name, relPath) {
  * Perci wrote for unchecked models and agents (see GenerateSharedFiles'
  * own doc comment), then registers folder as name with that selection
  * (managerai.RecordContext), filed under category ("" for none). With
- * notesDir, the project's notes folder becomes notesDir
- * (managerai.RegenerateWithNotes, which moves the current one there);
- * "" keeps the current or default one. The name, the category and the
- * notes folder are checked before anything is written. "Aplicar" always
+ * notesDir, the project's notes folder becomes notesDir in the notes
+ * group ("" for none) (managerai.RegenerateWithNotes, which moves the
+ * current one there); a new project in a group gets the group's default
+ * one. A registered project never changes groups (checkGroupFixed). The
+ * name, the category, the group and the notes folder are checked before
+ * anything is written. "Aplicar" always
  * replaces the existing files, saving each one that differs as
  * <file>.perci-bak only with backup; the confirmation the frontend shows
  * before calling it is where the user chooses.
@@ -63,11 +65,12 @@ export function AddDevFolder(dev, folder, ptype, name, relPath) {
  * @param {string[]} selectedNames
  * @param {string[]} agentIDs
  * @param {string} notesDir
+ * @param {string} group
  * @param {boolean} backup
  * @returns {$CancellablePromise<void>}
  */
-export function ApplyAIContext(folder, name, category, selectedNames, agentIDs, notesDir, backup) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.ApplyAIContext", folder, name, category, selectedNames, agentIDs, notesDir, backup);
+export function ApplyAIContext(folder, name, category, selectedNames, agentIDs, notesDir, group, backup) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.ApplyAIContext", folder, name, category, selectedNames, agentIDs, notesDir, group, backup);
 }
 
 /**
@@ -88,6 +91,16 @@ export function ApplyDevFolders(folder) {
  */
 export function DeleteAICategory(name) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.DeleteAICategory", name);
+}
+
+/**
+ * DeleteAIContextGroup removes the notes group name, which must have no
+ * members.
+ * @param {string} name
+ * @returns {$CancellablePromise<void>}
+ */
+export function DeleteAIContextGroup(name) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.DeleteAIContextGroup", name);
 }
 
 /**
@@ -136,6 +149,17 @@ export function GetAIContextAgents(folder) {
 }
 
 /**
+ * GetAIContextGroups lists the notes groups, in alphabetical order, with
+ * their folders and member counts.
+ * @returns {$CancellablePromise<ai$0.NotesGroup[]>}
+ */
+export function GetAIContextGroups() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetAIContextGroups").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType5($result);
+    }));
+}
+
+/**
  * GetAIContextItems lists every standard of the catalog, then the custom
  * contexts, with its state in folder.
  * @param {string} folder
@@ -143,7 +167,7 @@ export function GetAIContextAgents(folder) {
  */
 export function GetAIContextItems(folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetAIContextItems", folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType5($result);
+        return $$createType7($result);
     }));
 }
 
@@ -153,7 +177,7 @@ export function GetAIContextItems(folder) {
  */
 export function GetAIContextPresets() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetAIContextPresets").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType9($result);
     }));
 }
 
@@ -165,7 +189,7 @@ export function GetAIContextPresets() {
  */
 export function GetAIContextRecord(folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetAIContextRecord", folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType10($result);
     }));
 }
 
@@ -197,7 +221,7 @@ export function GetAIContextSuggestedPreset(folder) {
  */
 export function GetAIContexts() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetAIContexts").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType12($result);
     }));
 }
 
@@ -210,7 +234,7 @@ export function GetAIContexts() {
  */
 export function GetAgentSkillsRows(global, folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetAgentSkillsRows", global, folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType14($result);
     }));
 }
 
@@ -220,7 +244,7 @@ export function GetAgentSkillsRows(global, folder) {
  */
 export function GetCustomContexts() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetCustomContexts").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType14($result);
+        return $$createType16($result);
     }));
 }
 
@@ -231,7 +255,7 @@ export function GetCustomContexts() {
  */
 export function GetDevFolders() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetDevFolders").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType15($result);
+        return $$createType17($result);
     }));
 }
 
@@ -244,7 +268,7 @@ export function GetDevFolders() {
  */
 export function GetMCPServerRows(global, folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetMCPServerRows", global, folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType17($result);
+        return $$createType19($result);
     }));
 }
 
@@ -256,7 +280,7 @@ export function GetMCPServerRows(global, folder) {
  */
 export function GetMoodlePluginTypes(folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.GetMoodlePluginTypes", folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType18($result);
+        return $$createType20($result);
     }));
 }
 
@@ -288,7 +312,7 @@ export function ImportAIContexts(path, picks, backup) {
  */
 export function InspectDevFolder(dev, folder, ptype, name, relPath) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.InspectDevFolder", dev, folder, ptype, name, relPath).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType19($result);
+        return $$createType21($result);
     }));
 }
 
@@ -338,6 +362,16 @@ export function PickAIContextFolder() {
 }
 
 /**
+ * PickAIContextGroupFolder opens the native folder picker on the project
+ * notes folder (project_notes_path) to choose the folder of a notes
+ * group. The path is returned as chosen: SaveAIContextGroup checks it.
+ * @returns {$CancellablePromise<string>}
+ */
+export function PickAIContextGroupFolder() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PickAIContextGroupFolder");
+}
+
+/**
  * PickAIContextImportPath opens the native "Selecionar arquivo" dialog
  * for an AI contexts export file.
  * @returns {$CancellablePromise<string>}
@@ -347,14 +381,15 @@ export function PickAIContextImportPath() {
 }
 
 /**
- * PickAIContextNotesFolder opens the native folder picker on the project
- * notes folder (project_notes_path) to choose a project's notes folder.
- * The path is returned as chosen: ApplyAIContext checks it
- * (managerai.CheckNotesFolder).
+ * PickAIContextNotesFolder opens the native folder picker on the folder
+ * of the notes group ("" for none) or else on the project notes folder
+ * (project_notes_path) to choose a project's notes folder. The path is
+ * returned as chosen: ApplyAIContext checks it (managerai.CheckNotesFolder).
+ * @param {string} group
  * @returns {$CancellablePromise<string>}
  */
-export function PickAIContextNotesFolder() {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PickAIContextNotesFolder");
+export function PickAIContextNotesFolder(group) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PickAIContextNotesFolder", group);
 }
 
 /**
@@ -398,16 +433,17 @@ export function PickMCPServerParam(slug) {
 
 /**
  * PreviewAIContext tells what ApplyAIContext(folder, …, selectedNames,
- * agentIDs, notesDir, …) would change, without changing anything.
+ * agentIDs, notesDir, group, …) would change, without changing anything.
  * @param {string} folder
  * @param {string[]} selectedNames
  * @param {string[]} agentIDs
  * @param {string} notesDir
+ * @param {string} group
  * @returns {$CancellablePromise<$models.AIContextChange[]>}
  */
-export function PreviewAIContext(folder, selectedNames, agentIDs, notesDir) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContext", folder, selectedNames, agentIDs, notesDir).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType21($result);
+export function PreviewAIContext(folder, selectedNames, agentIDs, notesDir, group) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContext", folder, selectedNames, agentIDs, notesDir, group).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType23($result);
     }));
 }
 
@@ -422,7 +458,7 @@ export function PreviewAIContext(folder, selectedNames, agentIDs, notesDir) {
  */
 export function PreviewAIContextImport(path, paths) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContextImport", path, paths).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType22($result);
+        return $$createType24($result);
     }));
 }
 
@@ -436,7 +472,7 @@ export function PreviewAIContextImport(path, paths) {
  */
 export function PreviewAIContextImportChanges(path, picks) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContextImportChanges", path, picks).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType24($result);
+        return $$createType26($result);
     }));
 }
 
@@ -449,7 +485,7 @@ export function PreviewAIContextImportChanges(path, picks) {
  */
 export function PreviewAIContextRemove(path) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContextRemove", path).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType21($result);
+        return $$createType23($result);
     }));
 }
 
@@ -461,7 +497,7 @@ export function PreviewAIContextRemove(path) {
  */
 export function PreviewAIContextUpdate(paths) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.PreviewAIContextUpdate", paths).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType24($result);
+        return $$createType26($result);
     }));
 }
 
@@ -539,6 +575,20 @@ export function RenameAICategory($from, name) {
 }
 
 /**
+ * SaveAIContextGroup creates the notes group name (from "") or changes the
+ * group from, with the folder dir and instructions, and returns the name
+ * as saved (managerai.SaveGroup checks them).
+ * @param {string} $from
+ * @param {string} name
+ * @param {string} dir
+ * @param {string} instructions
+ * @returns {$CancellablePromise<string>}
+ */
+export function SaveAIContextGroup($from, name, dir, instructions) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.SaveAIContextGroup", $from, name, dir, instructions);
+}
+
+/**
  * SaveCustomContext creates (empty ID) or replaces a custom context and
  * returns it as saved.
  * @param {ai$0.CustomContext} c
@@ -546,7 +596,7 @@ export function RenameAICategory($from, name) {
  */
 export function SaveCustomContext(c) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevToolsService.SaveCustomContext", c).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType13($result);
+        return $$createType15($result);
     }));
 }
 
@@ -606,24 +656,26 @@ const $$createType0 = $models.AICategory.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = $models.AIContextAgent.createFrom;
 const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $models.AIContextItem.createFrom;
+const $$createType4 = ai$0.NotesGroup.createFrom;
 const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = $models.AIContextPreset.createFrom;
+const $$createType6 = $models.AIContextItem.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = $models.AIContextRecord.createFrom;
-const $$createType9 = $models.AIContextRow.createFrom;
-const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = $models.AgentSkillRow.createFrom;
+const $$createType8 = $models.AIContextPreset.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $models.AIContextRecord.createFrom;
+const $$createType11 = $models.AIContextRow.createFrom;
 const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = ai$0.CustomContext.createFrom;
+const $$createType13 = $models.AgentSkillRow.createFrom;
 const $$createType14 = $Create.Array($$createType13);
-const $$createType15 = $models.DevFoldersScreen.createFrom;
-const $$createType16 = $models.MCPServerRow.createFrom;
-const $$createType17 = $Create.Array($$createType16);
-const $$createType18 = $Create.Array($Create.Any);
-const $$createType19 = $models.DevFolderCheck.createFrom;
-const $$createType20 = $models.AIContextChange.createFrom;
-const $$createType21 = $Create.Array($$createType20);
-const $$createType22 = $models.AIContextImportPreview.createFrom;
-const $$createType23 = $models.AIContextFolderChanges.createFrom;
-const $$createType24 = $Create.Array($$createType23);
+const $$createType15 = ai$0.CustomContext.createFrom;
+const $$createType16 = $Create.Array($$createType15);
+const $$createType17 = $models.DevFoldersScreen.createFrom;
+const $$createType18 = $models.MCPServerRow.createFrom;
+const $$createType19 = $Create.Array($$createType18);
+const $$createType20 = $Create.Array($Create.Any);
+const $$createType21 = $models.DevFolderCheck.createFrom;
+const $$createType22 = $models.AIContextChange.createFrom;
+const $$createType23 = $Create.Array($$createType22);
+const $$createType24 = $models.AIContextImportPreview.createFrom;
+const $$createType25 = $models.AIContextFolderChanges.createFrom;
+const $$createType26 = $Create.Array($$createType25);

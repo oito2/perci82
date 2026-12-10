@@ -155,19 +155,22 @@ func Preview(dir string, active []Model, agentIDs []string) ([]Change, error) {
 }
 
 // PreviewWithNotes tells what RegenerateWithNotes(dir, active, agentIDs,
-// …, notesDir) would change, like Preview: for a registered project whose
-// notes folder moves, a "move" change ("<from> → <to>") and the notes
-// changes as they will be after the move, or a "keep" change naming its
-// current notes folder when notesDir already holds something.
-func PreviewWithNotes(dir string, active []Model, agentIDs []string, notesDir string) ([]Change, error) {
+// …, notesDir, group) would change, like Preview: for a registered
+// project whose notes folder moves, a "move" change ("<from> → <to>") and
+// the notes changes as they will be after the move, or a "keep" change
+// naming its current notes folder when notesDir already holds something.
+func PreviewWithNotes(dir string, active []Model, agentIDs []string, notesDir, group string) ([]Change, error) {
 	cfg, err := config.Load()
 	if err != nil {
 		return nil, err
 	}
-	if _, err := CheckNotesFolder(cfg, dir, notesDir); err != nil {
+	if notesDir == "" {
+		notesDir = DefaultNotesDir(cfg, dir, group)
+	}
+	if _, err := CheckNotesFolder(cfg, dir, notesDir, group); err != nil {
 		return nil, err
 	}
-	return preview(dir, active, agentIDs, writeOpts{overwrite: true, backup: true, notesDir: filepath.Clean(notesDir), setNotes: true})
+	return preview(dir, active, agentIDs, writeOpts{overwrite: true, backup: true, notesDir: filepath.Clean(notesDir), group: groupNamed(cfg, group), setNotes: true})
 }
 
 // preview is Preview and PreviewWithNotes: o.setNotes says whether
@@ -197,9 +200,9 @@ func preview(dir string, active []Model, agentIDs []string, o writeOpts) ([]Chan
 // previewNotes is the part of a preview about the notes folder (see
 // PreviewWithNotes).
 func previewNotes(dir string, o writeOpts) ([]Change, error) {
-	current := NotesDir(dir)
+	current, group := notesOf(dir)
 	if !o.setNotes {
-		return notesChanges(dir, current)
+		return notesChanges(dir, current, group)
 	}
 	from := ""
 	if _, err := FindContext(dir); err == nil {
@@ -209,13 +212,13 @@ func previewNotes(dir string, o writeOpts) ([]Change, error) {
 	}
 	move, keep := notesMove(from, o.notesDir)
 	if !move {
-		changes, err := notesChanges(dir, o.notesDir)
+		changes, err := notesChanges(dir, o.notesDir, o.group)
 		if keep {
 			changes = append([]Change{{Path: from, Action: "keep"}}, changes...)
 		}
 		return changes, err
 	}
-	changes, err := notesChanges(dir, from)
+	changes, err := notesChanges(dir, from, o.group)
 	if err != nil {
 		return nil, err
 	}

@@ -447,11 +447,13 @@ func RegenerateSharedFiles(dir string, active []Model, agentIDs []string, backup
 // writeOpts says how a run writes the generated files: overwrite replaces
 // existing files (otherwise they are kept), and backup first saves a
 // replaced file that differs as <file>.perci-bak. With setNotes, notesDir
-// is the project's notes folder instead of the recorded one (NotesDir).
+// and group are the project's notes folder and notes group instead of the
+// recorded ones (notesOf).
 type writeOpts struct {
 	overwrite bool
 	backup    bool
 	notesDir  string
+	group     *notesGroup
 	setNotes  bool
 }
 
@@ -476,18 +478,21 @@ func generate(dir, gitDir string, active []Model, agentIDs []string, o writeOpts
 	// Rules hand-written into AGENTS.md move to PROJECT.md before AGENTS.md
 	// is regenerated: the notes folder's when the project has one, written
 	// only on a real run (a preview copy never reaches the notes folder).
-	notesDir := NotesDir(gitDir)
+	notesDir, group := notesOf(gitDir)
 	if o.setNotes {
-		notesDir = o.notesDir
+		notesDir, group = o.notesDir, o.group
 	}
 	g.notesDir = notesDir
+	if group != nil {
+		g.groupDir = group.dir
+	}
 	switch {
 	case notesDir == "":
 		if err := ensureProjectRules(dir, o.overwrite, stdout); err != nil {
 			return err
 		}
 	case dir == gitDir:
-		if err := ensureNotes(dir, notesDir, o.overwrite, stdout); err != nil {
+		if err := ensureNotes(dir, notesDir, group, o.overwrite, stdout); err != nil {
 			return err
 		}
 	}
@@ -526,7 +531,7 @@ func generate(dir, gitDir string, active []Model, agentIDs []string, o writeOpts
 		rendered[m.Name] = substitute(content, vars)
 	}
 
-	agentsContent, err := agentsFile(active, selected, notesDir)
+	agentsContent, err := agentsFile(active, selected, notesDir, group)
 	if err != nil {
 		return err
 	}
@@ -575,9 +580,9 @@ func generate(dir, gitDir string, active []Model, agentIDs []string, o writeOpts
 // resolved by withRequired) and the agents of selected: the base rules,
 // the list of standards (one line per model, the file named in a code
 // span so no agent imports it), the notes section when notesDir is not ""
-// (the rules then name notesDir's PROJECT.md) and the marker naming the
-// agents.
-func agentsFile(active []Model, selected map[string]bool, notesDir string) (string, error) {
+// (the rules then name notesDir's PROJECT.md), with the block of its notes
+// group g when g is not nil, and the marker naming the agents.
+func agentsFile(active []Model, selected map[string]bool, notesDir string, g *notesGroup) (string, error) {
 	rawBasic, err := readTpl("templates/BASIC.md")
 	if err != nil {
 		return "", err
@@ -594,7 +599,7 @@ func agentsFile(active []Model, selected map[string]bool, notesDir string) (stri
 	}
 	content = withNotes(content, notesDir)
 	if notesDir != "" {
-		section, err := notesSection(notesDir)
+		section, err := notesSection(notesDir, g)
 		if err != nil {
 			return "", err
 		}

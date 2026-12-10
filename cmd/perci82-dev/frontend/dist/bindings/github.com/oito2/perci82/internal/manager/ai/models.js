@@ -66,8 +66,9 @@ export class CustomContext {
  * version knows, Unknown the standards and agents it does not (left out),
  * Reason why it cannot be imported (State ImportInvalid). Notes is the
  * notes folder the folder gets here ("" without project_notes_path), and
- * NotesDefault says the file's notes folder can't be used here (taken or
- * invalid), so the default one is.
+ * NotesDefault says the file's notes folder or notes group can't be used
+ * here (taken or invalid), so the default one is. Group is the notes group
+ * the folder joins here ("" for none).
  */
 export class ImportContext {
     /**
@@ -145,6 +146,13 @@ export class ImportContext {
              */
             this["notesDefault"] = false;
         }
+        if (!("group" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["group"] = "";
+        }
 
         Object.assign(this, $$source);
     }
@@ -215,6 +223,59 @@ export class ImportPick {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new ImportPick(/** @type {Partial<ImportPick>} */($$parsedSource));
+    }
+}
+
+/**
+ * NotesGroup is a notes group as the GUI shows it: Dir is its absolute
+ * folder and Members the number of registered projects in it.
+ */
+export class NotesGroup {
+    /**
+     * Creates a new NotesGroup instance.
+     * @param {Partial<NotesGroup>} [$$source = {}] - The source object to create the NotesGroup.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("dir" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["dir"] = "";
+        }
+        if (!("instructions" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["instructions"] = "";
+        }
+        if (!("members" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["members"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new NotesGroup instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {NotesGroup}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new NotesGroup(/** @type {Partial<NotesGroup>} */($$parsedSource));
     }
 }
 

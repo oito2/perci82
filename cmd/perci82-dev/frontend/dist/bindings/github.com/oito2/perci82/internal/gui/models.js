@@ -393,6 +393,9 @@ export class AIContextPreset {
  * registered with RegisterAIContext. NotesBase is the project notes
  * folder (project_notes_path, "" when off) and Notes the project's notes
  * folder under it: the recorded one, or the default one it would get.
+ * Group is the project's notes group ("" for none), Groups the notes
+ * groups and NotesDefaults the default notes folder the project gets in
+ * each of them, keyed by group name ("" for none).
  */
 export class AIContextRecord {
     /**
@@ -456,6 +459,27 @@ export class AIContextRecord {
              */
             this["notes"] = "";
         }
+        if (!("group" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["group"] = "";
+        }
+        if (!("groups" in $$source)) {
+            /**
+             * @member
+             * @type {ai$0.NotesGroup[]}
+             */
+            this["groups"] = [];
+        }
+        if (!("notesDefaults" in $$source)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: string }}
+             */
+            this["notesDefaults"] = {};
+        }
 
         Object.assign(this, $$source);
     }
@@ -468,12 +492,20 @@ export class AIContextRecord {
     static createFrom($$source = {}) {
         const $$createField4_0 = $$createType4;
         const $$createField5_0 = $$createType4;
+        const $$createField9_0 = $$createType7;
+        const $$createField10_0 = $$createType5;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("models" in $$parsedSource) {
             $$parsedSource["models"] = $$createField4_0($$parsedSource["models"]);
         }
         if ("agents" in $$parsedSource) {
             $$parsedSource["agents"] = $$createField5_0($$parsedSource["agents"]);
+        }
+        if ("groups" in $$parsedSource) {
+            $$parsedSource["groups"] = $$createField9_0($$parsedSource["groups"]);
+        }
+        if ("notesDefaults" in $$parsedSource) {
+            $$parsedSource["notesDefaults"] = $$createField10_0($$parsedSource["notesDefaults"]);
         }
         return new AIContextRecord(/** @type {Partial<AIContextRecord>} */($$parsedSource));
     }
@@ -484,7 +516,8 @@ export class AIContextRecord {
  * "applied", "outdated", "edited" or "pending" (managerai.ContextState),
  * Divergent says its files hold other standards or agents than the
  * recorded ones; Models and Agents are the recorded standards and agent
- * IDs; Notes is the project's notes folder ("" without project notes).
+ * IDs; Notes is the project's notes folder ("" without project notes) and
+ * Group its notes group ("" for none).
  */
 export class AIContextRow {
     /**
@@ -519,6 +552,13 @@ export class AIContextRow {
              * @type {string}
              */
             this["notes"] = "";
+        }
+        if (!("group" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["group"] = "";
         }
         if (!("state" in $$source)) {
             /**
@@ -558,14 +598,14 @@ export class AIContextRow {
      * @returns {AIContextRow}
      */
     static createFrom($$source = {}) {
-        const $$createField6_0 = $$createType4;
         const $$createField7_0 = $$createType4;
+        const $$createField8_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("models" in $$parsedSource) {
-            $$parsedSource["models"] = $$createField6_0($$parsedSource["models"]);
+            $$parsedSource["models"] = $$createField7_0($$parsedSource["models"]);
         }
         if ("agents" in $$parsedSource) {
-            $$parsedSource["agents"] = $$createField7_0($$parsedSource["agents"]);
+            $$parsedSource["agents"] = $$createField8_0($$parsedSource["agents"]);
         }
         return new AIContextRow(/** @type {Partial<AIContextRow>} */($$parsedSource));
     }
@@ -699,8 +739,8 @@ export class AboutInfo {
      * @returns {AboutInfo}
      */
     static createFrom($$source = {}) {
-        const $$createField6_0 = $$createType7;
-        const $$createField7_0 = $$createType9;
+        const $$createField6_0 = $$createType9;
+        const $$createField7_0 = $$createType11;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("links" in $$parsedSource) {
             $$parsedSource["links"] = $$createField6_0($$parsedSource["links"]);
@@ -1342,8 +1382,8 @@ export class DevFoldersScreen {
      * @returns {DevFoldersScreen}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType11;
-        const $$createField1_0 = $$createType13;
+        const $$createField0_0 = $$createType13;
+        const $$createField1_0 = $$createType15;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("apps" in $$parsedSource) {
             $$parsedSource["apps"] = $$createField0_0($$parsedSource["apps"]);
@@ -1448,7 +1488,7 @@ export class DockerCreateCatalog {
         const $$createField5_0 = $$createType4;
         const $$createField6_0 = $$createType4;
         const $$createField7_0 = $$createType4;
-        const $$createField8_0 = $$createType14;
+        const $$createField8_0 = $$createType16;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("phpVersions" in $$parsedSource) {
             $$parsedSource["phpVersions"] = $$createField5_0($$parsedSource["phpVersions"]);
@@ -2343,7 +2383,7 @@ export class RemoteRepoList {
      * @returns {RemoteRepoList}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType16;
+        const $$createField0_0 = $$createType18;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("repos" in $$parsedSource) {
             $$parsedSource["repos"] = $$createField0_0($$parsedSource["repos"]);
@@ -2387,7 +2427,7 @@ export class RepoExportItems {
      * @returns {RepoExportItems}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType18;
+        const $$createField0_0 = $$createType20;
         const $$createField1_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("accounts" in $$parsedSource) {
@@ -2535,8 +2575,8 @@ export class RepoFilesView {
      * @returns {RepoFilesView}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType20;
-        const $$createField1_0 = $$createType22;
+        const $$createField0_0 = $$createType22;
+        const $$createField1_0 = $$createType24;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("rows" in $$parsedSource) {
             $$parsedSource["rows"] = $$createField0_0($$parsedSource["rows"]);
@@ -2638,7 +2678,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType24;
+        const $$createField3_0 = $$createType26;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -2953,8 +2993,8 @@ export class TransferItems {
      * @returns {TransferItems}
      */
     static createFrom($$source = {}) {
-        const $$createField4_0 = $$createType26;
-        const $$createField5_0 = $$createType28;
+        const $$createField4_0 = $$createType28;
+        const $$createField5_0 = $$createType30;
         const $$createField9_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("apps" in $$parsedSource) {
@@ -3114,26 +3154,28 @@ const $$createType2 = ai$0.ImportContext.createFrom;
 const $$createType3 = $Create.Array($$createType2);
 const $$createType4 = $Create.Array($Create.Any);
 const $$createType5 = $Create.Map($Create.Any, $Create.Any);
-const $$createType6 = AboutLink.createFrom;
+const $$createType6 = ai$0.NotesGroup.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = AboutCredit.createFrom;
+const $$createType8 = AboutLink.createFrom;
 const $$createType9 = $Create.Array($$createType8);
-const $$createType10 = DevFolderApp.createFrom;
+const $$createType10 = AboutCredit.createFrom;
 const $$createType11 = $Create.Array($$createType10);
-const $$createType12 = DevFolderRow.createFrom;
+const $$createType12 = DevFolderApp.createFrom;
 const $$createType13 = $Create.Array($$createType12);
-const $$createType14 = $Create.Map($Create.Any, $$createType4);
-const $$createType15 = gitaccount$0.RemoteRepo.createFrom;
-const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = gitaccount$0.TransferAccount.createFrom;
+const $$createType14 = DevFolderRow.createFrom;
+const $$createType15 = $Create.Array($$createType14);
+const $$createType16 = $Create.Map($Create.Any, $$createType4);
+const $$createType17 = gitaccount$0.RemoteRepo.createFrom;
 const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = repofiles$0.Row.createFrom;
+const $$createType19 = gitaccount$0.TransferAccount.createFrom;
 const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = repofiles$0.License.createFrom;
+const $$createType21 = repofiles$0.Row.createFrom;
 const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = MenuItem.createFrom;
+const $$createType23 = repofiles$0.License.createFrom;
 const $$createType24 = $Create.Array($$createType23);
-const $$createType25 = TransferApp.createFrom;
+const $$createType25 = MenuItem.createFrom;
 const $$createType26 = $Create.Array($$createType25);
-const $$createType27 = TransferPlugin.createFrom;
+const $$createType27 = TransferApp.createFrom;
 const $$createType28 = $Create.Array($$createType27);
+const $$createType29 = TransferPlugin.createFrom;
+const $$createType30 = $Create.Array($$createType29);

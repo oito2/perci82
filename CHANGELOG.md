@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: **project groups** in AI Contexts. The new **Project groups** screen creates groups of projects that share a notes folder (name, folder inside the project notes folder, optional instructions) and adds projects to the chosen group, each with its own notes folder (with its `PROJECT.md`) inside the group folder. The agents of a group's projects may write the whole group folder, and their `AGENTS.md` tells them to use the group's `INDEX.md` to find, ask about and record the subfolders of shared work, plus the group's instructions. A project doesn't move between groups: it is removed and applied again on the other screen; one whose notes folder already is the chosen folder is added without moving anything. Export/Import carries the groups.
+
+### Changed
+
+- Perci82 Dev: the AI Contexts side list is now **Manage Categories**, **Projects**, **Project groups**, **Manage Contexts** and **Export/Import**. **Projects** (formerly Manage Projects) lists only the projects without a group, and the categories moved from a tab to their own screen.
+
 ## [Dev 1.5.0] - 2026-12-09
 
 ### Added

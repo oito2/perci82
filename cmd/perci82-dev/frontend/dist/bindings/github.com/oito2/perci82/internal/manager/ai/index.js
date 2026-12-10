@@ -5,5 +5,6 @@
 export {
     CustomContext,
     ImportContext,
-    ImportPick
+    ImportPick,
+    NotesGroup
 } from "./models.js";

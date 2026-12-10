@@ -76,11 +76,11 @@ func TestBoundMethods_RefuseBadPathsBeforeRunning(t *testing.T) {
 			return err
 		},
 		"PreviewAIContext": func(b *serviceBase, f string) error {
-			_, err := (&DevToolsService{*b}).PreviewAIContext(f, nil, []string{"claude"}, "")
+			_, err := (&DevToolsService{*b}).PreviewAIContext(f, nil, []string{"claude"}, "", "")
 			return err
 		},
 		"ApplyAIContext": func(b *serviceBase, f string) error {
-			return (&DevToolsService{*b}).ApplyAIContext(f, "x", "", []string{"x"}, []string{"claude"}, "", true)
+			return (&DevToolsService{*b}).ApplyAIContext(f, "x", "", []string{"x"}, []string{"claude"}, "", "", true)
 		},
 		"InstallAgentSkill": func(b *serviceBase, f string) error {
 			return (&DevToolsService{*b}).InstallAgentSkill("daisyui", false, f)

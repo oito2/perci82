@@ -21,8 +21,8 @@
 
 // ===========================================================================
 // "Contextos de IA": Gerenciar Projetos (#aicdefine-container, plus the
-// "Contextos aplicados" tab with the registered folders and the
-// "Categorias" tab), Gerenciar
+// "Contextos aplicados" tab with the registered folders, the "Categorias"
+// tab and the "Grupos" tab of notes groups), Gerenciar
 // Contextos (#aiclibrary-container, plus the "Contextos personalizados"
 // tab) and Exportar/Importar (#aictransfer-container, plus the "Importar"
 // tab).
@@ -65,7 +65,7 @@ const aicImportList = document.getElementById("aic-import-list");
 const aicImportNote = document.getElementById("aic-import-note");
 const aicImportNoteText = document.getElementById("aic-import-note-text");
 const btnAicImport = document.getElementById("btn-aic-import");
-const tabLabelAicCategories = document.getElementById("tab-label-aic-categories");
+const aiccategoriesContainer = document.getElementById("aiccategories-container");
 const aicCategory = document.getElementById("aic-category");
 const aicFilter = document.getElementById("aic-filter");
 const aicFilterEmpty = document.getElementById("aic-filter-empty");
@@ -83,6 +83,26 @@ const aicDetailsCategory = document.getElementById("aic-details-category");
 const aicDetailsNotesWrap = document.getElementById("aic-details-notes-wrap");
 const aicDetailsNotes = document.getElementById("aic-details-notes");
 const aicNotes = document.getElementById("aic-notes");
+const aicGroupHead = document.getElementById("aic-group-head");
+const aicGroupSelect = document.getElementById("aic-group-select");
+const btnAicGroupAdd = document.getElementById("btn-aic-group-add");
+const btnAicGroupEdit = document.getElementById("btn-aic-group-edit");
+const btnAicGroupDelete = document.getElementById("btn-aic-group-delete");
+const aicGroupInfo = document.getElementById("aic-group-info");
+const aicGroupInfoInstructions = document.getElementById("aic-group-info-instructions");
+const aicGroupNone = document.getElementById("aic-group-none");
+const aicElsewhere = document.getElementById("aic-elsewhere");
+const aicElsewhereText = document.getElementById("aic-elsewhere-text");
+const aicGroupModal = document.getElementById("aic-group-modal");
+const aicGroupTitle = document.getElementById("aic-group-title");
+const aicGroupName = document.getElementById("aic-group-name");
+const aicGroupDir = document.getElementById("aic-group-dir");
+const aicGroupDirHint = document.getElementById("aic-group-dir-hint");
+const btnAicGroupPick = document.getElementById("btn-aic-group-pick");
+const aicGroupInstructions = document.getElementById("aic-group-instructions");
+const btnAicGroupSave = document.getElementById("btn-aic-group-save");
+const aicDetailsGroupWrap = document.getElementById("aic-details-group-wrap");
+const aicDetailsGroup = document.getElementById("aic-details-group");
 const btnAicNotesPick = document.getElementById("btn-aic-notes-pick");
 const aicNotesHint = document.getElementById("aic-notes-hint");
 const aicDetailsModels = document.getElementById("aic-details-models");
@@ -109,6 +129,12 @@ let aicCategories = [];
 const AIC_FILTER_ALL = "";
 const AIC_FILTER_NONE = "\u0000none";
 let aicFilterValue = AIC_FILTER_ALL;
+// aicGroups is the project groups ({name, dir, instructions, members})
+// last loaded. aicGroupMode is true on "Grupos de projetos" (false on
+// "Projetos"), and aicGroupCurrent the group chosen there ("" for none).
+let aicGroups = [];
+let aicGroupMode = false;
+let aicGroupCurrent = "";
 
 const aicAgentLabelsReady = App.GetAIContextAgents("").then(function (agents) {
   aicAgentList = (agents || []).map(function (a) { return { id: a.id, label: a.label }; });
@@ -277,12 +303,19 @@ function aicUpdate(paths) {
 // (set by Alterar) instead of starting without a folder.
 let aicKeepFolder = false;
 
-// aicEdit opens row's folder on the "Aplicar contexto" tab.
+// aicEdit opens row's folder on the "Aplicar contexto" tab of its screen:
+// "Grupos de projetos" on its group for a project of a group, "Projetos"
+// otherwise.
 function aicEdit(row) {
   aicFolder = row.path;
   aicKeepFolder = true;
   // Selecting the menu item renders the screen once; it is rendered
   // directly only when the item is missing.
+  if (row.group) {
+    aicGroupCurrent = row.group;
+    if (!selectMenuItem("aicontext-groups|")) renderAicGroupsScreen();
+    return;
+  }
   if (!selectMenuItem("aicontext-define|")) renderAicDefineScreen();
 }
 
@@ -309,6 +342,8 @@ function aicShowDetails(row) {
   aicDetailsCategory.textContent = row.category || t("aic.noCategory");
   aicDetailsNotes.textContent = row.notes || "";
   aicDetailsNotesWrap.classList.toggle("hidden", !row.notes);
+  aicDetailsGroup.textContent = row.group || "";
+  aicDetailsGroupWrap.classList.toggle("hidden", !row.group);
   aicDetailsModels.innerHTML = "";
   aicDetailsModels.appendChild(aicBadges(aicModelLabelList(row.models)));
   aicDetailsAgents.innerHTML = "";
@@ -373,11 +408,29 @@ function buildAicRow(row) {
   return tr;
 }
 
-// aicVisibleRows lists the registered folders the "Filtrar" choice shows.
+// aicScopeGroup is the group whose projects the screen works on: the
+// chosen one on "Grupos de projetos", "" (no group) on "Projetos". On
+// "Grupos de projetos" without a group it is null (no project).
+function aicScopeGroup() {
+  if (!aicGroupMode) return "";
+  return aicGroupCurrent || null;
+}
+
+// aicScopeRows lists the registered folders of the screen: those without a
+// group on "Projetos", those of the chosen group on "Grupos de projetos".
+function aicScopeRows() {
+  const group = aicScopeGroup();
+  if (group === null) return [];
+  return aicContexts.filter(function (c) { return (c.group || "") === group; });
+}
+
+// aicVisibleRows lists the registered folders of the screen the "Filtrar"
+// choice shows.
 function aicVisibleRows() {
-  if (aicFilterValue === AIC_FILTER_ALL) return aicContexts;
+  const rows = aicScopeRows();
+  if (aicFilterValue === AIC_FILTER_ALL) return rows;
   const want = aicFilterValue === AIC_FILTER_NONE ? "" : aicFilterValue;
-  return aicContexts.filter(function (c) { return (c.category || "") === want; });
+  return rows.filter(function (c) { return (c.category || "") === want; });
 }
 
 // renderAicTable fills the "Contextos aplicados" table with the folders the
@@ -386,8 +439,10 @@ function renderAicTable() {
   const visible = aicVisibleRows();
   aicRowsEl.innerHTML = "";
   visible.forEach(function (row) { aicRowsEl.appendChild(buildAicRow(row)); });
-  aicEmpty.classList.toggle("hidden", aicContexts.length > 0);
-  aicFilterEmpty.classList.toggle("hidden", aicContexts.length === 0 || visible.length > 0);
+  const scope = aicScopeRows().length;
+  aicEmpty.textContent = aicGroupMode ? t("aic.grp.emptyRows") : t("aic.empty");
+  aicEmpty.classList.toggle("hidden", scope > 0);
+  aicFilterEmpty.classList.toggle("hidden", scope === 0 || visible.length > 0);
   btnAicUpdateAll.disabled = !visible.some(aicNeedsUpdate);
 }
 
@@ -542,6 +597,126 @@ btnAicCatSave.addEventListener("click", function () {
 });
 
 // ===========================================================================
+// "Grupos de projetos": the group head above the form (select, Novo grupo,
+// Editar, Apagar) and the group window.
+// ===========================================================================
+
+// aicGroupEditing is the group the Editar window works on ("" for a new
+// one).
+let aicGroupEditing = "";
+
+// aicOpenGroup opens the group window on g (null for Novo grupo).
+function aicOpenGroup(g) {
+  aicGroupEditing = g ? g.name : "";
+  aicGroupTitle.textContent = g ? t("aic.grp.editTitle", { name: g.name }) : t("aic.grp.newTitle");
+  aicGroupName.value = g ? g.name : "";
+  aicGroupDir.value = g ? g.dir : "";
+  aicGroupDir.disabled = !!(g && g.members);
+  btnAicGroupPick.disabled = aicGroupDir.disabled;
+  aicGroupDirHint.textContent = aicGroupDir.disabled ? t("aic.grp.dirLocked") : t("aic.grp.dirHint");
+  aicGroupInstructions.value = g ? g.instructions || "" : "";
+  showDialog(aicGroupModal);
+}
+
+// aicCurrentGroup is the group chosen on "Grupos de projetos", or null.
+function aicCurrentGroup() {
+  return aicGroups.find(function (g) { return g.name === aicGroupCurrent; }) || null;
+}
+
+// renderAicGroupHead fills the group head: the select (keeping the chosen
+// group, else the first one), its folder and instructions, and Editar /
+// Apagar (Apagar only for a group without projects).
+function renderAicGroupHead() {
+  if (!aicGroups.some(function (g) { return g.name === aicGroupCurrent; })) {
+    aicGroupCurrent = aicGroups.length ? aicGroups[0].name : "";
+  }
+  aicGroupSelect.innerHTML = "";
+  aicGroups.forEach(function (g) { aicGroupSelect.appendChild(aicOption(g.name, g.name)); });
+  aicGroupSelect.value = aicGroupCurrent;
+  aicGroupSelect.disabled = aicGroups.length === 0;
+  const g = aicCurrentGroup();
+  aicGroupNone.textContent = t("aic.grp.none");
+  aicGroupNone.classList.toggle("hidden", !!g);
+  aicGroupInfo.textContent = g ? t("aic.grp.info", { dir: g.dir, count: g.members }) : "";
+  aicGroupInfoInstructions.textContent = g ? g.instructions || "" : "";
+  btnAicGroupEdit.disabled = !g;
+  btnAicGroupDelete.disabled = !g || g.members > 0;
+  btnAicGroupDelete.title = g && g.members ? t("aic.grp.deleteUsed") : "";
+}
+
+// loadAicGroups reads the project groups and refreshes the group head.
+function loadAicGroups() {
+  return App.GetAIContextGroups().then(latestOnly("aic-groups", function (groups) {
+    aicGroups = Array.isArray(groups) ? groups : [];
+    renderAicGroupHead();
+    renderAicTable();
+  })).catch(function (err) { openError(t("aic.listFailed", { error: err })); });
+}
+
+// aicGroupsChanged reloads the groups and the registered folders, and
+// renders the form again, after a group was saved or deleted.
+function aicGroupsChanged() {
+  loadAicGroups().then(function () {
+    renderAicAlert();
+    renderAicItems();
+  });
+  loadAicRows();
+}
+
+aicGroupSelect.addEventListener("change", function () {
+  aicGroupCurrent = aicGroupSelect.value;
+  aicFolder = "";
+  renderAicGroupHead();
+  renderAicTable();
+  renderAicAlert();
+  renderAicItems();
+});
+
+btnAicGroupAdd.addEventListener("click", function () { aicOpenGroup(null); });
+
+btnAicGroupEdit.addEventListener("click", function () {
+  const g = aicCurrentGroup();
+  if (g) aicOpenGroup(g);
+});
+
+btnAicGroupDelete.addEventListener("click", function () {
+  const g = aicCurrentGroup();
+  if (!g || g.members) return;
+  openConfirm(t("aic.grp.deleteTitle"), t("aic.grp.deleteConfirm", { name: g.name }), function () {
+    App.DeleteAIContextGroup(g.name).then(function () {
+      aicGroupCurrent = "";
+      aicGroupsChanged();
+    }).catch(function (err) { openError(String(err)); });
+  });
+});
+
+btnAicGroupPick.addEventListener("click", function (e) {
+  e.preventDefault();
+  App.PickAIContextGroupFolder().then(function (path) {
+    if (path) aicGroupDir.value = path;
+  }).catch(function (err) { openError(t("gt.pickFailed", { error: err })); });
+});
+
+btnAicGroupSave.addEventListener("click", function () {
+  const name = aicGroupName.value.trim();
+  if (!name) {
+    openError(t("aic.grp.emptyName"));
+    return;
+  }
+  const editing = aicGroupEditing;
+  const before = aicGroups.find(function (g) { return g.name === editing; });
+  const instructions = aicGroupInstructions.value;
+  App.SaveAIContextGroup(editing, name, aicCleanPath(aicGroupDir.value), instructions).then(function () {
+    aicGroupModal.close();
+    aicGroupCurrent = name;
+    aicGroupsChanged();
+    if (before && before.members && (before.name !== name || (before.instructions || "") !== instructions.trim())) {
+      openMessage(t("aic.grp.savedTitle"), t("aic.grp.updateMembers", { count: before.members }), false);
+    }
+  }).catch(function (err) { openError(String(err)); });
+});
+
+// ===========================================================================
 // "Aplicar contexto" tab.
 // ===========================================================================
 
@@ -661,9 +836,18 @@ function aicPreviewMessage(folder, changes) {
 // without context when the backend sent none.
 function aicRecordOf(rec) {
   if (!rec || Array.isArray(rec)) {
-    return { registered: false, hasContext: false, name: "", category: "", models: [], agents: [], notesBase: "", notes: "" };
+    return { registered: false, hasContext: false, name: "", category: "", models: [], agents: [], notesBase: "", notes: "",
+      group: "", groups: [], notesDefaults: {} };
   }
   return rec;
+}
+
+// aicElsewhereMessage says where the registered folder of rec is managed
+// when it is not a project of this screen.
+function aicElsewhereMessage(rec) {
+  if (!aicGroupMode) return t("aic.elsewhereGroup", { name: rec.group });
+  if (!rec.group) return t("aic.elsewhereSolo");
+  return t("aic.elsewhereOtherGroup", { name: rec.group });
 }
 
 // aicCleanPath is path without spaces at its ends and trailing slashes
@@ -673,28 +857,46 @@ function aicCleanPath(path) {
   return p.length > 1 ? p.replace(/\/+$/, "") || "/" : p;
 }
 
+// aicGroupChoice is the group an Aplicar sends: the chosen one on "Grupos
+// de projetos", "" (no group) on "Projetos".
+function aicGroupChoice() {
+  return aicScopeGroup() || "";
+}
+
 // aicNotesChoice is the notes folder an Aplicar sends for rec: the
 // field's path when project notes are on and it differs from the current
-// (or default) one, otherwise "" (keep it).
+// (or default) one or the group changes, otherwise "" (keep it).
 function aicNotesChoice(rec) {
   if (!rec.notesBase) return "";
   const chosen = aicCleanPath(aicNotes.value);
+  if (!rec.registered && aicGroupChoice()) return chosen;
   return chosen && chosen !== aicCleanPath(rec.notes) ? chosen : "";
 }
 
-// renderAicNotes fills the notes folder field for rec: its folder, or a
-// hint that project notes are off.
+// aicNotesHintText is the hint under the notes folder field for rec.
+function aicNotesHintText(rec) {
+  if (!rec.notesBase) return t("aic.notesOff");
+  const g = aicGroupChoice() ? aicCurrentGroup() : null;
+  return g ? t("aic.notesHintGroup", { dir: g.dir }) : t("aic.notesHint", { base: rec.notesBase });
+}
+
+// renderAicNotes fills the notes folder field for rec: its folder (for a
+// new project of a group, the group's default one), or a hint that project
+// notes are off.
 function renderAicNotes(rec) {
   const on = !!rec.notesBase;
-  aicNotes.value = on ? rec.notes || "" : "";
+  const group = aicGroupChoice();
+  let notes = rec.notes || "";
+  if (!rec.registered && group) notes = (rec.notesDefaults || {})[group] || "";
+  aicNotes.value = on ? notes : "";
   aicNotes.disabled = !on;
   btnAicNotesPick.disabled = !on;
-  aicNotesHint.textContent = on ? t("aic.notesHint", { base: rec.notesBase }) : t("aic.notesOff");
+  aicNotesHint.textContent = aicNotesHintText(rec);
 }
 
 btnAicNotesPick.addEventListener("click", function (e) {
   e.preventDefault();
-  App.PickAIContextNotesFolder().then(function (path) {
+  App.PickAIContextNotesFolder(aicGroupChoice()).then(function (path) {
     if (path) aicNotes.value = path;
   }).catch(function (err) { openError(t("gt.pickFailed", { error: err })); });
 });
@@ -725,11 +927,12 @@ function resetAicDefine() {
   btnAicNotesPick.disabled = true;
   aicNotesHint.textContent = "";
   aicUnregistered.classList.add("hidden");
+  aicElsewhere.classList.add("hidden");
 }
 
 function renderAicItems() {
   resetAicDefine();
-  if (!aicFolder) {
+  if (!aicFolder || aicScopeGroup() === null) {
     invalidate("aicontext");
     invalidate("aicontext-suggest");
     return;
@@ -747,13 +950,20 @@ function renderAicItems() {
 // standards), agents and items the agents and standards of the screen;
 // custom contexts go to their own section, shown only when there is one.
 function renderAicDefine(folder, rec, agents, items) {
+  // A folder registered in another place (a group, or without a group)
+  // stays there: this screen only says where.
+  if (rec.registered && (rec.group || "") !== aicGroupChoice()) {
+    aicElsewhereText.textContent = aicElsewhereMessage(rec);
+    aicElsewhere.classList.remove("hidden");
+    return;
+  }
   aicName.disabled = false;
   aicName.value = rec.registered ? rec.name : "";
   aicCategory.disabled = false;
   aicCategory.value = rec.registered && aicCategories.some(function (c) { return c.name === rec.category; }) ? rec.category : "";
   renderAicNotes(rec);
-  aicUnregistered.classList.toggle("hidden", rec.registered || !rec.hasContext);
-  if (!rec.registered && rec.hasContext) {
+  aicUnregistered.classList.toggle("hidden", aicGroupMode || rec.registered || !rec.hasContext);
+  if (!aicGroupMode && !rec.registered && rec.hasContext) {
     aicUnregisteredDesc.textContent = t("aic.unregistered", { models: aicModelsText(rec.models), agents: aicAgentsText(rec.agents) });
   }
 
@@ -820,16 +1030,17 @@ function renderAicDefine(folder, rec, agents, items) {
     }
     const category = aicCategory.value;
     const notes = aicNotesChoice(rec);
+    const group = aicGroupChoice();
     const apply = function (backup) {
-      beginRun(t("aic.applyTitle"), function () { return App.ApplyAIContext(folder, name, category, selected, agentIDs, notes, !!backup); });
+      beginRun(t("aic.applyTitle"), function () { return App.ApplyAIContext(folder, name, category, selected, agentIDs, notes, group, !!backup); });
     };
-    App.PreviewAIContext(folder, selected, agentIDs, notes).then(function (changes) {
+    App.PreviewAIContext(folder, selected, agentIDs, notes, group).then(function (changes) {
       changes = changes || [];
       if (changes.length) {
         aicConfirmReplace(t("aic.applyTitle"), aicPreviewMessage(folder, changes), aicReplaces(changes), apply);
         return;
       }
-      if (rec.registered && rec.name === name && (rec.category || "") === category && !notes &&
+      if (rec.registered && rec.name === name && (rec.category || "") === category && !notes && group === (rec.group || "") &&
           aicSameSet(rec.models, selected) && aicSameSet(rec.agents, agentIDs)) {
         openMessage(t("aic.nothingTitle"), t("aic.nothingSelection", { path: folder }), false);
         return;
@@ -1003,6 +1214,7 @@ function buildAicImportRow(item) {
   let detail = item.path + " · " + aicModelsText(item.models) + " · " + aicAgentsText(item.agents);
   if (item.reason) detail += "\n" + t("transfer.unavailable", { reason: item.reason });
   if ((item.unknown || []).length) detail += "\n" + t("aic.imp.unknown", { names: item.unknown.join(", ") });
+  if (item.group) detail += "\n" + t("aic.imp.group", { name: item.group });
   if (item.notes) {
     detail += "\n" + t("aic.imp.notes", { path: item.notes });
     if (item.notesDefault) detail += " " + t("aic.imp.notesDefault");
@@ -1119,16 +1331,37 @@ btnAicImport.addEventListener("click", function () {
 
 // ===========================================================================
 
-// renderAicDefineScreen shows Aplicar Contexto: the form without a
-// folder, unless Alterar just chose one, and the registered folders.
-function renderAicDefineScreen() {
+// renderAicProjectsScreen shows "Projetos" (group false) or "Grupos de
+// projetos" (group true): the form without a folder, unless Alterar just
+// chose one, and the registered folders of the screen.
+function renderAicProjectsScreen(group) {
+  aicGroupMode = group;
+  aicGroupHead.classList.toggle("hidden", !group);
   if (!aicKeepFolder) aicFolder = "";
   aicKeepFolder = false;
   renderAicPresetOptions();
   renderAicAlert();
-  // The category select needs the categories before the folder's record
-  // picks its value.
-  loadAicCategories().then(renderAicItems);
+  renderAicTable();
+  // The category select needs the categories, and the form of a group the
+  // groups, before the folder's record picks its values.
+  Promise.all([loadAicCategories(), loadAicGroups()]).then(renderAicItems);
+  loadAicRows();
+}
+
+// renderAicDefineScreen shows "Projetos": the projects without a group.
+function renderAicDefineScreen() {
+  renderAicProjectsScreen(false);
+}
+
+// renderAicGroupsScreen shows "Grupos de projetos": the projects of the
+// chosen group.
+function renderAicGroupsScreen() {
+  renderAicProjectsScreen(true);
+}
+
+// renderAicCategoriesScreen shows "Gerenciar Categorias".
+function renderAicCategoriesScreen() {
+  loadAicCategories();
   loadAicRows();
 }
 
@@ -1142,6 +1375,7 @@ function renderAicTransferScreen() {
 // contexto" and the file shown on Importar after a run.
 function refreshAIContextScreen() {
   loadAicRows();
+  if (aicGroupMode) loadAicGroups();
   if (aicFolder) renderAicItems();
   if (aicImportFile) loadAicImport(aicImportFile);
 }

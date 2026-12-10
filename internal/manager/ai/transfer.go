@@ -42,20 +42,30 @@ const (
 )
 
 // TransferFile is the AI contexts export file: the registered folders
-// with their standards, agents and category, and the custom contexts they
-// use.
+// with their standards, agents and category, and the custom contexts and
+// notes groups they use.
 type TransferFile struct {
 	Kind     string            `yaml:"kind" json:"kind"`
 	Version  int               `yaml:"version" json:"version"`
 	Contexts []TransferContext `yaml:"contexts" json:"contexts"`
 	Custom   []CustomContext   `yaml:"custom_contexts,omitempty" json:"custom"`
+	Groups   []TransferGroup   `yaml:"notes_groups,omitempty" json:"groups"`
+}
+
+// TransferGroup is a notes group of a TransferFile; Path is relative to
+// project_notes_path (written with "/").
+type TransferGroup struct {
+	Name         string `yaml:"name" json:"name"`
+	Path         string `yaml:"path" json:"path"`
+	Instructions string `yaml:"instructions,omitempty" json:"instructions"`
 }
 
 // TransferContext is one folder of a TransferFile. With Relative, Path is
 // relative to the workspace folder (written with "/"); otherwise it is
 // absolute. Notes, when set, is the project's notes folder relative to
 // project_notes_path (written with "/"); it is left out when the project
-// uses the default one, its folder's name.
+// uses the default one, its folder's name. Group names the notes group of
+// the file it belongs to.
 type TransferContext struct {
 	Name     string   `yaml:"name" json:"name"`
 	Path     string   `yaml:"path" json:"path"`
@@ -64,6 +74,7 @@ type TransferContext struct {
 	Agents   []string `yaml:"agents" json:"agents"`
 	Category string   `yaml:"category,omitempty" json:"category"`
 	Notes    string   `yaml:"notes,omitempty" json:"notes"`
+	Group    string   `yaml:"group,omitempty" json:"group"`
 }
 
 // ErrNothingToExport is returned when an export would hold no folder.
@@ -71,11 +82,23 @@ var ErrNothingToExport = i18n.NewError("aic.nothingToExport")
 
 // Exportable converts contexts into an export file: a folder inside
 // workspace gets its path relative to it, any other keeps its absolute
-// path. A recorded notes folder other than the folder's name goes along.
+// path. A recorded notes folder other than the folder's name goes along,
+// and so do the notes groups of this machine the folders belong to.
 func Exportable(contexts []config.AIContext, workspace string) TransferFile {
 	f := TransferFile{Kind: TransferKind, Version: TransferVersion, Contexts: []TransferContext{}}
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = &config.Config{}
+	}
 	for _, c := range contexts {
 		t := TransferContext{Name: c.Name, Path: c.Path, Models: c.Models, Agents: c.Agents, Category: c.Category}
+		if i := slices.IndexFunc(cfg.AIContextGroups, func(g config.AIContextGroup) bool { return g.Name == c.Group }); c.Group != "" && i >= 0 {
+			t.Group = c.Group
+			if !slices.ContainsFunc(f.Groups, func(g TransferGroup) bool { return g.Name == c.Group }) {
+				g := cfg.AIContextGroups[i]
+				f.Groups = append(f.Groups, TransferGroup{Name: g.Name, Path: g.Path, Instructions: g.Instructions})
+			}
+		}
 		if c.Notes != "" && c.Notes != filepath.Base(c.Path) {
 			t.Notes = filepath.ToSlash(c.Notes)
 		}
@@ -169,6 +192,23 @@ func (f TransferFile) Validate() error {
 		}
 		seen = append(seen, config.AIContext{Name: name, Path: t.Path})
 	}
+	for i, g := range f.Groups {
+		name, instructions, err := normalizeGroup(g.Name, g.Instructions)
+		if err != nil || name != g.Name || instructions != g.Instructions {
+			return fmt.Errorf("notes group %q: invalid name or instructions", g.Name)
+		}
+		if slices.ContainsFunc(f.Groups[:i], func(o TransferGroup) bool { return strings.EqualFold(o.Name, g.Name) }) {
+			return fmt.Errorf("notes group %q appears more than once", g.Name)
+		}
+		if !filepath.IsLocal(filepath.FromSlash(g.Path)) || filepath.ToSlash(filepath.Clean(g.Path)) != g.Path {
+			return fmt.Errorf("notes group %q: invalid path %q", g.Name, g.Path)
+		}
+	}
+	for _, t := range f.Contexts {
+		if t.Group != "" && !slices.ContainsFunc(f.Groups, func(g TransferGroup) bool { return g.Name == t.Group }) {
+			return fmt.Errorf("context %q: unknown notes group %q", t.Name, t.Group)
+		}
+	}
 	var ids []string
 	for _, c := range f.Custom {
 		if !validCustomID(c.ID) || slices.Contains(ids, c.ID) {
@@ -249,8 +289,9 @@ const (
 // version knows, Unknown the standards and agents it does not (left out),
 // Reason why it cannot be imported (State ImportInvalid). Notes is the
 // notes folder the folder gets here ("" without project_notes_path), and
-// NotesDefault says the file's notes folder can't be used here (taken or
-// invalid), so the default one is.
+// NotesDefault says the file's notes folder or notes group can't be used
+// here (taken or invalid), so the default one is. Group is the notes group
+// the folder joins here ("" for none).
 type ImportContext struct {
 	Name         string   `json:"name"`
 	Path         string   `json:"path"`
@@ -262,6 +303,7 @@ type ImportContext struct {
 	Reason       string   `json:"reason"`
 	Notes        string   `json:"notes"`
 	NotesDefault bool     `json:"notesDefault"`
+	Group        string   `json:"group"`
 }
 
 // ImportPick names one folder of an export file (by its name in the file)
@@ -386,29 +428,65 @@ func notesConfig(contexts []config.AIContext) *config.Config {
 	return &c
 }
 
-// importNotes is the notes folder t gets when imported to path with the
-// settings of cfg: the file's one when CheckNotesFolder accepts it,
-// otherwise the default one (fallback is then true when the file gave
-// one); "" without project_notes_path.
-func importNotes(t TransferContext, path string, cfg *config.Config) (dir string, fallback bool) {
+// importGroup is the notes group t joins on this machine, with cfg (the
+// settings of this machine) as it will be: a group of this machine with
+// the file group's name and folder, or the file's group, added to the
+// returned copy of cfg, when this machine has no group of that name and
+// its folder can be one (checkGroupFolder). group is "" when t has no
+// group or its group can't be used here (fallback is then true).
+func importGroup(f TransferFile, t TransferContext, cfg *config.Config) (out *config.Config, group string, fallback bool) {
+	if t.Group == "" || cfg.ProjectNotesPath == "" {
+		return cfg, "", t.Group != ""
+	}
+	i := slices.IndexFunc(f.Groups, func(g TransferGroup) bool { return g.Name == t.Group })
+	if i < 0 {
+		return cfg, "", true
+	}
+	fg := f.Groups[i]
+	if j := groupIndex(cfg, fg.Name); j >= 0 {
+		if cfg.AIContextGroups[j].Path == fg.Path {
+			return cfg, cfg.AIContextGroups[j].Name, false
+		}
+		return cfg, "", true
+	}
+	if _, err := checkGroupFolder(cfg, "", filepath.Join(cfg.ProjectNotesPath, filepath.FromSlash(fg.Path))); err != nil {
+		return cfg, "", true
+	}
+	c := *cfg
+	c.AIContextGroups = append(slices.Clone(cfg.AIContextGroups), config.AIContextGroup{Name: fg.Name, Path: fg.Path, Instructions: fg.Instructions})
+	return &c, fg.Name, false
+}
+
+// importNotes is the notes folder t gets when imported to path in the
+// notes group ("" for none) with the settings of cfg: the file's one when
+// CheckNotesFolder accepts it, otherwise the default one (fallback is
+// then true when the file gave one); "" without project_notes_path.
+func importNotes(t TransferContext, path, group string, cfg *config.Config) (dir string, fallback bool) {
 	if cfg.ProjectNotesPath == "" {
 		return "", false
 	}
 	if t.Notes != "" {
 		want := filepath.Join(cfg.ProjectNotesPath, filepath.FromSlash(t.Notes))
-		if _, err := CheckNotesFolder(cfg, path, want); err == nil {
+		if _, err := CheckNotesFolder(cfg, path, want, group); err == nil {
 			return filepath.Clean(want), false
 		}
+	}
+	if group != "" {
+		return DefaultNotesDir(cfg, path, group), t.Notes != ""
 	}
 	return notesDirIn(cfg, path), t.Notes != ""
 }
 
-// planNotes fills plan's notes folder (importNotes) when it can be
-// imported.
-func planNotes(plan *ImportContext, t TransferContext, cfg *config.Config) {
-	if plan.State == ImportApply || plan.State == ImportPending {
-		plan.Notes, plan.NotesDefault = importNotes(t, plan.Path, cfg)
+// planNotes fills plan's notes group and notes folder (importGroup,
+// importNotes) when it can be imported.
+func planNotes(plan *ImportContext, f TransferFile, t TransferContext, cfg *config.Config) {
+	if plan.State != ImportApply && plan.State != ImportPending {
+		return
 	}
+	cfg, group, fallback := importGroup(f, t, cfg)
+	plan.Group = group
+	plan.Notes, plan.NotesDefault = importNotes(t, plan.Path, group, cfg)
+	plan.NotesDefault = plan.NotesDefault || fallback
 }
 
 // PlanImport checks every folder of f against this machine, with paths
@@ -428,17 +506,19 @@ func PlanImport(f TransferFile, contexts []config.AIContext, workspace string, p
 		if !picked {
 			checkFileFolder(&out[i], t, workspace)
 		}
-		planNotes(&out[i], t, cfg)
+		planNotes(&out[i], f, t, cfg)
 	}
 	return out
 }
 
-// importStep is one folder an Import handles; notes is the notes folder
-// the file gives it ("" for the default one).
+// importStep is one folder an Import handles; notes and group are the
+// notes folder and notes group the file gives it ("" for the default one,
+// none).
 type importStep struct {
 	plan  ImportContext
 	name  string
 	notes string
+	group string
 }
 
 // planPicks checks picks against f and the registered contexts: each pick
@@ -484,8 +564,8 @@ func planPicks(f TransferFile, picks []ImportPick, contexts []config.AIContext, 
 			return nil, fmt.Errorf("%q: %w", p.Source, err)
 		}
 		taken = append(taken, config.AIContext{Name: name, Path: path})
-		planNotes(&plan, t, cfg)
-		steps = append(steps, importStep{plan: plan, name: name, notes: t.Notes})
+		planNotes(&plan, f, t, cfg)
+		steps = append(steps, importStep{plan: plan, name: name, notes: t.Notes, group: t.Group})
 	}
 	return steps, nil
 }
@@ -504,6 +584,7 @@ func PreviewImport(f TransferFile, picks []ImportPick, contexts []config.AIConte
 	if err != nil {
 		return nil, nil, err
 	}
+	cfg := notesConfig(contexts)
 	plans := make([]ImportContext, len(steps))
 	changes := make([][]Change, len(steps))
 	for i, s := range steps {
@@ -512,9 +593,12 @@ func PreviewImport(f TransferFile, picks []ImportPick, contexts []config.AIConte
 		changes[i] = []Change{}
 		if s.plan.State == ImportApply {
 			ms := modelsIn(f.fileModels(), s.plan.Models)
-			if s.notes != "" && s.plan.Notes != "" && !s.plan.NotesDefault {
-				changes[i], err = PreviewWithNotes(s.plan.Path, ms, s.plan.Agents, s.plan.Notes)
-			} else {
+			switch {
+			case s.plan.Group != "" && groupNamed(cfg, s.plan.Group) != nil:
+				changes[i], err = PreviewWithNotes(s.plan.Path, ms, s.plan.Agents, s.plan.Notes, s.plan.Group)
+			case s.plan.Group == "" && s.notes != "" && s.plan.Notes != "" && !s.plan.NotesDefault:
+				changes[i], err = PreviewWithNotes(s.plan.Path, ms, s.plan.Agents, s.plan.Notes, "")
+			default:
 				changes[i], err = Preview(s.plan.Path, ms, s.plan.Agents)
 			}
 			if err != nil {
@@ -550,11 +634,17 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 		if len(s.plan.Unknown) > 0 {
 			ui.Warning(stdout, i18n.Tr("aic.run.unknownLeftOut", i18n.Args{"names": strings.Join(s.plan.Unknown, ", ")}))
 		}
-		notesDir := importStepNotes(stdout, s)
+		group := importStepGroup(stdout, f, s)
+		notesDir := importStepNotes(stdout, s, group)
+		if group != "" && notesDir == "" {
+			if cfg, err := config.Load(); err == nil {
+				notesDir = DefaultNotesDir(cfg, s.plan.Path, group)
+			}
+		}
 		if s.plan.State == ImportApply {
 			var err error
 			if notesDir != "" {
-				err = RegenerateWithNotes(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, notesDir, stdout)
+				err = RegenerateWithNotes(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, notesDir, group, stdout)
 			} else {
 				err = RegenerateSharedFiles(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, stdout)
 			}
@@ -572,7 +662,7 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 			continue
 		}
 		if notesDir != "" {
-			if err := SetContextNotes(s.plan.Path, notesDir); err != nil {
+			if err := SetContextNotes(s.plan.Path, notesDir, group); err != nil {
 				ui.Warning(stdout, i18n.Tr("notes.run.importDefault", i18n.Args{"path": notesDir, "error": err.Error()}))
 			}
 		}
@@ -586,11 +676,39 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 	return nil
 }
 
-// importStepNotes is the notes folder the file gives step s, when it can
-// be used now (CheckNotesFolder against the current settings, which hold
-// the folders imported before it); otherwise "" (the default one), with a
-// warning when the file gave one.
-func importStepNotes(stdout io.Writer, s importStep) string {
+// importStepGroup is the notes group step s joins: the group of this
+// machine with the name and folder of the file's group, or the file's
+// group, created now (SaveGroup) when this machine has no group of that
+// name. Otherwise "" (no group), with a warning when the file gave one.
+func importStepGroup(stdout io.Writer, f TransferFile, s importStep) string {
+	if s.group == "" {
+		return ""
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		return ""
+	}
+	t := TransferContext{Group: s.group}
+	if _, group, fallback := importGroup(f, t, cfg); !fallback {
+		if groupIndex(cfg, group) >= 0 {
+			return group
+		}
+		i := slices.IndexFunc(f.Groups, func(g TransferGroup) bool { return g.Name == s.group })
+		fg := f.Groups[i]
+		if _, err := SaveGroup("", fg.Name, filepath.Join(cfg.ProjectNotesPath, filepath.FromSlash(fg.Path)), fg.Instructions); err == nil {
+			ui.Info(stdout, i18n.Tr("notes.run.groupCreated", i18n.Args{"name": fg.Name}))
+			return fg.Name
+		}
+	}
+	ui.Warning(stdout, i18n.Tr("notes.run.importNoGroup", i18n.Args{"name": s.group}))
+	return ""
+}
+
+// importStepNotes is the notes folder the file gives step s in the notes
+// group ("" for none), when it can be used now (CheckNotesFolder against
+// the current settings, which hold the folders imported before it);
+// otherwise "" (the default one), with a warning when the file gave one.
+func importStepNotes(stdout io.Writer, s importStep, group string) string {
 	if s.notes == "" {
 		return ""
 	}
@@ -599,7 +717,7 @@ func importStepNotes(stdout io.Writer, s importStep) string {
 		return ""
 	}
 	want := filepath.Join(cfg.ProjectNotesPath, filepath.FromSlash(s.notes))
-	if _, err := CheckNotesFolder(cfg, s.plan.Path, want); err != nil {
+	if _, err := CheckNotesFolder(cfg, s.plan.Path, want, group); err != nil {
 		ui.Warning(stdout, i18n.Tr("notes.run.importDefault", i18n.Args{"path": want, "error": err.Error()}))
 		return ""
 	}

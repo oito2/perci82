@@ -31,13 +31,13 @@ import (
 // with its notes folder at notesDir, as "Aplicar" does.
 func applyWithNotes(t *testing.T, project, name, notesDir string) {
 	t.Helper()
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, notesDir, io.Discard); err != nil {
+	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, notesDir, "", io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if err := RecordContext(name, project, []string{"Go"}, []string{AgentClaude}); err != nil {
 		t.Fatal(err)
 	}
-	if err := SetContextNotes(project, notesDir); err != nil {
+	if err := SetContextNotes(project, notesDir, ""); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -74,7 +74,7 @@ func TestCheckNotesFolder(t *testing.T) {
 		{"holds another project's", filepath.Join(base, "clientes"), "", false},
 		{"inside another project's", filepath.Join(base, "clientes", "outro", "x"), "", false},
 	} {
-		got, err := CheckNotesFolder(cfg, project, tc.dir)
+		got, err := CheckNotesFolder(cfg, project, tc.dir, "")
 		if tc.ok != (err == nil) || got != tc.want {
 			t.Errorf("%s: CheckNotesFolder(%s) = %q, %v", tc.name, tc.dir, got, err)
 		}
@@ -82,15 +82,15 @@ func TestCheckNotesFolder(t *testing.T) {
 
 	// A project folder inside the base can't be (or hold) a notes folder.
 	inside := filepath.Join(base, "repo")
-	if _, err := CheckNotesFolder(cfg, inside, filepath.Join(inside, "notas")); err == nil {
+	if _, err := CheckNotesFolder(cfg, inside, filepath.Join(inside, "notas"), ""); err == nil {
 		t.Error("a notes folder inside the project was accepted")
 	}
-	if _, err := CheckNotesFolder(cfg, inside, base+"/repo"); err == nil {
+	if _, err := CheckNotesFolder(cfg, inside, base+"/repo", ""); err == nil {
 		t.Error("the project folder itself was accepted as its notes folder")
 	}
 
 	cfg.ProjectNotesPath = ""
-	if _, err := CheckNotesFolder(cfg, project, notes); err == nil {
+	if _, err := CheckNotesFolder(cfg, project, notes, ""); err == nil {
 		t.Error("a notes folder was accepted without project_notes_path")
 	}
 }
@@ -136,7 +136,7 @@ func TestNotes_CustomFolderAndMove(t *testing.T) {
 
 	// Moving to a new folder previews the move, then carries the notes.
 	second := filepath.Join(base, "arquivo", "loja")
-	changes, err := PreviewWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, second)
+	changes, err := PreviewWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, second, "")
 	if err != nil || !slices.ContainsFunc(changes, func(c Change) bool { return c.Action == "move" && c.Path == first+" → "+second }) {
 		t.Errorf("preview of a move = %+v, %v", changes, err)
 	}
@@ -144,7 +144,7 @@ func TestNotes_CustomFolderAndMove(t *testing.T) {
 		t.Error("the preview moved the notes")
 	}
 	var out bytes.Buffer
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, second, &out); err != nil {
+	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, second, "", &out); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(first); !os.IsNotExist(err) || readFile(t, filepath.Join(second, "notes", "ideia.md")) != "nota" {
@@ -157,12 +157,12 @@ func TestNotes_CustomFolderAndMove(t *testing.T) {
 	// A destination that holds files keeps the old folder where it is.
 	third := filepath.Join(base, "cheia")
 	write(t, filepath.Join(third, "x.md"), "x")
-	changes, err = PreviewWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, third)
+	changes, err = PreviewWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, third, "")
 	if err != nil || !slices.ContainsFunc(changes, func(c Change) bool { return c.Action == "keep" && c.Path == second }) {
 		t.Errorf("preview with a full destination = %+v, %v", changes, err)
 	}
 	out.Reset()
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, third, &out); err != nil {
+	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, third, "", &out); err != nil {
 		t.Fatal(err)
 	}
 	if !isNotesFolder(second) || !isNotesFolder(third) || NotesDir(project) != third {
@@ -177,7 +177,7 @@ func TestNotes_ChangedFolderMakesContextOutdated(t *testing.T) {
 	project, notes := notesSetup(t, true)
 	base := filepath.Dir(notes)
 	applyWithNotes(t, project, "Loja", notes)
-	if err := SetContextNotes(project, filepath.Join(base, "novo")); err != nil {
+	if err := SetContextNotes(project, filepath.Join(base, "novo"), ""); err != nil {
 		t.Fatal(err)
 	}
 	rec, _ := FindContext(project)

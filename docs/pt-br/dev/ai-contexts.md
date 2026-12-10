@@ -4,9 +4,9 @@
 
 # Contextos de IA
 
-Um contexto de IA é o conjunto de arquivos de regras que o Perci82 Dev grava na pasta de um projeto para os agentes de programação: as regras comuns no `AGENTS.md`, um padrão por tecnologia em `.instructions/` e os arquivos próprios de cada agente. A lista lateral tem três telas: **Gerenciar Projetos**, **Gerenciar Contextos** e **Exportar/Importar**.
+Um contexto de IA é o conjunto de arquivos de regras que o Perci82 Dev grava na pasta de um projeto para os agentes de programação: as regras comuns no `AGENTS.md`, um padrão por tecnologia em `.instructions/` e os arquivos próprios de cada agente. A lista lateral tem cinco telas: **Gerenciar Categorias**, **Projetos**, **Grupos de projetos**, **Gerenciar Contextos** e **Exportar/Importar**.
 
-![Contextos de IA → Gerenciar Projetos](../../img/dev-ai-contexts.png)
+![Contextos de IA → Projetos](../../img/dev-ai-contexts.png)
 
 ## O que um contexto grava
 
@@ -29,9 +29,9 @@ O Codex e o Antigravity leem o `AGENTS.md` como está. Os arquivos mantidos fora
 
 Quando **Aplicar**, **Atualizar**, **Atualizar todos** ou **Importar** substitui arquivos existentes, a confirmação oferece **Criar uma cópia .perci-bak dos arquivos substituídos** (desmarcada sempre): marcada, cada arquivo substituído que muda fica com uma cópia com o sufixo `.perci-bak`; desmarcada, ele é substituído sem cópia. Os arquivos de configuração dos agentes em que o Perci82 Dev só mescla as chaves dele (`.claude/settings.json`, `.gemini/settings.json`, `opencode.json`): eles podem guardar tokens, então não ganham cópia e mantêm as permissões. Um `CLAUDE.md` ou `GEMINI.md` que é um link para o `AGENTS.md` é mantido. O Perci82 Dev não altera o `opencode.jsonc`; ele informa qual entrada adicionar manualmente.
 
-## Gerenciar Projetos
+## Projetos
 
-A tela tem três abas: **Aplicar contexto** configura uma pasta, [Contextos aplicados](#contextos-aplicados) lista as pastas registradas, e [Categorias](#categorias) as organiza.
+A tela gerencia os projetos sem [grupo de projetos](#grupos-de-projetos). Ela tem duas abas: **Aplicar contexto** configura uma pasta, e [Contextos aplicados](#contextos-aplicados) lista as pastas registradas. Uma pasta registrada num grupo mostra onde ela é gerenciada, no lugar do formulário.
 
 1. Clique em **Selecionar pasta**, em **Selecione a pasta do projeto**, e escolha a pasta do projeto (**Trocar pasta** escolhe outra).
 2. Se quiser, escolha uma **Categoria** (**Sem categoria** por padrão).
@@ -140,15 +140,35 @@ Um selo **seleção diferente** indica que os arquivos da pasta têm outros padr
 |---|---|
 | **Atualizar** | Regera os padrões e agentes registrados, depois de uma confirmação com as mudanças; arquivos editados são substituídos, com uma cópia `.perci-bak` se você pedir |
 | **Atualizar todos** | O mesmo para todas as pastas desatualizadas ou editadas que o filtro mostra; uma pasta que não existe é pulada |
-| **Alterar** | Abre a pasta na aba **Aplicar contexto** com a categoria, o nome, os agentes e os padrões registrados |
+| **Alterar** | Abre a pasta na aba **Aplicar contexto** da tela dela (**Projetos**, ou **Grupos de projetos** no grupo dela) com a categoria, o nome, os agentes e os padrões registrados |
 | **+** | Mostra a categoria da pasta e os padrões e agentes dela como selos |
 | **Remover** | Remove os arquivos do Perci ainda não editados e tira a pasta da lista; arquivos editados e o `.instructions/PROJECT.md` ficam. Uma pasta que não existe só sai da lista |
 
 **Atualizar** e **Alterar** ficam desligados para uma pasta pendente.
 
-### Categorias
+## Gerenciar Categorias
 
 As categorias organizam as pastas registradas. Digite um nome (até 40 caracteres, único, sem diferenciar maiúsculas) e clique em **Adicionar**; cada categoria mostra quantos projetos a usam. **Renomear** também renomeia a categoria nesses projetos. **Apagar** pede confirmação, dizendo quantos projetos ficarão sem categoria; nenhum arquivo dos projetos muda. As categorias ficam salvas como `ai_context_categories` no `~/.perci/config.yaml`, e a de cada pasta como `category` em `ai_contexts`.
+
+## Grupos de projetos
+
+Um grupo de projetos é uma pasta dentro da [pasta de anotações](#anotações-de-projeto) compartilhada por vários projetos, como `<pasta de anotações>/edu/moodle` para os sites Moodle que desenvolvem os mesmos plugins, ou `<pasta de anotações>/edu/learnerflow` para um aplicativo e o plugin dele. Cada projeto do grupo mantém a própria pasta de anotações (com o seu `PROJECT.md`) dentro da pasta do grupo, e a pasta do grupo guarda as anotações do trabalho que eles compartilham, em subpastas que os agentes escolhem:
+
+- Os agentes de cada projeto podem ler e escrever na pasta do grupo inteira (veja [Acessos dos agentes](#acessos-dos-agentes)).
+- O `AGENTS.md` descreve o grupo: antes de trabalhar num assunto compartilhado, o agente lê o `INDEX.md` do grupo e usa a subpasta que ele indica; se não houver uma, o agente descobre qual se aplica ou cria uma, pergunta a você quando tiver dúvida, e registra a decisão no `INDEX.md`. O Perci cria o `INDEX.md` uma vez e nunca o altera.
+- As **instruções** do grupo, quando definidas, vão para o `AGENTS.md` de cada projeto do grupo, por exemplo "as anotações de cada plugin em desenvolvimento ficam em `plgn-<componente>`".
+
+A tela precisa da pasta de anotações de **Configurações**. No alto, **Grupo** escolhe o grupo com que a tela trabalha e mostra a pasta, quantos projetos ele tem e as instruções:
+
+- **Novo grupo** pede um nome (até 80 caracteres, único, sem diferenciar maiúsculas), a pasta (um caminho completo dentro da pasta de anotações; **Selecionar** a escolhe) e as instruções (até 4000 caracteres). A pasta do grupo não pode ser a própria pasta de anotações, coincidir com a pasta de outro grupo ou de um projeto, nem ficar dentro da pasta de anotações de um projeto.
+- **Editar** muda esses dados; a pasta de um grupo com projetos fica travada. Renomear o grupo ou mudar as instruções deixa os projetos dele **desatualizados**: use **Atualizar** em **Contextos aplicados**.
+- **Apagar** só funciona para um grupo sem projetos; a pasta e as anotações continuam onde estão.
+
+Os grupos ficam salvos como `ai_context_groups` no `~/.perci/config.yaml` (pastas relativas à pasta de anotações), e o de cada projeto como `group` em `ai_contexts`.
+
+Abaixo, as abas **Aplicar contexto** e **Contextos aplicados** funcionam como em [Projetos](#projetos), com os projetos do grupo escolhido. **Aplicar contexto** adiciona um projeto ao grupo ou altera um projeto dele; **Pasta de anotações** começa em `<pasta do grupo>/<nome da pasta do projeto>`, e dá para digitar ou escolher qualquer pasta dentro da pasta do grupo, desde que não seja a de outro projeto. **Contextos aplicados** lista só os projetos do grupo, e **Atualizar todos** vale só para eles. Registrar um contexto existente só é feito em **Projetos**.
+
+Um projeto não passa de **Projetos** para um grupo, nem de um grupo para outro: uma pasta registrada em outro lugar mostra onde ela é gerenciada, no lugar do formulário. Para mudar, use **Remover** onde ela está (as anotações e os arquivos editados ficam) e aplique o contexto de novo na outra tela. Um projeto cuja pasta de anotações já é a pasta escolhida (por exemplo, uma montada à mão antes de o grupo existir) entra sem mover nada.
 
 ## Gerenciar Contextos
 
@@ -178,7 +198,7 @@ Num projeto, o contexto personalizado é gravado em `.instructions/CUSTOM-<ID>.m
 
 A tela tem duas abas, **Exportar** e **Importar**.
 
-**Exportar** lista cada pasta com o nome, o caminho e os agentes e contextos aplicados como selos. Grava as pastas marcadas, com nomes, categorias, padrões e agentes, num arquivo YAML (`perci-contextos-ia.yaml` por padrão) legível só por você; `.yaml` é acrescentado quando o nome digitado não termina em `.yaml` nem `.yml`. O arquivo também leva o texto dos contextos personalizados que essas pastas usam e a [pasta de anotações](#anotações-de-projeto) de cada projeto que não usa a padrão, relativa à pasta de anotações. Uma pasta dentro do workspace (`workspace_path`, ou `~/workspace` quando não definido) é gravada com o caminho relativo a ele; as demais mantêm o caminho absoluto.
+**Exportar** lista cada pasta com o nome, o caminho e os agentes e contextos aplicados como selos. Grava as pastas marcadas, com nomes, categorias, padrões e agentes, num arquivo YAML (`perci-contextos-ia.yaml` por padrão) legível só por você; `.yaml` é acrescentado quando o nome digitado não termina em `.yaml` nem `.yml`. O arquivo também leva o texto dos contextos personalizados que essas pastas usam, a [pasta de anotações](#anotações-de-projeto) de cada projeto que não usa a padrão, relativa à pasta de anotações, e os [grupos de projetos](#grupos-de-projetos) dos projetos, com pastas e instruções. O Perci82 Dev 1.5 não lê um arquivo que traz grupos de projetos. Uma pasta dentro do workspace (`workspace_path`, ou `~/workspace` quando não definido) é gravada com o caminho relativo a ele; as demais mantêm o caminho absoluto.
 
 **Importar** lê esse arquivo (**Selecionar arquivo**) e lista cada pasta:
 
@@ -189,7 +209,7 @@ A tela tem duas abas, **Exportar** e **Importar**.
 | **já registrada aqui** | Mantida como está |
 | **indisponível** | Não pode ser importada; o motivo é mostrado |
 
-Caminhos relativos vão para o workspace desta máquina. Cada pasta recebe um nome nesta máquina (**Nome nesta máquina**), único aqui e na importação, e **Trocar pasta** escolhe outra pasta para ela. Padrões e agentes que esta versão não conhece ficam de fora e são listados. Cada pasta mostra também a pasta de anotações que recebe aqui: a do arquivo, dentro da pasta de anotações desta máquina, ou a padrão quando a do arquivo já está em uso aqui (a lista avisa). Os contextos personalizados que o arquivo traz são criados aqui quando as pastas importadas os usam; um que já existe aqui (mesmo ID) é mantido como está, com um aviso quando o texto difere do arquivo. Uma pasta do arquivo que é a sua pasta pessoal, uma pasta acima dela ou uma pasta oculta dela (como `~/.claude`), ou uma pasta relativa que sai do workspace por um link, fica indisponível até você escolhê-la com **Trocar pasta**.
+Caminhos relativos vão para o workspace desta máquina. Cada pasta recebe um nome nesta máquina (**Nome nesta máquina**), único aqui e na importação, e **Trocar pasta** escolhe outra pasta para ela. Padrões e agentes que esta versão não conhece ficam de fora e são listados. Cada pasta mostra também o grupo e a pasta de anotações que recebe aqui: os do arquivo, dentro da pasta de anotações desta máquina, ou os padrão quando os do arquivo já estão em uso aqui (a lista avisa). Um grupo de projetos do arquivo que esta máquina não tem é criado; se aqui houver um grupo com o mesmo nome e outra pasta, o projeto fica sem grupo. Os contextos personalizados que o arquivo traz são criados aqui quando as pastas importadas os usam; um que já existe aqui (mesmo ID) é mantido como está, com um aviso quando o texto difere do arquivo. Uma pasta do arquivo que é a sua pasta pessoal, uma pasta acima dela ou uma pasta oculta dela (como `~/.claude`), ou uma pasta relativa que sai do workspace por um link, fica indisponível até você escolhê-la com **Trocar pasta**.
 
 ## Anotações de projeto
 
@@ -214,7 +234,7 @@ Sem a configuração, nada muda: cada projeto mantém as regras no `.instruction
 
 ## Acessos dos agentes
 
-Um contexto deixa cada agente marcado acessar a pasta de anotações do projeto (leitura e escrita) e rodar sem perguntar o comando do app do [PHP Perci82](#php-perci82). Cada acesso vai para as configurações por projeto do agente:
+Um contexto deixa cada agente marcado acessar a pasta de anotações do projeto, ou a pasta do seu [grupo de projetos](#grupos-de-projetos) (leitura e escrita), e rodar sem perguntar o comando do app do [PHP Perci82](#php-perci82). Cada acesso vai para as configurações por projeto do agente:
 
 | Agente | Arquivo | Pasta de anotações | Comando do app |
 |---|---|---|---|
