@@ -22,6 +22,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -48,6 +49,21 @@ func write(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Agents lists the agents in display order; the marker keeps the catalog
+// order.
+func TestAgents_DisplayOrder(t *testing.T) {
+	var ids []string
+	for _, a := range Agents() {
+		ids = append(ids, a.ID)
+	}
+	if want := []string{AgentClaude, AgentGemini, AgentAntigravity, AgentCodex, AgentOpenCode}; !slices.Equal(ids, want) {
+		t.Errorf("Agents() = %v, want %v", ids, want)
+	}
+	if m := agentsMarker(map[string]bool{AgentAntigravity: true, AgentCodex: true}); m != "<!-- Perci: generated for codex, antigravity -->" {
+		t.Errorf("agentsMarker = %q", m)
 	}
 }
 

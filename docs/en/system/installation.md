@@ -75,7 +75,7 @@ gh attestation verify perci82-system_X.Y.Z-1_amd64.deb --repo oito2/perci82
 
 ## Build from source
 
-Requirements: Go 1.27.4 or later and the GTK 4 and WebKitGTK 6.0 development packages.
+Requirements: Go 1.27.5 or later and the GTK 4 and WebKitGTK 6.0 development packages.
 
 ```bash
 # Debian/Ubuntu

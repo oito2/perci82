@@ -45,7 +45,7 @@ async function screen(fixtures = {}) {
   loaded.ctx.loadAicCategories();
   await settle();
   const rows = () => loaded.element("aic-rows").children;
-  const actions = (tr) => tr.children[3].children[0].children; // [Atualizar, Alterar, +, Remover]
+  const actions = (tr) => tr.children[4].children[0].children; // [Atualizar, Alterar, +, Remover]
   const click = (el) => (el.listeners.click || []).forEach((fn) => fn({ preventDefault() {} }));
   const confirm = () => loaded.element("btn-confirm-ok").listeners.click.forEach((fn) => fn({}));
   // aicConfirm answers the AI Contexts confirmation, with the backup box
@@ -65,8 +65,9 @@ test("IA: Contextos: the list shows each folder with its name, folder, state and
   const cells = (tr) => tr.children.slice(0, 2).map((td) => td.textContent);
   assert.deepEqual(cells(rows()[0]), ["Perci", "/ws/perci"]);
   assert.deepEqual(cells(rows()[1]), ["Velho", "/ws/velho"]);
-  assert.equal(rows()[0].children.length, 4, "Nome | Pasta | Estado | Ações");
-  const badges = (tr) => tr.children[2].children.map((b) => b.textContent);
+  assert.equal(rows()[0].children.length, 5, "Nome | Pasta | Grupo | Estado | Ações");
+  assert.equal(rows()[0].children[2].textContent, "—", "a project without a group");
+  const badges = (tr) => tr.children[3].children.map((b) => b.textContent);
   assert.deepEqual(badges(rows()[0]), ["em dia"]);
   assert.deepEqual(badges(rows()[1]), ["desatualizado", "seleção diferente"]);
   assert.deepEqual(badges(rows()[2]), ["editado"]);
@@ -327,27 +328,22 @@ test("IA: Contextos: Categorias adds, renames and deletes, telling how many proj
   assert.deepEqual(called("DeleteAICategory")[0].args, ["Trabalho"]);
 });
 
-test("IA: Contextos: Grupos de projetos lists the chosen group's projects and creates, edits and deletes groups", async () => {
+test("IA: Contextos: Gerenciar Grupos lists the groups and creates, edits and deletes them", async () => {
   const groups = [
     { name: "Moodle", dir: "/notas/edu/mdle", instructions: "Plugins em plgn-<componente>.", members: 2 },
     { name: "Vazio", dir: "/notas/vazio", instructions: "", members: 0 },
   ];
-  const rows = [
-    { ...ROWS[0], path: "/ws/a", name: "A", group: "Moodle" },
-    { ...ROWS[0], path: "/ws/b", name: "B", group: "" },
-  ];
   const { ctx, element, click, confirm, called } = await screen({
-    GetAIContexts: rows, GetAIContextGroups: groups, PickAIContextGroupFolder: "/notas/novo", SaveAIContextGroup: "Novo",
+    GetAIContextGroups: groups, PickAIContextGroupFolder: "/notas/novo", SaveAIContextGroup: "Novo",
   });
   ctx.renderAicGroupsScreen();
   await settle();
-  assert.deepEqual(element("aic-group-select").children.map((o) => o.textContent), ["Moodle", "Vazio"]);
-  assert.equal(element("aic-group-select").value, "Moodle");
-  assert.match(element("aic-group-info").textContent, /\/notas\/edu\/mdle.*2/);
-  assert.equal(element("aic-group-info-instructions").textContent, "Plugins em plgn-<componente>.");
-  assert.equal(element("btn-aic-group-delete").disabled, true, "a group with projects can't be deleted");
-  const names = () => element("aic-rows").children.map((tr) => tr.children[0].textContent);
-  assert.ok(names().some((n) => /A/.test(n)) && !names().some((n) => /^B/.test(n)), "only the group's projects");
+  const groupRows = () => element("aic-group-rows").children;
+  assert.deepEqual(groupRows().map((tr) => tr.children.slice(0, 3).map((td) => td.textContent)),
+    [["Moodle", "/notas/edu/mdle", "2"], ["Vazio", "/notas/vazio", "0"]]);
+  const act = (i) => groupRows()[i].children[3].children[0].children; // [Editar, Excluir]
+  assert.equal(act(0)[1].disabled, true, "a group with projects can't be deleted");
+  assert.equal(act(1)[1].disabled, false);
 
   click(element("btn-aic-group-add"));
   element("aic-group-name").value = "  ";
@@ -362,8 +358,7 @@ test("IA: Contextos: Grupos de projetos lists the chosen group's projects and cr
   await settle();
   assert.deepEqual(called("SaveAIContextGroup")[0].args, ["", "Novo", "/notas/novo", "Regras."]);
 
-  evalIn(ctx, 'aicGroupCurrent = "Moodle"; renderAicGroupHead();');
-  click(element("btn-aic-group-edit"));
+  click(act(0)[0]);
   assert.equal(element("aic-group-name").value, "Moodle");
   assert.equal(element("aic-group-dir").disabled, true, "the folder of a group with projects is locked");
   element("aic-group-instructions").value = "Outras.";
@@ -372,17 +367,31 @@ test("IA: Contextos: Grupos de projetos lists the chosen group's projects and cr
   assert.deepEqual(called("SaveAIContextGroup")[1].args, ["Moodle", "Moodle", "/notas/edu/mdle", "Outras."]);
   assert.match(element("error-modal-message").textContent, /2 projeto\(s\) do grupo/);
 
-  element("aic-group-select").value = "Vazio";
-  element("aic-group-select").listeners.change.forEach((fn) => fn());
-  assert.equal(element("btn-aic-group-delete").disabled, false);
-  click(element("btn-aic-group-delete"));
+  click(act(1)[1]);
   confirm();
   await settle();
   assert.deepEqual(called("DeleteAIContextGroup")[0].args, ["Vazio"]);
+});
 
+test("IA: Contextos: Gerenciar Projetos lists every project with its group, filtered by group", async () => {
+  const groups = [{ name: "Moodle", dir: "/notas/edu/mdle", instructions: "", members: 1 }];
+  const rows = [
+    { ...ROWS[0], path: "/ws/a", name: "A", group: "Moodle" },
+    { ...ROWS[0], path: "/ws/b", name: "B", group: "" },
+  ];
+  const { ctx, element } = await screen({ GetAIContexts: rows, GetAIContextGroups: groups });
   ctx.renderAicDefineScreen();
   await settle();
-  assert.ok(names().some((n) => /B/.test(n)) && !names().some((n) => /^A/.test(n)), "Projetos lists only the projects without a group");
+  const shown = () => element("aic-rows").children.map((tr) => [tr.children[0].textContent, tr.children[2].textContent]);
+  assert.deepEqual(shown(), [["A", "Moodle"], ["B", "—"]]);
+  const filter = element("aic-group-filter");
+  assert.deepEqual(filter.children.map((o) => o.textContent), ["Todos", "Nenhum", "Moodle"]);
+  filter.value = "Moodle";
+  filter.listeners.change.forEach((fn) => fn());
+  assert.deepEqual(shown(), [["A", "Moodle"]]);
+  filter.value = "\u0000none";
+  filter.listeners.change.forEach((fn) => fn());
+  assert.deepEqual(shown(), [["B", "—"]]);
 });
 
 test("IA: Contextos: the form shows the agents disabled until a folder is chosen, and sends the category", async () => {

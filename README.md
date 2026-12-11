@@ -64,7 +64,7 @@ Releases are `.deb` and `.rpm` packages for Linux amd64, published in a signed `
 Requirements:
 
 - Linux on amd64.
-- Go 1.27.4 or later.
+- Go 1.27.5 or later.
 - GTK 4 and WebKitGTK 6.0 development packages, for example on Debian/Ubuntu:
 
   ```bash

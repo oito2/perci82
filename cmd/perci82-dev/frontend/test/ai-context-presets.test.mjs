@@ -183,9 +183,8 @@ test("IA: Contextos: a typed notes folder equal to the current one is not sent",
   assert.equal(calls.filter((c) => c.name === "ApplyAIContext").length, 0, "nothing to change");
 });
 
-// renderIn renders the form for /ws/proj on "Grupos de projetos" (group
-// true, with the Moodle group chosen) or on "Projetos".
-async function renderIn(group, fixtures) {
+// renderIn renders the form for /ws/proj with the Moodle group known.
+async function renderIn(fixtures) {
   const loaded = loadScripts(scriptOrder(), {
     fixtures: {
       GetAIContextPresets: PRESETS, GetAIContextItems: ITEMS, GetAIContextAgents: AGENTS,
@@ -193,21 +192,31 @@ async function renderIn(group, fixtures) {
     },
   });
   await tick();
-  evalIn(loaded.ctx, `aicGroupMode = ${group}; aicGroups = [{ name: "Moodle", dir: "/notas/edu/mdle", instructions: "", members: 1 }];
-    aicGroupCurrent = ${group ? '"Moodle"' : '""'}; aicFolder = "/ws/proj";`);
+  evalIn(loaded.ctx, `aicGroups = [{ name: "Moodle", dir: "/notas/edu/mdle", instructions: "", members: 1 }];
+    renderAicGroupSelect(); aicFolder = "/ws/proj";`);
   loaded.ctx.renderAicItems();
   await tick();
   await tick();
   return loaded;
 }
 
-test("IA: Contextos: on Grupos de projetos a new project gets the group's default folder and joins the group", async () => {
+// chooseGroup picks value in the form's Grupo select.
+function chooseGroup(element, value) {
+  element("aic-group").value = value;
+  element("aic-group").onchange();
+}
+
+test("IA: Contextos: choosing a group gives a new project the group's default folder and joins the group", async () => {
   const record = {
     registered: false, hasContext: false, name: "", models: [], agents: [],
     notesBase: "/notas", notes: "/notas/proj", group: "",
     notesDefaults: { "": "/notas/proj", Moodle: "/notas/edu/mdle/proj" },
   };
-  const { element, calls } = await renderIn(true, { GetAIContextRecord: record, PickAIContextNotesFolder: "/notas/edu/mdle/outra" });
+  const { element, calls } = await renderIn({ GetAIContextRecord: record, PickAIContextNotesFolder: "/notas/edu/mdle/outra" });
+  assert.deepEqual(element("aic-group").children.map((o) => o.textContent), ["Nenhum", "Moodle"]);
+  assert.equal(element("aic-group").value, "");
+  assert.equal(element("aic-notes").value, "/notas/proj");
+  chooseGroup(element, "Moodle");
   assert.equal(element("aic-notes").value, "/notas/edu/mdle/proj");
   assert.match(element("aic-notes-hint").textContent, /\/notas\/edu\/mdle/);
   element("btn-aic-notes-pick").listeners.click.forEach((fn) => fn({ preventDefault() {} }));
@@ -227,20 +236,22 @@ test("IA: Contextos: on Grupos de projetos a new project gets the group's defaul
   assert.equal(apply.args[6], "Moodle");
 });
 
-test("IA: Contextos: a folder registered in another place says where and opens no form", async () => {
-  const inGroup = { registered: true, hasContext: true, name: "Proj", models: ["Moodle"], agents: ["claude"], notesBase: "/notas", notes: "/notas/edu/mdle/proj", group: "Moodle" };
-  const projects = await renderIn(false, { GetAIContextRecord: inGroup });
-  assert.match(projects.element("aic-elsewhere-text").textContent, /grupo de projetos "Moodle".*Grupos de projetos/);
-  assert.equal(projects.element("aic-name").disabled, true);
-  assert.equal(projects.element("btn-aic-apply").disabled, true);
-
-  const solo = { ...inGroup, notes: "/notas/proj", group: "" };
-  const groups = await renderIn(true, { GetAIContextRecord: solo });
-  assert.match(groups.element("aic-elsewhere-text").textContent, /registrada em Projetos, sem grupo/);
-  assert.equal(groups.element("btn-aic-apply").disabled, true);
-
-  const same = await renderIn(true, { GetAIContextRecord: inGroup });
-  assert.equal(same.element("aic-elsewhere-text").textContent, "", "a project of the chosen group opens the form");
-  assert.equal(same.element("aic-name").value, "Proj");
-  assert.equal(same.element("aic-notes").value, "/notas/edu/mdle/proj");
+test("IA: Contextos: a registered project opens on its group and may leave it or change groups", async () => {
+  const inGroup = {
+    registered: true, hasContext: true, name: "Proj", models: ["Moodle"], agents: ["claude"], notesBase: "/notas",
+    notes: "/notas/edu/mdle/proj", group: "Moodle", notesDefaults: { "": "/notas/proj", Moodle: "/notas/edu/mdle/proj" },
+  };
+  const { element, calls } = await renderIn({ GetAIContextRecord: inGroup });
+  assert.equal(element("aic-group").value, "Moodle");
+  assert.equal(element("aic-group").disabled, false);
+  assert.equal(element("aic-notes").value, "/notas/edu/mdle/proj");
+  chooseGroup(element, "");
+  assert.equal(element("aic-notes").value, "/notas/proj", "leaving the group goes back to the default folder");
+  element("btn-aic-apply").onclick();
+  await tick();
+  const preview = calls.find((c) => c.name === "PreviewAIContext");
+  assert.equal(preview.args[3], "/notas/proj");
+  assert.equal(preview.args[4], "");
+  chooseGroup(element, "Moodle");
+  assert.equal(element("aic-notes").value, "/notas/edu/mdle/proj", "back on its group, its own folder");
 });

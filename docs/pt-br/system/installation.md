@@ -75,7 +75,7 @@ gh attestation verify perci82-system_X.Y.Z-1_amd64.deb --repo oito2/perci82
 
 ## Compilar a partir do código-fonte
 
-Requisitos: Go 1.27.4 ou mais recente e os pacotes de desenvolvimento do GTK 4 e do WebKitGTK 6.0.
+Requisitos: Go 1.27.5 ou mais recente e os pacotes de desenvolvimento do GTK 4 e do WebKitGTK 6.0.
 
 ```bash
 # Debian/Ubuntu

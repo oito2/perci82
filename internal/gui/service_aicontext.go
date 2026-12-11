@@ -98,26 +98,6 @@ func (t *DevToolsService) pickNotesFolder(title, dir string) (string, error) {
 	}).PromptForSingleSelection()
 }
 
-// checkGroupFixed refuses group for the registered project in folder when
-// it is not the project's notes group: a project never joins, leaves or
-// changes groups (it is removed and created again instead).
-func checkGroupFixed(folder, group string) error {
-	if _, err := managerai.FindContext(folder); err != nil {
-		if errors.Is(err, managerai.ErrContextNotFound) {
-			return nil
-		}
-		return err
-	}
-	switch current := managerai.ContextGroup(folder); current {
-	case group:
-		return nil
-	case "":
-		return errors.New(i18n.Tr("notes.group.fixedSolo", i18n.Args{"path": folder}))
-	default:
-		return errors.New(i18n.Tr("notes.group.fixedIn", i18n.Args{"path": folder, "name": current}))
-	}
-}
-
 // contextNotes returns the notes folder an Aplicar of folder with notesDir
 // in the notes group gives the project, and whether it changes the
 // project's notes folder or group: notesDir, or the group's default
@@ -125,9 +105,6 @@ func checkGroupFixed(folder, group string) error {
 // notesDir is "" and the group stays. The folder is checked
 // (managerai.CheckNotesFolder).
 func contextNotes(folder, notesDir, group string) (string, bool, error) {
-	if err := checkGroupFixed(folder, group); err != nil {
-		return "", false, err
-	}
 	if notesDir == "" && group == managerai.ContextGroup(folder) {
 		return "", false, nil
 	}
@@ -278,9 +255,9 @@ func (t *DevToolsService) GetAIContextPresets() []AIContextPreset {
 // notesDir, the project's notes folder becomes notesDir in the notes
 // group ("" for none) (managerai.RegenerateWithNotes, which moves the
 // current one there); a new project in a group gets the group's default
-// one. A registered project never changes groups (checkGroupFixed). The
-// name, the category, the group and the notes folder are checked before
-// anything is written. "Aplicar" always
+// one; a registered project may join, leave or change groups, its notes
+// folder following the group. The name, the category, the group and the
+// notes folder are checked before anything is written. "Aplicar" always
 // replaces the existing files, saving each one that differs as
 // <file>.perci-bak only with backup; the confirmation the frontend shows
 // before calling it is where the user chooses.

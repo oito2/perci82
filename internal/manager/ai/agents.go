@@ -41,7 +41,8 @@ type Agent struct {
 	Label string
 }
 
-// agents is the catalog of supported agents, in display order.
+// agents is the catalog of supported agents, in catalog order: the order
+// of the IDs in the AGENTS.md marker and in the records.
 var agents = []Agent{
 	{ID: AgentClaude, Label: "Claude Code"},
 	{ID: AgentGemini, Label: "Gemini (CLI + Code Assist)"},
@@ -50,9 +51,16 @@ var agents = []Agent{
 	{ID: AgentAntigravity, Label: "Antigravity"},
 }
 
-// Agents returns the supported agents.
+// displayOrder is the order the GUI shows the agents in.
+var displayOrder = []string{AgentClaude, AgentGemini, AgentAntigravity, AgentCodex, AgentOpenCode}
+
+// Agents returns the supported agents in display order.
 func Agents() []Agent {
-	return agents
+	out := slices.Clone(agents)
+	slices.SortStableFunc(out, func(a, b Agent) int {
+		return slices.Index(displayOrder, a.ID) - slices.Index(displayOrder, b.ID)
+	})
+	return out
 }
 
 // AgentIDs returns the ID of every supported agent.

@@ -53,9 +53,9 @@ export function AddDevFolder(dev, folder, ptype, name, relPath) {
  * notesDir, the project's notes folder becomes notesDir in the notes
  * group ("" for none) (managerai.RegenerateWithNotes, which moves the
  * current one there); a new project in a group gets the group's default
- * one. A registered project never changes groups (checkGroupFixed). The
- * name, the category, the group and the notes folder are checked before
- * anything is written. "Aplicar" always
+ * one; a registered project may join, leave or change groups, its notes
+ * folder following the group. The name, the category, the group and the
+ * notes folder are checked before anything is written. "Aplicar" always
  * replaces the existing files, saving each one that differs as
  * <file>.perci-bak only with backup; the confirmation the frontend shows
  * before calling it is where the user chooses.

@@ -340,22 +340,20 @@ var devCatalog = []sectionDef{
 			Tab:      "nav.aicCategories",
 		},
 		{
-			// #aicdefine-container for the projects without a notes group:
-			// the folder, agents and standards of one context, plus the
-			// "Contextos aplicados" inner tab (those registered folders).
-			Title:    "nav.aicApply",
-			Desc:     "nav.aicApply.desc",
-			ActionID: "aicontext-define",
-			Tab:      "nav.tab.aicApply",
-		},
-		{
-			// #aicdefine-container for the projects of one notes group: the
-			// group (with Novo grupo / Editar / Apagar) above the same form,
-			// plus the "Contextos aplicados" inner tab (that group's
-			// projects).
+			// #aicgroups-container: the notes groups the projects may share,
+			// each with its folder and instructions.
 			Title:    "nav.aicGroups",
 			Desc:     "nav.aicGroups.desc",
 			ActionID: "aicontext-groups",
+			Tab:      "nav.aicGroups",
+		},
+		{
+			// #aicdefine-container: the folder, category, group, agents and
+			// standards of one context, plus the "Contextos aplicados" inner
+			// tab (every registered folder).
+			Title:    "nav.aicApply",
+			Desc:     "nav.aicApply.desc",
+			ActionID: "aicontext-define",
 			Tab:      "nav.tab.aicApply",
 		},
 		{

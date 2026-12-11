@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Built with Go 1.27.5, which fixes vulnerabilities in the standard library's `net/http` and `encoding/json` (GO-2026-7037, GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052). Building from source requires Go 1.27.5 or later.
+
+### Changed
+
+- Perci82 Dev: the AI Contexts side list is now **Manage Categories**, **Manage Groups**, **Manage Projects**, **Manage Contexts** and **Export/Import**. **Manage Groups** only creates, edits and deletes the groups, in a table with each group's DevNotes base and number of projects. **Manage Projects** lists every project again, with a **Group** column and a group filter, and its form picks the **Group** next to the **Category**.
+- Perci82 Dev: a registered project may now join a group, leave it or change groups when its context is applied again; its notes folder follows the group and is moved or kept as with any change of notes folder.
+- Perci82 Dev: the `AGENTS.md` of a project in a group now tells the agent to analyse the group folder to understand the whole project before a task. Projects in groups show as outdated until updated.
+- Perci82 Dev: the AI agents are listed as Claude Code, Gemini, Antigravity, ChatGPT CLI (Codex) and OpenCode, under a line saying which agents the contexts are created for; the categories screen describes categories as only a way to organize the projects.
+
 ## [Dev 1.6.0] - 2026-12-10
 
 ### Added

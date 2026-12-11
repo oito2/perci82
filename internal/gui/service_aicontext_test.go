@@ -481,24 +481,47 @@ func TestAIContextGroups(t *testing.T) {
 	if err != nil || len(groups) != 1 || groups[0].Members != 1 {
 		t.Errorf("groups = %+v, %v", groups, err)
 	}
-	// A registered project never joins, leaves or changes groups.
-	if _, err := d.SaveAIContextGroup("", "Outro", filepath.Join(base, "outro"), ""); err != nil {
+	// A registered project changes groups, leaves its group and joins one,
+	// its notes folder moving to the group's default one.
+	if err := os.WriteFile(filepath.Join(own, "nota.md"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	refusedAIC(t, "leaving the group", func(d *DevToolsService) error {
-		return d.ApplyAIContext(a, "A", "", bash, codex, "", "", false)
-	})
-	refusedAIC(t, "changing groups", func(d *DevToolsService) error {
-		return d.ApplyAIContext(a, "A", "", bash, codex, "", "Outro", false)
-	})
+	outro := filepath.Join(base, "outro")
+	if _, err := d.SaveAIContextGroup("", "Outro", outro, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(a, "A", "", bash, codex, "", "Outro", false) }); done["ok"] != true {
+		t.Fatalf("changing groups: action-done = %v", done)
+	}
+	moved := filepath.Join(outro, filepath.Base(a))
+	if rec, err := d.GetAIContextRecord(a); err != nil || rec.Group != "Outro" || rec.Notes != moved {
+		t.Errorf("record after changing groups = %+v, %v", rec, err)
+	}
+	if readTestFile(t, filepath.Join(moved, "nota.md")) != "x" {
+		t.Error("the notes folder did not move to the new group")
+	}
+	if agents := readTestFile(t, filepath.Join(a, "AGENTS.md")); !strings.Contains(agents, outro) || strings.Contains(agents, "Plugins em plgn-<componente>.") {
+		t.Error("AGENTS.md does not name the new group only")
+	}
+	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(a, "A", "", bash, codex, "", "", false) }); done["ok"] != true {
+		t.Fatalf("leaving the group: action-done = %v", done)
+	}
+	if rec, err := d.GetAIContextRecord(a); err != nil || rec.Group != "" || rec.Notes != filepath.Join(base, filepath.Base(a)) {
+		t.Errorf("record after leaving the group = %+v, %v", rec, err)
+	}
+	if strings.Contains(readTestFile(t, filepath.Join(a, "AGENTS.md")), "Perci: notes group") {
+		t.Error("AGENTS.md keeps the group block after leaving the group")
+	}
 	solo, _ := approvePath(t.TempDir(), nil)
 	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(solo, "S", "", bash, codex, "", "", false) }); done["ok"] != true {
 		t.Fatalf("action-done = %v", done)
 	}
-	refusedAIC(t, "joining a group", func(d *DevToolsService) error {
+	if _, done := runAIC(t, func(d *DevToolsService) error {
 		return d.ApplyAIContext(solo, "S", "", bash, codex, "", "Moodle", false)
-	})
-	if rec, err := d.GetAIContextRecord(a); err != nil || rec.Group != "Moodle" {
-		t.Errorf("record after the refusals = %+v, %v", rec, err)
+	}); done["ok"] != true {
+		t.Fatalf("joining a group: action-done = %v", done)
+	}
+	if rec, err := d.GetAIContextRecord(solo); err != nil || rec.Group != "Moodle" || rec.Notes != filepath.Join(dir, filepath.Base(solo)) {
+		t.Errorf("record after joining = %+v, %v", rec, err)
 	}
 }

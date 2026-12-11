@@ -782,7 +782,7 @@
                projects are filed under, with Adicionar and, per category,
                Renomear / Apagar. -->
           <div id="aiccategories-container" class="hidden">
-            <p class="opacity-80 mb-4" data-i18n="aic.cat.intro">As categorias organizam os projetos de Contextos aplicados. Cada projeto pode ter uma categoria, escolhida na aba Aplicar contexto.</p>
+            <p class="opacity-80 mb-4" data-i18n="aic.cat.intro">As categorias organizam os projetos. Cada projeto pode ter uma categoria. Atenção, as categorias são apenas uma forma de organizar os projetos.</p>
             <div class="flex gap-2 mb-4 max-w-md">
               <input id="aic-cat-new" type="text" class="input input-bordered input-sm flex-1" maxlength="40" placeholder="Nova categoria" data-i18n-placeholder="aic.cat.newPlaceholder" />
               <button id="btn-aic-cat-add" class="btn btn-sm btn-primary" data-i18n="aic.cat.add">Adicionar</button>
@@ -802,30 +802,33 @@
             <p id="aic-cat-empty" class="opacity-70 mt-2 hidden" data-i18n="aic.cat.none">Nenhuma categoria cadastrada.</p>
           </div>
 
-          <!-- "Contextos de IA :: Projetos" and "Contextos de IA :: Grupos de
-               projetos", tab "Aplicar contexto": the folder, category, name,
-               agents and contexts of one project, and Aplicar. In Grupos de
-               projetos, #aic-group-head chooses the group the form adds
-               projects to. The registered folders are the top-level tab
-               #panel-aic-applied. -->
-          <div id="aicdefine-container" class="hidden">
-            <!-- The notes group of "Grupos de projetos": its select, Novo
-                 grupo / Editar / Apagar, and its folder and instructions. -->
-            <div id="aic-group-head" class="mb-6 hidden">
-              <p class="opacity-80 mb-4" data-i18n="aic.grp.intro">Um grupo de projetos compartilha uma pasta de anotações. Cada projeto do grupo tem a própria pasta dentro dela, e os agentes podem ler e escrever na pasta do grupo inteira.</p>
-              <div class="flex flex-wrap items-end gap-2 mb-2">
-                <label class="form-control w-full max-w-md">
-                  <div class="label"><span class="label-text" data-i18n="aic.grp.colName">Grupo</span></div>
-                  <select id="aic-group-select" class="select select-bordered"></select>
-                </label>
-                <button id="btn-aic-group-add" class="btn" data-i18n="aic.grp.new">Novo grupo</button>
-                <button id="btn-aic-group-edit" class="btn" data-i18n="aic.grp.edit">Editar</button>
-                <button id="btn-aic-group-delete" class="btn" data-i18n="aic.grp.delete">Apagar</button>
-              </div>
-              <p id="aic-group-info" class="text-sm opacity-80 break-all"></p>
-              <p id="aic-group-info-instructions" class="text-sm opacity-70 whitespace-pre-line mt-1"></p>
-              <p id="aic-group-none" class="opacity-70 hidden"></p>
+          <!-- "Contextos de IA :: Gerenciar Grupos": the groups of projects
+               that share a notes folder, with Novo grupo and, per group,
+               Editar / Excluir. -->
+          <div id="aicgroups-container" class="hidden">
+            <p class="opacity-80 mb-4" data-i18n="aic.grp.intro">Os grupos são uma forma de organizar projetos que compartilham, em algum nível, o contexto e a pasta de anotações (DevNotes).</p>
+            <button id="btn-aic-group-add" class="btn btn-sm btn-primary mb-4" data-i18n="aic.grp.new">Novo grupo</button>
+            <div class="overflow-x-auto">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th data-i18n="aic.grp.colName">Grupo</th>
+                    <th data-i18n="aic.grp.colDir">DevNotes base</th>
+                    <th data-i18n="aic.cat.projects">Projetos</th>
+                    <th class="w-px" data-i18n="itemTable.actions">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="aic-group-rows"></tbody>
+              </table>
             </div>
+            <p id="aic-group-empty" class="opacity-70 mt-2 hidden" data-i18n="aic.grp.none">Nenhum grupo cadastrado.</p>
+          </div>
+
+          <!-- "Contextos de IA :: Gerenciar Projetos", tab "Aplicar
+               contexto": the folder, category, group, name, notes folder,
+               agents and contexts of one project, and Aplicar. The
+               registered folders are the top-level tab #panel-aic-applied. -->
+          <div id="aicdefine-container" class="hidden">
             <div role="alert" class="alert mb-6 flex-wrap">
               <div>
                 <h3 id="aic-alert-title" class="font-bold"></h3>
@@ -834,11 +837,18 @@
               <button id="btn-aic-pick-folder" class="btn btn-sm ml-auto">Selecionar Pasta</button>
             </div>
 
-            <!-- The project's category, optional ("Sem categoria"). -->
-            <label class="form-control max-w-md mb-4">
-              <div class="label"><span class="label-text" data-i18n="aic.category">Categoria</span></div>
-              <select id="aic-category" class="select select-bordered" disabled></select>
-            </label>
+            <!-- The project's category ("Sem categoria") and notes group
+               ("Nenhum"), both optional. -->
+            <div class="flex flex-wrap gap-4 max-w-2xl mb-4">
+              <label class="form-control flex-1 min-w-48">
+                <div class="label"><span class="label-text" data-i18n="aic.category">Categoria</span></div>
+                <select id="aic-category" class="select select-bordered" disabled></select>
+              </label>
+              <label class="form-control flex-1 min-w-48">
+                <div class="label"><span class="label-text" data-i18n="aic.grp.colName">Grupo</span></div>
+                <select id="aic-group" class="select select-bordered" disabled></select>
+              </label>
+            </div>
 
             <!-- Unique name of the folder in the Contextos aplicados list. -->
             <label class="form-control max-w-md mb-4">
@@ -861,12 +871,6 @@
 
             <!-- A folder whose files hold a context Perci generated but
                  that is not in the list yet. -->
-            <!-- A folder registered in another place (a group, or without a
-                 group): this form can't change it. -->
-            <div id="aic-elsewhere" role="status" class="alert alert-warning mb-6 hidden">
-              <span id="aic-elsewhere-text"></span>
-            </div>
-
             <div id="aic-unregistered" role="status" class="alert alert-info mb-6 flex-wrap hidden">
               <div>
                 <h3 class="font-bold" data-i18n="aic.unregisteredTitle">Contexto não registrado</h3>
@@ -881,7 +885,8 @@
                  checked agents' files are written. Shown, disabled, until a
                  folder is chosen. -->
             <div class="mb-6">
-              <h4 class="font-semibold mb-6" data-i18n="aic.agents">Agentes de IA</h4>
+              <h4 class="font-semibold" data-i18n="aic.agents">Agentes de IA</h4>
+              <p class="text-sm opacity-70 mb-4" data-i18n="aic.agentsHint">Selecione para quais agentes de IA serão criados os contextos/instruções</p>
               <div id="aic-agents" class="flex flex-wrap gap-x-6 gap-y-2"></div>
             </div>
 
@@ -1061,12 +1066,16 @@
         </label>
         <div id="panel-aic-applied" class="tab-content o2-panel overflow-y-auto">
           <p class="opacity-80 mb-4" data-i18n="aic.intro">Contextos de IA são regras para direcionar o seu agente na realização de tarefas. Aqui ficam as pastas onde o Perci82 Dev aplicou um contexto.</p>
-          <!-- Filtrar by category, and Atualizar todos for the folders
-               shown. -->
+          <!-- Filtrar by category and by group, and Atualizar todos for
+               the folders shown. -->
           <div class="flex items-end gap-2 mb-4 flex-wrap">
             <label class="form-control">
               <div class="label"><span class="label-text" data-i18n="aic.filter">Filtrar</span></div>
               <select id="aic-filter" class="select select-bordered select-sm"></select>
+            </label>
+            <label class="form-control">
+              <div class="label"><span class="label-text" data-i18n="aic.grp.colName">Grupo</span></div>
+              <select id="aic-group-filter" class="select select-bordered select-sm"></select>
             </label>
             <button id="btn-aic-update-all" class="btn btn-sm ml-auto" disabled data-i18n="aic.updateAll">Atualizar todos</button>
           </div>
@@ -1076,6 +1085,7 @@
                 <tr>
                   <th data-i18n="aic.col.name">Nome</th>
                   <th data-i18n="ga.sum.folder">Pasta</th>
+                  <th data-i18n="aic.grp.colName">Grupo</th>
                   <th data-i18n="aic.col.state">Estado</th>
                   <th class="w-px" data-i18n="itemTable.actions">Ações</th>
                 </tr>
@@ -1084,7 +1094,7 @@
             </table>
           </div>
           <p id="aic-empty" class="opacity-70 mt-2 hidden" data-i18n="aic.empty">Nenhuma pasta com contexto registrada ainda. Defina o contexto de uma pasta na aba Aplicar contexto.</p>
-          <p id="aic-filter-empty" class="opacity-70 mt-2 hidden" data-i18n="aic.filterEmpty">Nenhuma pasta nesta categoria.</p>
+          <p id="aic-filter-empty" class="opacity-70 mt-2 hidden" data-i18n="aic.filterEmpty">Nenhuma pasta com estes filtros.</p>
         </div>
 
 

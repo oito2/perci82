@@ -15,7 +15,7 @@ Para qualquer coisa além de uma correção pequena (uma tela nova, um item novo
 Requisitos:
 
 - Linux em amd64.
-- Go 1.27.4 ou mais recente.
+- Go 1.27.5 ou mais recente.
 - Os pacotes de desenvolvimento do GTK 4 e do WebKitGTK 6.0:
 
   ```bash

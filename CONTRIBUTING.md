@@ -15,7 +15,7 @@ For anything beyond a small fix (a new screen, a new item in a catalogue, a new 
 Requirements:
 
 - Linux on amd64.
-- Go 1.27.4 or later.
+- Go 1.27.5 or later.
 - The GTK 4 and WebKitGTK 6.0 development packages:
 
   ```bash
