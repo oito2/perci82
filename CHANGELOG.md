@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.7.0] - 2026-12-11
+
 ### Security
 
 - Built with Go 1.27.5, which fixes vulnerabilities in the standard library's `net/http` and `encoding/json` (GO-2026-7037, GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052). Building from source requires Go 1.27.5 or later.
@@ -16,6 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: a registered project may now join a group, leave it or change groups when its context is applied again; its notes folder follows the group and is moved or kept as with any change of notes folder.
 - Perci82 Dev: the `AGENTS.md` of a project in a group now tells the agent to analyse the group folder to understand the whole project before a task. Projects in groups show as outdated until updated.
 - Perci82 Dev: the AI agents are listed as Claude Code, Gemini, Antigravity, ChatGPT CLI (Codex) and OpenCode, under a line saying which agents the contexts are created for; the categories screen describes categories as only a way to organize the projects.
+
+## [System 1.3.2] - 2026-12-11
+
+### Security
+
+- Built with Go 1.27.5, which fixes vulnerabilities in the standard library's `net/http` and `encoding/json` (GO-2026-7037, GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052). Building from source requires Go 1.27.5 or later.
 
 ## [Dev 1.6.0] - 2026-12-10
 
@@ -318,7 +326,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.6.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.7.0...HEAD
+[Dev 1.7.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.7.0
+[System 1.3.2]: https://github.com/oito2/perci82/releases/tag/system-v1.3.2
 [Dev 1.6.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.6.0
 [Dev 1.5.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.5.0
 [Dev 1.4.1]: https://github.com/oito2/perci82/releases/tag/dev-v1.4.1
