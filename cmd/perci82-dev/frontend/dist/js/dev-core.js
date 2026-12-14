@@ -127,10 +127,7 @@ const su2BackupConfig = document.getElementById("su2-backup-config");
 const su2BackupRepos = document.getElementById("su2-backup-repos");
 const su2BackupAI = document.getElementById("su2-backup-ai");
 const su2RemoveDocker = document.getElementById("su2-remove-docker");
-const scWorkspaceAlertTitle = document.getElementById("sc-workspace-alert-title");
-const scWorkspaceAlertDesc = document.getElementById("sc-workspace-alert-desc");
 const btnScPickWorkspace = document.getElementById("btn-sc-pick-workspace");
-const btnScCreateWorkspace = document.getElementById("btn-sc-create-workspace");
 const scTrayEnabled = document.getElementById("sc-tray-enabled");
 
 // --- compact window (system tray: a single window with tabs) -----------

@@ -80,6 +80,7 @@ const (
 	purposeAny       pathPurpose = ""
 	purposeWorkspace pathPurpose = "workspace"
 	purposeNotes     pathPurpose = "notes"
+	purposeBackups   pathPurpose = "backups"
 	purposeMCPParam  pathPurpose = "mcp-param"
 )
 

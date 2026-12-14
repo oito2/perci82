@@ -6,10 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: Settings → Work Environment sets up the workspace structure: the localhost folder (on by default), the DevNotes folder and a new Backups folder, each with a created/not created badge, a default folder inside the workspace and a Create structure button for the missing ones. While the localhost folder is off, no container can be created or imported.
+
 ### Changed
 
 - Perci82 System and Perci82 Dev are built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
 - Perci82 Dev: Environment → Prerequisites installs the Wails3 CLI v3.1.0.
+- Perci82 Dev: Settings is split into the General tab (language, theme, system tray) and the Work Environment tab (workspace, its structure, Normalize permissions). The workspace is saved as soon as it is picked.
+
+### Fixed
+
+- Perci82 Dev: the workspace can no longer change while containers or Development Folders are registered, which left their containers, mounts and app commands pointing at the old folder.
 
 ## [Dev 1.7.0] - 2026-12-11
 

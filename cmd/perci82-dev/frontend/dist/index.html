@@ -257,82 +257,124 @@
             </div>
           </div>
 
-          <!-- "self-config" mode (Home :: Configurações): Tema applies (and
-               persists) immediately on swatch click. Workspace is an alert
-               card (same pattern as "Dev Tools :: IA: Contextos") that persists
-               on its own when "Criar Workspace" is clicked; the tray toggle
-               applies immediately too — none of this screen's actions are
-               async/streamed, so the "Execução" tab stays hidden here (see
-               selectItem). -->
+          <!-- "self-config" mode (Home :: Configurações): two tabs. Geral
+               holds Idioma, Tema and the tray toggle; Ambiente de Trabalho
+               holds the workspace, its structure (localhost, project notes,
+               backups) and Normalizar permissões. Every change is saved
+               right away; only Normalizar permissões runs in the
+               "Execução" tab (see selectItem). -->
           <div id="selfconfig-container" class="hidden">
-            <!-- Idioma applies (and persists) immediately on select, and
-                 switches the open windows without a restart. -->
-            <div class="o2-sec">
-              <h3 data-i18n="settings.general">Geral</h3>
-              <div class="o2-grid2">
-                <label class="form-control">
-                  <div class="label"><span class="label-text" data-i18n="settings.language">Idioma</span></div>
-                  <select id="cfg-language" class="select select-bordered w-full"></select>
-                </label>
-              </div>
-            </div>
-
-            <div class="o2-sec">
-              <h3 data-i18n="settings.theme">Tema</h3>
-              <div id="cfg-theme-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-            </div>
-
-            <div class="o2-sec">
-              <h3 data-i18n="settings.workspace">Caminho do Workspace</h3>
-              <div role="alert" class="alert mb-2 flex-wrap">
-                <div>
-                  <h3 id="sc-workspace-alert-title" class="font-bold"></h3>
-                  <div id="sc-workspace-alert-desc" class="text-sm opacity-80"></div>
+            <div role="tablist" class="tabs tabs-border">
+              <input type="radio" name="sc-tabs" id="sc-tab-general" class="tab" aria-label="Geral" data-i18n-aria-label="settings.tab.general" checked />
+              <div class="tab-content pt-4">
+                <!-- Idioma applies (and persists) immediately on select, and
+                     switches the open windows without a restart. -->
+                <div class="o2-sec">
+                  <h3 data-i18n="settings.language">Idioma</h3>
+                  <div class="o2-grid2">
+                    <select id="cfg-language" class="select select-bordered w-full" aria-label="Idioma" data-i18n-aria-label="settings.language"></select>
+                  </div>
                 </div>
-                <button id="btn-sc-pick-workspace" class="btn btn-sm ml-auto" data-i18n="settings.workspace.pick">Selecionar Pasta</button>
-              </div>
-              <button id="btn-sc-create-workspace" class="btn btn-primary btn-sm hidden" data-i18n="settings.workspace.create">Criar Workspace</button>
-            </div>
 
-            <!-- Project notes: the folder holding one notes folder per
-                 project with an AI context. Saved as soon as it is picked
-                 or turned off. -->
-            <div class="o2-sec">
-              <h3 data-i18n="notes.title">Anotações de projeto</h3>
-              <p class="text-sm opacity-80 mb-2" data-i18n="notes.intro">Uma pasta fora dos repositórios com uma subpasta por projeto com contexto de IA: PROJECT.md (as regras do projeto), notes/, plans/ e references/. Os agentes recebem acesso a ela ao aplicar ou atualizar o contexto.</p>
-              <div role="alert" class="alert mb-2 flex-wrap">
-                <div id="sc-notes-path" class="text-sm break-all"></div>
-                <div class="flex gap-2 ml-auto">
-                  <button id="btn-sc-pick-notes" class="btn btn-sm" data-i18n="devfolders.pick">Selecionar pasta</button>
-                  <button id="btn-sc-clear-notes" class="btn btn-sm btn-ghost hidden" data-i18n="notes.clear">Desativar</button>
+                <div class="o2-sec">
+                  <h3 data-i18n="settings.theme">Tema</h3>
+                  <div id="cfg-theme-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- System tray toggle: opt-in, off by default. Turns on/off
+                     immediately (App.SetTrayEnabled), no restart needed. -->
+                <div class="o2-sec">
+                  <h3 data-i18n="settings.traySection">Bandeja do sistema</h3>
+                  <label class="label cursor-pointer justify-start gap-3">
+                    <input id="sc-tray-enabled" type="checkbox" class="toggle toggle-primary" />
+                    <span class="label-text" data-i18n="settings.tray">Mostrar o Perci82 Dev na bandeja do sistema</span>
+                  </label>
+                  <p class="text-xs opacity-60 mt-1" data-i18n="settings.trayHelp">
+                    Ao ligar: fechar a janela principal passa a escondê-la na bandeja em vez de encerrar o Perci82 Dev
+                    (use "Sair" no menu do ícone pra encerrar de vez), e o Perci82 Dev passa a iniciar oculto na bandeja
+                    junto com a sessão gráfica. O ícone requer um ambiente com suporte a StatusNotifierItem —
+                    funciona nativamente em KDE, XFCE e COSMIC; no GNOME só aparece com a extensão
+                    "AppIndicator and KStatusNotifierItem Support" instalada.
+                  </p>
                 </div>
               </div>
-              <p class="text-xs opacity-60" data-i18n="notes.hint">Depois de mudar esta pasta, use Atualizar em Contextos de IA → Aplicar Contexto → Contextos aplicados.</p>
-            </div>
 
-            <!-- Normalizar permissões: opens #perm-modal, which lists the
-                 workspace's MEGA sync folders to adjust. -->
-            <div class="o2-sec">
-              <h3 data-i18n="perm.title">Normalizar permissões</h3>
-              <p class="text-sm opacity-80 mb-2" data-i18n="perm.intro">Tira a permissão de escrita do grupo e de outros usuários (777 vira 755, 666 vira 644) das pastas e arquivos seus nas pastas do workspace sincronizadas pelo MEGA. A execução e os arquivos privados ficam como estão; links, os dados do MariaDB e as Pastas de Desenvolvimento montadas não são alterados.</p>
-              <button id="btn-perm-open" type="button" class="btn btn-sm" data-i18n="perm.apply">Aplicar ajustes</button>
-            </div>
+              <input type="radio" name="sc-tabs" id="sc-tab-env" class="tab" aria-label="Ambiente de Trabalho" data-i18n-aria-label="settings.tab.env" />
+              <div class="tab-content pt-4">
+                <p class="text-sm opacity-80 mb-4" data-i18n="settings.env.intro">Utilize o Perci82 Dev para organizar o seu ambiente de trabalho: o workspace, a pasta localhost dos contêineres Docker, as anotações de projeto e os backups.</p>
 
-            <!-- System tray toggle: opt-in, off by default. Turns on/off
-                 immediately (App.SetTrayEnabled), no restart needed. -->
-            <div class="o2-sec">
-              <h3 data-i18n="settings.traySection">Bandeja do sistema</h3>
-              <label class="label cursor-pointer justify-start gap-3">
-                <input id="sc-tray-enabled" type="checkbox" class="toggle toggle-primary" />
-                <span class="label-text" data-i18n="settings.tray">Mostrar o Perci82 Dev na bandeja do sistema</span>
-              </label>
-              <p class="text-xs opacity-60 mt-1" data-i18n="settings.trayHelp">
-                Ao ligar: fechar a janela principal passa a escondê-la na bandeja em vez de encerrar o Perci82 Dev
-                (use "Sair" no menu do ícone pra encerrar de vez), e o Perci82 Dev passa a iniciar oculto na bandeja
-                junto com a sessão gráfica. O ícone requer um ambiente com suporte a StatusNotifierItem —
-                funciona nativamente em KDE, XFCE e COSMIC; no GNOME só aparece com a extensão
-                "AppIndicator and KStatusNotifierItem Support" instalada.
-              </p>
+                <!-- Workspace: saved as soon as it is picked. Locked while the
+                     Docker stack is registered (containers or Development
+                     Folders hold paths inside it). -->
+                <div class="o2-sec">
+                  <h3 data-i18n="settings.workspace">Caminho do Workspace</h3>
+                  <p class="text-sm opacity-80 mb-2" data-i18n="settings.workspace.intro">Selecione a pasta que será usada como workspace.</p>
+                  <div role="alert" class="alert mb-2 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span id="sc-ws-path" class="text-sm break-all"></span>
+                      <span id="sc-ws-badge" class="badge badge-sm"></span>
+                    </div>
+                    <button id="btn-sc-pick-workspace" class="btn btn-sm ml-auto" data-i18n="settings.workspace.pick">Selecionar Pasta</button>
+                  </div>
+                  <p id="sc-ws-locked" class="text-xs opacity-70 hidden" data-i18n="settings.workspace.locked">Para trocar o workspace, remova os contêineres e as Pastas de Desenvolvimento (ou exporte-os em Docker → Exportar/Importar).</p>
+                </div>
+
+                <!-- Estrutura do workspace: each folder is turned on or off
+                     right away; "Criar estrutura" creates the folders that
+                     are on and still missing. -->
+                <div class="o2-sec">
+                  <h3 data-i18n="settings.structure">Estrutura do workspace</h3>
+
+                  <div class="mb-4">
+                    <label class="label cursor-pointer justify-start gap-3">
+                      <input id="sc-localhost-enabled" type="checkbox" class="toggle toggle-primary" />
+                      <span class="label-text" data-i18n="settings.localhost">Habilitar localhost</span>
+                      <span id="sc-localhost-badge" class="badge badge-sm"></span>
+                    </label>
+                    <p class="text-xs opacity-70" data-i18n="settings.localhost.help">A pasta localhost é usada pelo Perci82 Dev no gerenciamento de contêineres Docker. As subpastas html, data e logs são criadas com a estrutura; databases/mariadb é criada quando o contêiner MariaDB é criado.</p>
+                    <p id="sc-localhost-path" class="text-xs opacity-60 break-all"></p>
+                  </div>
+
+                  <!-- Project notes: the folder holding one notes folder per
+                       project with an AI context. -->
+                  <div class="mb-4">
+                    <label class="label cursor-pointer justify-start gap-3">
+                      <input id="sc-notes-enabled" type="checkbox" class="toggle toggle-primary" />
+                      <span class="label-text" data-i18n="settings.notes">Habilitar DevNotes</span>
+                      <span id="sc-notes-badge" class="badge badge-sm"></span>
+                    </label>
+                    <p class="text-xs opacity-70" data-i18n="notes.intro">Uma pasta fora dos repositórios com uma subpasta por projeto com contexto de IA: PROJECT.md (as regras do projeto), notes/, plans/ e references/. Os agentes recebem acesso a ela ao aplicar ou atualizar o contexto.</p>
+                    <div class="flex items-center gap-2 flex-wrap mt-1">
+                      <span id="sc-notes-path" class="text-xs opacity-60 break-all"></span>
+                      <button id="btn-sc-pick-notes" class="btn btn-xs ml-auto" data-i18n="settings.notes.pick">Selecionar pasta DevNotes</button>
+                    </div>
+                    <p class="text-xs opacity-60 mt-1" data-i18n="notes.hint">Depois de mudar esta pasta, use Atualizar em Contextos de IA → Gerenciar Projetos → Contextos aplicados.</p>
+                  </div>
+
+                  <div class="mb-4">
+                    <label class="label cursor-pointer justify-start gap-3">
+                      <input id="sc-backups-enabled" type="checkbox" class="toggle toggle-primary" />
+                      <span class="label-text" data-i18n="settings.backups">Habilitar Backups</span>
+                      <span id="sc-backups-badge" class="badge badge-sm"></span>
+                    </label>
+                    <p class="text-xs opacity-70" data-i18n="settings.backups.help">Um hub de backups no workspace. O Perci82 Dev usa esta pasta como padrão para os backups e as exportações.</p>
+                    <div class="flex items-center gap-2 flex-wrap mt-1">
+                      <span id="sc-backups-path" class="text-xs opacity-60 break-all"></span>
+                      <button id="btn-sc-pick-backups" class="btn btn-xs ml-auto" data-i18n="settings.backups.pick">Selecionar pasta de Backups</button>
+                    </div>
+                  </div>
+
+                  <button id="btn-sc-create-structure" class="btn btn-primary btn-sm hidden" data-i18n="settings.structure.create">Criar estrutura</button>
+                </div>
+
+                <!-- Normalizar permissões: opens #perm-modal, which lists the
+                     workspace's MEGA sync folders to adjust. -->
+                <div class="o2-sec">
+                  <h3 data-i18n="perm.title">Normalizar permissões</h3>
+                  <p class="text-sm opacity-80 mb-2" data-i18n="perm.intro">Tira a permissão de escrita do grupo e de outros usuários (777 vira 755, 666 vira 644) das pastas e arquivos seus nas pastas do workspace sincronizadas pelo MEGA. A execução e os arquivos privados ficam como estão; links, os dados do MariaDB e as Pastas de Desenvolvimento montadas não são alterados.</p>
+                  <button id="btn-perm-open" type="button" class="btn btn-sm" data-i18n="perm.apply">Aplicar ajustes</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -407,6 +449,7 @@
                  #edit-fields) via display:contents, without duplicating
                  HTML/JS or affecting that modal (the rule is scoped to
                  #dockercreate-container). -->
+            <div id="dc-localhost-alert" role="alert" class="alert alert-warning alert-soft mb-6 text-sm items-start max-w-2xl hidden"></div>
             <div id="dc-mkcert-alert" role="alert" class="alert alert-warning alert-soft mb-6 text-sm items-start max-w-2xl hidden"></div>
             <div class="dc-form-grid max-w-2xl">
               <label class="form-control">

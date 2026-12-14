@@ -50,6 +50,15 @@ type Config struct {
 	// each project's .instructions/PROJECT.md.
 	ProjectNotesPath string `yaml:"project_notes_path,omitempty"`
 
+	// LocalhostDisabled turns off <workspace>/localhost, the folder of the
+	// Docker stack: no container can be created or imported while it is
+	// set. False (the default) keeps it on.
+	LocalhostDisabled bool `yaml:"localhost_disabled,omitempty"`
+
+	// BackupsPath is the folder the database backups and the exports open
+	// in by default. Empty turns it off.
+	BackupsPath string `yaml:"backups_path,omitempty"`
+
 	// SystemGUITheme is Perci82 System's theme, with the same values as
 	// GUITheme.
 	SystemGUITheme string `yaml:"system_gui_theme,omitempty"`
@@ -510,6 +519,15 @@ func configPath() (string, error) {
 		return "", fmt.Errorf("get home dir: %w", err)
 	}
 	return filepath.Join(home, configDir, configFile), nil
+}
+
+// StackInUse reports whether anything of the Docker stack is registered:
+// a container (Nginx, MariaDB, Selenium or an app) or a Development
+// Folder. Their mounts and units hold absolute paths under the workspace.
+func (c *Config) StackInUse() bool {
+	d := c.Docker
+	return d.NginxCreated || d.SeleniumCreated || d.MariaDB.DBUser != "" ||
+		len(d.Apps) > 0 || len(c.MoodlePlugins) > 0
 }
 
 // Workspace is the workspace folder: WorkspacePath, or ~/workspace when

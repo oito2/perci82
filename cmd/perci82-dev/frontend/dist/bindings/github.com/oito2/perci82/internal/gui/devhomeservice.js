@@ -25,6 +25,17 @@ import * as theme$0 from "../theme/models.js";
 import * as $models from "./models.js";
 
 /**
+ * CreateWorkspaceStructure creates the workspace folder and, inside the
+ * structure that is on, the localhost subfolders and the notes and
+ * backups folders that don't exist yet. Existing folders are left as
+ * they are.
+ * @returns {$CancellablePromise<void>}
+ */
+export function CreateWorkspaceStructure() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.CreateWorkspaceStructure");
+}
+
+/**
  * GetAboutInfo returns what Perci82 Dev's "Sobre" screen shows.
  * @returns {$CancellablePromise<$models.AboutInfo>}
  */
@@ -175,6 +186,17 @@ export function GetWorkspacePath() {
 }
 
 /**
+ * GetWorkspaceState returns the workspace structure as saved in the
+ * config, with each folder's state on disk.
+ * @returns {$CancellablePromise<$models.WorkspaceState>}
+ */
+export function GetWorkspaceState() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.GetWorkspaceState").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType14($result);
+    }));
+}
+
+/**
  * NormalizePermissions removes the group and other write bits from the
  * user's folders and files under each of folders, which must be MEGA sync
  * folders of the workspace, reporting each folder's counts in the run log.
@@ -183,6 +205,15 @@ export function GetWorkspacePath() {
  */
 export function NormalizePermissions(folders) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.NormalizePermissions", folders);
+}
+
+/**
+ * PickBackupsFolder opens the native folder picker for the backups
+ * folder.
+ * @returns {$CancellablePromise<string>}
+ */
+export function PickBackupsFolder() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.PickBackupsFolder");
 }
 
 /**
@@ -283,6 +314,17 @@ export function RunSelfUninstall(removeConfig, removeDocker, backupPath, reposBa
 }
 
 /**
+ * SetBackupsPath persists the backups folder chosen via
+ * PickBackupsFolder, or turns it off with "". Only a path picked in that
+ * dialog this session is accepted.
+ * @param {string} path
+ * @returns {$CancellablePromise<void>}
+ */
+export function SetBackupsPath(path) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.SetBackupsPath", path);
+}
+
+/**
  * SetLanguage persists Perci82 Dev's language choice (field language; an
  * unknown value is saved as "system"), makes the messages built in Go
  * follow it, emits "language-changed" with the new state to every window
@@ -294,6 +336,16 @@ export function SetLanguage(choice) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.SetLanguage", choice).then(/** @type {($result: any) => any} */(($result) => {
         return $$createType1($result);
     }));
+}
+
+/**
+ * SetLocalhostEnabled turns <workspace>/localhost on or off. Turning it
+ * off is refused while the Docker stack is registered.
+ * @param {boolean} enabled
+ * @returns {$CancellablePromise<void>}
+ */
+export function SetLocalhostEnabled(enabled) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.SetLocalhostEnabled", enabled);
 }
 
 /**
@@ -328,12 +380,31 @@ export function SetTheme(choice) {
  * Only a path picked in that dialog this session is accepted
  * (requireApprovedPath): Docker creates folders under the workspace and
  * mounts it into containers, so the webview must not be able to point it
- * anywhere it likes.
+ * anywhere it likes. A different folder is refused while the Docker stack
+ * is registered (requireWorkspaceChangeable).
  * @param {string} path
  * @returns {$CancellablePromise<void>}
  */
 export function SetWorkspacePath(path) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.SetWorkspacePath", path);
+}
+
+/**
+ * UseDefaultBackupsFolder turns the backups folder on with
+ * <workspace>/Backups, creating that folder.
+ * @returns {$CancellablePromise<void>}
+ */
+export function UseDefaultBackupsFolder() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.UseDefaultBackupsFolder");
+}
+
+/**
+ * UseDefaultProjectNotesFolder turns the project notes on with
+ * <workspace>/DevNotes, creating that folder.
+ * @returns {$CancellablePromise<void>}
+ */
+export function UseDefaultProjectNotesFolder() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.UseDefaultProjectNotesFolder");
 }
 
 // Private type creation functions
@@ -351,3 +422,4 @@ const $$createType10 = $models.SelfUpdateInfo.createFrom;
 const $$createType11 = theme$0.SystemScheme.createFrom;
 const $$createType12 = $models.ThemeOption.createFrom;
 const $$createType13 = $Create.Array($$createType12);
+const $$createType14 = $models.WorkspaceState.createFrom;

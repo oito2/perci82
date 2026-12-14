@@ -288,6 +288,7 @@
 	"docker.firstCombo": "primeira vez que essa combinação PHP+Node é usada",
 	"docker.firstNode": "primeira vez que a versão Node {version} é usada",
 	"docker.firstPHP": "primeira vez que a versão {version} é usada",
+	"docker.localhostOff": "A pasta localhost está desligada em Configurações → Ambiente de Trabalho. Ligue-a para criar ou importar contêineres.",
 	"docker.mariadbMustRun": "o MariaDB precisa estar rodando para o backup automático antes da atualização — inicie-o e tente de novo",
 	"docker.megaCantExclude": "o destino fica numa pasta sincronizada pelo MEGA ({file}) e não pode ser excluído dela",
 	"docker.megaSpecialChars": "o caminho {path} tem caracteres especiais e não pode ser excluído da sincronização do MEGA",
@@ -1003,5 +1004,8 @@
 	"update.unsupported": "Distribuição não suportada. Gerenciador de pacotes não reconhecido.",
 	"update.userFlatpakFailed": "Falha ao atualizar flatpaks do usuário: {error}",
 	"update.userFlatpakStep": "Atualizando Flatpaks do usuário...",
-	"update.warnings": "Atualização concluída com avisos: uma ou mais etapas falharam."
+	"update.warnings": "Atualização concluída com avisos: uma ou mais etapas falharam.",
+	"workspace.backups.pickTitle": "Selecionar a pasta de backups",
+	"workspace.localhostInUse": "A pasta localhost não pode ser desligada enquanto houver contêineres ou Pastas de Desenvolvimento registrados.",
+	"workspace.locked": "O workspace não pode ser trocado enquanto houver contêineres ou Pastas de Desenvolvimento registrados: eles usam caminhos dentro do workspace atual. Remova-os (ou exporte em Docker → Exportar/Importar) antes de trocar."
 }

@@ -1445,6 +1445,15 @@ export class DockerCreateCatalog {
              */
             this["mkcertReady"] = false;
         }
+        if (!("localhostOff" in $$source)) {
+            /**
+             * LocalhostOff is true when <workspace>/localhost is turned off in
+             * Configurações: no container can be created.
+             * @member
+             * @type {boolean}
+             */
+            this["localhostOff"] = false;
+        }
         if (!("phpVersions" in $$source)) {
             /**
              * @member
@@ -1485,22 +1494,22 @@ export class DockerCreateCatalog {
      * @returns {DockerCreateCatalog}
      */
     static createFrom($$source = {}) {
-        const $$createField5_0 = $$createType4;
         const $$createField6_0 = $$createType4;
         const $$createField7_0 = $$createType4;
-        const $$createField8_0 = $$createType16;
+        const $$createField8_0 = $$createType4;
+        const $$createField9_0 = $$createType16;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("phpVersions" in $$parsedSource) {
-            $$parsedSource["phpVersions"] = $$createField5_0($$parsedSource["phpVersions"]);
+            $$parsedSource["phpVersions"] = $$createField6_0($$parsedSource["phpVersions"]);
         }
         if ("nodeVersions" in $$parsedSource) {
-            $$parsedSource["nodeVersions"] = $$createField6_0($$parsedSource["nodeVersions"]);
+            $$parsedSource["nodeVersions"] = $$createField7_0($$parsedSource["nodeVersions"]);
         }
         if ("moodleVersions" in $$parsedSource) {
-            $$parsedSource["moodleVersions"] = $$createField7_0($$parsedSource["moodleVersions"]);
+            $$parsedSource["moodleVersions"] = $$createField8_0($$parsedSource["moodleVersions"]);
         }
         if ("tools" in $$parsedSource) {
-            $$parsedSource["tools"] = $$createField8_0($$parsedSource["tools"]);
+            $$parsedSource["tools"] = $$createField9_0($$parsedSource["tools"]);
         }
         return new DockerCreateCatalog(/** @type {Partial<DockerCreateCatalog>} */($$parsedSource));
     }
@@ -3147,6 +3156,138 @@ export class TransferSelection {
     }
 }
 
+/**
+ * WorkspaceFolder is one folder of the workspace structure: its path
+ * (the suggested one when Path is ""), and whether it exists on disk.
+ */
+export class WorkspaceFolder {
+    /**
+     * Creates a new WorkspaceFolder instance.
+     * @param {Partial<WorkspaceFolder>} [$$source = {}] - The source object to create the WorkspaceFolder.
+     */
+    constructor($$source = {}) {
+        if (!("path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["path"] = "";
+        }
+        if (!("suggested" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["suggested"] = "";
+        }
+        if (!("exists" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["exists"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new WorkspaceFolder instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {WorkspaceFolder}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new WorkspaceFolder(/** @type {Partial<WorkspaceFolder>} */($$parsedSource));
+    }
+}
+
+/**
+ * WorkspaceState is what Configurações → Ambiente de Trabalho shows: the
+ * workspace, whether it can be changed, and the localhost, notes and
+ * backups folders.
+ */
+export class WorkspaceState {
+    /**
+     * Creates a new WorkspaceState instance.
+     * @param {Partial<WorkspaceState>} [$$source = {}] - The source object to create the WorkspaceState.
+     */
+    constructor($$source = {}) {
+        if (!("workspace" in $$source)) {
+            /**
+             * @member
+             * @type {WorkspaceFolder}
+             */
+            this["workspace"] = (new WorkspaceFolder());
+        }
+        if (!("locked" in $$source)) {
+            /**
+             * Locked is true while the Docker stack is registered: the workspace
+             * and the localhost switch can't change.
+             * @member
+             * @type {boolean}
+             */
+            this["locked"] = false;
+        }
+        if (!("localhostEnabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["localhostEnabled"] = false;
+        }
+        if (!("localhost" in $$source)) {
+            /**
+             * @member
+             * @type {WorkspaceFolder}
+             */
+            this["localhost"] = (new WorkspaceFolder());
+        }
+        if (!("notes" in $$source)) {
+            /**
+             * @member
+             * @type {WorkspaceFolder}
+             */
+            this["notes"] = (new WorkspaceFolder());
+        }
+        if (!("backups" in $$source)) {
+            /**
+             * @member
+             * @type {WorkspaceFolder}
+             */
+            this["backups"] = (new WorkspaceFolder());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new WorkspaceState instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {WorkspaceState}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType31;
+        const $$createField3_0 = $$createType31;
+        const $$createField4_0 = $$createType31;
+        const $$createField5_0 = $$createType31;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("workspace" in $$parsedSource) {
+            $$parsedSource["workspace"] = $$createField0_0($$parsedSource["workspace"]);
+        }
+        if ("localhost" in $$parsedSource) {
+            $$parsedSource["localhost"] = $$createField3_0($$parsedSource["localhost"]);
+        }
+        if ("notes" in $$parsedSource) {
+            $$parsedSource["notes"] = $$createField4_0($$parsedSource["notes"]);
+        }
+        if ("backups" in $$parsedSource) {
+            $$parsedSource["backups"] = $$createField5_0($$parsedSource["backups"]);
+        }
+        return new WorkspaceState(/** @type {Partial<WorkspaceState>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = AIContextChange.createFrom;
 const $$createType1 = $Create.Array($$createType0);
@@ -3179,3 +3320,4 @@ const $$createType27 = TransferApp.createFrom;
 const $$createType28 = $Create.Array($$createType27);
 const $$createType29 = TransferPlugin.createFrom;
 const $$createType30 = $Create.Array($$createType29);
+const $$createType31 = WorkspaceFolder.createFrom;

@@ -95,47 +95,6 @@ wireUninstall({
   },
 });
 
-// Caminho do Workspace — same alert-card pattern as "Contextos de IA ::
-// Configurar Projeto", but unlike that screen (which always starts over with no
-// folder), this card reflects the value already persisted in
-// config.yaml as soon as the screen opens.
-let scWorkspacePath = "";       // persisted value (config.yaml)
-let scPickedWorkspacePath = ""; // picked this session, not saved yet
-
-function renderScWorkspaceAlert() {
-  if (scWorkspacePath) {
-    scWorkspaceAlertTitle.textContent = t("settings.workspace.created");
-    scWorkspaceAlertDesc.textContent = scWorkspacePath;
-    btnScCreateWorkspace.classList.add("hidden");
-    return;
-  }
-  scWorkspaceAlertTitle.textContent = t("settings.workspace.missing");
-  scWorkspaceAlertDesc.textContent = scPickedWorkspacePath || t("settings.workspace.pickHint");
-  btnScCreateWorkspace.classList.toggle("hidden", !scPickedWorkspacePath);
-}
-
-btnScPickWorkspace.addEventListener("click", function () {
-  App.PickWorkspaceFolder().then(function (path) {
-    if (!path) return; // user cancelled the dialog
-    scPickedWorkspacePath = path;
-    renderScWorkspaceAlert();
-  });
-});
-
-btnScCreateWorkspace.addEventListener("click", function () {
-  if (!scPickedWorkspacePath) return;
-  btnScCreateWorkspace.disabled = true;
-  App.SetWorkspacePath(scPickedWorkspacePath).then(function () {
-    scWorkspacePath = scPickedWorkspacePath;
-    scPickedWorkspacePath = "";
-    btnScCreateWorkspace.disabled = false;
-    renderScWorkspaceAlert();
-  }).catch(function (err) {
-    btnScCreateWorkspace.disabled = false;
-    openError(t("settings.workspace.createFailed", { error: err }));
-  });
-});
-
 // Bandeja do sistema — applies right away, same "no Salvar button"
 // convention as the rest of the screen; unlike SetAppIcon, SetTrayEnabled
 // has real immediate effect (SystemTray.New()/Destroy() at runtime, not
@@ -149,32 +108,126 @@ scTrayEnabled.addEventListener("change", function () {
   });
 });
 
-// Anotações de projeto: the folder is saved as soon as it is picked, and
-// Desativar clears it.
+// --- Ambiente de Trabalho ----------------------------------------------------
+// The workspace, its structure and the badges come from
+// App.GetWorkspaceState; every change is saved right away and the tab is
+// rendered again from the saved state.
+
+const scWsPath = document.getElementById("sc-ws-path");
+const scWsBadge = document.getElementById("sc-ws-badge");
+const scWsLocked = document.getElementById("sc-ws-locked");
+const scLocalhostEnabled = document.getElementById("sc-localhost-enabled");
+const scLocalhostBadge = document.getElementById("sc-localhost-badge");
+const scLocalhostPath = document.getElementById("sc-localhost-path");
+const scNotesEnabled = document.getElementById("sc-notes-enabled");
+const scNotesBadge = document.getElementById("sc-notes-badge");
 const scNotesPath = document.getElementById("sc-notes-path");
 const btnScPickNotes = document.getElementById("btn-sc-pick-notes");
-const btnScClearNotes = document.getElementById("btn-sc-clear-notes");
+const scBackupsEnabled = document.getElementById("sc-backups-enabled");
+const scBackupsBadge = document.getElementById("sc-backups-badge");
+const scBackupsPath = document.getElementById("sc-backups-path");
+const btnScPickBackups = document.getElementById("btn-sc-pick-backups");
+const btnScCreateStructure = document.getElementById("btn-sc-create-structure");
 
-function renderScNotes(path) {
-  scNotesPath.textContent = path || t("notes.off");
-  scNotesPath.classList.toggle("opacity-60", !path);
-  btnScClearNotes.classList.toggle("hidden", !path);
+// setFolderBadge shows whether a folder that is on exists on disk; a
+// folder that is off gets no badge.
+function setFolderBadge(badge, on, exists) {
+  badge.classList.toggle("hidden", !on);
+  badge.classList.toggle("badge-success", exists);
+  badge.classList.toggle("badge-warning", !exists);
+  badge.textContent = t(exists ? "settings.folder.exists" : "settings.folder.missing");
 }
 
-function saveScNotes(path) {
-  App.SetProjectNotesPath(path).then(function () {
-    renderScNotes(path);
-  }).catch(function (err) {
-    openError(t("notes.saveFailed", { error: err }));
+// renderScWorkspace fills the Ambiente de Trabalho tab from state.
+function renderScWorkspace(state) {
+  const ws = state.workspace;
+  scWsPath.textContent = ws.path || t("settings.workspace.default", { path: ws.suggested });
+  setFolderBadge(scWsBadge, true, ws.exists);
+  btnScPickWorkspace.disabled = state.locked;
+  scWsLocked.classList.toggle("hidden", !state.locked);
+
+  scLocalhostEnabled.checked = state.localhostEnabled;
+  scLocalhostEnabled.disabled = state.locked && state.localhostEnabled;
+  setFolderBadge(scLocalhostBadge, state.localhostEnabled, state.localhost.exists);
+  scLocalhostPath.textContent = state.localhost.path;
+
+  const notesOn = !!state.notes.path;
+  scNotesEnabled.checked = notesOn;
+  setFolderBadge(scNotesBadge, notesOn, state.notes.exists);
+  scNotesPath.textContent = notesOn ? state.notes.path : t("settings.folder.suggested", { path: state.notes.suggested });
+
+  const backupsOn = !!state.backups.path;
+  scBackupsEnabled.checked = backupsOn;
+  setFolderBadge(scBackupsBadge, backupsOn, state.backups.exists);
+  scBackupsPath.textContent = backupsOn ? state.backups.path : t("settings.folder.suggested", { path: state.backups.suggested });
+
+  const missing = !ws.exists ||
+    (state.localhostEnabled && !state.localhost.exists) ||
+    (notesOn && !state.notes.exists) ||
+    (backupsOn && !state.backups.exists);
+  btnScCreateStructure.classList.toggle("hidden", !missing);
+}
+
+// loadScWorkspace fetches the saved state and renders the tab.
+function loadScWorkspace() {
+  return App.GetWorkspaceState().then(renderScWorkspace).catch(function (err) {
+    openError(String(err));
   });
 }
+
+// saveScSetting runs a saving call, reports its failure with errKey and
+// renders the tab again from the saved state either way.
+function saveScSetting(call, errKey) {
+  return call().catch(function (err) {
+    openError(t(errKey, { error: err }));
+  }).then(loadScWorkspace);
+}
+
+btnScPickWorkspace.addEventListener("click", function () {
+  App.PickWorkspaceFolder().then(function (path) {
+    if (!path) return; // user cancelled the dialog
+    saveScSetting(function () { return App.SetWorkspacePath(path); }, "settings.workspace.saveFailed");
+  });
+});
+
+scLocalhostEnabled.addEventListener("change", function () {
+  const on = scLocalhostEnabled.checked;
+  saveScSetting(function () { return App.SetLocalhostEnabled(on); }, "settings.saveFailed");
+});
+
+scNotesEnabled.addEventListener("change", function () {
+  const call = scNotesEnabled.checked
+    ? function () { return App.UseDefaultProjectNotesFolder(); }
+    : function () { return App.SetProjectNotesPath(""); };
+  saveScSetting(call, "notes.saveFailed");
+});
 
 btnScPickNotes.addEventListener("click", function () {
   App.PickProjectNotesFolder().then(function (path) {
-    if (path) saveScNotes(path); // "" when the dialog was cancelled
+    if (!path) return; // "" when the dialog was cancelled
+    saveScSetting(function () { return App.SetProjectNotesPath(path); }, "notes.saveFailed");
   });
 });
-btnScClearNotes.addEventListener("click", function () { saveScNotes(""); });
+
+scBackupsEnabled.addEventListener("change", function () {
+  const call = scBackupsEnabled.checked
+    ? function () { return App.UseDefaultBackupsFolder(); }
+    : function () { return App.SetBackupsPath(""); };
+  saveScSetting(call, "settings.saveFailed");
+});
+
+btnScPickBackups.addEventListener("click", function () {
+  App.PickBackupsFolder().then(function (path) {
+    if (!path) return;
+    saveScSetting(function () { return App.SetBackupsPath(path); }, "settings.saveFailed");
+  });
+});
+
+btnScCreateStructure.addEventListener("click", function () {
+  btnScCreateStructure.disabled = true;
+  saveScSetting(function () { return App.CreateWorkspaceStructure(); }, "settings.structure.createFailed")
+    .then(function () { btnScCreateStructure.disabled = false; });
+});
 
 // --- Normalizar permissões -------------------------------------------------
 
@@ -263,18 +316,11 @@ btnPermApply.addEventListener("click", function () {
   beginRun(t("perm.title"), function () { return App.NormalizePermissions(chosen); });
 });
 
-// renderAppSelfConfig fills the tray toggle, the workspace card and the
-// project notes folder of Configurações.
+// renderAppSelfConfig fills the tray toggle and the Ambiente de Trabalho
+// tab of Configurações.
 function renderAppSelfConfig() {
-  App.GetProjectNotesPath().then(renderScNotes);
-
   App.GetTrayEnabled().then(function (enabled) {
     scTrayEnabled.checked = enabled;
   });
-
-  scPickedWorkspacePath = "";
-  App.GetWorkspacePath().then(function (path) {
-    scWorkspacePath = path || "";
-    renderScWorkspaceAlert();
-  });
+  loadScWorkspace();
 }

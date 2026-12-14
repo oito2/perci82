@@ -288,6 +288,7 @@
 	"docker.firstCombo": "first time this PHP+Node combination is used",
 	"docker.firstNode": "first time Node version {version} is used",
 	"docker.firstPHP": "first time version {version} is used",
+	"docker.localhostOff": "The localhost folder is turned off in Settings → Work Environment. Turn it on to create or import containers.",
 	"docker.mariadbMustRun": "MariaDB must be running for the automatic backup before the update — start it and try again",
 	"docker.megaCantExclude": "the destination is in a folder MEGA syncs ({file}) and can't be excluded from it",
 	"docker.megaSpecialChars": "the path {path} has special characters and can't be excluded from MEGA's sync",
@@ -1003,5 +1004,8 @@
 	"update.unsupported": "Unsupported distribution: no known package manager.",
 	"update.userFlatpakFailed": "Failed to update the user's Flatpaks: {error}",
 	"update.userFlatpakStep": "Updating the user's Flatpaks...",
-	"update.warnings": "Update finished with warnings: one or more steps failed."
+	"update.warnings": "Update finished with warnings: one or more steps failed.",
+	"workspace.backups.pickTitle": "Select the backups folder",
+	"workspace.localhostInUse": "The localhost folder can't be turned off while containers or Development Folders are registered.",
+	"workspace.locked": "The workspace can't change while containers or Development Folders are registered: they use paths inside the current workspace. Remove them (or export them in Docker → Export/Import) before changing it."
 }

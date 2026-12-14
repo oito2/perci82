@@ -54,11 +54,14 @@ type DockerService struct {
 // (both are singletons): appstack itself doesn't prevent creating a second
 // container with the same name, that's enforced here in the GUI.
 type DockerCreateCatalog struct {
-	NginxExists    bool     `json:"nginxExists"`
-	MariaDBExists  bool     `json:"mariadbExists"`
-	SeleniumExists bool     `json:"seleniumExists"`
-	MariaDBReady   bool     `json:"mariadbReady"` // controls the "Habilitar acesso ao banco" checkbox
-	MkcertReady    bool     `json:"mkcertReady"`  // false = creating the Nginx container now will call "mkcert -install" for the first time
+	NginxExists    bool `json:"nginxExists"`
+	MariaDBExists  bool `json:"mariadbExists"`
+	SeleniumExists bool `json:"seleniumExists"`
+	MariaDBReady   bool `json:"mariadbReady"` // controls the "Habilitar acesso ao banco" checkbox
+	MkcertReady    bool `json:"mkcertReady"`  // false = creating the Nginx container now will call "mkcert -install" for the first time
+	// LocalhostOff is true when <workspace>/localhost is turned off in
+	// Configurações: no container can be created.
+	LocalhostOff   bool     `json:"localhostOff"`
 	PHPVersions    []string `json:"phpVersions"`
 	NodeVersions   []string `json:"nodeVersions"`
 	MoodleVersions []string `json:"moodleVersions"`
@@ -76,11 +79,25 @@ func (s *DockerService) GetDockerCreateCatalog() DockerCreateCatalog {
 		SeleniumExists: appstack.SeleniumExists(context.Background(), s.exe),
 		MariaDBReady:   mariadbReady,
 		MkcertReady:    appstack.WildcardCertReady(),
+		LocalhostOff:   err == nil && cfg.LocalhostDisabled,
 		PHPVersions:    appstack.SupportedPHPVersions,
 		NodeVersions:   appstack.SupportedNodeVersions,
 		MoodleVersions: appstack.MoodleVersions(),
 		Tools:          appToolsByType(),
 	}
+}
+
+// requireLocalhostEnabled refuses to create or import containers while
+// <workspace>/localhost is turned off in Configurações.
+func requireLocalhostEnabled() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("load config: %w", err)
+	}
+	if cfg.LocalhostDisabled {
+		return errors.New(i18n.Tr("docker.localhostOff", nil))
+	}
+	return nil
 }
 
 // appToolsByType returns appstack.AppTools of every app type that has a
@@ -190,6 +207,9 @@ func isAppKind(kind string) bool {
 // a PHP/Node version can take a while.
 func (s *DockerService) CreateDockerContainer(req ContainerFormRequest) error {
 	return s.runAction(func(stdout io.Writer) error {
+		if err := requireLocalhostEnabled(); err != nil {
+			return err
+		}
 		switch {
 		case req.Kind == kindNginx:
 			if appstack.NginxExists(context.Background(), s.exe) {
@@ -740,6 +760,9 @@ func (s *DockerService) PreviewImportConfig(path string) (TransferItems, error) 
 func (s *DockerService) ImportDockerContainerConfig(path string, sel TransferSelection) error {
 	return s.runAction(func(stdout io.Writer) error {
 		if err := requireApprovedPath(path); err != nil {
+			return err
+		}
+		if err := requireLocalhostEnabled(); err != nil {
 			return err
 		}
 		data, err := os.ReadFile(path)

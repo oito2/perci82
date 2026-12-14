@@ -37,7 +37,7 @@ With **Enable database access** on, the app container gets the variables `DB_HOS
 
 ### Where the files go
 
-The workspace is `~/workspace` unless another folder is set in **Workspace path** in [Settings](settings.md).
+The workspace is `~/workspace` unless another folder is set in **Workspace path** in [Settings → Work Environment](settings.md#work-environment). It can't change while containers or Development Folders are registered, and with **Enable localhost** turned off there no container can be created or imported.
 
 | Path | Content |
 |---|---|

@@ -37,7 +37,7 @@ Com **Habilitar acesso ao banco** marcado, o contêiner do aplicativo recebe as 
 
 ### Onde ficam os arquivos
 
-O workspace é `~/workspace`, a não ser que outra pasta esteja definida em **Caminho do Workspace** nas [Configurações](settings.md).
+O workspace é `~/workspace`, a não ser que outra pasta esteja definida em **Caminho do Workspace** em [Configurações → Ambiente de Trabalho](settings.md#ambiente-de-trabalho). Ele não pode ser trocado enquanto houver contêineres ou Pastas de Desenvolvimento registrados, e com **Habilitar localhost** desligado ali nenhum contêiner pode ser criado nem importado.
 
 | Caminho | Conteúdo |
 |---|---|

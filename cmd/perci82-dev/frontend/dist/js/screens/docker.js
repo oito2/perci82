@@ -71,10 +71,23 @@ function renderMkcertAlert(catalog) {
     : "";
 }
 
+// renderLocalhostAlert shows why no container can be created while the
+// localhost folder is turned off in Configurações, and disables Criar.
+function renderLocalhostAlert(catalog) {
+  const alert = document.getElementById("dc-localhost-alert");
+  alert.classList.toggle("hidden", !catalog.localhostOff);
+  alert.innerHTML = catalog.localhostOff
+    ? LUCIDE.svg("triangleAlert", { size: 18 }) +
+      "<span>" + escHTML(t("docker.localhostOff")) + "</span>"
+    : "";
+  btnDcCreate.disabled = !!catalog.localhostOff;
+}
+
 function renderDockerCreateScreen() {
   dcHint.textContent = "";
   App.GetDockerCreateCatalog().then(function (catalog) {
     __dcCatalog = catalog;
+    renderLocalhostAlert(catalog);
     renderMkcertAlert(catalog);
     dcKind.querySelector('option[value="nginx"]').disabled = catalog.nginxExists;
     dcKind.querySelector('option[value="mariadb"]').disabled = catalog.mariadbExists;

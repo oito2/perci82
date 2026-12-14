@@ -60,5 +60,7 @@ export {
     TransferApp,
     TransferItems,
     TransferPlugin,
-    TransferSelection
+    TransferSelection,
+    WorkspaceFolder,
+    WorkspaceState
 } from "./models.js";

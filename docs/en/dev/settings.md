@@ -4,11 +4,15 @@
 
 # Settings
 
-Perci82 Dev's own preferences. Every change is saved and applied at once; there is no Save button.
+Perci82 Dev's own preferences, in two tabs: **General** and **Work Environment**. Every change is saved and applied at once; there is no Save button.
 
 ![Settings](../../img/dev-settings.png)
 
 ## General
+
+The **General** tab holds the language, the theme and the system tray.
+
+### Language
 
 **Language** chooses the language of the whole app, including the progress messages of its actions and the tray menu:
 
@@ -18,26 +22,49 @@ Perci82 Dev's own preferences. Every change is saved and applied at once; there 
 
 The switch applies at once, without a restart. Technical error details are shown in English. Perci82 System has its own language setting.
 
-## Theme
+### Theme
 
 - **System default** follows the desktop's light or dark preference, accent color and high contrast, and changes with them while the app is open.
 - The 13 OITO2 presets: Everforest Light, Everforest Dark, Rosé Pine, Rosé Pine Moon, Rosé Pine Dawn, Nord Dark, Nord Light, Dracula, Alucard, Catppuccin Latte, Catppuccin Frappé, Catppuccin Macchiato and Catppuccin Mocha.
 
 Perci82 Dev keeps its theme apart from Perci82 System's.
 
-## Workspace path
+### System tray
 
-The folder that holds the [Docker](docker.md) apps' files (`<workspace>/localhost/`) and that the [AI Contexts](ai-contexts.md) export writes paths relative to. Without a saved path, Perci82 Dev uses `~/workspace`.
+**Show Perci82 Dev in the system tray** turns the tray icon on or off at once (it is off by default). When on:
 
-**Select Folder** opens the folder chooser (where you can also create a folder); **Create Workspace** saves the chosen folder. Only a folder chosen in that window is accepted. Choose the workspace before creating Docker containers: their folders are created under it.
+- closing the main window hides it in the tray instead of quitting; use **Quit** in the icon's menu to quit for good;
+- Perci82 Dev starts hidden in the tray with the graphical session, through `~/.config/autostart/io.github.oito2.perci82.dev.desktop` (removed when the tray is turned off).
 
-## Project notes
+The icon needs a desktop with StatusNotifierItem support: KDE, XFCE and COSMIC show it natively; GNOME shows it only with the "AppIndicator and KStatusNotifierItem Support" extension. The tray menu is described in [Overview](overview.md#system-tray).
+
+## Work Environment
+
+The **Work Environment** tab organizes the folders Perci82 Dev works with: the workspace, its structure (localhost, project notes and backups) and **Normalize permissions**.
+
+### Workspace path
+
+The folder that holds the [Docker](docker.md) apps' files (`<workspace>/localhost/`) and that the [AI Contexts](ai-contexts.md) export writes paths relative to. Without a saved path, Perci82 Dev uses `~/workspace`, shown as the default. A badge says whether the folder exists (**created** or **not created**).
+
+**Select Folder** opens the folder chooser (where you can also create a folder) and saves the chosen folder at once. Only a folder chosen in that window is accepted.
+
+While containers or [Development Folders](docker.md#development-folders) are registered, **Select Folder** is disabled: their containers, mounts and app commands use paths inside the current workspace. Remove them (or export them in **Docker → Export/Import**) to change the workspace.
+
+### Workspace structure
+
+Each folder is turned on or off at once, with a **created** or **not created** badge. **Create structure** appears when a folder that is on doesn't exist yet and creates the workspace and every missing folder that is on; existing folders are left as they are.
+
+- **Enable localhost** (on by default): `<workspace>/localhost`, the folder of the Docker containers. The structure creates `html/`, `data/` and `logs/` in it; `databases/mariadb` is created by the MariaDB container. While it is off, no container can be created or imported (**Docker → Create Container** shows why). It can only be turned off while no container or Development Folder is registered. The localhost folder is always inside the workspace.
+- **Enable DevNotes**: the [project notes](#project-notes) folder. Turning it on uses `<workspace>/DevNotes`, created at once; **Select DevNotes folder** chooses any other folder.
+- **Enable Backups**: a backups hub. Turning it on uses `<workspace>/Backups`, created at once; **Select Backups folder** chooses any other folder.
+
+### Project notes
 
 A folder outside the repositories with one subfolder per project that has an AI context: `PROJECT.md` (the project's rules), `notes/`, `plans/` and `references/`. Each project's subfolder is its folder's name by default, or the folder chosen for it in **AI Contexts → Manage Projects** (always inside this one; inside the group folder for a project in a group). The coding agents get access to the project's subfolder when a context is applied or updated. See [AI Contexts](ai-contexts.md#project-notes).
 
-**Choose folder** saves the folder at once (only a folder chosen in this dialog, not one chosen for another setting); **Turn off** clears it, and each project keeps its rules in its own `.instructions/PROJECT.md`. After changing this folder, use **Update** in **AI Contexts → Manage Projects → Applied contexts**.
+Only a folder chosen in the **Select DevNotes folder** dialog is accepted (not one chosen for another setting). Turning **Enable DevNotes** off clears it, and each project keeps its rules in its own `.instructions/PROJECT.md`. After changing this folder, use **Update** in **AI Contexts → Manage Projects → Applied contexts**.
 
-## Normalize permissions
+### Normalize permissions
 
 **Apply adjustments** removes the write permission of the group and other users from your folders and files in the workspace folders that MEGAsync syncs: 777 becomes 755, 666 becomes 644 and 775 becomes 755. It answers a project that a copy or an archive left writable by everyone.
 
@@ -50,15 +77,6 @@ The window lists each MEGA sync folder of the workspace (a folder with a `.megai
 - the MariaDB data (`localhost/databases`) and the mounted [Development Folders](docker.md#development-folders) are left out;
 - folders that MEGA doesn't sync, such as a repositories folder, are never listed.
 
-## System tray
-
-**Show Perci82 Dev in the system tray** turns the tray icon on or off at once (it is off by default). When on:
-
-- closing the main window hides it in the tray instead of quitting; use **Quit** in the icon's menu to quit for good;
-- Perci82 Dev starts hidden in the tray with the graphical session, through `~/.config/autostart/io.github.oito2.perci82.dev.desktop` (removed when the tray is turned off).
-
-The icon needs a desktop with StatusNotifierItem support: KDE, XFCE and COSMIC show it natively; GNOME shows it only with the "AppIndicator and KStatusNotifierItem Support" extension. The tray menu is described in [Overview](overview.md#system-tray).
-
 ## Where the settings are saved
 
 In `~/.perci/config.yaml`, shared with Perci82 System. Each app writes only its own keys and keeps the others as they are, including keys it doesn't know. A `config.yaml` that is a symbolic link (a dotfiles manager's) stays one: its target is written.
@@ -69,6 +87,8 @@ In `~/.perci/config.yaml`, shared with Perci82 System. Each app writes only its 
 | `gui_theme` | The theme |
 | `workspace_path` | The workspace folder |
 | `project_notes_path` | The project notes folder |
+| `localhost_disabled` | Whether the localhost folder is turned off (absent: on) |
+| `backups_path` | The backups folder |
 | `tray_enabled` | Whether the system tray is on |
 | `docker` | The Docker stack and its apps |
 | `moodle_plugins` | The development folders mounted into the apps |

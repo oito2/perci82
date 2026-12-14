@@ -409,7 +409,8 @@ func (h *DevHomeService) PickWorkspaceFolder() (string, error) {
 // Only a path picked in that dialog this session is accepted
 // (requireApprovedPath): Docker creates folders under the workspace and
 // mounts it into containers, so the webview must not be able to point it
-// anywhere it likes.
+// anywhere it likes. A different folder is refused while the Docker stack
+// is registered (requireWorkspaceChangeable).
 func (h *DevHomeService) SetWorkspacePath(path string) error {
 	if expanded, expandErr := config.ExpandPath(path); expandErr == nil {
 		path = expanded
@@ -418,6 +419,9 @@ func (h *DevHomeService) SetWorkspacePath(path string) error {
 		return err
 	}
 	return config.Update(func(cfg *config.Config) error {
+		if err := requireWorkspaceChangeable(cfg, path); err != nil {
+			return err
+		}
 		cfg.WorkspacePath = path
 		return nil
 	})
@@ -452,6 +456,12 @@ func (h *DevHomeService) SetProjectNotesPath(path string) error {
 			return err
 		}
 	}
+	return saveProjectNotesPath(path)
+}
+
+// saveProjectNotesPath persists path as the project notes folder, after
+// recording the notes folder every AI context uses now.
+func saveProjectNotesPath(path string) error {
 	return config.Update(func(cfg *config.Config) error {
 		cfg.ProjectNotesPath = path
 		managerai.FreezeNotes(cfg)
