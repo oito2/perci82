@@ -806,7 +806,7 @@ func installAppImageTool(ctx context.Context, exe *executor.Executor, stdout io.
 // ── Wails3 CLI ────────────────────────────────────────────────────────────────
 
 // wails3Version is the Wails CLI version installed by `go install`.
-const wails3Version = "v3.0.0-beta.28"
+const wails3Version = "v3.1.0"
 
 // goBinDir resolves where `go install` puts binaries: $GOBIN if set,
 // otherwise $GOPATH/bin. Returns "" when neither can be determined.

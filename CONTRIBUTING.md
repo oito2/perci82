@@ -26,7 +26,7 @@ Requirements:
   ```
 
 - Node.js, for the frontend tests.
-- The `wails3` CLI of the Wails version in `go.mod`, to regenerate and check the bindings: `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.28`.
+- The `wails3` CLI of the Wails version in `go.mod`, to regenerate and check the bindings: `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`.
 - ShellCheck and shfmt, for `make lint-shell`.
 
 ```bash

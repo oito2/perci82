@@ -119,7 +119,7 @@ install-nfpm:
 # (JS generated from the exported methods of the services its main.go
 # registers) via the `wails3` CLI. Not part of build/release: the generated
 # files are versioned. Requires the `wails3` CLI installed once:
-# `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.28`.
+# `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`.
 generate-bindings:
 	for app in $(APPS); do \
 		(cd cmd/$$app && wails3 generate bindings -names -b -d frontend/dist/bindings ./...) || exit 1; \

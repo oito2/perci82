@@ -55,7 +55,7 @@ type AboutInfo struct {
 // commonCredits are the components both applications ship: the Go
 // modules they build with and the frontend libraries they bundle.
 var commonCredits = []AboutCredit{
-	{Name: "Wails", Version: "v3.0.0-beta.28", License: "MIT", URL: "https://wails.io"},
+	{Name: "Wails", Version: "v3.1.0", License: "MIT", URL: "https://wails.io"},
 	{Name: "godbus/dbus", Version: "v5.2.4", License: "BSD-2-Clause", URL: "https://github.com/godbus/dbus"},
 	{Name: "go-yaml (yaml.v3)", Version: "v3.0.1", License: "MIT, Apache-2.0", URL: "https://github.com/go-yaml/yaml"},
 	{Name: "daisyUI", Version: "5.7.33", License: "MIT", URL: "https://daisyui.com"},

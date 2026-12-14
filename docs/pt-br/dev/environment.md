@@ -28,7 +28,7 @@ Cada linha tem seus próprios botões **Instalar**, **Atualizar** e **Desinstala
 | WebKitGTK 6.0 Dev Headers | `libwebkitgtk-6.0-dev` / `webkitgtk6.0-devel` | |
 | WebKitGTK 4.1 Dev Headers | `libwebkit2gtk-4.1-dev` / `webkit2gtk4.1-devel` | |
 | Libxdo Dev | `libxdo-dev` / `libxdo-devel` | |
-| Wails3 CLI | `go install` do `wails3` v3.0.0-beta.28 na pasta de binários do Go | Requer o Go ([Linguagens e SDKs](#linguagens-e-sdks)); sem senha |
+| Wails3 CLI | `go install` do `wails3` v3.1.0 na pasta de binários do Go | Requer o Go ([Linguagens e SDKs](#linguagens-e-sdks)); sem senha |
 | Libsecret Tools | `libsecret-1-0`, `libsecret-1-dev`, `libsecret-tools` (`apt`) ou `libsecret`, `libsecret-devel`, `git-credential-libsecret` (`dnf`) | Desinstalar mantém a biblioteca de execução (`libsecret-1-0`, ou `libsecret` no Fedora), que o ambiente gráfico usa |
 | Librsvg Tools | `librsvg2-bin` + `librsvg2-dev` (`apt`) ou `librsvg2-tools` + `librsvg2-devel` (`dnf`) | |
 | GitHub CLI (gh) | No `apt`, adiciona o repositório assinado do GitHub (`/etc/apt/sources.list.d/github-cli.list`) e instala o `gh`; no `dnf`, pacote `gh` | Requer Curl; desinstalar também remove o repositório |

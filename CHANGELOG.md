@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Perci82 System and Perci82 Dev are built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
+- Perci82 Dev: Environment → Prerequisites installs the Wails3 CLI v3.1.0.
+
 ## [Dev 1.7.0] - 2026-12-11
 
 ### Security

@@ -28,7 +28,7 @@ Each row has its own **Install**, **Update** and **Uninstall** buttons. An item 
 | WebKitGTK 6.0 Dev Headers | `libwebkitgtk-6.0-dev` / `webkitgtk6.0-devel` | |
 | WebKitGTK 4.1 Dev Headers | `libwebkit2gtk-4.1-dev` / `webkit2gtk4.1-devel` | |
 | Libxdo Dev | `libxdo-dev` / `libxdo-devel` | |
-| Wails3 CLI | `go install` of `wails3` v3.0.0-beta.28 into Go's binary folder | Requires Go ([Languages & SDKs](#languages--sdks)); no password |
+| Wails3 CLI | `go install` of `wails3` v3.1.0 into Go's binary folder | Requires Go ([Languages & SDKs](#languages--sdks)); no password |
 | Libsecret Tools | `libsecret-1-0`, `libsecret-1-dev`, `libsecret-tools` (`apt`) or `libsecret`, `libsecret-devel`, `git-credential-libsecret` (`dnf`) | Uninstall keeps the runtime library (`libsecret-1-0`, or `libsecret` on Fedora), which the desktop uses |
 | Librsvg Tools | `librsvg2-bin` + `librsvg2-dev` (`apt`) or `librsvg2-tools` + `librsvg2-devel` (`dnf`) | |
 | GitHub CLI (gh) | On `apt`, adds GitHub's signed repository (`/etc/apt/sources.list.d/github-cli.list`) and installs `gh`; on `dnf`, package `gh` | Requires Curl; uninstall also removes the repository |
