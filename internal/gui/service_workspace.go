@@ -166,6 +166,32 @@ func saveBackupsPath(path string) error {
 	})
 }
 
+// Subfolders of the backups folder the dialogs open in: database dumps,
+// and the exports (YAML files and logs).
+const (
+	backupsSubMariaDB = "mariadb"
+	backupsSubExports = "exports"
+)
+
+// backupsDir returns <backups>/<sub>, created with mode 0o700 (dumps and
+// exports can hold credentials), for a dialog to open in. It returns ""
+// when no backups folder is set, the folder doesn't exist or sub can't be
+// created; the dialog then opens where the system decides.
+func backupsDir(sub string) string {
+	cfg, err := config.Load()
+	if err != nil || cfg.BackupsPath == "" {
+		return ""
+	}
+	if info, err := os.Stat(cfg.BackupsPath); err != nil || !info.IsDir() {
+		return ""
+	}
+	dir := filepath.Join(cfg.BackupsPath, sub)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return ""
+	}
+	return dir
+}
+
 // defaultWorkspaceFolder creates <workspace>/<name> and returns its path.
 func defaultWorkspaceFolder(name string) (string, error) {
 	cfg, err := config.Load()

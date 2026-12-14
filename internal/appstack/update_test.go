@@ -308,3 +308,25 @@ func TestMariaDBRunArgs_AutoUpgrade(t *testing.T) {
 		t.Errorf("MARIADB_AUTO_UPGRADE missing: %s", args)
 	}
 }
+
+// The automatic dump goes to <backups>/mariadb/auto when a backups folder
+// is set, otherwise to ~/.perci/appstack/backups; both private.
+func TestMariaDBBackupDir(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	dir, err := MariaDBBackupDir()
+	if err != nil || dir != filepath.Join(home, ".perci", "appstack", "backups") {
+		t.Fatalf("without a backups folder = %q, %v", dir, err)
+	}
+	backups := filepath.Join(t.TempDir(), "Backups")
+	if err := config.Update(func(c *config.Config) error { c.BackupsPath = backups; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	dir, err = MariaDBBackupDir()
+	if err != nil || dir != filepath.Join(backups, "mariadb", "auto") {
+		t.Fatalf("with a backups folder = %q, %v", dir, err)
+	}
+	if info, err := os.Stat(dir); err != nil || info.Mode().Perm() != 0o700 {
+		t.Errorf("mode = %v, %v; want 0700", info, err)
+	}
+}

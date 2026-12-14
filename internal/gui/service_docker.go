@@ -553,9 +553,10 @@ func (s *DockerService) GetContainerLogsSnapshot(folder string) (string, error) 
 // container's logs to a .txt file.
 func (s *DockerService) PickLogsExportPath(defaultName string) (string, error) {
 	return approvePath(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("docker.dialog.exportLogs", nil),
-		Filename: defaultName,
-		Filters:  []application.FileFilter{{DisplayName: i18n.Tr("docker.dialog.textFilter", nil), Pattern: "*.txt"}},
+		Title:     i18n.Tr("docker.dialog.exportLogs", nil),
+		Filename:  defaultName,
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: i18n.Tr("docker.dialog.textFilter", nil), Pattern: "*.txt"}},
 	}).PromptForSingleSelection())
 }
 
@@ -689,9 +690,10 @@ func (s *DockerService) GetExportItems() (TransferItems, error) {
 // "Exportar" — folder AND filename in a single window.
 func (s *DockerService) PickExportConfigPath() (string, error) {
 	return approvePath(withYAMLExt(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("docker.dialog.exportConfig", nil),
-		Filename: "perci-export.yaml",
-		Filters:  []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
+		Title:     i18n.Tr("docker.dialog.exportConfig", nil),
+		Filename:  "perci-export.yaml",
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
 	}).PromptForSingleSelection()))
 }
 
@@ -710,6 +712,7 @@ func (s *DockerService) ExportDockerConfig(path string, sel TransferSelection) e
 func (s *DockerService) PickImportConfigPath() (string, error) {
 	return approvePath(s.wailsApp.Dialog.OpenFile().
 		SetTitle(i18n.Tr("docker.dialog.importConfig", nil)).
+		SetDirectory(backupsDir(backupsSubExports)).
 		AddFilter("YAML (*.yaml)", "*.yaml;*.yml").
 		PromptForSingleSelection())
 }
@@ -808,21 +811,31 @@ func (s *importSums) matches(path string, data []byte) bool {
 
 // ── Backup/Restore (só MariaDB) ───────────────────────────────────────────
 
-// PickBackupPath opens the native "Salvar Como" dialog for a MariaDB dump,
-// default filename with a timestamp so successive backups don't collide.
-func (s *DockerService) PickBackupPath() (string, error) {
-	defaultName := "mariadb-backup-" + time.Now().Format("2006-01-02-150405") + ".sql"
+// PickBackupPath opens the native "Salvar Como" dialog for a MariaDB dump
+// of database ("" for all databases), in the backups folder when one is
+// set, with a timestamped default filename so successive backups don't
+// collide.
+func (s *DockerService) PickBackupPath(database string) (string, error) {
+	prefix := "mariadb"
+	if database != "" {
+		if err := db.ValidateDatabaseName(database); err != nil {
+			return "", err
+		}
+		prefix = database
+	}
+	defaultName := prefix + "-backup-" + time.Now().Format("2006-01-02-150405") + ".sql"
 	return approvePath(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("docker.dialog.backup", nil),
-		Filename: defaultName,
-		Filters:  []application.FileFilter{{DisplayName: "SQL (*.sql)", Pattern: "*.sql"}},
+		Title:     i18n.Tr("docker.dialog.backup", nil),
+		Filename:  defaultName,
+		Directory: backupsDir(backupsSubMariaDB),
+		Filters:   []application.FileFilter{{DisplayName: "SQL (*.sql)", Pattern: "*.sql"}},
 	}).PromptForSingleSelection())
 }
 
-// BackupMariaDBContainer wraps internal/manager/db.Backup — shows the
-// Execução tab (mysqldump can take a while on large databases, same
-// treatment as Recriar).
-func (s *DockerService) BackupMariaDBContainer(path string) error {
+// BackupMariaDBContainer dumps database ("" for all databases) to path
+// (db.Backup / db.BackupDatabase) — shows the Execução tab (mysqldump can
+// take a while on large databases, same treatment as Recriar).
+func (s *DockerService) BackupMariaDBContainer(database, path string) error {
 	return s.runAction(func(stdout io.Writer) error {
 		cfg, err := config.Load()
 		if err != nil {
@@ -831,8 +844,24 @@ func (s *DockerService) BackupMariaDBContainer(path string) error {
 		if err := requireApprovedPath(path); err != nil {
 			return err
 		}
-		return db.Backup(context.Background(), s.exe, stdout, appstack.MariaDBContainerName, cfg.Docker.MariaDB.DBUser, cfg.Docker.MariaDB.DBPass, path)
+		m := cfg.Docker.MariaDB
+		if database == "" {
+			return db.Backup(context.Background(), s.exe, stdout, appstack.MariaDBContainerName, m.DBUser, m.DBPass, path)
+		}
+		return db.BackupDatabase(context.Background(), s.exe, stdout, appstack.MariaDBContainerName, m.DBUser, m.DBPass, database, path)
 	})
+}
+
+// ListMariaDBDatabases returns the databases of the MariaDB container,
+// without MariaDB's own ones (db.ListDatabases). The container must be
+// running.
+func (s *DockerService) ListMariaDBDatabases() ([]string, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	m := cfg.Docker.MariaDB
+	return db.ListDatabases(context.Background(), s.exe, appstack.MariaDBContainerName, m.DBUser, m.DBPass)
 }
 
 // PickRestorePath opens the native "Selecionar arquivo" dialog for
@@ -840,13 +869,15 @@ func (s *DockerService) BackupMariaDBContainer(path string) error {
 func (s *DockerService) PickRestorePath() (string, error) {
 	return approvePath(s.wailsApp.Dialog.OpenFile().
 		SetTitle(i18n.Tr("docker.dialog.restore", nil)).
+		SetDirectory(backupsDir(backupsSubMariaDB)).
 		AddFilter("SQL (*.sql)", "*.sql").
 		PromptForSingleSelection())
 }
 
-// RestoreMariaDBContainer wraps internal/manager/db.Restore — shows the
-// Execução tab, same reason as BackupMariaDBContainer.
-func (s *DockerService) RestoreMariaDBContainer(path string) error {
+// RestoreMariaDBContainer imports the dump at path into database, created
+// when missing, or as the file is when database is "" (db.RestoreInto) —
+// shows the Execução tab, same reason as BackupMariaDBContainer.
+func (s *DockerService) RestoreMariaDBContainer(database, path string) error {
 	return s.runAction(func(stdout io.Writer) error {
 		cfg, err := config.Load()
 		if err != nil {
@@ -855,7 +886,7 @@ func (s *DockerService) RestoreMariaDBContainer(path string) error {
 		if err := requireApprovedPath(path); err != nil {
 			return err
 		}
-		return db.Restore(context.Background(), s.exe, stdout, appstack.MariaDBContainerName, cfg.Docker.MariaDB.DBUser, cfg.Docker.MariaDB.DBPass, path)
+		return db.RestoreInto(context.Background(), s.exe, stdout, appstack.MariaDBContainerName, cfg.Docker.MariaDB.DBUser, cfg.Docker.MariaDB.DBPass, database, path)
 	})
 }
 

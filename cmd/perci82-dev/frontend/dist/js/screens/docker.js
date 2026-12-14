@@ -106,6 +106,110 @@ btnDcCreate.addEventListener("click", function () {
   beginRun(t("docker.run.create"), function () { return App.CreateDockerContainer(req); });
 });
 
+// --- MariaDB Backup and Restore ----------------------------------------------
+
+// DB_ALL is the select value for "every database" (Backup) or "as it is in
+// the file" (Restore); DB_NEW asks for the name of a new database.
+const DB_ALL = "";
+const DB_NEW = "\u0000new";
+const VALID_DB_NAME = /^[A-Za-z0-9_$][A-Za-z0-9_$-]{0,63}$/;
+
+// fillDatabaseSelect replaces select's options with the first option
+// (value DB_ALL, label firstLabel), one per database and, when withNew,
+// a last option to type a new database's name.
+function fillDatabaseSelect(select, firstLabel, names, withNew) {
+  select.innerHTML = "";
+  const add = function (value, label) {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = label;
+    select.appendChild(opt);
+  };
+  add(DB_ALL, firstLabel);
+  (names || []).forEach(function (n) { add(n, n); });
+  if (withNew) add(DB_NEW, t("db.restore.new"));
+  select.value = DB_ALL;
+}
+
+// loadDatabases lists MariaDB's databases; on failure it shows the reason
+// in hint and resolves to an empty list, so "all databases" still works.
+function loadDatabases(hint) {
+  hint.textContent = t("db.loading");
+  return App.ListMariaDBDatabases().then(function (names) {
+    hint.textContent = "";
+    return names || [];
+  }).catch(function (err) {
+    hint.textContent = t("db.listFailed", { error: err });
+    return [];
+  });
+}
+
+// openBackupModal asks which database to dump, then opens the save dialog
+// (in the backups folder when one is set) and runs the backup.
+function openBackupModal() {
+  const modal = document.getElementById("db-backup-modal");
+  const select = document.getElementById("dbb-database");
+  const hint = document.getElementById("dbb-hint");
+  fillDatabaseSelect(select, t("db.all"), [], false);
+  showDialog(modal);
+  loadDatabases(hint).then(function (names) {
+    fillDatabaseSelect(select, t("db.all"), names, false);
+  });
+  document.getElementById("btn-dbb-continue").onclick = function () {
+    const database = select.value;
+    modal.close();
+    App.PickBackupPath(database).then(function (path) {
+      if (!path || running) return; // re-checked: the dialog is async
+      beginRun(t("docker.run.backup"), function () { return App.BackupMariaDBContainer(database, path); });
+    }).catch(function (err) { openError(String(err)); });
+  };
+}
+
+// restoreTarget returns the database the Restore modal points at: DB_ALL,
+// an existing database or the typed new name.
+function restoreTarget() {
+  const value = document.getElementById("dbr-target").value;
+  return value === DB_NEW ? document.getElementById("dbr-new").value.trim() : value;
+}
+
+// updateRestoreModal shows the new-name field and the warning for the
+// current choice, and enables Restore only with a valid target.
+function updateRestoreModal() {
+  const isNew = document.getElementById("dbr-target").value === DB_NEW;
+  document.getElementById("dbr-new-wrap").classList.toggle("hidden", !isNew);
+  const target = restoreTarget();
+  const valid = target === DB_ALL || VALID_DB_NAME.test(target);
+  document.getElementById("btn-dbr-restore").disabled = !valid;
+  document.getElementById("dbr-warning").textContent = target === DB_ALL
+    ? t("docker.restoreConfirm")
+    : (valid ? t("db.restore.intoWarning", { name: target }) : t("db.restore.badName"));
+}
+
+// openRestoreModal asks where the dump at path goes, then runs the
+// restore.
+function openRestoreModal(path) {
+  const modal = document.getElementById("db-restore-modal");
+  const select = document.getElementById("dbr-target");
+  const hint = document.getElementById("dbr-hint");
+  document.getElementById("dbr-file").textContent = path;
+  document.getElementById("dbr-new").value = "";
+  fillDatabaseSelect(select, t("db.restore.asIs"), [], true);
+  select.onchange = updateRestoreModal;
+  document.getElementById("dbr-new").oninput = updateRestoreModal;
+  updateRestoreModal();
+  showDialog(modal);
+  loadDatabases(hint).then(function (names) {
+    fillDatabaseSelect(select, t("db.restore.asIs"), names, true);
+    updateRestoreModal();
+  });
+  document.getElementById("btn-dbr-restore").onclick = function () {
+    const target = restoreTarget();
+    if (running || !(target === DB_ALL || VALID_DB_NAME.test(target))) return;
+    modal.close();
+    beginRun(t("docker.run.restore"), function () { return App.RestoreMariaDBContainer(target, path); });
+  };
+}
+
 // --- "Docker :: Gerenciar Containers" --------------------------------------
 
 // iconButton builds a table row's icon-only action button: no background
@@ -253,10 +357,7 @@ function buildDockerRow(row) {
     const btnBackup = iconButton("download", t("docker.backup"));
     btnBackup.addEventListener("click", function () {
       if (running) return;
-      App.PickBackupPath().then(function (path) {
-        if (!path || running) return; // re-checked: the dialog is async
-        beginRun(t("docker.run.backup"), function () { return App.BackupMariaDBContainer(path); });
-      });
+      openBackupModal();
     });
     wrap.appendChild(btnBackup);
 
@@ -264,11 +365,8 @@ function buildDockerRow(row) {
     btnRestore.addEventListener("click", function () {
       if (running) return;
       App.PickRestorePath().then(function (path) {
-        if (!path) return;
-        openConfirm(t("docker.restore"), t("docker.restoreConfirm"), function () {
-          if (running) return; // re-checked: the dialogs are async
-          beginRun(t("docker.run.restore"), function () { return App.RestoreMariaDBContainer(path); });
-        });
+        if (!path || running) return; // re-checked: the dialog is async
+        openRestoreModal(path);
       });
     });
     wrap.appendChild(btnRestore);

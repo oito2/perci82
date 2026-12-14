@@ -334,15 +334,25 @@ func applyImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.Wri
 	return running, nil
 }
 
-// MariaDBBackupDir returns ~/.perci/appstack/backups, where the automatic
-// dump taken before a MariaDB image update is written, creating it with
-// mode 0o700.
+// MariaDBBackupDir returns where the automatic dump taken before a MariaDB
+// image update is written, creating it with mode 0o700:
+// <backups>/mariadb/auto when a backups folder is set in the config,
+// otherwise ~/.perci/appstack/backups.
 func MariaDBBackupDir() (string, error) {
-	home, err := os.UserHomeDir()
+	cfg, err := config.Load()
 	if err != nil {
-		return "", fmt.Errorf("get home folder: %w", err)
+		return "", fmt.Errorf("load config: %w", err)
 	}
-	dir := filepath.Join(home, ".perci", "appstack", "backups")
+	var dir string
+	if cfg.BackupsPath != "" {
+		dir = filepath.Join(cfg.BackupsPath, "mariadb", "auto")
+	} else {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("get home folder: %w", err)
+		}
+		dir = filepath.Join(home, ".perci", "appstack", "backups")
+	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", fmt.Errorf("create %s: %w", dir, err)
 	}

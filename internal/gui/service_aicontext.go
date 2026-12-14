@@ -660,9 +660,10 @@ func (t *DevToolsService) RemoveAIContext(path string) error {
 // AI contexts export file.
 func (t *DevToolsService) PickAIContextExportPath() (string, error) {
 	return approvePath(withYAMLExt(t.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("aic.dialog.exportFile", nil),
-		Filename: i18n.Tr("aic.dialog.exportName", nil),
-		Filters:  []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
+		Title:     i18n.Tr("aic.dialog.exportFile", nil),
+		Filename:  i18n.Tr("aic.dialog.exportName", nil),
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
 	}).PromptForSingleSelection()))
 }
 
@@ -699,6 +700,7 @@ func (t *DevToolsService) ExportAIContexts(path string, paths []string) error {
 func (t *DevToolsService) PickAIContextImportPath() (string, error) {
 	return approvePath(t.wailsApp.Dialog.OpenFile().
 		SetTitle(i18n.Tr("aic.dialog.importFile", nil)).
+		SetDirectory(backupsDir(backupsSubExports)).
 		AddFilter("YAML (*.yaml)", "*.yaml;*.yml").
 		PromptForSingleSelection())
 }

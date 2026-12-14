@@ -736,9 +736,10 @@ func (s *RepositoriesService) GetGitRepoExportItems(ctx context.Context) (RepoEx
 // repositories export file.
 func (s *RepositoriesService) PickGitRepoExportPath() (string, error) {
 	return approvePath(withYAMLExt(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("git.dialog.export", nil),
-		Filename: "perci-repositorios.yaml",
-		Filters:  []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
+		Title:     i18n.Tr("git.dialog.export", nil),
+		Filename:  "perci-repositorios.yaml",
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
 	}).PromptForSingleSelection()))
 }
 
@@ -768,6 +769,7 @@ func (s *RepositoriesService) ExportGitRepos(ctx context.Context, path string, p
 func (s *RepositoriesService) PickGitRepoImportPath() (string, error) {
 	return approvePath(s.wailsApp.Dialog.OpenFile().
 		SetTitle(i18n.Tr("git.dialog.import", nil)).
+		SetDirectory(backupsDir(backupsSubExports)).
 		AddFilter("YAML (*.yaml)", "*.yaml;*.yml").
 		PromptForSingleSelection())
 }

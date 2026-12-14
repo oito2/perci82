@@ -50,7 +50,7 @@ The workspace is `~/workspace` unless another folder is set in **Workspace path*
 | `~/.perci/appstack/certs` | The `*.localhost` certificate |
 | `~/.perci/appstack/mariadb/init` | MariaDB's init script (grants the user every privilege) |
 | `~/.perci/appstack/php-conf/<folder>` | The app's PHP memory limit override |
-| `~/.perci/appstack/backups` | MariaDB backups taken before an image update |
+| `~/.perci/appstack/backups` | MariaDB backups taken before an image update, when no Backups folder is set (with one: `<backups>/mariadb/auto`) |
 | `~/.local/bin/<folder>` | The [app's command](#the-apps-command) |
 | `/etc/systemd/system/*.mount` | The mounts of [Development Folders](#development-folders) |
 
@@ -108,11 +108,11 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 | **Moodle configuration** | Moodle apps | Shows the lines to add to the app's `config.php` and, with **Behat test site** on, the commands that initialize the test site and run the scenarios, each with **Copy** (see [Moodle](#moodle) and [Behat](#behat)) |
 | **View Logs** | all | Shows the container's last 200 lines; **Update** fetches them again and **Export** saves them to a `.txt` file |
 | **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
-| **Backup** | MariaDB | Saves every database to a `.sql` file you choose (MariaDB must be running) |
-| **Restore** | MariaDB | Loads a `.sql` file, overwriting MariaDB's current data (MariaDB must be running) |
+| **Backup** | MariaDB | Saves **All databases** or one database to a `.sql` file you choose (MariaDB must be running). A one-database file can be restored into any database. The save dialog opens in `mariadb/` of the [Backups folder](settings.md#workspace-structure), when one is set |
+| **Restore** | MariaDB | Loads a `.sql` file (MariaDB must be running). **As it is in the file** overwrites the databases the file holds; choosing a database, existing or **New database…**, loads a one-database backup into it, creating it when missing, and leaves the other databases alone (a backup of all databases is refused there) |
 | **Remove** | all | Removes the container and its settings. Project, data and database folders stay on disk. For an app, its command and old commands are deleted and Nginx's routing is updated |
 
-**Update images**, above the table, updates the images of every container the same way. Files, databases and mounted folders are kept. Before MariaDB is recreated by an update, a full backup is saved in `~/.perci/appstack/backups`; MariaDB must be running for that, or the update stops.
+**Update images**, above the table, updates the images of every container the same way. Files, databases and mounted folders are kept. Before MariaDB is recreated by an update, a full backup is saved in `mariadb/auto` of the Backups folder (without one, in `~/.perci/appstack/backups`); MariaDB must be running for that, or the update stops.
 
 ## The app's command
 

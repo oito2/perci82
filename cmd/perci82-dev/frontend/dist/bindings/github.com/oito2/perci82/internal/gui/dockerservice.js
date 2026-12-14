@@ -21,14 +21,15 @@ import * as appstack$0 from "../appstack/models.js";
 import * as $models from "./models.js";
 
 /**
- * BackupMariaDBContainer wraps internal/manager/db.Backup — shows the
- * Execução tab (mysqldump can take a while on large databases, same
- * treatment as Recriar).
+ * BackupMariaDBContainer dumps database ("" for all databases) to path
+ * (db.Backup / db.BackupDatabase) — shows the Execução tab (mysqldump can
+ * take a while on large databases, same treatment as Recriar).
+ * @param {string} database
  * @param {string} path
  * @returns {$CancellablePromise<void>}
  */
-export function BackupMariaDBContainer(path) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.BackupMariaDBContainer", path);
+export function BackupMariaDBContainer(database, path) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.BackupMariaDBContainer", database, path);
 }
 
 /**
@@ -166,6 +167,18 @@ export function ImportDockerContainerConfig(path, sel) {
 }
 
 /**
+ * ListMariaDBDatabases returns the databases of the MariaDB container,
+ * without MariaDB's own ones (db.ListDatabases). The container must be
+ * running.
+ * @returns {$CancellablePromise<string[]>}
+ */
+export function ListMariaDBDatabases() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.ListMariaDBDatabases").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
+    }));
+}
+
+/**
  * MigrateAppCommand replaces the older <tool>-<app> wrappers of the app in
  * folder with its command, without recreating the container.
  * @param {string} folder
@@ -176,12 +189,15 @@ export function MigrateAppCommand(folder) {
 }
 
 /**
- * PickBackupPath opens the native "Salvar Como" dialog for a MariaDB dump,
- * default filename with a timestamp so successive backups don't collide.
+ * PickBackupPath opens the native "Salvar Como" dialog for a MariaDB dump
+ * of database ("" for all databases), in the backups folder when one is
+ * set, with a timestamped default filename so successive backups don't
+ * collide.
+ * @param {string} database
  * @returns {$CancellablePromise<string>}
  */
-export function PickBackupPath() {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.PickBackupPath");
+export function PickBackupPath(database) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.PickBackupPath", database);
 }
 
 /**
@@ -267,13 +283,15 @@ export function RestartDockerContainer(folder) {
 }
 
 /**
- * RestoreMariaDBContainer wraps internal/manager/db.Restore — shows the
- * Execução tab, same reason as BackupMariaDBContainer.
+ * RestoreMariaDBContainer imports the dump at path into database, created
+ * when missing, or as the file is when database is "" (db.RestoreInto) —
+ * shows the Execução tab, same reason as BackupMariaDBContainer.
+ * @param {string} database
  * @param {string} path
  * @returns {$CancellablePromise<void>}
  */
-export function RestoreMariaDBContainer(path) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.RestoreMariaDBContainer", path);
+export function RestoreMariaDBContainer(database, path) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.RestoreMariaDBContainer", database, path);
 }
 
 /**

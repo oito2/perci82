@@ -179,3 +179,29 @@ func TestCreateWorkspaceStructure(t *testing.T) {
 		t.Error("localhost created while off")
 	}
 }
+
+// The dialogs open in <backups>/<sub>, created private; without a backups
+// folder (or with one that is gone) they get no folder.
+func TestBackupsDir(t *testing.T) {
+	ws := workspaceHome(t, false)
+	if got := backupsDir(backupsSubMariaDB); got != "" {
+		t.Errorf("without a backups folder = %q", got)
+	}
+	h := &DevHomeService{}
+	if err := h.UseDefaultBackupsFolder(); err != nil {
+		t.Fatal(err)
+	}
+	got := backupsDir(backupsSubExports)
+	if got != filepath.Join(ws, "Backups", "exports") {
+		t.Fatalf("backupsDir = %q", got)
+	}
+	if info, err := os.Stat(got); err != nil || info.Mode().Perm() != 0o700 {
+		t.Errorf("exports folder = %v, %v; want 0700", info, err)
+	}
+	if err := os.RemoveAll(filepath.Join(ws, "Backups")); err != nil {
+		t.Fatal(err)
+	}
+	if got := backupsDir(backupsSubMariaDB); got != "" {
+		t.Errorf("with the backups folder gone = %q", got)
+	}
+}

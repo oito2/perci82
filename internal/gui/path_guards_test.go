@@ -116,8 +116,8 @@ func TestBoundMethods_RefuseBadPathsBeforeRunning(t *testing.T) {
 		"ImportDockerContainerConfig": func(b *serviceBase, p string) error {
 			return (&DockerService{*b}).ImportDockerContainerConfig(p, TransferSelection{Nginx: true})
 		},
-		"BackupMariaDBContainer":  func(b *serviceBase, p string) error { return (&DockerService{*b}).BackupMariaDBContainer(p) },
-		"RestoreMariaDBContainer": func(b *serviceBase, p string) error { return (&DockerService{*b}).RestoreMariaDBContainer(p) },
+		"BackupMariaDBContainer":  func(b *serviceBase, p string) error { return (&DockerService{*b}).BackupMariaDBContainer("", p) },
+		"RestoreMariaDBContainer": func(b *serviceBase, p string) error { return (&DockerService{*b}).RestoreMariaDBContainer("", p) },
 		"SetWorkspacePath": func(b *serviceBase, p string) error {
 			return (&DevHomeService{homeCore: homeCore{*b}}).SetWorkspacePath(p)
 		},

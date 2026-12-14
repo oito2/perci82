@@ -475,9 +475,10 @@ func saveProjectNotesPath(path string) error {
 // appstack.ExportConfig underneath.
 func (h *DevHomeService) PickUninstallBackupPath() (string, error) {
 	return approvePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("devuninstall.pickDocker", nil),
-		Filename: "perci-backup-" + time.Now().Format("2006-01-02-150405") + ".yaml",
-		Filters:  []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
+		Title:     i18n.Tr("devuninstall.pickDocker", nil),
+		Filename:  "perci-backup-" + time.Now().Format("2006-01-02-150405") + ".yaml",
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
 	}).PromptForSingleSelection()))
 }
 
@@ -486,9 +487,10 @@ func (h *DevHomeService) PickUninstallBackupPath() (string, error) {
 // Gerenciar Repositórios" imports.
 func (h *DevHomeService) PickUninstallReposBackupPath() (string, error) {
 	return approvePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("devuninstall.pickRepos", nil),
-		Filename: "perci-repositorios-" + time.Now().Format("2006-01-02-150405") + ".yaml",
-		Filters:  []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
+		Title:     i18n.Tr("devuninstall.pickRepos", nil),
+		Filename:  "perci-repositorios-" + time.Now().Format("2006-01-02-150405") + ".yaml",
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
 	}).PromptForSingleSelection()))
 }
 
@@ -497,9 +499,10 @@ func (h *DevHomeService) PickUninstallReposBackupPath() (string, error) {
 // Exportar/Importar" imports.
 func (h *DevHomeService) PickUninstallAIContextsBackupPath() (string, error) {
 	return approvePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title:    i18n.Tr("devuninstall.pickAI", nil),
-		Filename: "perci-contextos-ia-" + time.Now().Format("2006-01-02-150405") + ".yaml",
-		Filters:  []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
+		Title:     i18n.Tr("devuninstall.pickAI", nil),
+		Filename:  "perci-contextos-ia-" + time.Now().Format("2006-01-02-150405") + ".yaml",
+		Directory: backupsDir(backupsSubExports),
+		Filters:   []application.FileFilter{{DisplayName: "YAML (*.yaml)", Pattern: "*.yaml;*.yml"}},
 	}).PromptForSingleSelection()))
 }
 

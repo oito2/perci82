@@ -56,7 +56,7 @@ Each folder is turned on or off at once, with a **created** or **not created** b
 
 - **Enable localhost** (on by default): `<workspace>/localhost`, the folder of the Docker containers. The structure creates `html/`, `data/` and `logs/` in it; `databases/mariadb` is created by the MariaDB container. While it is off, no container can be created or imported (**Docker → Create Container** shows why). It can only be turned off while no container or Development Folder is registered. The localhost folder is always inside the workspace.
 - **Enable DevNotes**: the [project notes](#project-notes) folder. Turning it on uses `<workspace>/DevNotes`, created at once; **Select DevNotes folder** chooses any other folder.
-- **Enable Backups**: a backups hub. Turning it on uses `<workspace>/Backups`, created at once; **Select Backups folder** chooses any other folder.
+- **Enable Backups**: a backups hub. Turning it on uses `<workspace>/Backups`, created at once; **Select Backups folder** chooses any other folder. The save and open dialogs of the MariaDB **Backup** and **Restore** start in its `mariadb/` subfolder, and those of every export and import (Docker, Repositories, AI Contexts, the uninstall backups, container logs) in `exports/`; both are created private (700). The automatic backup taken before a MariaDB image update goes to `mariadb/auto/`.
 
 ### Project notes
 

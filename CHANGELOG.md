@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Perci82 Dev: Settings → Work Environment sets up the workspace structure: the localhost folder (on by default), the DevNotes folder and a new Backups folder, each with a created/not created badge, a default folder inside the workspace and a Create structure button for the missing ones. While the localhost folder is off, no container can be created or imported.
+- Perci82 Dev: the MariaDB Backup can save one database instead of all of them, and Restore can load a one-database backup into an existing or new database, leaving the others alone.
+- Perci82 Dev: with a Backups folder set, the MariaDB backup and restore dialogs open in its `mariadb/` subfolder and every export and import dialog in `exports/`; the automatic backup before a MariaDB image update goes to `mariadb/auto/` instead of `~/.perci/appstack/backups`.
 
 ### Changed
 

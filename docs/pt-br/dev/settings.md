@@ -56,7 +56,7 @@ Cada pasta é ligada ou desligada na hora, com o selo **criada** ou **não criad
 
 - **Habilitar localhost** (ligado por padrão): `<workspace>/localhost`, a pasta dos contêineres Docker. A estrutura cria `html/`, `data/` e `logs/` dentro dela; `databases/mariadb` é criada pelo contêiner MariaDB. Desligada, nenhum contêiner pode ser criado nem importado (**Docker → Criar Contêiner** mostra o motivo). Só pode ser desligada sem contêineres nem Pastas de Desenvolvimento registrados. A pasta localhost fica sempre dentro do workspace.
 - **Habilitar DevNotes**: a pasta de [anotações de projeto](#anotações-de-projeto). Ao ligar, usa `<workspace>/DevNotes`, criada na hora; **Selecionar pasta DevNotes** escolhe qualquer outra pasta.
-- **Habilitar Backups**: um hub de backups. Ao ligar, usa `<workspace>/Backups`, criada na hora; **Selecionar pasta de Backups** escolhe qualquer outra pasta.
+- **Habilitar Backups**: um hub de backups. Ao ligar, usa `<workspace>/Backups`, criada na hora; **Selecionar pasta de Backups** escolhe qualquer outra pasta. Os diálogos de **Backup** e **Restore** do MariaDB abrem na subpasta `mariadb/`, e os de todas as exportações e importações (Docker, Repositórios, Contextos de IA, os backups da desinstalação, logs dos contêineres) em `exports/`; as duas são criadas privadas (700). O backup automático feito antes de atualizar a imagem do MariaDB vai para `mariadb/auto/`.
 
 ### Anotações de projeto
 

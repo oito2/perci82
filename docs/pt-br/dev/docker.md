@@ -50,7 +50,7 @@ O workspace é `~/workspace`, a não ser que outra pasta esteja definida em **Ca
 | `~/.perci/appstack/certs` | O certificado `*.localhost` |
 | `~/.perci/appstack/mariadb/init` | O script de inicialização do MariaDB (dá ao usuário todos os privilégios) |
 | `~/.perci/appstack/php-conf/<pasta>` | O limite de memória PHP do aplicativo |
-| `~/.perci/appstack/backups` | Backups do MariaDB feitos antes de uma atualização de imagem |
+| `~/.perci/appstack/backups` | Backups do MariaDB feitos antes de uma atualização de imagem, quando não há pasta de Backups (com ela: `<backups>/mariadb/auto`) |
 | `~/.local/bin/<pasta>` | O [comando do app](#o-comando-do-app) |
 | `/etc/systemd/system/*.mount` | As montagens das [Pastas de Desenvolvimento](#pastas-de-desenvolvimento) |
 
@@ -108,11 +108,11 @@ Uma tabela com cada contêiner (os aplicativos aparecem como `<nome> (<tipo>)`),
 | **Configuração do Moodle** | aplicativos Moodle | Mostra as linhas a acrescentar ao `config.php` do aplicativo e, com o **Site de testes do Behat** ligado, os comandos que inicializam o site de testes e rodam os cenários, cada um com **Copiar** (veja [Moodle](#moodle) e [Behat](#behat)) |
 | **Ver Logs** | todos | Mostra as últimas 200 linhas do contêiner; **Atualizar** busca de novo e **Exportar** salva num arquivo `.txt` |
 | **Editar** | MariaDB e aplicativos | Abre os campos da criação com os valores atuais. Num aplicativo a pasta não muda; a imagem é construída e os dados conferidos antes de o contêiner em execução ser substituído. No MariaDB, credenciais novas são recusadas quando os dados foram criados com outras |
-| **Backup** | MariaDB | Salva todos os bancos num arquivo `.sql` que você escolhe (o MariaDB precisa estar rodando) |
-| **Restore** | MariaDB | Carrega um arquivo `.sql`, sobrescrevendo os dados atuais do MariaDB (o MariaDB precisa estar rodando) |
+| **Backup** | MariaDB | Salva **Todos os bancos** ou um banco num arquivo `.sql` que você escolhe (o MariaDB precisa estar rodando). O arquivo de um banco pode ser restaurado em qualquer banco. O diálogo abre em `mariadb/` da [pasta de Backups](settings.md#estrutura-do-workspace), quando há uma |
+| **Restore** | MariaDB | Carrega um arquivo `.sql` (o MariaDB precisa estar rodando). **Como está no arquivo** sobrescreve os bancos que o arquivo contém; escolher um banco, existente ou **Novo banco…**, carrega nele o backup de um banco, criando-o se não existir, e não mexe nos outros bancos (ali um backup de todos os bancos é recusado) |
 | **Remover** | todos | Remove o contêiner e as configurações dele. As pastas de projeto, dados e banco ficam no disco. Num aplicativo, o comando e os comandos antigos dele são apagados e o roteamento do Nginx é atualizado |
 
-**Atualizar imagens**, acima da tabela, atualiza do mesmo jeito as imagens de todos os contêineres. Arquivos, bancos e pastas montadas são mantidos. Antes de o MariaDB ser recriado por uma atualização, um backup completo é salvo em `~/.perci/appstack/backups`; para isso o MariaDB precisa estar rodando, senão a atualização para.
+**Atualizar imagens**, acima da tabela, atualiza do mesmo jeito as imagens de todos os contêineres. Arquivos, bancos e pastas montadas são mantidos. Antes de o MariaDB ser recriado por uma atualização, um backup completo é salvo em `mariadb/auto` da pasta de Backups (sem ela, em `~/.perci/appstack/backups`); para isso o MariaDB precisa estar rodando, senão a atualização para.
 
 ## O comando do app
 

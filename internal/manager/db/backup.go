@@ -31,6 +31,22 @@ import (
 // The dump goes to a temporary file next to dest and replaces it only when
 // it completes, so a failed dump leaves an existing dest untouched.
 func Backup(ctx context.Context, exe *executor.Executor, stdout io.Writer, container, user, pass, dest string) error {
+	return dump(ctx, exe, stdout, container, user, pass, dest, "--all-databases")
+}
+
+// BackupDatabase dumps the single database to dest, like Backup. The dump
+// has no CREATE DATABASE nor USE statement, so it can be restored into any
+// database (RestoreInto).
+func BackupDatabase(ctx context.Context, exe *executor.Executor, stdout io.Writer, container, user, pass, database, dest string) error {
+	if err := ValidateDatabaseName(database); err != nil {
+		return err
+	}
+	return dump(ctx, exe, stdout, container, user, pass, dest, database)
+}
+
+// dump runs mariadb-dump in container with target (the databases to dump)
+// and saves its output in dest through a temporary file.
+func dump(ctx context.Context, exe *executor.Executor, stdout io.Writer, container, user, pass, dest string, target ...string) error {
 	return withDBSession(ctx, exe, container, pass, func(envPath string) error {
 		ui.Info(stdout, i18n.Tr("db.run.dumping", i18n.Args{"path": dest}))
 
@@ -44,13 +60,14 @@ func Backup(ctx context.Context, exe *executor.Executor, stdout io.Writer, conta
 			return fmt.Errorf("protect the backup file: %w", err)
 		}
 
+		// A consistent InnoDB snapshot without locking the tables,
+		// including stored routines and events (skipped by default).
+		args := []string{"exec", "--env-file", envPath, container,
+			"mariadb-dump", "-u", user,
+			"--single-transaction", "--skip-lock-tables", "--routines", "--events"}
 		if err := exe.Run(ctx,
 			executor.Options{Stdout: tmp, Stderr: stdout},
-			"docker", "exec", "--env-file", envPath, container,
-			// A consistent InnoDB snapshot without locking the tables,
-			// including stored routines and events (skipped by default).
-			"mariadb-dump", "-u", user, "--all-databases",
-			"--single-transaction", "--skip-lock-tables", "--routines", "--events",
+			"docker", append(args, target...)...,
 		); err != nil {
 			_ = tmp.Close()
 			return fmt.Errorf("dump: %w", err)
