@@ -4,7 +4,7 @@
 
 # Docker
 
-Cria e gerencia um ambiente de desenvolvimento local no Docker: um proxy reverso Nginx que serve cada aplicativo por HTTPS em `https://<app>.localhost`, um banco MariaDB compartilhado, um contêiner por aplicativo e, se você quiser, um contêiner Selenium compartilhado para os testes Behat do Moodle. A lista lateral tem seis telas: **Criar Contêiner**, **Gerenciar Contêineres**, **Pastas de Desenvolvimento**, **Exportar/Importar**, **Diagnóstico** e **Pastas Órfãs**.
+Cria e gerencia um ambiente de desenvolvimento local no Docker: um proxy reverso Nginx que serve cada aplicativo por HTTPS em `https://<app>.localhost`, um banco MariaDB compartilhado, um contêiner por aplicativo e, se você quiser, contêineres compartilhados de Selenium (para os testes Behat do Moodle), Mailpit, Redis e Adminer. A lista lateral tem seis telas: **Criar Contêiner**, **Gerenciar Contêineres**, **Pastas de Desenvolvimento**, **Exportar/Importar**, **Diagnóstico** e **Pastas Órfãs**.
 
 ![Docker → Criar Contêiner](../../img/dev-docker.png)
 
@@ -34,7 +34,7 @@ O certificado HTTPS é gerado com o mkcert quando o contêiner Nginx é criado. 
 | Node | `perci-node<versão>` | `/app` | Repassa toda requisição à porta do servidor de desenvolvimento (WebSockets incluídos, para o hot reload) |
 | PHP + Node | `perci-php<versão>-node<versão>` | `api/` em `/var/www/html`, `app/` em `/app` | `/api/` vai para o PHP; o resto é repassado ao servidor de desenvolvimento |
 
-As imagens PHP são construídas no primeiro uso de cada versão do PHP e trazem Composer, PHPUnit, PHP_CodeSniffer, Xdebug, Redis e o padrão de código do Moodle (moodle-cs 3.9.0, com PHPCSExtra 1.5.1 e PHPCSUtils 1.2.3), além do locale `en_AU.UTF-8`, exigido pelo PHPUnit do Moodle, e do locale `pt_BR.UTF-8`. O PHP roda como `www-data` com o UID do seu usuário, e o Node roda como o usuário `node` da imagem com o seu UID, então os arquivos que eles gravam no projeto continuam seus. Num contêiner PHP + Node, o supervisord roda o php-fpm, o servidor de desenvolvimento (em `app/`) e o worker opcional (em `api/`). As ferramentas vêm em versões fixas, conferidas por SHA-256: versões novas chegam com uma atualização do Perci82 Dev, e **Atualizar imagem** então reconstrói a imagem com elas.
+As imagens PHP são construídas no primeiro uso de cada versão do PHP e trazem Composer, PHPUnit, PHP_CodeSniffer, Xdebug, Redis e o padrão de código do Moodle (moodle-cs 3.9.2, com PHPCSExtra 1.5.1 e PHPCSUtils 1.2.3), além do locale `en_AU.UTF-8`, exigido pelo PHPUnit do Moodle, e do locale `pt_BR.UTF-8`. O PHP roda como `www-data` com o UID do seu usuário, e o Node roda como o usuário `node` da imagem com o seu UID, então os arquivos que eles gravam no projeto continuam seus. Num contêiner PHP + Node, o supervisord roda o php-fpm, o servidor de desenvolvimento (em `app/`) e o worker opcional (em `api/`). As ferramentas vêm em versões fixas, conferidas por SHA-256: versões novas chegam com uma atualização do Perci82 Dev, e **Atualizar imagem** então reconstrói a imagem com elas.
 
 Com **Habilitar acesso ao banco** marcado, o contêiner do aplicativo recebe as variáveis `DB_HOST=mariadb`, `DB_PORT=3306`, `DB_USER`, `DB_PASS` (as credenciais do MariaDB) e `DB_NAME=dev_db`. Nenhum arquivo de configuração do aplicativo é gerado a partir delas.
 

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.8.0] - 2026-12-15
+
 ### Added
 
 - Perci82 Dev: Settings → Work Environment sets up the workspace structure: the localhost folder (on by default), the DevNotes folder and a new Backups folder, each with a created/not created badge, a default folder inside the workspace and a Create structure button for the missing ones. While the localhost folder is off, no container can be created or imported.
@@ -20,13 +22,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Perci82 System and Perci82 Dev are built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
+- Built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
 - Perci82 Dev: Environment → Prerequisites installs the Wails3 CLI v3.1.0.
 - Perci82 Dev: Settings is split into the General tab (language, theme, system tray) and the Work Environment tab (workspace, its structure, Normalize permissions). The workspace is saved as soon as it is picked.
+- Perci82 Dev: the PHP images come with Composer 2.11.3, moodle-cs 3.9.2 and, for PHP 8.3 and later, PHPUnit 12.5.45. **Update image** rebuilds an existing image with them.
 
 ### Fixed
 
 - Perci82 Dev: the workspace can no longer change while containers or Development Folders are registered, which left their containers, mounts and app commands pointing at the old folder.
+
+## [System 1.4.0] - 2026-12-15
+
+### Changed
+
+- Built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
 
 ## [Dev 1.7.0] - 2026-12-11
 
@@ -348,7 +357,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.7.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.8.0...HEAD
+[Dev 1.8.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.8.0
+[System 1.4.0]: https://github.com/oito2/perci82/releases/tag/system-v1.4.0
 [Dev 1.7.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.7.0
 [System 1.3.2]: https://github.com/oito2/perci82/releases/tag/system-v1.3.2
 [Dev 1.6.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.6.0

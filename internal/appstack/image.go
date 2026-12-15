@@ -134,7 +134,7 @@ const (
 	redisVersion        = "6.3.0"
 	xdebugVersion       = "3.4.7"
 	xdebugVersionPHP74  = "3.1.6"
-	composerImage       = "2.11.2@sha256:cd3a90dc5624c59a2f9ddf80dad08569f06416db31de519024f249d63bca554b"
+	composerImage       = "2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
 	downloadCurlOptions = nettimeout.CurlShellFlags
 )
 
@@ -146,7 +146,7 @@ const phpunitSelect = `case "$PHP_VERSION" in \
       7.*|8.0.*) VER=9.6.39; HASH=4c744cafd21b1a1f85f2a05e764fadba001a7e0758e2369fff71748988aa2187;; \
       8.1.*) VER=10.5.67; HASH=0635a0a340df88ea3a2c4e726a0df14160fbb542550a36cbda70921dbd756f95;; \
       8.2.*|8.3.*) VER=11.5.58; HASH=9d488cd5e62b8eea20dd50ea1e2b65ff6e3837183922f152c7264407f82c368e;; \
-      *) VER=12.5.44; HASH=15714cd301c8d19377e8e5e5cd72712b8f921f4889621389f3a17344ddd2f1db;; \
+      *) VER=12.5.45; HASH=2223380a477aef6b2ad4dc87d587710bbb608d53f027f2b0210e35cf246c6e72;; \
     esac;`
 
 // phpDockerfileBody is the Dockerfile every perci-php<version> image builds
@@ -219,7 +219,7 @@ RUN set -e; \
         tar -xzf standard.tar.gz -C "/opt/phpcs-standards/$3" --strip-components=1 --no-same-owner; \
         rm standard.tar.gz; \
     }; \
-    fetch "https://github.com/moodlehq/moodle-cs/archive/refs/tags/v3.9.0.tar.gz" 5b7118a3ad891591b8594299ae1822c2fe5c3dffe45dc65a0ad9a546f33d84f1 moodle-cs; \
+    fetch "https://github.com/moodlehq/moodle-cs/archive/refs/tags/v3.9.2.tar.gz" 5580b2de025a0b5019d3f6ef9149f280ea251848f2fc79352992deb84603a758 moodle-cs; \
     fetch "https://github.com/PHPCSStandards/PHPCSExtra/archive/refs/tags/1.5.1.tar.gz" ee20b0d5f1f295dba7f37b259283c6c7544b57803600c9b825d10806ad614c1c PHPCSExtra; \
     fetch "https://github.com/PHPCSStandards/PHPCSUtils/archive/refs/tags/1.2.3.tar.gz" 1bd2198fefb8e9081ce35332127aca50f01cd4106d6f7f6bd28c0d507041d6c9 PHPCSUtils; \
     chmod -R a+rX /opt/phpcs-standards
