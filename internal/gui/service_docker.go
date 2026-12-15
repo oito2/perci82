@@ -27,6 +27,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -184,6 +185,9 @@ type ContainerFormRequest struct {
 	// Behat turns on the Behat test site of a Moodle app
 	// (config.AppContainer.Behat); ignored for every other kind.
 	Behat bool `json:"behat"`
+	// Cron runs the cron of a Moodle app every minute
+	// (config.AppContainer.Cron); ignored for every other kind.
+	Cron bool `json:"cron"`
 }
 
 func (r ContainerFormRequest) toAppContainer() config.AppContainer {
@@ -203,6 +207,7 @@ func (r ContainerFormRequest) toAppContainer() config.AppContainer {
 		WorkerCommand:  r.WorkerCommand,
 		DisabledTools:  r.DisabledTools,
 		Behat:          r.Behat && r.Kind == config.AppTypeMoodle,
+		Cron:           r.Cron && r.Kind == config.AppTypeMoodle,
 	}
 }
 
@@ -303,6 +308,18 @@ type ContainerRow struct {
 	// Behat is true for a Moodle app with its Behat test site on: the
 	// "Configuração do Moodle" action then also shows the Behat commands.
 	Behat bool `json:"behat"`
+	// Cron is the cron of a Moodle app with Cron on (nil otherwise).
+	Cron *CronInfo `json:"cron,omitempty"`
+}
+
+// CronInfo is what the user's systemd reports of an app's cron: whether
+// its timer is active, whether a run is going on, and the start time and
+// exit code of the last run (lastRun "" before the first one).
+type CronInfo struct {
+	TimerActive bool   `json:"timerActive"`
+	Running     bool   `json:"running"`
+	LastRun     string `json:"lastRun"`
+	ExitCode    int    `json:"exitCode"`
 }
 
 // GetContainerRows lists every container registered in config.yaml (the
@@ -344,12 +361,24 @@ func (s *DockerService) GetContainerRows() []ContainerRow {
 		}
 		rows = append(rows, row)
 	}
+	var cronApps []string
+	for _, app := range cfg.Docker.Apps {
+		if app.Cron && app.Type == config.AppTypeMoodle {
+			cronApps = append(cronApps, app.Folder)
+		}
+	}
+	crons := appstack.CronStates(ctx, s.exe, cronApps)
 	for _, app := range cfg.Docker.Apps {
 		_, behat := appstack.BehatHost(app)
-		rows = append(rows, ContainerRow{
+		row := ContainerRow{
 			Family: kindApp, Type: app.Type, Name: app.Name, Folder: app.Folder, CanEdit: true,
 			LegacyCommands: appstack.HasLegacyWrappers(app.Folder), Behat: behat,
-		})
+		}
+		if slices.Contains(cronApps, app.Folder) {
+			st := crons[app.Folder]
+			row.Cron = &CronInfo{TimerActive: st.TimerActive, Running: st.Running, LastRun: st.LastRun, ExitCode: st.ExitCode}
+		}
+		rows = append(rows, row)
 	}
 
 	names := make([]string, len(rows))
@@ -390,7 +419,7 @@ func (s *DockerService) GetContainerForEdit(kind, folder string) (ContainerFormR
 			PHPVersion: app.PHPVersion, DBAccess: app.DBAccess, MoodleVersion: app.MoodleVersion,
 			NodeVersion: app.NodeVersion, DevCommand: app.DevCommand, DevPort: app.DevPort,
 			PHPMemoryLimit: app.PHPMemoryLimit, XdebugMode: app.XdebugMode, WorkerCommand: app.WorkerCommand,
-			DisabledTools: app.DisabledTools, Behat: app.Behat,
+			DisabledTools: app.DisabledTools, Behat: app.Behat, Cron: app.Cron,
 		}, nil
 	}
 	return ContainerFormRequest{}, fmt.Errorf("type without editing: %s", kind)

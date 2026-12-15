@@ -408,6 +408,9 @@ type AppContainer struct {
 	// stack's containers through a network alias of the Nginx container.
 	// Used only by AppTypeMoodle; false for every other type.
 	Behat bool `yaml:"behat,omitempty"`
+	// Cron runs a Moodle app's cron every minute, through a timer of the
+	// user's systemd instance (AppTypeMoodle only).
+	Cron bool `yaml:"cron,omitempty"`
 }
 
 // Load reads ~/.perci/config.yaml and returns its content — an empty

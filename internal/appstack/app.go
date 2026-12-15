@@ -307,6 +307,9 @@ func ValidateApp(app config.AppContainer) error {
 	if !ValidXdebugMode(app.XdebugMode) || (app.Type == config.AppTypeNode && app.XdebugMode != "") {
 		return errors.New(i18n.Tr("docker.badXdebugMode", i18n.Args{"value": app.XdebugMode}))
 	}
+	if app.Cron && app.Type != config.AppTypeMoodle {
+		return i18n.NewError("docker.cronMoodleOnly")
+	}
 	if slices.Contains(sharedServiceHosts(), strings.ToLower(app.URL)) {
 		return errors.New(i18n.Tr("docker.reservedURL", i18n.Args{"url": app.URL}))
 	}
@@ -506,8 +509,8 @@ func CreateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, ap
 }
 
 // startAppContainer runs app's container from its prepared image and
-// folders, writes its CLI wrappers and records app in cfg.Docker.Apps. The
-// caller holds stackMu.
+// folders, writes its CLI wrappers, records app in cfg.Docker.Apps and
+// makes its cron units follow app.Cron. The caller holds stackMu.
 func startAppContainer(ctx context.Context, exe *executor.Executor, stdout io.Writer, app config.AppContainer, prep appPrep) ([]config.AppContainer, error) {
 	cfg, err := config.Load()
 	if err != nil {
@@ -580,6 +583,7 @@ func startAppContainer(ctx context.Context, exe *executor.Executor, stdout io.Wr
 	}); err != nil {
 		return nil, fmt.Errorf("%s: %w", i18n.Tr("docker.createdNotSaved", i18n.Args{"name": app.Folder}), err)
 	}
+	syncCron(ctx, exe, stdout, app)
 
 	return apps, nil
 }
@@ -610,8 +614,8 @@ func UpdateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, ap
 	if err := ValidateAppInStack(app); err != nil {
 		return err
 	}
-	if onlyPHPOverridesChanged(current, app) && AppExists(ctx, exe, app.Folder) {
-		return updatePHPOverrides(ctx, exe, stdout, app)
+	if onlyLightFieldsChanged(current, app) && AppExists(ctx, exe, app.Folder) {
+		return updateLightFields(ctx, exe, stdout, current, app)
 	}
 	prep, err := prepareApp(ctx, exe, stdout, app)
 	if err != nil {
@@ -626,18 +630,20 @@ func UpdateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, ap
 	return ReloadNginxConfig(ctx, exe, stdout, apps)
 }
 
-// onlyPHPOverridesChanged reports whether next differs from current, and
-// only in the values of the per-app php.ini override (PHPMemoryLimit,
-// XdebugMode), which a restart applies without a new container. An edit
-// that changes nothing still recreates the container.
-func onlyPHPOverridesChanged(current, next config.AppContainer) bool {
+// onlyLightFieldsChanged reports whether next differs from current, and
+// only in fields applied without a new container: the values of the
+// per-app php.ini override (PHPMemoryLimit, XdebugMode), which a restart
+// applies, and Cron, which lives outside the container. An edit that
+// changes nothing still recreates the container.
+func onlyLightFieldsChanged(current, next config.AppContainer) bool {
 	if current.Type == config.AppTypeNode ||
-		(current.PHPMemoryLimit == next.PHPMemoryLimit && current.XdebugMode == next.XdebugMode) {
+		(current.PHPMemoryLimit == next.PHPMemoryLimit && current.XdebugMode == next.XdebugMode && current.Cron == next.Cron) {
 		return false
 	}
 	a, b := current, next
 	a.PHPMemoryLimit, b.PHPMemoryLimit = "", ""
 	a.XdebugMode, b.XdebugMode = "", ""
+	a.Cron, b.Cron = false, false
 	a.DisabledTools, b.DisabledTools = sortedOrNil(a.DisabledTools), sortedOrNil(b.DisabledTools)
 	return reflect.DeepEqual(a, b)
 }
@@ -652,20 +658,31 @@ func sortedOrNil(list []string) []string {
 	return out
 }
 
-// updatePHPOverrides saves app, rewrites its php.ini override and restarts
-// its container so php-fpm reads it again; a stopped container stays
-// stopped and reads it on its next start.
-func updatePHPOverrides(ctx context.Context, exe *executor.Executor, stdout io.Writer, app config.AppContainer) error {
+// updateLightFields saves app and applies what changed from current
+// without a new container: the cron units follow Cron, and a changed
+// php.ini override is rewritten and the container restarted so php-fpm
+// reads it again (a stopped container stays stopped and reads it on its
+// next start).
+func updateLightFields(ctx context.Context, exe *executor.Executor, stdout io.Writer, current, app config.AppContainer) error {
 	stackMu.Lock()
 	defer stackMu.Unlock()
-	if _, err := WritePHPOverrides(app.Folder, app.PHPMemoryLimit, app.XdebugMode); err != nil {
-		return err
+	overrides := current.PHPMemoryLimit != app.PHPMemoryLimit || current.XdebugMode != app.XdebugMode
+	if overrides {
+		if _, err := WritePHPOverrides(app.Folder, app.PHPMemoryLimit, app.XdebugMode); err != nil {
+			return err
+		}
 	}
 	if err := config.Update(func(cfg *config.Config) error {
 		cfg.Docker.Apps = replaceOrAppendApp(cfg.Docker.Apps, app)
 		return nil
 	}); err != nil {
 		return fmt.Errorf("%s: %w", i18n.Tr("docker.createdNotSaved", i18n.Args{"name": app.Folder}), err)
+	}
+	if current.Cron != app.Cron {
+		syncCron(ctx, exe, stdout, app)
+	}
+	if !overrides {
+		return nil
 	}
 	ui.Info(stdout, i18n.Tr("docker.run.phpOverridesSaved", i18n.Args{"app": app.Folder}))
 	if ContainerStatus(ctx, exe, app.Folder) != "running" {
@@ -787,5 +804,6 @@ func DeleteApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, fo
 	}
 	removeAppWrappers(folder)
 	removeAppCommand(folder)
+	removeCronOf(ctx, exe, stdout, folder)
 	return ReloadNginxConfig(ctx, exe, stdout, apps)
 }

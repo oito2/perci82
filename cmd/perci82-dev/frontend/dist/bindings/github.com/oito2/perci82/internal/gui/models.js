@@ -1005,6 +1005,15 @@ export class ContainerFormRequest {
              */
             this["behat"] = false;
         }
+        if (!("cron" in $$source)) {
+            /**
+             * Cron runs the cron of a Moodle app every minute
+             * (config.AppContainer.Cron); ignored for every other kind.
+             * @member
+             * @type {boolean}
+             */
+            this["cron"] = false;
+        }
 
         Object.assign(this, $$source);
     }
@@ -1128,6 +1137,14 @@ export class ContainerRow {
              */
             this["behat"] = false;
         }
+        if (/** @type {any} */(false)) {
+            /**
+             * Cron is the cron of a Moodle app with Cron on (nil otherwise).
+             * @member
+             * @type {CronInfo | null | undefined}
+             */
+            this["cron"] = undefined;
+        }
 
         Object.assign(this, $$source);
     }
@@ -1138,8 +1155,66 @@ export class ContainerRow {
      * @returns {ContainerRow}
      */
     static createFrom($$source = {}) {
+        const $$createField11_0 = $$createType13;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("cron" in $$parsedSource) {
+            $$parsedSource["cron"] = $$createField11_0($$parsedSource["cron"]);
+        }
         return new ContainerRow(/** @type {Partial<ContainerRow>} */($$parsedSource));
+    }
+}
+
+/**
+ * CronInfo is what the user's systemd reports of an app's cron: whether
+ * its timer is active, whether a run is going on, and the start time and
+ * exit code of the last run (lastRun "" before the first one).
+ */
+export class CronInfo {
+    /**
+     * Creates a new CronInfo instance.
+     * @param {Partial<CronInfo>} [$$source = {}] - The source object to create the CronInfo.
+     */
+    constructor($$source = {}) {
+        if (!("timerActive" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["timerActive"] = false;
+        }
+        if (!("running" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["running"] = false;
+        }
+        if (!("lastRun" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["lastRun"] = "";
+        }
+        if (!("exitCode" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["exitCode"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CronInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {CronInfo}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new CronInfo(/** @type {Partial<CronInfo>} */($$parsedSource));
     }
 }
 
@@ -1398,8 +1473,8 @@ export class DevFoldersScreen {
      * @returns {DevFoldersScreen}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType13;
-        const $$createField1_0 = $$createType15;
+        const $$createField0_0 = $$createType15;
+        const $$createField1_0 = $$createType17;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("apps" in $$parsedSource) {
             $$parsedSource["apps"] = $$createField0_0($$parsedSource["apps"]);
@@ -1581,11 +1656,11 @@ export class DockerCreateCatalog {
      * @returns {DockerCreateCatalog}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType17;
+        const $$createField3_0 = $$createType19;
         const $$createField7_0 = $$createType4;
         const $$createField8_0 = $$createType4;
         const $$createField9_0 = $$createType4;
-        const $$createField10_0 = $$createType18;
+        const $$createField10_0 = $$createType20;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("services" in $$parsedSource) {
             $$parsedSource["services"] = $$createField3_0($$parsedSource["services"]);
@@ -2543,7 +2618,7 @@ export class RemoteRepoList {
      * @returns {RemoteRepoList}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType20;
+        const $$createField0_0 = $$createType22;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("repos" in $$parsedSource) {
             $$parsedSource["repos"] = $$createField0_0($$parsedSource["repos"]);
@@ -2587,7 +2662,7 @@ export class RepoExportItems {
      * @returns {RepoExportItems}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType22;
+        const $$createField0_0 = $$createType24;
         const $$createField1_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("accounts" in $$parsedSource) {
@@ -2735,8 +2810,8 @@ export class RepoFilesView {
      * @returns {RepoFilesView}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType24;
-        const $$createField1_0 = $$createType26;
+        const $$createField0_0 = $$createType26;
+        const $$createField1_0 = $$createType28;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("rows" in $$parsedSource) {
             $$parsedSource["rows"] = $$createField0_0($$parsedSource["rows"]);
@@ -2838,7 +2913,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType28;
+        const $$createField3_0 = $$createType30;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -3222,8 +3297,8 @@ export class TransferItems {
      */
     static createFrom($$source = {}) {
         const $$createField4_0 = $$createType4;
-        const $$createField5_0 = $$createType30;
-        const $$createField6_0 = $$createType32;
+        const $$createField5_0 = $$createType32;
+        const $$createField6_0 = $$createType34;
         const $$createField10_0 = $$createType4;
         const $$createField11_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
@@ -3505,10 +3580,10 @@ export class WorkspaceState {
      * @returns {WorkspaceState}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType33;
-        const $$createField3_0 = $$createType33;
-        const $$createField4_0 = $$createType33;
-        const $$createField5_0 = $$createType33;
+        const $$createField0_0 = $$createType35;
+        const $$createField3_0 = $$createType35;
+        const $$createField4_0 = $$createType35;
+        const $$createField5_0 = $$createType35;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("workspace" in $$parsedSource) {
             $$parsedSource["workspace"] = $$createField0_0($$parsedSource["workspace"]);
@@ -3539,25 +3614,27 @@ const $$createType8 = AboutLink.createFrom;
 const $$createType9 = $Create.Array($$createType8);
 const $$createType10 = AboutCredit.createFrom;
 const $$createType11 = $Create.Array($$createType10);
-const $$createType12 = DevFolderApp.createFrom;
-const $$createType13 = $Create.Array($$createType12);
-const $$createType14 = DevFolderRow.createFrom;
+const $$createType12 = CronInfo.createFrom;
+const $$createType13 = $Create.Nullable($$createType12);
+const $$createType14 = DevFolderApp.createFrom;
 const $$createType15 = $Create.Array($$createType14);
-const $$createType16 = ServiceOption.createFrom;
+const $$createType16 = DevFolderRow.createFrom;
 const $$createType17 = $Create.Array($$createType16);
-const $$createType18 = $Create.Map($Create.Any, $$createType4);
-const $$createType19 = gitaccount$0.RemoteRepo.createFrom;
-const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = gitaccount$0.TransferAccount.createFrom;
+const $$createType18 = ServiceOption.createFrom;
+const $$createType19 = $Create.Array($$createType18);
+const $$createType20 = $Create.Map($Create.Any, $$createType4);
+const $$createType21 = gitaccount$0.RemoteRepo.createFrom;
 const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = repofiles$0.Row.createFrom;
+const $$createType23 = gitaccount$0.TransferAccount.createFrom;
 const $$createType24 = $Create.Array($$createType23);
-const $$createType25 = repofiles$0.License.createFrom;
+const $$createType25 = repofiles$0.Row.createFrom;
 const $$createType26 = $Create.Array($$createType25);
-const $$createType27 = MenuItem.createFrom;
+const $$createType27 = repofiles$0.License.createFrom;
 const $$createType28 = $Create.Array($$createType27);
-const $$createType29 = TransferApp.createFrom;
+const $$createType29 = MenuItem.createFrom;
 const $$createType30 = $Create.Array($$createType29);
-const $$createType31 = TransferPlugin.createFrom;
+const $$createType31 = TransferApp.createFrom;
 const $$createType32 = $Create.Array($$createType31);
-const $$createType33 = WorkspaceFolder.createFrom;
+const $$createType33 = TransferPlugin.createFrom;
+const $$createType34 = $Create.Array($$createType33);
+const $$createType35 = WorkspaceFolder.createFrom;

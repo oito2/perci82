@@ -253,6 +253,22 @@ function openEditModal(row) {
   }).catch(function (err) { openError(t("docker.editLoadFailed", { error: err })); });
 }
 
+// cronFailed reports whether an app's cron needs attention: its timer is
+// not active or its last run failed.
+function cronFailed(cron) {
+  return !cron.timerActive || (!!cron.lastRun && !cron.running && cron.exitCode !== 0);
+}
+
+// cronText is the line under an app with its cron on: the timer state and
+// the last run.
+function cronText(folder, cron) {
+  if (!cron.timerActive) return t("docker.cron.inactive", { app: folder });
+  if (cron.running) return t("docker.cron.running");
+  if (!cron.lastRun) return t("docker.cron.never");
+  if (cron.exitCode !== 0) return t("docker.cron.failed", { time: cron.lastRun, code: cron.exitCode, app: folder });
+  return t("docker.cron.last", { time: cron.lastRun });
+}
+
 function buildDockerRow(row) {
   const tr = document.createElement("tr");
 
@@ -260,6 +276,12 @@ function buildDockerRow(row) {
   tdType.textContent = row.family === "app"
     ? row.name + " (" + (CONTAINER_TYPE_LABELS[row.type] || row.type) + ")"
     : (CONTAINER_TYPE_LABELS[row.type] || row.type);
+  if (row.cron) {
+    const cron = document.createElement("p");
+    cron.className = "text-xs o2-wrap " + (cronFailed(row.cron) ? "text-error" : "opacity-60");
+    cron.textContent = cronText(row.folder, row.cron);
+    tdType.appendChild(cron);
+  }
   tr.appendChild(tdType);
 
   const tdStatus = document.createElement("td");

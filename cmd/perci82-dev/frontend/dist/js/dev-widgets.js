@@ -307,6 +307,7 @@ function buildContainerFieldsHTML(prefix, kind, catalog, values) {
   }
   if (kind === "moodle") {
     html += checkboxFieldHTML(p + "-behat", t("docker.field.behat"), !!values.behat, false, t("docker.field.behatHint"));
+    html += checkboxFieldHTML(p + "-cron", t("docker.field.cron"), !!values.cron, false, t("docker.field.cronHint"));
   }
   html += toolsFieldsHTML(p, kind, catalog, values);
   return html;
@@ -392,6 +393,7 @@ function readContainerFieldsValues(prefix, kind, catalog) {
   if (kind === "moodle") {
     req.moodleVersion = get(p + "-moodleVersion");
     req.behat = getChecked(p + "-behat");
+    req.cron = getChecked(p + "-cron");
   }
   if (kind === "moodle" || kind === "php" || kind === "generic" || kind === "php_node") {
     req.phpVersion = get(p + "-phpVersion");

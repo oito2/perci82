@@ -56,6 +56,7 @@ The workspace is `~/workspace` unless another folder is set in **Workspace path*
 | `~/.perci/appstack/backups` | MariaDB backups taken before an image update, when no Backups folder is set (with one: `<backups>/mariadb/auto`) |
 | `~/.local/bin/<folder>` | The [app's command](#the-apps-command) |
 | `/etc/systemd/system/*.mount` | The mounts of [Development Folders](#development-folders) |
+| `~/.config/systemd/user/perci-cron-<folder>.*` | The timer and service of a Moodle app's [cron](#moodle-cron) |
 
 The container settings are saved in `~/.perci/config.yaml`.
 
@@ -84,6 +85,7 @@ App fields:
 | **Worker command (optional)** | PHP + Node | A background process (for example a queue consumer), run through `sh -c` in `api/` |
 | **Enable database access** | Moodle, PHP, Generic, PHP + Node | Available once MariaDB exists |
 | **Behat test site** | Moodle | Off by default. Serves the app's folder also at `http://<folder>-behat.test` for [Behat](#behat); the folder then needs at most 57 characters, with only letters, digits and hyphens |
+| **Moodle cron (every minute)** | Moodle | Off by default. Runs Moodle's cron every minute (see [Moodle cron](#moodle-cron)) |
 | **Tools of the app's command** | every type but Node | Checklist: **Composer**, **PHPUnit**, **PHP_CodeSniffer (phpcs and phpcbf)** and, for Moodle, **moodle-cs (Moodle's coding standard in phpcs)**. All checked by default |
 
 Moodle versions and PHP:
@@ -112,7 +114,7 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 | **Moodle configuration** | Moodle apps | Shows the lines to add to the app's `config.php` and, with **Behat test site** on, the commands that initialize the test site and run the scenarios, each with **Copy** (see [Moodle](#moodle) and [Behat](#behat)) |
 | **Open in the browser** | Mailpit, Adminer | Opens `https://mailpit.localhost` or `https://adminer.localhost` |
 | **View Logs** | all | Shows the container's last 200 lines; **Update** fetches them again and **Export** saves them to a `.txt` file |
-| **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; when only **PHP memory limit** or **Xdebug** changed, the container is restarted, not recreated; otherwise the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
+| **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; when only **PHP memory limit** or **Xdebug** changed, the container is restarted, not recreated, and when only **Moodle cron** changed, it is kept as it is; otherwise the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
 | **Backup** | MariaDB | Saves **All databases** or one database to a `.sql` file you choose (MariaDB must be running). A one-database file can be restored into any database. The save dialog opens in `mariadb/` of the [Backups folder](settings.md#workspace-structure), when one is set |
 | **Restore** | MariaDB | Loads a `.sql` file (MariaDB must be running). **As it is in the file** overwrites the databases the file holds; choosing a database, existing or **New database…**, loads a one-database backup into it, creating it when missing, and leaves the other databases alone (a backup of all databases is refused there) |
 | **Remove** | all | Removes the container and its settings. Project, data and database folders stay on disk. For an app, its command and old commands are deleted and Nginx's routing is updated |
@@ -165,6 +167,14 @@ Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version** 
    - With **Behat test site** on, the [Behat](#behat) lines follow.
 
 The PHP images set `zend.exception_ignore_args = On`, which Moodle's environment check recommends. An image built by an older Perci82 Dev gets it with **Update image**.
+
+### Moodle cron
+
+With **Moodle cron (every minute)** on, Perci82 Dev writes a timer and a service of your user's systemd (`~/.config/systemd/user/perci-cron-<folder>.timer` and `.service`) and enables the timer, with no password. At the start of every minute the service runs `docker exec -u www-data <folder> php …/admin/cli/cron.php` (`public/admin/cli/cron.php` for Moodle `5.1+`); a run is skipped while the container is not running, and a run still going when the next minute comes is not started twice. As user units, the cron runs only while your session is open.
+
+Turning the option off in **Edit**, or removing the app, disables the timer and removes both units. Changing only this option doesn't recreate the container.
+
+In Manage Containers, the app's row shows the last run under its name, in red when the last run failed or the timer is not active. The output of each run goes to your user's journal: `journalctl --user -u perci-cron-<folder>`.
 
 ## Behat
 

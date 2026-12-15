@@ -56,6 +56,7 @@ O workspace é `~/workspace`, a não ser que outra pasta esteja definida em **Ca
 | `~/.perci/appstack/backups` | Backups do MariaDB feitos antes de uma atualização de imagem, quando não há pasta de Backups (com ela: `<backups>/mariadb/auto`) |
 | `~/.local/bin/<pasta>` | O [comando do app](#o-comando-do-app) |
 | `/etc/systemd/system/*.mount` | As montagens das [Pastas de Desenvolvimento](#pastas-de-desenvolvimento) |
+| `~/.config/systemd/user/perci-cron-<pasta>.*` | O timer e o serviço do [cron](#cron-do-moodle) de um aplicativo Moodle |
 
 As configurações dos contêineres ficam em `~/.perci/config.yaml`.
 
@@ -84,6 +85,7 @@ Campos do aplicativo:
 | **Comando do worker (opcional)** | PHP + Node | Um processo em segundo plano (por exemplo, um consumidor de fila), rodado com `sh -c` em `api/` |
 | **Habilitar acesso ao banco** | Moodle, PHP, Genérico, PHP + Node | Disponível depois que o MariaDB existe |
 | **Site de testes do Behat** | Moodle | Desligado por padrão. Serve a pasta do aplicativo também em `http://<pasta>-behat.test` para o [Behat](#behat); a pasta precisa então ter até 57 caracteres, só com letras, números e hífen |
+| **Cron do Moodle (a cada minuto)** | Moodle | Desligado por padrão. Roda o cron do Moodle a cada minuto (veja [Cron do Moodle](#cron-do-moodle)) |
 | **Ferramentas do comando do app** | todos os tipos menos Node | Lista: **Composer**, **PHPUnit**, **PHP_CodeSniffer (phpcs e phpcbf)** e, no Moodle, **moodle-cs (padrão de código do Moodle no phpcs)**. Todas marcadas por padrão |
 
 Versões do Moodle e PHP:
@@ -112,7 +114,7 @@ Uma tabela com cada contêiner (os aplicativos aparecem como `<nome> (<tipo>)`),
 | **Configuração do Moodle** | aplicativos Moodle | Mostra as linhas a acrescentar ao `config.php` do aplicativo e, com o **Site de testes do Behat** ligado, os comandos que inicializam o site de testes e rodam os cenários, cada um com **Copiar** (veja [Moodle](#moodle) e [Behat](#behat)) |
 | **Abrir no navegador** | Mailpit, Adminer | Abre `https://mailpit.localhost` ou `https://adminer.localhost` |
 | **Ver Logs** | todos | Mostra as últimas 200 linhas do contêiner; **Atualizar** busca de novo e **Exportar** salva num arquivo `.txt` |
-| **Editar** | MariaDB e aplicativos | Abre os campos da criação com os valores atuais. Num aplicativo a pasta não muda; quando só o **Limite de memória PHP** ou o **Xdebug** mudou, o contêiner é reiniciado, sem recriar; nos outros casos a imagem é construída e os dados conferidos antes de o contêiner em execução ser substituído. No MariaDB, credenciais novas são recusadas quando os dados foram criados com outras |
+| **Editar** | MariaDB e aplicativos | Abre os campos da criação com os valores atuais. Num aplicativo a pasta não muda; quando só o **Limite de memória PHP** ou o **Xdebug** mudou, o contêiner é reiniciado, sem recriar, e quando só o **Cron do Moodle** mudou, ele fica como está; nos outros casos a imagem é construída e os dados conferidos antes de o contêiner em execução ser substituído. No MariaDB, credenciais novas são recusadas quando os dados foram criados com outras |
 | **Backup** | MariaDB | Salva **Todos os bancos** ou um banco num arquivo `.sql` que você escolhe (o MariaDB precisa estar rodando). O arquivo de um banco pode ser restaurado em qualquer banco. O diálogo abre em `mariadb/` da [pasta de Backups](settings.md#estrutura-do-workspace), quando há uma |
 | **Restore** | MariaDB | Carrega um arquivo `.sql` (o MariaDB precisa estar rodando). **Como está no arquivo** sobrescreve os bancos que o arquivo contém; escolher um banco, existente ou **Novo banco…**, carrega nele o backup de um banco, criando-o se não existir, e não mexe nos outros bancos (ali um backup de todos os bancos é recusado) |
 | **Remover** | todos | Remove o contêiner e as configurações dele. As pastas de projeto, dados e banco ficam no disco. Num aplicativo, o comando e os comandos antigos dele são apagados e o roteamento do Nginx é atualizado |
@@ -165,6 +167,14 @@ O Perci82 Dev serve um aplicativo Moodle com a receita do Nginx da **Versão do 
    - Com o **Site de testes do Behat** ligado, as linhas do [Behat](#behat) vêm em seguida.
 
 As imagens PHP definem `zend.exception_ignore_args = On`, que a verificação de ambiente do Moodle recomenda. Uma imagem construída por um Perci82 Dev mais antigo passa a tê-lo com **Atualizar imagem**.
+
+### Cron do Moodle
+
+Com o **Cron do Moodle (a cada minuto)** ligado, o Perci82 Dev grava um timer e um serviço do systemd do seu usuário (`~/.config/systemd/user/perci-cron-<pasta>.timer` e `.service`) e habilita o timer, sem senha. No início de cada minuto o serviço roda `docker exec -u www-data <pasta> php …/admin/cli/cron.php` (`public/admin/cli/cron.php` no Moodle `5.1+`); a execução é pulada enquanto o contêiner não está rodando, e uma execução que ainda não terminou quando chega o minuto seguinte não é iniciada de novo. Por serem unidades do usuário, o cron só roda enquanto a sua sessão está aberta.
+
+Desligar a opção em **Editar**, ou remover o aplicativo, desabilita o timer e apaga as duas unidades. Mudar só essa opção não recria o contêiner.
+
+Em Gerenciar Contêineres, a linha do aplicativo mostra a última execução abaixo do nome, em vermelho quando a última execução falhou ou o timer não está ativo. A saída de cada execução vai para o journal do seu usuário: `journalctl --user -u perci-cron-<pasta>`.
 
 ## Behat
 
