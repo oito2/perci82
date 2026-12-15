@@ -191,3 +191,22 @@ func fromHSL(h, s, l float64) rgb {
 	ch := func(v float64) float64 { return roundHalfAway((v+m)*255) / 255 }
 	return rgb{ch(r), ch(g), ch(b)}
 }
+
+// oklch returns the chroma and the hue, in degrees from 0 to 360, of c in
+// the OKLCh color space.
+func (c rgb) oklch() (chroma, hue float64) {
+	r, g, b := linearize(c.r), linearize(c.g), linearize(c.b)
+	l := math.Cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b)
+	m := math.Cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b)
+	s := math.Cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b)
+	a := 1.9779984951*l - 2.4285922050*m + 0.4505937099*s
+	bb := 0.0259040371*l + 0.7827717662*m - 0.8086757660*s
+	hue = math.Mod(math.Atan2(bb, a)*180/math.Pi+360, 360)
+	return math.Hypot(a, bb), hue
+}
+
+// hueDistance returns the angle between two hues, in degrees from 0 to 180.
+func hueDistance(a, b float64) float64 {
+	d := math.Abs(a - b)
+	return math.Min(d, 360-d)
+}

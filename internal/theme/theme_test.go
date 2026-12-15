@@ -159,11 +159,10 @@ func u32(v uint32) *uint32 { return &v }
 func TestCompose(t *testing.T) {
 	gnome := map[string]string{
 		gnomeInterface + "/color-scheme": "'prefer-dark'\n",
-		gnomeInterface + "/accent-color": "'green'\n",
+		gnomeInterface + "/accent-color": "'teal'\n",
 		gnomeA11y + "/high-contrast":     "true\n",
 	}
 	get := func(_ context.Context, schema, key string) string { return gnome[schema+"/"+key] }
-	green := DesignTokens().Accents["green"]
 
 	cases := []struct {
 		name   string
@@ -177,7 +176,7 @@ func TestCompose(t *testing.T) {
 			SystemSettings{ColorScheme: "light", Accent: "#0000FF", HighContrast: true}},
 		{"portal without preference", portalValues{colorScheme: u32(0), accent: &[3]float64{-1, -1, -1}}, DesktopGNOME,
 			SystemSettings{HighContrast: true}},
-		{"no portal on GNOME", portalValues{}, DesktopGNOME, SystemSettings{ColorScheme: "dark", Accent: green, HighContrast: true}},
+		{"no portal on GNOME", portalValues{}, DesktopGNOME, SystemSettings{ColorScheme: "dark", Accent: "#2190A4", HighContrast: true}},
 		{"no portal on KDE", portalValues{}, DesktopKDE, SystemSettings{}},
 	}
 	for _, c := range cases {
@@ -199,6 +198,28 @@ func TestResolve(t *testing.T) {
 	got := SystemSettings{Accent: "#3080E0", HighContrast: true}.Resolve()
 	if got.Scheme != "light-blue-hc" || !got.HighContrast {
 		t.Errorf("near-blue high contrast = %+v", got)
+	}
+	for _, gray := range []string{"#808080", "#000000", "#FFFFFF"} {
+		if got := (SystemSettings{Accent: gray}).Resolve(); got.Scheme != "light-blue" {
+			t.Errorf("gray %s resolved to %q, want light-blue", gray, got.Scheme)
+		}
+	}
+}
+
+// Every GNOME accent-color value resolves to the OITO2 accent of the
+// closest hue.
+func TestResolve_GNOMEAccents(t *testing.T) {
+	want := map[string]string{
+		"blue": "blue", "teal": "cyan", "green": "green", "yellow": "orange", "orange": "orange",
+		"red": "pink", "pink": "pink", "purple": "purple", "slate": "blue",
+	}
+	if len(gnomeAccents) != len(want) {
+		t.Fatalf("%d GNOME accents, want %d", len(gnomeAccents), len(want))
+	}
+	for name, hex := range gnomeAccents {
+		if got := (SystemSettings{ColorScheme: "dark", Accent: hex}).Resolve().Scheme; got != "dark-"+want[name] {
+			t.Errorf("GNOME %s resolved to %q, want dark-%s", name, got, want[name])
+		}
 	}
 }
 

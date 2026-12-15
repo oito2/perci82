@@ -99,8 +99,8 @@ type SystemScheme struct {
 const defaultAccent = "blue"
 
 // Resolve returns the base scheme of s: its brightness (light without a
-// preference), the OITO2 accent closest to its accent color (blue without
-// one) and its contrast.
+// preference), the OITO2 accent closest in hue to its accent color (blue
+// without one, or for a gray one) and its contrast.
 func (s SystemSettings) Resolve() SystemScheme {
 	brightness := "light"
 	if s.ColorScheme == "dark" {
@@ -113,13 +113,21 @@ func (s SystemSettings) Resolve() SystemScheme {
 	return SystemScheme{Scheme: BaseSchemeName(brightness, accent, s.HighContrast), HighContrast: s.HighContrast}
 }
 
-// nearestAccent returns the name of the OITO2 accent closest to c, by
-// distance in RGB.
+// neutralChroma is the OKLCh chroma under which a color counts as gray:
+// its hue says nothing, so it gets the default accent.
+const neutralChroma = 0.02
+
+// nearestAccent returns the name of the OITO2 accent whose hue, in OKLCh,
+// is closest to c's; a gray c gets the default accent.
 func nearestAccent(c rgb) string {
+	chroma, hue := c.oklch()
+	if chroma < neutralChroma {
+		return defaultAccent
+	}
 	best, bestDist := defaultAccent, math.Inf(1)
 	for name, hex := range DesignTokens().Accents {
-		a := mustHex(hex)
-		d := (a.r-c.r)*(a.r-c.r) + (a.g-c.g)*(a.g-c.g) + (a.b-c.b)*(a.b-c.b)
+		_, h := mustHex(hex).oklch()
+		d := hueDistance(hue, h)
 		if d < bestDist || (d == bestDist && name < best) {
 			best, bestDist = name, d
 		}

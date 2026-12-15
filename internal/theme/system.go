@@ -37,6 +37,20 @@ const (
 	gsettingsTimeout = 2 * time.Second
 )
 
+// gnomeAccents are the colors GNOME 47 and later draw for each value of
+// its accent-color key.
+var gnomeAccents = map[string]string{
+	"blue":   "#3584E4",
+	"teal":   "#2190A4",
+	"green":  "#3A944A",
+	"yellow": "#C88800",
+	"orange": "#ED5B00",
+	"red":    "#E62D42",
+	"pink":   "#D56199",
+	"purple": "#9141AC",
+	"slate":  "#6F8396",
+}
+
 // portalValues are the appearance keys read from the settings portal;
 // nil means the portal didn't answer for that key.
 type portalValues struct {
@@ -78,7 +92,7 @@ func compose(ctx context.Context, p portalValues, de string, gsettings gsettings
 		}
 	}
 	if s.Accent == "" && p.accent == nil && gnome {
-		if hex, ok := DesignTokens().Accents[unquote(gsettings(ctx, gnomeInterface, "accent-color"))]; ok {
+		if hex, ok := gnomeAccents[unquote(gsettings(ctx, gnomeInterface, "accent-color"))]; ok {
 			s.Accent = hex
 		}
 	}

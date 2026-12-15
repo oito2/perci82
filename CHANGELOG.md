@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Both apps follow the revised OITO2 design system: new colors in every scheme and preset, and corners of 2 px on check boxes and 8 px elsewhere. When following the system, the accent color is matched to the closest of the six OITO2 accents (blue, cyan, green, orange, purple and pink), which replace the nine of before.
+- Both apps follow the revised OITO2 design system: new colors in every scheme and preset, and corners of 2 px on check boxes and 8 px elsewhere. When following the system, the accent color is matched by hue to the closest of the six OITO2 accents (blue, cyan, green, orange, purple and pink), which replace the nine of before: GNOME's teal becomes cyan, yellow becomes orange, red becomes pink and slate becomes blue, and a gray accent gets blue.
 
 ## [System 1.5.0] - 2026-12-15
 
