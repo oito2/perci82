@@ -92,28 +92,28 @@ func TestPHPConfDir(t *testing.T) {
 	}
 }
 
-func TestWritePHPMemoryLimitConf(t *testing.T) {
+func TestWritePHPOverrides(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("HOME", tmp)
 
 	t.Run("overridden value", func(t *testing.T) {
-		path, err := WritePHPMemoryLimitConf("meuapp", "768M")
+		path, err := WritePHPOverrides("meuapp", "768M", "develop,debug")
 		if err != nil {
-			t.Fatalf("WritePHPMemoryLimitConf: %v", err)
+			t.Fatalf("WritePHPOverrides: %v", err)
 		}
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatalf("read written conf: %v", err)
 		}
-		if got, want := string(data), "memory_limit = 768M\n"; got != want {
+		if got, want := string(data), "memory_limit = 768M\nxdebug.mode = develop,debug\n"; got != want {
 			t.Errorf("conf content = %q, want %q", got, want)
 		}
 	})
 
 	t.Run("empty falls back to DefaultPHPMemoryLimit", func(t *testing.T) {
-		path, err := WritePHPMemoryLimitConf("outroapp", "")
+		path, err := WritePHPOverrides("outroapp", "", "")
 		if err != nil {
-			t.Fatalf("WritePHPMemoryLimitConf: %v", err)
+			t.Fatalf("WritePHPOverrides: %v", err)
 		}
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -124,11 +124,17 @@ func TestWritePHPMemoryLimitConf(t *testing.T) {
 		}
 	})
 
+	t.Run("an unknown Xdebug mode is refused", func(t *testing.T) {
+		if _, err := WritePHPOverrides("quartoapp", "", "trace\nmemory_limit=-1"); err == nil {
+			t.Error("an unknown xdebug mode was written")
+		}
+	})
+
 	t.Run("overwrites an existing file", func(t *testing.T) {
-		if _, err := WritePHPMemoryLimitConf("terceiroapp", "512M"); err != nil {
+		if _, err := WritePHPOverrides("terceiroapp", "512M", "debug"); err != nil {
 			t.Fatalf("first write: %v", err)
 		}
-		path, err := WritePHPMemoryLimitConf("terceiroapp", "1G")
+		path, err := WritePHPOverrides("terceiroapp", "1G", "")
 		if err != nil {
 			t.Fatalf("second write: %v", err)
 		}
@@ -136,7 +142,7 @@ func TestWritePHPMemoryLimitConf(t *testing.T) {
 		if err != nil {
 			t.Fatalf("read written conf: %v", err)
 		}
-		if got, want := string(data), "memory_limit = 1G\n"; got != want {
+		if got, want := string(data), "memory_limit = 1G\nxdebug.mode = off\n"; got != want {
 			t.Errorf("conf content after overwrite = %q, want %q", got, want)
 		}
 	})

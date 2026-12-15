@@ -22,6 +22,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -117,7 +118,7 @@ func envNames(env []string) []string {
 }
 
 // phpConfMount is the fixed in-container path every PHP-family container's
-// per-app memory_limit override (WritePHPMemoryLimitConf) is bind-mounted
+// per-app memory_limit override (WritePHPOverrides) is bind-mounted
 // at.
 const phpConfMount = "/usr/local/etc/php/conf.d/" + phpMemoryLimitOverrideFile
 
@@ -265,7 +266,10 @@ var stackMu sync.Mutex
 // reservedFolders are the infrastructure containers' own names: an app
 // folder is also its container name, so an app called "nginx" would collide
 // with the stack's Nginx.
-var reservedFolders = map[string]bool{NginxContainerName: true, MariaDBContainerName: true, SeleniumContainerName: true}
+var reservedFolders = map[string]bool{
+	NginxContainerName: true, MariaDBContainerName: true, SeleniumContainerName: true,
+	MailpitContainerName: true, RedisContainerName: true, AdminerContainerName: true,
+}
 
 // ValidateApp checks every field of app on its own, without Docker or
 // config, so callers can refuse bad input before removing anything.
@@ -299,6 +303,12 @@ func ValidateApp(app config.AppContainer) error {
 	}
 	if app.Type != config.AppTypeNode && app.PHPMemoryLimit != "" && !ValidPHPMemoryLimit.MatchString(app.PHPMemoryLimit) {
 		return errors.New(i18n.Tr("docker.badMemoryLimit", i18n.Args{"value": app.PHPMemoryLimit}))
+	}
+	if !ValidXdebugMode(app.XdebugMode) || (app.Type == config.AppTypeNode && app.XdebugMode != "") {
+		return errors.New(i18n.Tr("docker.badXdebugMode", i18n.Args{"value": app.XdebugMode}))
+	}
+	if slices.Contains(sharedServiceHosts(), strings.ToLower(app.URL)) {
+		return errors.New(i18n.Tr("docker.reservedURL", i18n.Args{"url": app.URL}))
 	}
 	if app.Type == config.AppTypeMoodle {
 		if !ValidMoodleVersion(app.MoodleVersion) {
@@ -527,7 +537,7 @@ func startAppContainer(ctx context.Context, exe *executor.Executor, stdout io.Wr
 		apiDir := AppComboAPIDir(workspace, app.Folder)
 		comboAppDir := AppComboAppDir(workspace, app.Folder)
 		logDir := AppLogDir(workspace, app.Folder)
-		phpConfPath, err := WritePHPMemoryLimitConf(app.Folder, app.PHPMemoryLimit)
+		phpConfPath, err := WritePHPOverrides(app.Folder, app.PHPMemoryLimit, app.XdebugMode)
 		if err != nil {
 			return nil, err
 		}
@@ -547,7 +557,7 @@ func startAppContainer(ctx context.Context, exe *executor.Executor, stdout io.Wr
 			dataDir = AppDataDir(workspace, app.Folder)
 		}
 		logDir := AppLogDir(workspace, app.Folder)
-		phpConfPath, err := WritePHPMemoryLimitConf(app.Folder, app.PHPMemoryLimit)
+		phpConfPath, err := WritePHPOverrides(app.Folder, app.PHPMemoryLimit, app.XdebugMode)
 		if err != nil {
 			return nil, err
 		}
@@ -593,11 +603,15 @@ func replaceAppContainer(ctx context.Context, exe *executor.Executor, stdout io.
 func UpdateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, app config.AppContainer) error {
 	// An edit never changes the folder: a folder that is not registered
 	// would make a second container next to the old one.
-	if _, err := registeredApp(app.Folder); err != nil {
+	current, err := registeredApp(app.Folder)
+	if err != nil {
 		return err
 	}
 	if err := ValidateAppInStack(app); err != nil {
 		return err
+	}
+	if onlyPHPOverridesChanged(current, app) && AppExists(ctx, exe, app.Folder) {
+		return updatePHPOverrides(ctx, exe, stdout, app)
 	}
 	prep, err := prepareApp(ctx, exe, stdout, app)
 	if err != nil {
@@ -610,6 +624,54 @@ func UpdateApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, ap
 		return err
 	}
 	return ReloadNginxConfig(ctx, exe, stdout, apps)
+}
+
+// onlyPHPOverridesChanged reports whether next differs from current, and
+// only in the values of the per-app php.ini override (PHPMemoryLimit,
+// XdebugMode), which a restart applies without a new container. An edit
+// that changes nothing still recreates the container.
+func onlyPHPOverridesChanged(current, next config.AppContainer) bool {
+	if current.Type == config.AppTypeNode ||
+		(current.PHPMemoryLimit == next.PHPMemoryLimit && current.XdebugMode == next.XdebugMode) {
+		return false
+	}
+	a, b := current, next
+	a.PHPMemoryLimit, b.PHPMemoryLimit = "", ""
+	a.XdebugMode, b.XdebugMode = "", ""
+	a.DisabledTools, b.DisabledTools = sortedOrNil(a.DisabledTools), sortedOrNil(b.DisabledTools)
+	return reflect.DeepEqual(a, b)
+}
+
+// sortedOrNil returns a sorted copy of list, or nil when it is empty.
+func sortedOrNil(list []string) []string {
+	if len(list) == 0 {
+		return nil
+	}
+	out := slices.Clone(list)
+	slices.Sort(out)
+	return out
+}
+
+// updatePHPOverrides saves app, rewrites its php.ini override and restarts
+// its container so php-fpm reads it again; a stopped container stays
+// stopped and reads it on its next start.
+func updatePHPOverrides(ctx context.Context, exe *executor.Executor, stdout io.Writer, app config.AppContainer) error {
+	stackMu.Lock()
+	defer stackMu.Unlock()
+	if _, err := WritePHPOverrides(app.Folder, app.PHPMemoryLimit, app.XdebugMode); err != nil {
+		return err
+	}
+	if err := config.Update(func(cfg *config.Config) error {
+		cfg.Docker.Apps = replaceOrAppendApp(cfg.Docker.Apps, app)
+		return nil
+	}); err != nil {
+		return fmt.Errorf("%s: %w", i18n.Tr("docker.createdNotSaved", i18n.Args{"name": app.Folder}), err)
+	}
+	ui.Info(stdout, i18n.Tr("docker.run.phpOverridesSaved", i18n.Args{"app": app.Folder}))
+	if ContainerStatus(ctx, exe, app.Folder) != "running" {
+		return nil
+	}
+	return RestartContainer(ctx, exe, stdout, app.Folder)
 }
 
 // registeredApp returns the validated cfg.Docker.Apps entry for folder.
@@ -678,6 +740,9 @@ func recreateAppContainer(ctx context.Context, exe *executor.Executor, stdout io
 // actions and the log view never act on an unrelated container of the host.
 func requireStackContainer(name string) error {
 	if name == NginxContainerName || name == MariaDBContainerName || name == SeleniumContainerName {
+		return nil
+	}
+	if _, ok := FindSharedService(name); ok {
 		return nil
 	}
 	return requireRegisteredApp(name)

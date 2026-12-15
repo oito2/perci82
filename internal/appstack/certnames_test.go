@@ -68,7 +68,7 @@ var certApps = []config.AppContainer{
 
 func TestCertNames(t *testing.T) {
 	got := certNames(certApps)
-	want := []string{"*.localhost", "localhost", "loja.localhost", "mdle-401.localhost"}
+	want := []string{"*.localhost", "localhost", "adminer.localhost", "loja.localhost", "mailpit.localhost", "mdle-401.localhost"}
 	if !slices.Equal(got, want) {
 		t.Errorf("certNames = %v, want %v", got, want)
 	}
@@ -76,7 +76,7 @@ func TestCertNames(t *testing.T) {
 
 func TestCertMissingNames(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.pem")
-	writeCert(t, path, "*.localhost", "localhost", "loja.localhost")
+	writeCert(t, path, "*.localhost", "localhost", "adminer.localhost", "loja.localhost", "mailpit.localhost")
 	if got := certMissingNames(path, certNames(certApps)); !slices.Equal(got, []string{"mdle-401.localhost"}) {
 		t.Errorf("missing = %v", got)
 	}
@@ -101,10 +101,10 @@ func TestEnsureWildcardCert_CoversEveryApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(log)
-	if !strings.Contains(string(data), "*.localhost localhost loja.localhost mdle-401.localhost") {
+	if !strings.Contains(string(data), "*.localhost localhost adminer.localhost loja.localhost mailpit.localhost mdle-401.localhost") {
 		t.Errorf("mkcert not called with every name:\n%s", data)
 	}
-	if !strings.Contains(buf.String(), "não cobre localhost, loja.localhost, mdle-401.localhost") {
+	if !strings.Contains(buf.String(), "não cobre localhost, adminer.localhost, loja.localhost, mailpit.localhost, mdle-401.localhost") {
 		t.Errorf("no notice of the missing names:\n%s", buf.String())
 	}
 

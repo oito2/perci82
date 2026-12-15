@@ -1,0 +1,56 @@
+// Copyright (C) 2026  OITO2
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadScripts, scriptOrder } from "./harness.mjs";
+
+const catalog = {
+  phpVersions: ["8.3"], nodeVersions: ["24"], moodleVersions: ["5.1+"], tools: {},
+  mariadbReady: true, mkcertReady: true,
+};
+
+test("a shared service has no fields and creates by kind alone", () => {
+  const { ctx } = loadScripts(scriptOrder(), {});
+  for (const kind of ["mailpit", "redis", "adminer"]) {
+    const html = ctx.buildContainerFieldsHTML("dc", kind, catalog, {});
+    assert.doesNotMatch(html, /<input|<select/, kind + " has no fields");
+    assert.equal(JSON.stringify(ctx.readContainerFieldsValues("dc", kind, catalog)), JSON.stringify({ kind }));
+  }
+  assert.match(ctx.buildContainerFieldsHTML("dc", "mailpit", catalog, {}), /mailpit:1025/);
+  assert.match(ctx.buildContainerFieldsHTML("dc", "adminer", catalog, {}), /https:\/\/adminer\.localhost/);
+});
+
+test("a PHP app has the Xdebug select with its saved mode; a Node app has none", () => {
+  const { ctx } = loadScripts(scriptOrder(), {});
+  const html = ctx.buildContainerFieldsHTML("edit", "php", catalog, { xdebugMode: "develop,debug" });
+  assert.match(html, /id="edit-xdebugMode"/);
+  assert.match(html, /<option value="develop,debug" selected>/);
+  assert.match(html, /<option value="">Desligado<\/option>/);
+  assert.doesNotMatch(ctx.buildContainerFieldsHTML("edit", "node", catalog, {}), /xdebugMode/);
+});
+
+test("a service row with a web interface opens it in the browser", () => {
+  const { ctx } = loadScripts(scriptOrder(), {});
+  let opened = "";
+  ctx.Browser.OpenURL = (url) => { opened = url; };
+  const tr = ctx.buildDockerRow({ family: "service", type: "mailpit", name: "Mailpit", folder: "mailpit", status: "running", webUrl: "https://mailpit.localhost" });
+  const buttons = tr.children[2].children[0].children;
+  const open = buttons.find((b) => b.title === "Abrir no navegador");
+  assert.ok(open, "no open button");
+  open.listeners.click[0]();
+  assert.equal(opened, "https://mailpit.localhost");
+  assert.match(ctx.updateImageMessage({ family: "service", name: "Mailpit" }), /imagem do Mailpit/);
+});

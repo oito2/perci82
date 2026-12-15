@@ -10,13 +10,16 @@ Cria e gerencia um ambiente de desenvolvimento local no Docker: um proxy reverso
 
 ## O ambiente
 
-Todos os contêineres entram na rede Docker `docker-php-network` e reiniciam junto com o Docker (`--restart unless-stopped`), menos o Selenium, que fica parado depois que o computador reinicia até você iniciá-lo. Nginx, MariaDB e Selenium existem uma vez cada; os aplicativos são identificados pelo nome da pasta, que também é o nome do contêiner.
+Todos os contêineres entram na rede Docker `docker-php-network` e reiniciam junto com o Docker (`--restart unless-stopped`), menos o Selenium, que fica parado depois que o computador reinicia até você iniciá-lo. Nginx, MariaDB, Selenium e cada serviço compartilhado existem uma vez; os aplicativos são identificados pelo nome da pasta, que também é o nome do contêiner.
 
 | Contêiner | Imagem | Publicado no host | O que faz |
 |---|---|---|---|
 | Nginx | `nginx:1.26-alpine` | `127.0.0.1:80` e `127.0.0.1:443` | Encaminha a URL `<nome>.localhost` de cada aplicativo ao contêiner dele; qualquer outro nome `*.localhost` responde 404 |
 | MariaDB | `mariadb:11.4` | `127.0.0.1:3306` | Servidor de banco compartilhado, com o banco `dev_db` |
 | Selenium (opcional) | `selenium/standalone-chrome:4.52.0-20261101` | `127.0.0.1:7900` (noVNC) | Chrome para os cenários `@javascript` do [Behat](#behat) de todos os aplicativos Moodle |
+| Mailpit (opcional) | `axllent/mailpit:v1.34.1` | — (web em `https://mailpit.localhost`) | Recebe todo e-mail que os aplicativos enviam, em `mailpit:1025` (SMTP), e mostra no navegador; nada é entregue |
+| Redis (opcional) | `redis:8.12.2-alpine` | — | Cache e repositório de sessões dos aplicativos, em `redis:6379`; nada é gravado em disco |
+| Adminer (opcional) | `adminer:6.3.1` | — (web em `https://adminer.localhost`) | Interface web para os bancos do MariaDB (servidor `mariadb`, com o usuário e a senha do contêiner MariaDB) |
 | Aplicativo | construída pelo Perci82 Dev (veja abaixo) | — | Roda o PHP (php-fpm) e/ou o servidor de desenvolvimento Node do aplicativo |
 
 O certificado HTTPS é gerado com o mkcert quando o contêiner Nginx é criado. Ele cobre `*.localhost`, `localhost` e a URL de cada aplicativo pelo nome, e é gerado de novo quando falta um nome ou quando expira em menos de 30 dias. A autoridade certificadora do mkcert também é registrada nos navegadores instalados como Flatpak (isso precisa do `certutil`, que o pré-requisito Mkcert traz); reinicie esses navegadores depois. O roteamento do Nginx é regravado e recarregado sem downtime sempre que um aplicativo é criado, editado ou removido.
@@ -49,7 +52,7 @@ O workspace é `~/workspace`, a não ser que outra pasta esteja definida em **Ca
 | `~/.perci/appstack/nginx/default.conf` | O roteamento gerado do Nginx |
 | `~/.perci/appstack/certs` | O certificado `*.localhost` |
 | `~/.perci/appstack/mariadb/init` | O script de inicialização do MariaDB (dá ao usuário todos os privilégios) |
-| `~/.perci/appstack/php-conf/<pasta>` | O limite de memória PHP do aplicativo |
+| `~/.perci/appstack/php-conf/<pasta>` | O limite de memória PHP e o modo do Xdebug do aplicativo |
 | `~/.perci/appstack/backups` | Backups do MariaDB feitos antes de uma atualização de imagem, quando não há pasta de Backups (com ela: `<backups>/mariadb/auto`) |
 | `~/.local/bin/<pasta>` | O [comando do app](#o-comando-do-app) |
 | `/etc/systemd/system/*.mount` | As montagens das [Pastas de Desenvolvimento](#pastas-de-desenvolvimento) |
@@ -58,11 +61,11 @@ As configurações dos contêineres ficam em `~/.perci/config.yaml`.
 
 ## Criar Contêiner
 
-Escolha o **Tipo de contêiner**: **Nginx**, **MariaDB**, **Selenium**, **Contêiner Aplicativo** (e então o **Tipo**: **Moodle**, **PHP** ou **Genérico**), **Node** ou **PHP + Node**. Nginx, MariaDB e Selenium ficam desabilitados depois de criados. Clique em **Criar Contêiner**; o andamento aparece no log de execução.
+Escolha o **Tipo de contêiner**: **Nginx**, **MariaDB**, **Selenium**, **Mailpit**, **Redis**, **Adminer**, **Contêiner Aplicativo** (e então o **Tipo**: **Moodle**, **PHP** ou **Genérico**), **Node** ou **PHP + Node**. Nginx, MariaDB, Selenium e os serviços compartilhados ficam desabilitados depois de criados. Clique em **Criar Contêiner**; o andamento aparece no log de execução.
 
 O Docker precisa estar instalado. O contêiner Nginx também precisa do mkcert, instalado em [Ambiente → Pré-requisitos](environment.md). A primeira criação do Nginx roda `mkcert -install`, que pode pedir a senha de administrador fora do Perci82 Dev: a tela avisa, e se travar, rode `mkcert -install` uma vez num terminal antes de clicar em **Criar Contêiner**.
 
-O **Nginx** e o **Selenium** não têm campos. O **MariaDB** pede **Usuário do banco** (letras, números e `_`, de 1 a 32 caracteres; `dev_user` por padrão) e **Senha** (uma aleatória vem preenchida). Uma senha de root é gerada e salva. Quando a pasta de dados já tem um banco criado com outras credenciais, a criação é recusada: o MariaDB ignora credenciais novas em dados existentes.
+**Nginx**, **Selenium**, **Mailpit**, **Redis** e **Adminer** não têm campos. Os nomes de pasta e URL `mailpit`, `redis`, `adminer`, `mailpit.localhost` e `adminer.localhost` ficam reservados para eles. O **MariaDB** pede **Usuário do banco** (letras, números e `_`, de 1 a 32 caracteres; `dev_user` por padrão) e **Senha** (uma aleatória vem preenchida). Uma senha de root é gerada e salva. Quando a pasta de dados já tem um banco criado com outras credenciais, a criação é recusada: o MariaDB ignora credenciais novas em dados existentes.
 
 Campos do aplicativo:
 
@@ -74,6 +77,7 @@ Campos do aplicativo:
 | **Versão do Moodle** | Moodle | `3.x`, `4.1`, `4.2-4.3`, `4.4-4.5`, `5.0` ou `5.1+` |
 | **Versão PHP** | Moodle, PHP, Genérico, PHP + Node | De `7.4` a `8.4`; no Moodle, só as versões que aquela versão do Moodle suporta |
 | **Limite de memória PHP (opcional)** | Moodle, PHP, Genérico, PHP + Node | Como `512M`, `1G` ou `-1`; vazio mantém `512M` |
+| **Xdebug** | Moodle, PHP, Genérico, PHP + Node | **Desligado** (padrão), `debug`, `develop,debug` ou `coverage` (o `xdebug.mode`). Com a depuração ligada, o Xdebug conecta na porta 9003 do seu computador (`host.docker.internal`) a cada requisição; aponte o seu IDE para ela |
 | **Versão Node** | Node, PHP + Node | `22`, `24` ou `26` |
 | **Comando de start** | Node, PHP + Node | O comando do servidor de desenvolvimento (`npm run dev` por padrão). No PHP + Node ele não passa por um shell: para `&&` ou pipes, use `sh -c "…"` |
 | **Porta** | Node, PHP + Node | A porta do servidor de desenvolvimento (`5173` por padrão), de 1024 a 65535, menos 3306 e 9000 |
@@ -103,11 +107,12 @@ Uma tabela com cada contêiner (os aplicativos aparecem como `<nome> (<tipo>)`),
 |---|---|---|
 | **Iniciar** / **Parar** / **Reiniciar** | todos | Inicia, para ou reinicia o contêiner |
 | **Recriar** | todos | Remove o contêiner e cria de novo com os parâmetros salvos (e grava de novo o comando do app) |
-| **Atualizar imagem** | todos | Baixa ou reconstrói a imagem na correção mais recente da mesma versão e recria os contêineres que a usam; nada é recriado quando nada mudou. A imagem do Selenium tem uma tag fixa, que só muda com uma atualização do Perci82 Dev |
+| **Atualizar imagem** | todos | Baixa ou reconstrói a imagem na correção mais recente da mesma versão e recria os contêineres que a usam; nada é recriado quando nada mudou. As imagens do Selenium, do Mailpit, do Redis e do Adminer têm tag fixa, que só muda com uma atualização do Perci82 Dev |
 | **Criar o comando do app** | aplicativos que ainda têm os comandos antigos `php-<pasta>`, `composer-<pasta>`… | Troca-os pelo [comando do app](#o-comando-do-app), sem recriar o contêiner |
 | **Configuração do Moodle** | aplicativos Moodle | Mostra as linhas a acrescentar ao `config.php` do aplicativo e, com o **Site de testes do Behat** ligado, os comandos que inicializam o site de testes e rodam os cenários, cada um com **Copiar** (veja [Moodle](#moodle) e [Behat](#behat)) |
+| **Abrir no navegador** | Mailpit, Adminer | Abre `https://mailpit.localhost` ou `https://adminer.localhost` |
 | **Ver Logs** | todos | Mostra as últimas 200 linhas do contêiner; **Atualizar** busca de novo e **Exportar** salva num arquivo `.txt` |
-| **Editar** | MariaDB e aplicativos | Abre os campos da criação com os valores atuais. Num aplicativo a pasta não muda; a imagem é construída e os dados conferidos antes de o contêiner em execução ser substituído. No MariaDB, credenciais novas são recusadas quando os dados foram criados com outras |
+| **Editar** | MariaDB e aplicativos | Abre os campos da criação com os valores atuais. Num aplicativo a pasta não muda; quando só o **Limite de memória PHP** ou o **Xdebug** mudou, o contêiner é reiniciado, sem recriar; nos outros casos a imagem é construída e os dados conferidos antes de o contêiner em execução ser substituído. No MariaDB, credenciais novas são recusadas quando os dados foram criados com outras |
 | **Backup** | MariaDB | Salva **Todos os bancos** ou um banco num arquivo `.sql` que você escolhe (o MariaDB precisa estar rodando). O arquivo de um banco pode ser restaurado em qualquer banco. O diálogo abre em `mariadb/` da [pasta de Backups](settings.md#estrutura-do-workspace), quando há uma |
 | **Restore** | MariaDB | Carrega um arquivo `.sql` (o MariaDB precisa estar rodando). **Como está no arquivo** sobrescreve os bancos que o arquivo contém; escolher um banco, existente ou **Novo banco…**, carrega nele o backup de um banco, criando-o se não existir, e não mexe nos outros bancos (ali um backup de todos os bancos é recusado) |
 | **Remover** | todos | Remove o contêiner e as configurações dele. As pastas de projeto, dados e banco ficam no disco. Num aplicativo, o comando e os comandos antigos dele são apagados e o roteamento do Nginx é atualizado |
@@ -155,6 +160,8 @@ O Perci82 Dev serve um aplicativo Moodle com a receita do Nginx da **Versão do 
 
    - O `wwwroot` usa HTTPS: o Nginx serve todo aplicativo em `https://<url>` com o certificado do mkcert. Use o mesmo endereço no instalador web.
    - `$CFG->routerconfigured` aparece no Moodle 5.0 e `5.1+`: o Nginx já manda para o `r.php` as requisições que nenhum arquivo atende, como o roteador do Moodle precisa.
+   - Com o contêiner **Mailpit** criado, `$CFG->smtphosts = 'mailpit:1025';` manda o e-mail do site para o Mailpit.
+   - Com o contêiner **Redis** criado, as linhas `session_redis_*` guardam as sessões no Redis, com um prefixo próprio do aplicativo (`<pasta>_sess_`), para vários sites o compartilharem.
    - Com o **Site de testes do Behat** ligado, as linhas do [Behat](#behat) vêm em seguida.
 
 As imagens PHP definem `zend.exception_ignore_args = On`, que a verificação de ambiente do Moodle recomenda. Uma imagem construída por um Perci82 Dev mais antigo passa a tê-lo com **Atualizar imagem**.
@@ -236,16 +243,16 @@ No Moodle, depois de aplicar, abra Administração do site → Notificações pa
 
 ## Exportar/Importar
 
-**Exportar** lista o que pode ser exportado em três grupos — **Infraestrutura** (Nginx, MariaDB, Selenium), **Aplicativos** e **Pastas de desenvolvimento montadas** —, com **Marcar todos** em cada grupo. Marcar um item também marca aquilo de que ele depende (o Nginx para um aplicativo, o MariaDB para um aplicativo com acesso ao banco, o aplicativo de uma pasta montada) e as pastas montadas de um aplicativo. **Exportar…** salva um arquivo YAML (`perci-export.yaml` por padrão; `.yaml` é acrescentado quando o nome digitado não termina em `.yaml` nem `.yml`), legível só por você.
+**Exportar** lista o que pode ser exportado em três grupos — **Infraestrutura** (Nginx, MariaDB, Selenium e os serviços compartilhados), **Aplicativos** e **Pastas de desenvolvimento montadas** —, com **Marcar todos** em cada grupo. Marcar um item também marca aquilo de que ele depende (o Nginx para um aplicativo, o MariaDB para um aplicativo com acesso ao banco, o aplicativo de uma pasta montada) e as pastas montadas de um aplicativo. **Exportar…** salva um arquivo YAML (`perci-export.yaml` por padrão; `.yaml` é acrescentado quando o nome digitado não termina em `.yaml` nem `.yml`), legível só por você.
 
-O arquivo guarda só as definições: o caminho do workspace, os contêineres Nginx, MariaDB e Selenium com as credenciais do MariaDB **em texto puro** (guarde-o como um segredo), as configurações dos aplicativos e as pastas montadas. Ele não guarda os arquivos dos projetos nem os bancos. O formato é o mesmo do Perci 1.9: arquivos exportados pelo Perci 1.9 são importados aqui sem conversão.
+O arquivo guarda só as definições: o caminho do workspace, os contêineres Nginx, MariaDB, Selenium e dos serviços compartilhados com as credenciais do MariaDB **em texto puro** (guarde-o como um segredo), as configurações dos aplicativos e as pastas montadas. Ele não guarda os arquivos dos projetos nem os bancos. O formato é o mesmo do Perci 1.9: arquivos exportados pelo Perci 1.9 são importados aqui sem conversão.
 
 **Importar**: **Selecionar arquivo**, marque os itens e clique em **Importar**. A aba mostra o workspace do arquivo, indica os itens que já existem aqui (eles são substituídos e recriados) e desabilita as pastas montadas que não podem ser feitas nesta máquina (por exemplo, uma pasta de desenvolvimento que não existe aqui, ou uma fora da sua pasta pessoal, a própria pasta pessoal ou uma dentro de uma pasta oculta dela, como `~/.ssh`; monte essa pasta à mão em [Pastas de Desenvolvimento](#pastas-de-desenvolvimento)). A confirmação lista os comandos de start e de worker que os aplicativos marcados vão rodar. Depois:
 
 - O arquivo precisa ser o que a aba listou: quando ele mudou depois de escolhido, a importação é recusada e você o escolhe de novo.
 - O arquivo inteiro é conferido antes de qualquer mudança. Ele é recusado quando esta máquina tem outro caminho de workspace definido, e quando um aplicativo usa o banco e o MariaDB não existe aqui nem na seleção.
 - Os itens marcados são adicionados às configurações desta máquina, substituindo os de mesma pasta; nada mais muda. Quando não há caminho de workspace definido aqui, o do arquivo é adotado.
-- As pastas marcadas são montadas, e então Nginx, MariaDB, Selenium e os aplicativos são recriados, nessa ordem. Contêineres rodando que ganharam uma montagem nova e não foram recriados são reiniciados.
+- As pastas marcadas são montadas, e então Nginx, MariaDB, Selenium, os serviços compartilhados e os aplicativos são recriados, nessa ordem. Contêineres rodando que ganharam uma montagem nova e não foram recriados são reiniciados.
 
 ## O que pede a senha
 

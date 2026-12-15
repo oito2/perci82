@@ -17,6 +17,7 @@ package appstack
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -31,11 +32,13 @@ import (
 )
 
 // ImageUpdateTarget names the containers an image update covers: Nginx,
-// MariaDB, Selenium and Containers Aplicativos by folder.
+// MariaDB, Selenium, shared services by name and Containers Aplicativos by
+// folder.
 type ImageUpdateTarget struct {
 	Nginx    bool
 	MariaDB  bool
 	Selenium bool
+	Services []string
 	Apps     []string
 }
 
@@ -45,12 +48,13 @@ type ImageUpdatePlan struct {
 	Nginx    bool
 	MariaDB  bool
 	Selenium bool
+	Services []string
 	Apps     []string
 }
 
 // Empty reports whether no container needs to be recreated.
 func (p ImageUpdatePlan) Empty() bool {
-	return !p.Nginx && !p.MariaDB && !p.Selenium && len(p.Apps) == 0
+	return !p.Nginx && !p.MariaDB && !p.Selenium && len(p.Services) == 0 && len(p.Apps) == 0
 }
 
 // AllImagesTarget returns the target covering every container registered
@@ -60,11 +64,12 @@ func AllImagesTarget() (ImageUpdateTarget, error) {
 	if err != nil {
 		return ImageUpdateTarget{}, fmt.Errorf("load config: %w", err)
 	}
-	t := ImageUpdateTarget{Nginx: cfg.Docker.NginxCreated, MariaDB: cfg.Docker.MariaDB.DBUser != "", Selenium: cfg.Docker.SeleniumCreated}
+	t := ImageUpdateTarget{Nginx: cfg.Docker.NginxCreated, MariaDB: cfg.Docker.MariaDB.DBUser != "", Selenium: cfg.Docker.SeleniumCreated,
+		Services: slices.Clone(cfg.Docker.Services)}
 	for _, app := range cfg.Docker.Apps {
 		t.Apps = append(t.Apps, app.Folder)
 	}
-	if !t.Nginx && !t.MariaDB && !t.Selenium && len(t.Apps) == 0 {
+	if !t.Nginx && !t.MariaDB && !t.Selenium && len(t.Services) == 0 && len(t.Apps) == 0 {
 		return ImageUpdateTarget{}, i18n.NewError("docker.noContainers")
 	}
 	return t, nil
@@ -143,6 +148,18 @@ func PrepareImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.W
 			return ImageUpdatePlan{}, err
 		}
 		plan.Selenium = containerOutdated(ctx, exe, stdout, SeleniumContainerName, SeleniumImage)
+	}
+	for _, name := range t.Services {
+		s, ok := FindSharedService(name)
+		if !ok || !cfg.Docker.HasService(name) {
+			return ImageUpdatePlan{}, errors.New(i18n.Tr("docker.noService", i18n.Args{"name": name}))
+		}
+		if _, err := pullImage(ctx, exe, stdout, s.Image); err != nil {
+			return ImageUpdatePlan{}, err
+		}
+		if containerOutdated(ctx, exe, stdout, s.Name, s.Image) {
+			plan.Services = append(plan.Services, s.Name)
+		}
 	}
 
 	apps := make([]config.AppContainer, 0, len(t.Apps))
@@ -232,8 +249,8 @@ func containerOutdated(ctx context.Context, exe *executor.Executor, stdout io.Wr
 }
 
 // ApplyImageUpdate recreates the containers of plan from their current
-// images, in the order MariaDB, apps, Nginx, Selenium, then reloads Nginx's
-// routing.
+// images, in the order MariaDB, apps, Nginx, Selenium, shared services,
+// then reloads Nginx's routing.
 // Recreating keeps every bind-mounted folder (html, data, logs, the
 // MariaDB data directory, Moodle plugin mounts on the host). Containers
 // that were not running before are stopped again afterwards. Once stackMu
@@ -312,6 +329,13 @@ func applyImageUpdate(ctx context.Context, exe *executor.Executor, stdout io.Wri
 		ui.Info(stdout, i18n.Tr("transfer.run.recreateSelenium", nil))
 		if err := RecreateSelenium(ctx, exe, stdout); err != nil {
 			return nil, fmt.Errorf("recreate selenium: %w", err)
+		}
+	}
+	for _, name := range plan.Services {
+		remember(name)
+		ui.Info(stdout, i18n.Tr("transfer.run.recreateService", i18n.Args{"name": name}))
+		if err := recreateService(ctx, exe, stdout, name); err != nil {
+			return nil, fmt.Errorf("recreate %s: %w", name, err)
 		}
 	}
 	if plan.Nginx || len(plan.Apps) > 0 {

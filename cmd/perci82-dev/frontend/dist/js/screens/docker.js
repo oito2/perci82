@@ -92,6 +92,10 @@ function renderDockerCreateScreen() {
     dcKind.querySelector('option[value="nginx"]').disabled = catalog.nginxExists;
     dcKind.querySelector('option[value="mariadb"]').disabled = catalog.mariadbExists;
     dcKind.querySelector('option[value="selenium"]').disabled = catalog.seleniumExists;
+    (catalog.services || []).forEach(function (svc) {
+      const opt = dcKind.querySelector('option[value="' + svc.name + '"]');
+      if (opt) opt.disabled = svc.exists;
+    });
     if (dcKind.selectedOptions[0] && dcKind.selectedOptions[0].disabled) {
       dcKind.value = catalog.nginxExists ? (catalog.mariadbExists ? "__app__" : "mariadb") : "nginx";
     }
@@ -340,6 +344,12 @@ function buildDockerRow(row) {
     wrap.appendChild(btnMoodle);
   }
 
+  if (row.webUrl) {
+    const btnOpen = iconButton("externalLink", t("docker.openService"));
+    btnOpen.addEventListener("click", function () { Browser.OpenURL(row.webUrl); });
+    wrap.appendChild(btnOpen);
+  }
+
   const btnLogs = iconButton("scrollText", t("docker.logs"));
   btnLogs.addEventListener("click", function () { openLogs(row.folder, row.name); });
   wrap.appendChild(btnLogs);
@@ -399,6 +409,7 @@ function updateImageMessage(row) {
   if (row.family === "mariadb") return t("docker.updateImageMariaDB") + kept;
   if (row.family === "nginx") return t("docker.updateImageNginx") + kept;
   if (row.family === "selenium") return t("docker.updateImageSelenium") + kept;
+  if (row.family === "service") return t("docker.updateImageService", { name: row.name }) + kept;
   return t("docker.updateImageApp", { name: row.name }) + kept;
 }
 

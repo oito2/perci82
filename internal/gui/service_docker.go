@@ -57,8 +57,11 @@ type DockerCreateCatalog struct {
 	NginxExists    bool `json:"nginxExists"`
 	MariaDBExists  bool `json:"mariadbExists"`
 	SeleniumExists bool `json:"seleniumExists"`
-	MariaDBReady   bool `json:"mariadbReady"` // controls the "Habilitar acesso ao banco" checkbox
-	MkcertReady    bool `json:"mkcertReady"`  // false = creating the Nginx container now will call "mkcert -install" for the first time
+	// Services lists the shared services that can be created, with
+	// whether each container already exists.
+	Services     []ServiceOption `json:"services"`
+	MariaDBReady bool            `json:"mariadbReady"` // controls the "Habilitar acesso ao banco" checkbox
+	MkcertReady  bool            `json:"mkcertReady"`  // false = creating the Nginx container now will call "mkcert -install" for the first time
 	// LocalhostOff is true when <workspace>/localhost is turned off in
 	// Configurações: no container can be created.
 	LocalhostOff   bool     `json:"localhostOff"`
@@ -77,6 +80,7 @@ func (s *DockerService) GetDockerCreateCatalog() DockerCreateCatalog {
 		NginxExists:    appstack.NginxExists(context.Background(), s.exe),
 		MariaDBExists:  appstack.MariaDBExists(context.Background(), s.exe),
 		SeleniumExists: appstack.SeleniumExists(context.Background(), s.exe),
+		Services:       serviceOptions(s),
 		MariaDBReady:   mariadbReady,
 		MkcertReady:    appstack.WildcardCertReady(),
 		LocalhostOff:   err == nil && cfg.LocalhostDisabled,
@@ -85,6 +89,27 @@ func (s *DockerService) GetDockerCreateCatalog() DockerCreateCatalog {
 		MoodleVersions: appstack.MoodleVersions(),
 		Tools:          appToolsByType(),
 	}
+}
+
+// ServiceOption is one shared service of the "Tipo de contêiner" select.
+type ServiceOption struct {
+	Name    string `json:"name"`
+	Label   string `json:"label"`
+	WebHost string `json:"webHost"`
+	Exists  bool   `json:"exists"`
+}
+
+// serviceOptions lists every shared service with whether its container
+// exists.
+func serviceOptions(s *DockerService) []ServiceOption {
+	out := make([]ServiceOption, 0, len(appstack.SharedServices))
+	for _, svc := range appstack.SharedServices {
+		out = append(out, ServiceOption{
+			Name: svc.Name, Label: svc.Label, WebHost: svc.WebHost,
+			Exists: appstack.ServiceExists(context.Background(), s.exe, svc.Name),
+		})
+	}
+	return out
 }
 
 // requireLocalhostEnabled refuses to create or import containers while
@@ -151,6 +176,7 @@ type ContainerFormRequest struct {
 	DevCommand     string `json:"devCommand"`
 	DevPort        int    `json:"devPort"`
 	PHPMemoryLimit string `json:"phpMemoryLimit"`
+	XdebugMode     string `json:"xdebugMode"`
 	WorkerCommand  string `json:"workerCommand"`
 	// DisabledTools are the tools of the app's command unchecked in the
 	// form (config.AppContainer.DisabledTools).
@@ -173,6 +199,7 @@ func (r ContainerFormRequest) toAppContainer() config.AppContainer {
 		DevCommand:     r.DevCommand,
 		DevPort:        r.DevPort,
 		PHPMemoryLimit: r.PHPMemoryLimit,
+		XdebugMode:     r.XdebugMode,
 		WorkerCommand:  r.WorkerCommand,
 		DisabledTools:  r.DisabledTools,
 		Behat:          r.Behat && r.Kind == config.AppTypeMoodle,
@@ -188,8 +215,16 @@ const (
 	kindNginx    = "nginx"
 	kindMariaDB  = "mariadb"
 	kindSelenium = "selenium"
+	kindService  = "service"
 	kindApp      = "app"
 )
+
+// isServiceKind reports whether kind names a shared service
+// (appstack.SharedServices).
+func isServiceKind(kind string) bool {
+	_, ok := appstack.FindSharedService(kind)
+	return ok
+}
 
 // isAppKind reports whether kind is one of the 5 Container Aplicativo
 // variants (config.AppType*), as opposed to "nginx"/"mariadb".
@@ -227,6 +262,11 @@ func (s *DockerService) CreateDockerContainer(req ContainerFormRequest) error {
 				return errors.New(i18n.Tr("docker.exists", i18n.Args{"name": "Selenium"}))
 			}
 			return appstack.CreateSelenium(context.Background(), s.exe, stdout)
+		case isServiceKind(req.Kind):
+			if appstack.ServiceExists(context.Background(), s.exe, req.Kind) {
+				return errors.New(i18n.Tr("docker.exists", i18n.Args{"name": req.Kind}))
+			}
+			return appstack.CreateService(context.Background(), s.exe, stdout, req.Kind)
 		case isAppKind(req.Kind):
 			return appstack.CreateApp(context.Background(), s.exe, stdout, req.toAppContainer())
 		default:
@@ -253,7 +293,10 @@ type ContainerRow struct {
 	// not be queried, so the status is unknown rather than "not found".
 	DockerError string `json:"dockerError,omitempty"`
 	CanEdit     bool   `json:"canEdit"`
-	HasDB       bool   `json:"hasDb"` // only true for "mariadb" — enables the extra Backup/Restore icons
+	// WebURL is the address of a shared service's web interface ("" when
+	// it has none).
+	WebURL string `json:"webUrl,omitempty"`
+	HasDB  bool   `json:"hasDb"` // only true for "mariadb" — enables the extra Backup/Restore icons
 	// LegacyCommands is true for an app that still has the older
 	// <tool>-<app> wrappers instead of its command.
 	LegacyCommands bool `json:"legacyCommands"`
@@ -290,6 +333,16 @@ func (s *DockerService) GetContainerRows() []ContainerRow {
 		rows = append(rows, ContainerRow{
 			Family: kindSelenium, Type: "selenium", Name: "Selenium", Folder: appstack.SeleniumContainerName,
 		})
+	}
+	for _, svc := range appstack.SharedServices {
+		if !cfg.Docker.HasService(svc.Name) {
+			continue
+		}
+		row := ContainerRow{Family: kindService, Type: svc.Name, Name: svc.Label, Folder: svc.Name}
+		if svc.WebHost != "" {
+			row.WebURL = "https://" + svc.WebHost
+		}
+		rows = append(rows, row)
 	}
 	for _, app := range cfg.Docker.Apps {
 		_, behat := appstack.BehatHost(app)
@@ -336,7 +389,7 @@ func (s *DockerService) GetContainerForEdit(kind, folder string) (ContainerFormR
 			Kind: app.Type, Name: app.Name, Folder: app.Folder, URL: app.URL,
 			PHPVersion: app.PHPVersion, DBAccess: app.DBAccess, MoodleVersion: app.MoodleVersion,
 			NodeVersion: app.NodeVersion, DevCommand: app.DevCommand, DevPort: app.DevPort,
-			PHPMemoryLimit: app.PHPMemoryLimit, WorkerCommand: app.WorkerCommand,
+			PHPMemoryLimit: app.PHPMemoryLimit, XdebugMode: app.XdebugMode, WorkerCommand: app.WorkerCommand,
 			DisabledTools: app.DisabledTools, Behat: app.Behat,
 		}, nil
 	}
@@ -412,6 +465,8 @@ func (s *DockerService) RemoveDockerContainer(kind, folder string) error {
 			return appstack.DeleteMariaDB(ctx, s.exe, io.Discard)
 		case kindSelenium:
 			return appstack.DeleteSelenium(ctx, s.exe, io.Discard)
+		case kindService:
+			return appstack.DeleteService(ctx, s.exe, io.Discard, folder)
 		case kindApp:
 			return appstack.DeleteApp(ctx, s.exe, io.Discard, folder)
 		}
@@ -433,6 +488,8 @@ func (s *DockerService) RecreateDockerContainer(kind, folder string) error {
 			return appstack.RecreateMariaDB(ctx, s.exe, stdout)
 		case kindSelenium:
 			return appstack.RecreateSelenium(ctx, s.exe, stdout)
+		case kindService:
+			return appstack.RecreateService(ctx, s.exe, stdout, folder)
 		case kindApp:
 			return appstack.RecreateApp(ctx, s.exe, stdout, folder)
 		}
@@ -455,6 +512,8 @@ func (s *DockerService) UpdateDockerContainerImage(kind, folder string) error {
 			target.MariaDB = true
 		case kindSelenium:
 			target.Selenium = true
+		case kindService:
+			target.Services = []string{folder}
 		case kindApp:
 			t, err := appstack.AppImageTarget(folder)
 			if err != nil {
@@ -581,13 +640,14 @@ type TransferSelection struct {
 	Nginx    bool     `json:"nginx"`
 	MariaDB  bool     `json:"mariadb"`
 	Selenium bool     `json:"selenium"`
+	Services []string `json:"services"`
 	Apps     []string `json:"apps"`
 	Plugins  []string `json:"plugins"`
 }
 
 // domain converts s to the appstack selection.
 func (s TransferSelection) domain() appstack.TransferSelection {
-	return appstack.TransferSelection{Nginx: s.Nginx, MariaDB: s.MariaDB, Selenium: s.Selenium, Apps: s.Apps, Plugins: s.Plugins}
+	return appstack.TransferSelection{Nginx: s.Nginx, MariaDB: s.MariaDB, Selenium: s.Selenium, Services: s.Services, Apps: s.Apps, Plugins: s.Plugins}
 }
 
 // TransferApp is one Container Aplicativo listed on Exportar/Importar.
@@ -626,12 +686,16 @@ type TransferItems struct {
 	Nginx         bool             `json:"nginx"`
 	MariaDB       bool             `json:"mariadb"`
 	Selenium      bool             `json:"selenium"`
+	Services      []string         `json:"services"`
 	Apps          []TransferApp    `json:"apps"`
 	Plugins       []TransferPlugin `json:"plugins"`
 	LocalNginx    bool             `json:"localNginx"`
 	LocalMariaDB  bool             `json:"localMariaDb"`
 	LocalSelenium bool             `json:"localSelenium"`
-	Commands      []string         `json:"commands"`
+	// LocalServices lists the shared services of the file already
+	// registered here (import only).
+	LocalServices []string `json:"localServices"`
+	Commands      []string `json:"commands"`
 }
 
 // transferItems lists the items of e; local, when not nil, marks the apps
@@ -642,6 +706,8 @@ func transferItems(e appstack.ExportedConfig, local *config.Config) TransferItem
 		Nginx:         e.Docker.NginxCreated,
 		MariaDB:       e.Docker.MariaDB.DBUser != "",
 		Selenium:      e.Docker.SeleniumCreated,
+		Services:      append([]string{}, e.Docker.Services...),
+		LocalServices: []string{},
 		Apps:          []TransferApp{},
 		Plugins:       []TransferPlugin{},
 		Commands:      importCommands(e),
@@ -748,6 +814,11 @@ func (s *DockerService) PreviewImportConfig(path string) (TransferItems, error) 
 	items.LocalNginx = cfg.Docker.NginxCreated
 	items.LocalMariaDB = cfg.Docker.MariaDB.DBUser != ""
 	items.LocalSelenium = cfg.Docker.SeleniumCreated
+	for _, name := range items.Services {
+		if cfg.Docker.HasService(name) {
+			items.LocalServices = append(items.LocalServices, name)
+		}
+	}
 	for i, st := range states {
 		items.Plugins[i].Mounted = st.Mounted
 		items.Plugins[i].Reason = st.Reason

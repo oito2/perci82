@@ -55,6 +55,7 @@ export {
     RepositorySummary,
     Section,
     SelfUpdateInfo,
+    ServiceOption,
     SingleAppInfo,
     ThemeOption,
     TransferApp,

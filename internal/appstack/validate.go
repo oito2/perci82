@@ -17,6 +17,7 @@ package appstack
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/oito2/perci82/internal/config"
@@ -73,10 +74,18 @@ func BehatHost(app config.AppContainer) (string, bool) {
 	return BehatHostFor(app.Folder)
 }
 
+// xdebugModes are the xdebug.mode values an app can choose; "" is off.
+var xdebugModes = []string{"", "debug", "develop,debug", "coverage"}
+
+// ValidXdebugMode reports whether mode is one of xdebugModes.
+func ValidXdebugMode(mode string) bool {
+	return slices.Contains(xdebugModes, mode)
+}
+
 // ValidPHPMemoryLimit matches PHP's ini shorthand for memory_limit: a
 // plain integer (bytes), optionally suffixed with K/M/G (case-insensitive),
 // or "-1" for "no limit". The value is written verbatim into a
-// bind-mounted php.ini snippet (WritePHPMemoryLimitConf), so anything
+// bind-mounted php.ini snippet (WritePHPOverrides), so anything
 // outside this set is rejected.
 var ValidPHPMemoryLimit = regexp.MustCompile(`^(-1|[0-9]+[KMGkmg]?)$`)
 

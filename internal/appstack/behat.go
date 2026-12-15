@@ -128,7 +128,8 @@ type MoodleSetup struct {
 	// r.php.
 	Router bool `json:"router"`
 	// ConfigPHP holds the lines to add to the app's config.php, before the
-	// require_once of lib/setup.php: the Behat lines included.
+	// require_once of lib/setup.php: the Mailpit, Redis and Behat lines
+	// included when those are set up.
 	ConfigPHP string `json:"configPhp"`
 	// Behat is the Behat test site's setup, nil when the app has none.
 	Behat *BehatSetup `json:"behat,omitempty"`
@@ -148,6 +149,19 @@ func MoodleSetupFor(cfg *config.Config, app config.AppContainer) (MoodleSetup, b
 	b.WriteString("$CFG->wwwroot = '" + s.WWWRoot + "';\n")
 	if s.Router {
 		b.WriteString("$CFG->routerconfigured = true;\n")
+	}
+	if cfg.Docker.HasService(MailpitContainerName) {
+		b.WriteString("\n// E-mail goes to Mailpit (https://" + mailpitWebHost() + ").\n")
+		b.WriteString("$CFG->smtphosts = '" + MailpitSMTPHost + "';\n")
+	}
+	if cfg.Docker.HasService(RedisContainerName) {
+		b.WriteString("\n// Sessions in the shared Redis, under this site's own prefix.\n")
+		b.WriteString("$CFG->session_handler_class = '\\core\\session\\redis';\n")
+		b.WriteString("$CFG->session_redis_host = '" + RedisHost + "';\n")
+		b.WriteString("$CFG->session_redis_port = 6379;\n")
+		b.WriteString("$CFG->session_redis_prefix = '" + app.Folder + "_sess_';\n")
+		b.WriteString("$CFG->session_redis_acquire_lock_timeout = 120;\n")
+		b.WriteString("$CFG->session_redis_lock_expire = 7200;\n")
 	}
 	if behat, ok := BehatSetupFor(cfg, app); ok {
 		s.Behat = &behat

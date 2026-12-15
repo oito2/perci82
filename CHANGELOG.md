@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: Settings → Work Environment sets up the workspace structure: the localhost folder (on by default), the DevNotes folder and a new Backups folder, each with a created/not created badge, a default folder inside the workspace and a Create structure button for the missing ones. While the localhost folder is off, no container can be created or imported.
 - Perci82 Dev: the MariaDB Backup can save one database instead of all of them, and Restore can load a one-database backup into an existing or new database, leaving the others alone.
 - Perci82 Dev: with a Backups folder set, the MariaDB backup and restore dialogs open in its `mariadb/` subfolder and every export and import dialog in `exports/`; the automatic backup before a MariaDB image update goes to `mariadb/auto/` instead of `~/.perci/appstack/backups`.
+- Perci82 Dev: PHP apps have an **Xdebug** mode (Off, `debug`, `develop,debug` or `coverage`). Editing only Xdebug or the PHP memory limit restarts the container instead of recreating it.
+- Perci82 Dev: three optional shared containers in Create Container: **Mailpit** (`axllent/mailpit:v1.34.1`) catches the apps' e-mail at `mailpit:1025` and shows it at `https://mailpit.localhost`; **Redis** (`redis:8.12.2-alpine`, a security release adopted before the usual 14 days) at `redis:6379`; **Adminer** (`adminer:6.3.1`) at `https://adminer.localhost` for MariaDB's databases. They are listed in Manage Containers (with **Open in the browser** for the web ones), exported and imported, and updated by **Update images**. The Moodle configuration shows the `smtphosts` line when Mailpit exists and the Redis session lines when Redis exists.
 
 ### Changed
 

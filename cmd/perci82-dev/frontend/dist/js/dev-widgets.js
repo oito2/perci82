@@ -60,7 +60,8 @@ btnLogsExport.addEventListener("click", function () {
 // CONTAINER_TYPE_LABELS maps each container type to its name; "generic"
 // is translated, so the map has getters.
 const CONTAINER_TYPE_LABELS = {
-  nginx: "Nginx", mariadb: "MariaDB", selenium: "Selenium", moodle: "Moodle", php: "PHP",
+  nginx: "Nginx", mariadb: "MariaDB", selenium: "Selenium", mailpit: "Mailpit", redis: "Redis", adminer: "Adminer",
+  moodle: "Moodle", php: "PHP",
   get generic() { return t("docker.type.generic"); }, node: "Node", php_node: "PHP + Node",
 };
 
@@ -204,12 +205,57 @@ function noParamsNoteHTML(body) {
   return '<div role="note" class="alert alert-info alert-soft text-sm items-start dc-note"><div class="space-y-1">' + body + "</div></div>";
 }
 
+// SERVICE_KINDS are the shared service containers: no parameters, one
+// explanation each.
+const SERVICE_KINDS = ["mailpit", "redis", "adminer"];
+
+// serviceNoteHTML explains a shared service kind: what it is for and how
+// the apps and the browser reach it.
+function serviceNoteHTML(kind) {
+  if (kind === "mailpit") {
+    return noParamsNoteHTML(
+      "<p>" + escHTML(t("docker.mailpitAbout")) + "</p>" +
+      "<p>" + escHTML(t("docker.serviceSMTP")) + " <code>mailpit:1025</code> · " +
+      escHTML(t("docker.serviceWeb")) + " <code>https://mailpit.localhost</code></p>"
+    );
+  }
+  if (kind === "redis") {
+    return noParamsNoteHTML(
+      "<p>" + escHTML(t("docker.redisAbout")) + "</p>" +
+      "<p>" + escHTML(t("docker.serviceHost")) + " <code>redis:6379</code></p>"
+    );
+  }
+  return noParamsNoteHTML(
+    "<p>" + escHTML(t("docker.adminerAbout")) + "</p>" +
+    "<p>" + escHTML(t("docker.serviceWeb")) + " <code>https://adminer.localhost</code> · " +
+    escHTML(t("docker.adminerServer")) + " <code>mariadb</code></p>"
+  );
+}
+
+// XDEBUG_MODES are the values of the Xdebug select ("" is off).
+const XDEBUG_MODES = ["", "debug", "develop,debug", "coverage"];
+
+// xdebugFieldHTML is the Xdebug mode select of a PHP app, value selected.
+function xdebugFieldHTML(p, value) {
+  const opts = XDEBUG_MODES.map(function (v) {
+    const label = v === "" ? t("docker.xdebug.off") : v;
+    return '<option value="' + escAttr(v) + '"' + (v === (value || "") ? " selected" : "") + ">" + escHTML(label) + "</option>";
+  }).join("");
+  return (
+    '<label class="form-control">' +
+    '<div class="label"><span class="label-text">Xdebug</span></div>' +
+    '<select id="' + escAttr(p + "-xdebugMode") + '" class="select select-bordered">' + opts + "</select></label>" +
+    '<p class="text-xs opacity-60 dc-note">' + escHTML(t("docker.xdebug.hint")) + "</p>"
+  );
+}
+
 function buildContainerFieldsHTML(prefix, kind, catalog, values) {
   values = values || {};
   const p = prefix;
   if (kind === "nginx") {
     return noParamsNoteHTML("<p>" + escHTML(t("docker.nginxNoParams")) + "</p>");
   }
+  if (SERVICE_KINDS.indexOf(kind) >= 0) return serviceNoteHTML(kind);
   if (kind === "selenium") {
     return noParamsNoteHTML(
       "<p>" + escHTML(t("docker.seleniumNoParams")) + "</p>" +
@@ -241,6 +287,9 @@ function buildContainerFieldsHTML(prefix, kind, catalog, values) {
   if (isPHPFamily) {
     html += '<div id="' + p + '-phpVersion-wrap">' + selectFieldHTML(p + "-phpVersion", t("docker.field.phpVersion"), catalog.phpVersions, values.phpVersion || catalog.phpVersions[0]) + "</div>";
     html += textFieldHTML(p + "-phpMemoryLimit", t("docker.field.phpMemoryLimit"), { value: values.phpMemoryLimit || "", placeholder: "512M" });
+  }
+  if (isPHPFamily || kind === "php_node") {
+    html += xdebugFieldHTML(p, values.xdebugMode);
   }
   if (isNodeFamily) {
     html += selectFieldHTML(p + "-nodeVersion", t("docker.field.nodeVersion"), catalog.nodeVersions, values.nodeVersion || catalog.nodeVersions[0]);
@@ -337,6 +386,7 @@ function readContainerFieldsValues(prefix, kind, catalog) {
   if (kind === "nginx") return { kind: "nginx" };
   if (kind === "mariadb") return { kind: "mariadb", dbUser: get(p + "-dbUser"), dbPass: get(p + "-dbPass") };
   if (kind === "selenium") return { kind: "selenium" };
+  if (SERVICE_KINDS.indexOf(kind) >= 0) return { kind: kind };
 
   const req = { kind: kind, name: get(p + "-name"), folder: get(p + "-folder"), url: get(p + "-url") };
   if (kind === "moodle") {
@@ -346,6 +396,7 @@ function readContainerFieldsValues(prefix, kind, catalog) {
   if (kind === "moodle" || kind === "php" || kind === "generic" || kind === "php_node") {
     req.phpVersion = get(p + "-phpVersion");
     req.phpMemoryLimit = get(p + "-phpMemoryLimit");
+    req.xdebugMode = get(p + "-xdebugMode");
     req.dbAccess = getChecked(p + "-dbAccess");
   }
   if (kind === "node" || kind === "php_node") {

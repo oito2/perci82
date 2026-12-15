@@ -630,6 +630,11 @@ func (h *DevHomeService) selfUninstall(w io.Writer, removeConfig, removeDocker b
 					ui.Warning(w, i18n.Tr("devuninstall.containerFailed", i18n.Args{"name": app.Folder, "error": delErr.Error()}))
 				}
 			}
+			for _, name := range cfg.Docker.Services {
+				if delErr := appstack.DeleteService(ctx, h.exe, w, name); delErr != nil {
+					ui.Warning(w, i18n.Tr("devuninstall.containerFailed", i18n.Args{"name": name, "error": delErr.Error()}))
+				}
+			}
 			if cfg.Docker.SeleniumCreated {
 				if delErr := appstack.DeleteSelenium(ctx, h.exe, w); delErr != nil {
 					ui.Warning(w, i18n.Tr("devuninstall.containerFailed", i18n.Args{"name": "Selenium", "error": delErr.Error()}))

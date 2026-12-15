@@ -231,7 +231,7 @@ WORKDIR /var/www/html
 // DefaultPHPMemoryLimit is the memory_limit baked into phpIni below: what
 // every Container Aplicativo gets unless its own config.AppContainer.
 // PHPMemoryLimit overrides it via a per-app bind-mounted conf.d snippet
-// (see WritePHPMemoryLimitConf).
+// (see WritePHPOverrides).
 const DefaultPHPMemoryLimit = "512M"
 
 // phpIni is the php.ini every perci-php<version> image bakes in.
@@ -401,7 +401,7 @@ func ensureImage(ctx context.Context, exe *executor.Executor, stdout io.Writer, 
 
 // PHPConfDir returns ~/.perci/appstack/php-conf/<folder>, where perci
 // writes an app's per-container php.ini override (see
-// WritePHPMemoryLimitConf). It lives under ~/.perci rather than inside
+// WritePHPOverrides). It lives under ~/.perci rather than inside
 // cfg.WorkspacePath.
 func PHPConfDir(folder string) (string, error) {
 	home, err := os.UserHomeDir()
@@ -417,17 +417,22 @@ func PHPConfDir(folder string) (string, error) {
 // drops into the same conf.d directory at build time.
 const phpMemoryLimitOverrideFile = "zz-perci-overrides.ini"
 
-// WritePHPMemoryLimitConf (re)writes folder's php.ini override with
-// memoryLimit (DefaultPHPMemoryLimit if empty) and returns its path, meant
-// to be bind-mounted read-only into /usr/local/etc/php/conf.d/ inside the
-// app's own container (appRunArgs/comboAppRunArgs). It is never part of
-// the shared image or the container's writable layer, so it takes effect
-// per-app and survives Recriar/Editar.
-func WritePHPMemoryLimitConf(folder, memoryLimit string) (string, error) {
-	// memoryLimit is validated here too, since it is interpolated verbatim
-	// into an .ini file loaded by php-fpm inside the container.
+// WritePHPOverrides (re)writes folder's php.ini override with
+// memoryLimit (DefaultPHPMemoryLimit if empty) and xdebugMode ("off" if
+// empty) and returns its path, meant to be bind-mounted read-only into
+// /usr/local/etc/php/conf.d/ inside the app's own container
+// (appRunArgs/comboAppRunArgs). It is never part of the shared image or
+// the container's writable layer, so it takes effect per-app and survives
+// Recriar/Editar. The file is rewritten in place, so a running container
+// sees the new content after a restart.
+func WritePHPOverrides(folder, memoryLimit, xdebugMode string) (string, error) {
+	// Both values are validated here too, since they are interpolated
+	// verbatim into an .ini file loaded by php-fpm inside the container.
 	if memoryLimit != "" && !ValidPHPMemoryLimit.MatchString(memoryLimit) {
 		return "", errors.New(i18n.Tr("docker.badMemoryLimit", i18n.Args{"value": memoryLimit}))
+	}
+	if !ValidXdebugMode(xdebugMode) {
+		return "", errors.New(i18n.Tr("docker.badXdebugMode", i18n.Args{"value": xdebugMode}))
 	}
 
 	dir, err := PHPConfDir(folder)
@@ -441,7 +446,10 @@ func WritePHPMemoryLimitConf(folder, memoryLimit string) (string, error) {
 		memoryLimit = DefaultPHPMemoryLimit
 	}
 	path := filepath.Join(dir, phpMemoryLimitOverrideFile)
-	content := "memory_limit = " + memoryLimit + "\n"
+	if xdebugMode == "" {
+		xdebugMode = "off"
+	}
+	content := "memory_limit = " + memoryLimit + "\nxdebug.mode = " + xdebugMode + "\n"
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		return "", fmt.Errorf("write %s: %w", path, err)
 	}

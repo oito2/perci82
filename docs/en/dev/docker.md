@@ -10,13 +10,16 @@ Creates and manages a local development stack in Docker: one Nginx reverse proxy
 
 ## The stack
 
-Every container joins the Docker network `docker-php-network` and restarts with Docker (`--restart unless-stopped`), except Selenium, which stays stopped after the computer restarts until you start it. Nginx, MariaDB and Selenium exist once each; apps are identified by their folder name, which is also the container's name.
+Every container joins the Docker network `docker-php-network` and restarts with Docker (`--restart unless-stopped`), except Selenium, which stays stopped after the computer restarts until you start it. Nginx, MariaDB, Selenium and each shared service exist once; apps are identified by their folder name, which is also the container's name.
 
 | Container | Image | Published on the host | What it does |
 |---|---|---|---|
 | Nginx | `nginx:1.26-alpine` | `127.0.0.1:80` and `127.0.0.1:443` | Routes each app's `<name>.localhost` URL to its container; any other `*.localhost` name answers 404 |
 | MariaDB | `mariadb:11.4` | `127.0.0.1:3306` | Shared database server with the database `dev_db` |
 | Selenium (optional) | `selenium/standalone-chrome:4.52.0-20261101` | `127.0.0.1:7900` (noVNC) | Chrome for the `@javascript` [Behat](#behat) scenarios of every Moodle app |
+| Mailpit (optional) | `axllent/mailpit:v1.34.1` | — (web at `https://mailpit.localhost`) | Catches every e-mail the apps send, at `mailpit:1025` (SMTP), and shows it in the browser; nothing is delivered |
+| Redis (optional) | `redis:8.12.2-alpine` | — | Cache and session store for the apps, at `redis:6379`; nothing is written to disk |
+| Adminer (optional) | `adminer:6.3.1` | — (web at `https://adminer.localhost`) | Web interface for MariaDB's databases (server `mariadb`, with the MariaDB container's user and password) |
 | App | built by Perci82 Dev (see below) | — | Runs the app's PHP (php-fpm) and/or Node dev server |
 
 The HTTPS certificate is made with mkcert when the Nginx container is created. It covers `*.localhost`, `localhost` and each app's URL by name, and is generated again when it lacks a name or expires within 30 days. mkcert's certificate authority is also added to the browsers installed as Flatpaks (this needs `certutil`, which the Mkcert prerequisite brings); restart those browsers afterwards. Nginx's routing is rewritten and reloaded without downtime every time an app is created, edited or removed.
@@ -49,7 +52,7 @@ The workspace is `~/workspace` unless another folder is set in **Workspace path*
 | `~/.perci/appstack/nginx/default.conf` | Nginx's generated routing |
 | `~/.perci/appstack/certs` | The `*.localhost` certificate |
 | `~/.perci/appstack/mariadb/init` | MariaDB's init script (grants the user every privilege) |
-| `~/.perci/appstack/php-conf/<folder>` | The app's PHP memory limit override |
+| `~/.perci/appstack/php-conf/<folder>` | The app's PHP memory limit and Xdebug mode |
 | `~/.perci/appstack/backups` | MariaDB backups taken before an image update, when no Backups folder is set (with one: `<backups>/mariadb/auto`) |
 | `~/.local/bin/<folder>` | The [app's command](#the-apps-command) |
 | `/etc/systemd/system/*.mount` | The mounts of [Development Folders](#development-folders) |
@@ -58,11 +61,11 @@ The container settings are saved in `~/.perci/config.yaml`.
 
 ## Create Container
 
-Choose the **Container type**: **Nginx**, **MariaDB**, **Selenium**, **App container** (then **Type**: **Moodle**, **PHP** or **Generic**), **Node** or **PHP + Node**. Nginx, MariaDB and Selenium are disabled once they exist. Click **Create Container**; the progress shows in the run log.
+Choose the **Container type**: **Nginx**, **MariaDB**, **Selenium**, **Mailpit**, **Redis**, **Adminer**, **App container** (then **Type**: **Moodle**, **PHP** or **Generic**), **Node** or **PHP + Node**. Nginx, MariaDB, Selenium and the shared services are disabled once they exist. Click **Create Container**; the progress shows in the run log.
 
 Docker must be installed. The Nginx container also needs mkcert, installed in [Environment → Prerequisites](environment.md). The first Nginx creation runs `mkcert -install`, which can ask for the administrator password outside Perci82 Dev: the screen warns about it, and if it hangs, run `mkcert -install` once in a terminal before clicking **Create Container**.
 
-**Nginx** and **Selenium** have no fields. **MariaDB** asks for **Database user** (letters, digits and `_`, 1-32 characters; `dev_user` by default) and **Password** (a random one is filled in). A root password is generated and saved. When the data folder already holds a database made with other credentials, the creation is refused: MariaDB ignores new credentials on existing data.
+**Nginx**, **Selenium**, **Mailpit**, **Redis** and **Adminer** have no fields. The folder and URL names `mailpit`, `redis`, `adminer`, `mailpit.localhost` and `adminer.localhost` are reserved for them. **MariaDB** asks for **Database user** (letters, digits and `_`, 1-32 characters; `dev_user` by default) and **Password** (a random one is filled in). A root password is generated and saved. When the data folder already holds a database made with other credentials, the creation is refused: MariaDB ignores new credentials on existing data.
 
 App fields:
 
@@ -74,6 +77,7 @@ App fields:
 | **Moodle version** | Moodle | `3.x`, `4.1`, `4.2-4.3`, `4.4-4.5`, `5.0` or `5.1+` |
 | **PHP version** | Moodle, PHP, Generic, PHP + Node | `7.4` to `8.4`; for Moodle, only the versions that Moodle version supports |
 | **PHP memory limit (optional)** | Moodle, PHP, Generic, PHP + Node | Like `512M`, `1G` or `-1`; empty keeps `512M` |
+| **Xdebug** | Moodle, PHP, Generic, PHP + Node | **Off** (default), `debug`, `develop,debug` or `coverage` (the `xdebug.mode`). With debugging on, Xdebug connects to port 9003 of your computer (`host.docker.internal`) on every request; point your IDE there |
 | **Node version** | Node, PHP + Node | `22`, `24` or `26` |
 | **Start command** | Node, PHP + Node | The dev server's command (`npm run dev` by default). In PHP + Node it isn't run through a shell: for `&&` or pipes, use `sh -c "…"` |
 | **Port** | Node, PHP + Node | The dev server's port (`5173` by default), 1024-65535 except 3306 and 9000 |
@@ -103,11 +107,12 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 |---|---|---|
 | **Start** / **Stop** / **Restart** | all | Starts, stops or restarts the container |
 | **Recreate** | all | Removes the container and creates it again with the saved parameters (and writes the app's command again) |
-| **Update image** | all | Pulls or rebuilds the image at the newest fix of the same version and recreates the containers that use it; nothing is recreated when nothing changed. Selenium's image has a fixed tag, which changes only with a Perci82 Dev update |
+| **Update image** | all | Pulls or rebuilds the image at the newest fix of the same version and recreates the containers that use it; nothing is recreated when nothing changed. The images of Selenium, Mailpit, Redis and Adminer have a fixed tag, which changes only with a Perci82 Dev update |
 | **Create the app's command** | apps that still have the old `php-<folder>`, `composer-<folder>`… commands | Replaces them with the [app's command](#the-apps-command), without recreating the container |
 | **Moodle configuration** | Moodle apps | Shows the lines to add to the app's `config.php` and, with **Behat test site** on, the commands that initialize the test site and run the scenarios, each with **Copy** (see [Moodle](#moodle) and [Behat](#behat)) |
+| **Open in the browser** | Mailpit, Adminer | Opens `https://mailpit.localhost` or `https://adminer.localhost` |
 | **View Logs** | all | Shows the container's last 200 lines; **Update** fetches them again and **Export** saves them to a `.txt` file |
-| **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
+| **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; when only **PHP memory limit** or **Xdebug** changed, the container is restarted, not recreated; otherwise the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
 | **Backup** | MariaDB | Saves **All databases** or one database to a `.sql` file you choose (MariaDB must be running). A one-database file can be restored into any database. The save dialog opens in `mariadb/` of the [Backups folder](settings.md#workspace-structure), when one is set |
 | **Restore** | MariaDB | Loads a `.sql` file (MariaDB must be running). **As it is in the file** overwrites the databases the file holds; choosing a database, existing or **New database…**, loads a one-database backup into it, creating it when missing, and leaves the other databases alone (a backup of all databases is refused there) |
 | **Remove** | all | Removes the container and its settings. Project, data and database folders stay on disk. For an app, its command and old commands are deleted and Nginx's routing is updated |
@@ -155,6 +160,8 @@ Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version** 
 
    - `wwwroot` uses HTTPS: Nginx serves every app at `https://<url>` with the mkcert certificate. Use the same address in the web installer.
    - `$CFG->routerconfigured` appears for Moodle 5.0 and `5.1+`: Nginx already sends the requests no file answers to `r.php`, which Moodle's router needs.
+   - With the **Mailpit** container created, `$CFG->smtphosts = 'mailpit:1025';` sends the site's e-mail to Mailpit.
+   - With the **Redis** container created, the `session_redis_*` lines keep the sessions in Redis, under a prefix of the app's own (`<folder>_sess_`), so several sites share it.
    - With **Behat test site** on, the [Behat](#behat) lines follow.
 
 The PHP images set `zend.exception_ignore_args = On`, which Moodle's environment check recommends. An image built by an older Perci82 Dev gets it with **Update image**.
@@ -236,16 +243,16 @@ In Moodle, after applying, open Site administration → Notifications to install
 
 ## Export/Import
 
-**Export** lists what can be exported in three groups — **Infrastructure** (Nginx, MariaDB, Selenium), **Apps** and **Mounted development folders** — with **Check all** in each group. Checking an item also checks what it depends on (Nginx for an app, MariaDB for an app with database access, the app of a mounted folder) and an app's mounted folders. **Export…** saves a YAML file (`perci-export.yaml` by default; `.yaml` is added when the name you type has no `.yaml` or `.yml` extension), readable only by you.
+**Export** lists what can be exported in three groups — **Infrastructure** (Nginx, MariaDB, Selenium and the shared services), **Apps** and **Mounted development folders** — with **Check all** in each group. Checking an item also checks what it depends on (Nginx for an app, MariaDB for an app with database access, the app of a mounted folder) and an app's mounted folders. **Export…** saves a YAML file (`perci-export.yaml` by default; `.yaml` is added when the name you type has no `.yaml` or `.yml` extension), readable only by you.
 
-The file holds only definitions: the workspace path, the Nginx, MariaDB and Selenium containers with MariaDB's credentials **in plain text** (keep it as a secret), the app settings and the mounted folders. It doesn't hold project files nor databases. The format is the same as Perci 1.9's: files exported by Perci 1.9 import here without conversion.
+The file holds only definitions: the workspace path, the Nginx, MariaDB, Selenium and shared service containers with MariaDB's credentials **in plain text** (keep it as a secret), the app settings and the mounted folders. It doesn't hold project files nor databases. The format is the same as Perci 1.9's: files exported by Perci 1.9 import here without conversion.
 
 **Import**: **Choose file**, check the items and click **Import**. The tab shows the file's workspace, marks the items that already exist here (they are replaced and recreated) and disables the mounted folders that can't be made on this machine (for example a development folder that doesn't exist here, or one outside your home folder, the home folder itself or inside a hidden folder of it, such as `~/.ssh`; mount such a folder by hand in [Development Folders](#development-folders)). The confirmation lists the start and worker commands the checked apps will run. Then:
 
 - The file must be the one the tab listed: when it changed since you chose it, the import is refused and you choose it again.
 - The whole file is checked before anything changes. It is refused when this machine has another workspace path set, and when an app uses the database and MariaDB exists neither here nor in the selection.
 - The checked items are added to this machine's settings, replacing the ones with the same folder; nothing else changes. When no workspace path is set here, the file's is adopted.
-- The checked folders are mounted, then Nginx, MariaDB, Selenium and the apps are recreated in that order. Running containers that got a new mount and weren't recreated are restarted.
+- The checked folders are mounted, then Nginx, MariaDB, Selenium, the shared services and the apps are recreated in that order. Running containers that got a new mount and weren't recreated are restarted.
 
 ## What needs the password
 

@@ -175,6 +175,7 @@ func readCert(certFile string) (*x509.Certificate, error) {
 // *.localhost, so each app needs its own name in the certificate.
 func certNames(apps []config.AppContainer) []string {
 	names := []string{"*.localhost", "localhost"}
+	names = append(names, sharedServiceHosts()...)
 	for _, app := range apps {
 		if url := strings.ToLower(strings.TrimSpace(app.URL)); url != "" && !slices.Contains(names, url) {
 			names = append(names, url)
@@ -614,6 +615,29 @@ func moodleRoot(app config.AppContainer) string {
 	return root
 }
 
+// buildServiceServerBlock renders the server{} block of a shared service
+// with a web interface (proxied to its container on NetworkName), or ""
+// when it has none. A service that isn't created only answers with a 502.
+func buildServiceServerBlock(s SharedService) string {
+	if s.WebHost == "" {
+		return ""
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "\nserver {\n    listen 80;\n    listen 443 ssl;\n    server_name %s;\n", s.WebHost)
+	fmt.Fprintf(&b, "\n    ssl_certificate     /etc/nginx/certs/%s;\n    ssl_certificate_key /etc/nginx/certs/%s;\n\n", wildcardCertFile, wildcardKeyFile)
+	b.WriteString("    client_max_body_size 512m;\n\n")
+	b.WriteString("    location / {\n")
+	fmt.Fprintf(&b, "        set $backend %s:%d;\n", s.Name, s.WebPort)
+	b.WriteString("        proxy_pass http://$backend;\n")
+	b.WriteString("        proxy_http_version 1.1;\n")
+	b.WriteString("        proxy_set_header Host $host;\n")
+	b.WriteString("        proxy_set_header X-Forwarded-Proto $scheme;\n")
+	b.WriteString("        proxy_set_header Upgrade $http_upgrade;\n")
+	b.WriteString("        proxy_set_header Connection \"upgrade\";\n")
+	b.WriteString("    }\n}\n")
+	return b.String()
+}
+
 // buildBehatServerBlock renders the server{} block of app's Behat test
 // site, or "" when app has none (BehatHost). It serves the app's own root
 // through the app's own Moodle routing, on HTTP only, under the
@@ -633,12 +657,16 @@ func buildBehatServerBlock(app config.AppContainer) string {
 }
 
 // BuildNginxConf renders the full default.conf content: the fixed
-// catch-all block plus one server{} per app in apps, each followed by its
-// Behat test site's server{} when it has one.
+// catch-all block, one server{} per shared service with a web interface,
+// plus one server{} per app in apps, each followed by its Behat test
+// site's server{} when it has one.
 func BuildNginxConf(apps []config.AppContainer) string {
 	var b strings.Builder
 	b.WriteString(nginxResolver)
 	b.WriteString(nginxConfBase)
+	for _, s := range SharedServices {
+		b.WriteString(buildServiceServerBlock(s))
+	}
 	for _, app := range apps {
 		b.WriteString(buildAppServerBlock(app))
 		b.WriteString(buildBehatServerBlock(app))

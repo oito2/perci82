@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
@@ -316,9 +317,19 @@ type DockerConfig struct {
 	NginxCreated bool `yaml:"nginx_created,omitempty"`
 	// SeleniumCreated records that the shared Selenium container was created
 	// through Perci82 Dev.
-	SeleniumCreated bool           `yaml:"selenium_created,omitempty"`
-	MariaDB         MariaDBConfig  `yaml:"mariadb,omitempty"`
-	Apps            []AppContainer `yaml:"apps,omitempty"`
+	SeleniumCreated bool `yaml:"selenium_created,omitempty"`
+	// Services lists the shared service containers created through Perci82
+	// Dev, by name ("mailpit", "redis", "adminer"; see
+	// appstack.SharedServices).
+	Services []string       `yaml:"services,omitempty"`
+	MariaDB  MariaDBConfig  `yaml:"mariadb,omitempty"`
+	Apps     []AppContainer `yaml:"apps,omitempty"`
+}
+
+// HasService reports whether the shared service name is registered in
+// Services.
+func (d DockerConfig) HasService(name string) bool {
+	return slices.Contains(d.Services, name)
 }
 
 // MariaDBConfig holds the shared MariaDB container's credentials for the
@@ -371,6 +382,12 @@ type AppContainer struct {
 	// means use the image default. Used by every PHP-family type; unused
 	// (empty) by AppTypeNode. Validated by appstack.ValidPHPMemoryLimit.
 	PHPMemoryLimit string `yaml:"php_memory_limit,omitempty"`
+
+	// XdebugMode is the xdebug.mode of this app ("debug", "develop,debug"
+	// or "coverage"); empty means off. It is written to the same per-app
+	// php.ini snippet as PHPMemoryLimit. Unused (empty) by AppTypeNode.
+	// Validated by appstack.ValidXdebugMode.
+	XdebugMode string `yaml:"xdebug_mode,omitempty"`
 
 	// WorkerCommand is an optional extra background process (a queue/job
 	// consumer) that runs alongside php-fpm and the Node dev server inside an
@@ -522,12 +539,13 @@ func configPath() (string, error) {
 }
 
 // StackInUse reports whether anything of the Docker stack is registered:
-// a container (Nginx, MariaDB, Selenium or an app) or a Development
-// Folder. Their mounts and units hold absolute paths under the workspace.
+// a container (Nginx, MariaDB, Selenium, a shared service or an app) or a
+// Development Folder. Their mounts and units hold absolute paths under the
+// workspace.
 func (c *Config) StackInUse() bool {
 	d := c.Docker
 	return d.NginxCreated || d.SeleniumCreated || d.MariaDB.DBUser != "" ||
-		len(d.Apps) > 0 || len(c.MoodlePlugins) > 0
+		len(d.Services) > 0 || len(d.Apps) > 0 || len(c.MoodlePlugins) > 0
 }
 
 // Workspace is the workspace folder: WorkspacePath, or ~/workspace when

@@ -24,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -58,6 +59,7 @@ type TransferSelection struct {
 	Nginx    bool
 	MariaDB  bool
 	Selenium bool
+	Services []string
 	Apps     []string
 	Plugins  []string
 }
@@ -69,7 +71,8 @@ func PluginKey(m config.MoodlePluginMount) string {
 
 // SelectAll returns the selection of every item in e.
 func SelectAll(e ExportedConfig) TransferSelection {
-	sel := TransferSelection{Nginx: e.Docker.NginxCreated, MariaDB: e.Docker.MariaDB.DBUser != "", Selenium: e.Docker.SeleniumCreated}
+	sel := TransferSelection{Nginx: e.Docker.NginxCreated, MariaDB: e.Docker.MariaDB.DBUser != "", Selenium: e.Docker.SeleniumCreated,
+		Services: slices.Clone(e.Docker.Services)}
 	for _, app := range e.Docker.Apps {
 		sel.Apps = append(sel.Apps, app.Folder)
 	}
@@ -101,6 +104,14 @@ func (e ExportedConfig) Filter(sel TransferSelection) (ExportedConfig, error) {
 		}
 		out.Docker.SeleniumCreated = true
 	}
+	for _, name := range sel.Services {
+		if !e.Docker.HasService(name) {
+			return ExportedConfig{}, errors.New(i18n.Tr("transfer.notInFile", i18n.Args{"name": name}))
+		}
+		if !out.Docker.HasService(name) {
+			out.Docker.Services = append(out.Docker.Services, name)
+		}
+	}
 	for _, folder := range sel.Apps {
 		app, ok := FindAppByFolder(e.Docker.Apps, folder)
 		if !ok {
@@ -125,7 +136,7 @@ func (e ExportedConfig) Filter(sel TransferSelection) (ExportedConfig, error) {
 // empty reports whether e holds no item.
 func (e ExportedConfig) empty() bool {
 	return !e.Docker.NginxCreated && e.Docker.MariaDB.DBUser == "" && !e.Docker.SeleniumCreated &&
-		len(e.Docker.Apps) == 0 && len(e.MoodlePlugins) == 0
+		len(e.Docker.Services) == 0 && len(e.Docker.Apps) == 0 && len(e.MoodlePlugins) == 0
 }
 
 // findPluginByKey returns the mount whose PluginKey is key.
@@ -246,6 +257,11 @@ func validateExported(e ExportedConfig) error {
 	}
 	if u := e.Docker.MariaDB.DataUser; u != "" && !ValidDBIdentifier.MatchString(u) {
 		return fmt.Errorf("invalid database user: %q", u)
+	}
+	for _, name := range e.Docker.Services {
+		if _, ok := FindSharedService(name); !ok {
+			return fmt.Errorf("unknown shared service: %q", name)
+		}
 	}
 	folders := map[string]bool{}
 	for _, app := range e.Docker.Apps {
@@ -477,6 +493,11 @@ func ImportConfig(ctx context.Context, exe *executor.Executor, stdin io.Reader, 
 		if part.Docker.SeleniumCreated {
 			cfg.Docker.SeleniumCreated = true
 		}
+		for _, name := range part.Docker.Services {
+			if !cfg.Docker.HasService(name) {
+				cfg.Docker.Services = append(cfg.Docker.Services, name)
+			}
+		}
 		if part.Docker.MariaDB.DBUser != "" {
 			// With an existing local data directory, the local root and data
 			// secrets win (they are the ones it was created with); otherwise
@@ -524,6 +545,13 @@ func ImportConfig(ctx context.Context, exe *executor.Executor, stdin io.Reader, 
 		}
 	}
 
+	for _, name := range part.Docker.Services {
+		ui.Info(stdout, i18n.Tr("transfer.run.recreateService", i18n.Args{"name": name}))
+		if err := recreateService(ctx, exe, stdout, name); err != nil {
+			return fmt.Errorf("recreate %s: %w", name, err)
+		}
+	}
+
 	// recreateAppContainer (not RecreateApp) so N apps trigger only one nginx
 	// reload below, using the final apps list; each app is already reflected
 	// in config.yaml at this point.
@@ -536,7 +564,7 @@ func ImportConfig(ctx context.Context, exe *executor.Executor, stdin io.Reader, 
 		}
 		recreated[app.Folder] = true
 	}
-	if part.Docker.NginxCreated || len(part.Docker.Apps) > 0 {
+	if part.Docker.NginxCreated || len(part.Docker.Apps) > 0 || (len(part.Docker.Services) > 0 && cfg.Docker.NginxCreated) {
 		if err := ReloadNginxConfig(ctx, exe, stdout, apps); err != nil {
 			return fmt.Errorf("reload nginx: %w", err)
 		}

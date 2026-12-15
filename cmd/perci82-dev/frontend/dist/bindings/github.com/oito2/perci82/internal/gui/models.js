@@ -973,6 +973,13 @@ export class ContainerFormRequest {
              */
             this["phpMemoryLimit"] = "";
         }
+        if (!("xdebugMode" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["xdebugMode"] = "";
+        }
         if (!("workerCommand" in $$source)) {
             /**
              * @member
@@ -1008,10 +1015,10 @@ export class ContainerFormRequest {
      * @returns {ContainerFormRequest}
      */
     static createFrom($$source = {}) {
-        const $$createField14_0 = $$createType4;
+        const $$createField15_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("disabledTools" in $$parsedSource) {
-            $$parsedSource["disabledTools"] = $$createField14_0($$parsedSource["disabledTools"]);
+            $$parsedSource["disabledTools"] = $$createField15_0($$parsedSource["disabledTools"]);
         }
         return new ContainerFormRequest(/** @type {Partial<ContainerFormRequest>} */($$parsedSource));
     }
@@ -1085,6 +1092,15 @@ export class ContainerRow {
              * @type {boolean}
              */
             this["canEdit"] = false;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * WebURL is the address of a shared service's web interface ("" when
+             * it has none).
+             * @member
+             * @type {string | undefined}
+             */
+            this["webUrl"] = undefined;
         }
         if (!("hasDb" in $$source)) {
             /**
@@ -1429,6 +1445,15 @@ export class DockerCreateCatalog {
              */
             this["seleniumExists"] = false;
         }
+        if (!("services" in $$source)) {
+            /**
+             * Services lists the shared services that can be created, with
+             * whether each container already exists.
+             * @member
+             * @type {ServiceOption[]}
+             */
+            this["services"] = [];
+        }
         if (!("mariadbReady" in $$source)) {
             /**
              * controls the "Habilitar acesso ao banco" checkbox
@@ -1494,22 +1519,26 @@ export class DockerCreateCatalog {
      * @returns {DockerCreateCatalog}
      */
     static createFrom($$source = {}) {
-        const $$createField6_0 = $$createType4;
+        const $$createField3_0 = $$createType17;
         const $$createField7_0 = $$createType4;
         const $$createField8_0 = $$createType4;
-        const $$createField9_0 = $$createType16;
+        const $$createField9_0 = $$createType4;
+        const $$createField10_0 = $$createType18;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("services" in $$parsedSource) {
+            $$parsedSource["services"] = $$createField3_0($$parsedSource["services"]);
+        }
         if ("phpVersions" in $$parsedSource) {
-            $$parsedSource["phpVersions"] = $$createField6_0($$parsedSource["phpVersions"]);
+            $$parsedSource["phpVersions"] = $$createField7_0($$parsedSource["phpVersions"]);
         }
         if ("nodeVersions" in $$parsedSource) {
-            $$parsedSource["nodeVersions"] = $$createField7_0($$parsedSource["nodeVersions"]);
+            $$parsedSource["nodeVersions"] = $$createField8_0($$parsedSource["nodeVersions"]);
         }
         if ("moodleVersions" in $$parsedSource) {
-            $$parsedSource["moodleVersions"] = $$createField8_0($$parsedSource["moodleVersions"]);
+            $$parsedSource["moodleVersions"] = $$createField9_0($$parsedSource["moodleVersions"]);
         }
         if ("tools" in $$parsedSource) {
-            $$parsedSource["tools"] = $$createField9_0($$parsedSource["tools"]);
+            $$parsedSource["tools"] = $$createField10_0($$parsedSource["tools"]);
         }
         return new DockerCreateCatalog(/** @type {Partial<DockerCreateCatalog>} */($$parsedSource));
     }
@@ -2392,7 +2421,7 @@ export class RemoteRepoList {
      * @returns {RemoteRepoList}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType18;
+        const $$createField0_0 = $$createType20;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("repos" in $$parsedSource) {
             $$parsedSource["repos"] = $$createField0_0($$parsedSource["repos"]);
@@ -2436,7 +2465,7 @@ export class RepoExportItems {
      * @returns {RepoExportItems}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType20;
+        const $$createField0_0 = $$createType22;
         const $$createField1_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("accounts" in $$parsedSource) {
@@ -2584,8 +2613,8 @@ export class RepoFilesView {
      * @returns {RepoFilesView}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType22;
-        const $$createField1_0 = $$createType24;
+        const $$createField0_0 = $$createType24;
+        const $$createField1_0 = $$createType26;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("rows" in $$parsedSource) {
             $$parsedSource["rows"] = $$createField0_0($$parsedSource["rows"]);
@@ -2687,7 +2716,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType26;
+        const $$createField3_0 = $$createType28;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -2747,6 +2776,58 @@ export class SelfUpdateInfo {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new SelfUpdateInfo(/** @type {Partial<SelfUpdateInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * ServiceOption is one shared service of the "Tipo de contêiner" select.
+ */
+export class ServiceOption {
+    /**
+     * Creates a new ServiceOption instance.
+     * @param {Partial<ServiceOption>} [$$source = {}] - The source object to create the ServiceOption.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("label" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["label"] = "";
+        }
+        if (!("webHost" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["webHost"] = "";
+        }
+        if (!("exists" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["exists"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ServiceOption instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ServiceOption}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ServiceOption(/** @type {Partial<ServiceOption>} */($$parsedSource));
     }
 }
 
@@ -2950,6 +3031,13 @@ export class TransferItems {
              */
             this["selenium"] = false;
         }
+        if (!("services" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["services"] = [];
+        }
         if (!("apps" in $$source)) {
             /**
              * @member
@@ -2985,6 +3073,15 @@ export class TransferItems {
              */
             this["localSelenium"] = false;
         }
+        if (!("localServices" in $$source)) {
+            /**
+             * LocalServices lists the shared services of the file already
+             * registered here (import only).
+             * @member
+             * @type {string[]}
+             */
+            this["localServices"] = [];
+        }
         if (!("commands" in $$source)) {
             /**
              * @member
@@ -3002,18 +3099,26 @@ export class TransferItems {
      * @returns {TransferItems}
      */
     static createFrom($$source = {}) {
-        const $$createField4_0 = $$createType28;
+        const $$createField4_0 = $$createType4;
         const $$createField5_0 = $$createType30;
-        const $$createField9_0 = $$createType4;
+        const $$createField6_0 = $$createType32;
+        const $$createField10_0 = $$createType4;
+        const $$createField11_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("services" in $$parsedSource) {
+            $$parsedSource["services"] = $$createField4_0($$parsedSource["services"]);
+        }
         if ("apps" in $$parsedSource) {
-            $$parsedSource["apps"] = $$createField4_0($$parsedSource["apps"]);
+            $$parsedSource["apps"] = $$createField5_0($$parsedSource["apps"]);
         }
         if ("plugins" in $$parsedSource) {
-            $$parsedSource["plugins"] = $$createField5_0($$parsedSource["plugins"]);
+            $$parsedSource["plugins"] = $$createField6_0($$parsedSource["plugins"]);
+        }
+        if ("localServices" in $$parsedSource) {
+            $$parsedSource["localServices"] = $$createField10_0($$parsedSource["localServices"]);
         }
         if ("commands" in $$parsedSource) {
-            $$parsedSource["commands"] = $$createField9_0($$parsedSource["commands"]);
+            $$parsedSource["commands"] = $$createField11_0($$parsedSource["commands"]);
         }
         return new TransferItems(/** @type {Partial<TransferItems>} */($$parsedSource));
     }
@@ -3119,6 +3224,13 @@ export class TransferSelection {
              */
             this["selenium"] = false;
         }
+        if (!("services" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["services"] = [];
+        }
         if (!("apps" in $$source)) {
             /**
              * @member
@@ -3145,12 +3257,16 @@ export class TransferSelection {
     static createFrom($$source = {}) {
         const $$createField3_0 = $$createType4;
         const $$createField4_0 = $$createType4;
+        const $$createField5_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("services" in $$parsedSource) {
+            $$parsedSource["services"] = $$createField3_0($$parsedSource["services"]);
+        }
         if ("apps" in $$parsedSource) {
-            $$parsedSource["apps"] = $$createField3_0($$parsedSource["apps"]);
+            $$parsedSource["apps"] = $$createField4_0($$parsedSource["apps"]);
         }
         if ("plugins" in $$parsedSource) {
-            $$parsedSource["plugins"] = $$createField4_0($$parsedSource["plugins"]);
+            $$parsedSource["plugins"] = $$createField5_0($$parsedSource["plugins"]);
         }
         return new TransferSelection(/** @type {Partial<TransferSelection>} */($$parsedSource));
     }
@@ -3267,10 +3383,10 @@ export class WorkspaceState {
      * @returns {WorkspaceState}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType31;
-        const $$createField3_0 = $$createType31;
-        const $$createField4_0 = $$createType31;
-        const $$createField5_0 = $$createType31;
+        const $$createField0_0 = $$createType33;
+        const $$createField3_0 = $$createType33;
+        const $$createField4_0 = $$createType33;
+        const $$createField5_0 = $$createType33;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("workspace" in $$parsedSource) {
             $$parsedSource["workspace"] = $$createField0_0($$parsedSource["workspace"]);
@@ -3305,19 +3421,21 @@ const $$createType12 = DevFolderApp.createFrom;
 const $$createType13 = $Create.Array($$createType12);
 const $$createType14 = DevFolderRow.createFrom;
 const $$createType15 = $Create.Array($$createType14);
-const $$createType16 = $Create.Map($Create.Any, $$createType4);
-const $$createType17 = gitaccount$0.RemoteRepo.createFrom;
-const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = gitaccount$0.TransferAccount.createFrom;
+const $$createType16 = ServiceOption.createFrom;
+const $$createType17 = $Create.Array($$createType16);
+const $$createType18 = $Create.Map($Create.Any, $$createType4);
+const $$createType19 = gitaccount$0.RemoteRepo.createFrom;
 const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = repofiles$0.Row.createFrom;
+const $$createType21 = gitaccount$0.TransferAccount.createFrom;
 const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = repofiles$0.License.createFrom;
+const $$createType23 = repofiles$0.Row.createFrom;
 const $$createType24 = $Create.Array($$createType23);
-const $$createType25 = MenuItem.createFrom;
+const $$createType25 = repofiles$0.License.createFrom;
 const $$createType26 = $Create.Array($$createType25);
-const $$createType27 = TransferApp.createFrom;
+const $$createType27 = MenuItem.createFrom;
 const $$createType28 = $Create.Array($$createType27);
-const $$createType29 = TransferPlugin.createFrom;
+const $$createType29 = TransferApp.createFrom;
 const $$createType30 = $Create.Array($$createType29);
-const $$createType31 = WorkspaceFolder.createFrom;
+const $$createType31 = TransferPlugin.createFrom;
+const $$createType32 = $Create.Array($$createType31);
+const $$createType33 = WorkspaceFolder.createFrom;

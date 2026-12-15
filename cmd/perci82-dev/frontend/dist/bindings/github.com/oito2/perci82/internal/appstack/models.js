@@ -120,7 +120,8 @@ export class MoodleSetup {
         if (!("configPhp" in $$source)) {
             /**
              * ConfigPHP holds the lines to add to the app's config.php, before the
-             * require_once of lib/setup.php: the Behat lines included.
+             * require_once of lib/setup.php: the Mailpit, Redis and Behat lines
+             * included when those are set up.
              * @member
              * @type {string}
              */
