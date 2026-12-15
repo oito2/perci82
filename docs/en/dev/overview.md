@@ -4,7 +4,7 @@
 
 # Overview
 
-The first screen of Perci82 Dev: a summary of the Docker containers and repositories, its version, its updates and its uninstall.
+The first screen of Perci82 Dev: a summary of the Docker containers, the diagnostics and the repositories, its version, its updates and its uninstall.
 
 ![Overview](../../img/dev-overview.png)
 
@@ -21,6 +21,7 @@ Perci82 Dev runs once per session: opening it again brings the running window to
 | Card | Shows |
 |---|---|
 | **Docker containers** | How many of the registered containers are running (e.g. "2 of 3 running"); **None** without containers, **Docker unreachable** when Docker can't be queried |
+| **Diagnostics** | How many problems [Docker → Diagnostics](docker.md#diagnostics) finds, or **No problems**; click it to open that screen |
 | **Repositories** | The number of Git accounts and of repositories found in their folders; **No account** without accounts |
 | **Version** | Perci82 Dev's version, with an **up to date** or **update available** badge after each check |
 

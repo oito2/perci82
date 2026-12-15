@@ -24,6 +24,8 @@
 SCREENS["docker-create"] = { el: dockercreateContainer, render: renderDockerCreateScreen };
 SCREENS["docker-manage"] = { el: dockerlistContainer, render: renderDockerListScreen };
 SCREENS["docker-transfer"] = { el: transferContainer, alsoShow: [tabLabelTransferImport], render: renderTransferScreen };
+SCREENS["docker-diagnostics"] = { el: dockerdiagContainer, render: renderDiagnosticsScreen };
+SCREENS["docker-orphans"] = { el: dockerorphansContainer, render: renderOrphansScreen };
 SCREENS.moodleplugins = { el: moodlepluginsContainer, alsoShow: [tabLabelMpMounted], render: renderMoodlePluginsScreen };
 SCREENS["git-accounts"] = { el: gitaccountsContainer, alsoShow: [tabLabelGitIdentity], render: renderGitAccountsScreen };
 SCREENS["git-account"] = { el: gitaccountContainer, render: renderGitAccountScreen };

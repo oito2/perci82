@@ -4,7 +4,7 @@
 
 # Visão Geral
 
-A primeira tela do Perci82 Dev: um resumo dos contêineres Docker e dos repositórios, a versão, as atualizações e a desinstalação.
+A primeira tela do Perci82 Dev: um resumo dos contêineres Docker, do diagnóstico e dos repositórios, a versão, as atualizações e a desinstalação.
 
 ![Visão Geral](../../img/dev-overview.png)
 
@@ -21,6 +21,7 @@ O Perci82 Dev roda uma vez por sessão: abri-lo de novo traz para a frente a jan
 | Card | Mostra |
 |---|---|
 | **Contêineres Docker** | Quantos dos contêineres registrados estão rodando (ex.: "2 de 3 rodando"); **Nenhum** sem contêineres, **Docker inacessível** quando não é possível consultar o Docker |
+| **Diagnóstico** | Quantos problemas o [Docker → Diagnóstico](docker.md#diagnóstico) encontra, ou **Nenhum problema**; clique para abrir essa tela |
 | **Repositórios** | O número de contas Git e de repositórios encontrados nas pastas delas; **Nenhuma conta** sem contas |
 | **Versão** | A versão do Perci82 Dev, com o selo **em dia** ou **nova versão** depois de cada verificação |
 

@@ -311,6 +311,23 @@ var devCatalog = []sectionDef{
 			ActionID: "docker-transfer",
 			Tab:      "nav.tab.export",
 		},
+		{
+			// "diagnóstico" mode (#dockerdiag-container): the checks of the
+			// environment, each with what to do and a button to the screen
+			// that fixes it.
+			Title:    "nav.dockerDiagnostics",
+			Desc:     "nav.dockerDiagnostics.desc",
+			ActionID: "docker-diagnostics",
+			Tab:      "nav.dockerDiagnostics",
+		},
+		{
+			// "pastas órfãs" mode (#dockerorphans-container): the localhost
+			// folders no app owns, each with "Mover para a lixeira".
+			Title:    "nav.dockerOrphans",
+			Desc:     "nav.dockerOrphans.desc",
+			ActionID: "docker-orphans",
+			Tab:      "nav.dockerOrphans",
+		},
 	}},
 	{id: "repositories", label: "nav.repositories", icon: "gitBranch", items: []MenuItem{
 		{

@@ -1412,6 +1412,68 @@ export class DevFoldersScreen {
 }
 
 /**
+ * DiagnosticRow is one check of Docker → Diagnóstico: level "ok",
+ * "warning" or "error", translated title and detail, and the screen that
+ * fixes it ("" when none): "settings", "prereqs", "docker-manage",
+ * "devfolders" or "orphans".
+ */
+export class DiagnosticRow {
+    /**
+     * Creates a new DiagnosticRow instance.
+     * @param {Partial<DiagnosticRow>} [$$source = {}] - The source object to create the DiagnosticRow.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("level" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["level"] = "";
+        }
+        if (!("title" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["title"] = "";
+        }
+        if (!("detail" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["detail"] = "";
+        }
+        if (!("action" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["action"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DiagnosticRow instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {DiagnosticRow}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DiagnosticRow(/** @type {Partial<DiagnosticRow>} */($$parsedSource));
+    }
+}
+
+/**
  * DockerCreateCatalog is what "Docker :: Criar Container" needs to render
  * the "Tipo de contêiner" select and the version pickers shared by the app
  * types. NginxExists/MariaDBExists disable those two options in the select
@@ -2264,6 +2326,66 @@ export class MultiSelectItemInfo {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new MultiSelectItemInfo(/** @type {Partial<MultiSelectItemInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * OrphanRow is one folder of Docker → Pastas Órfãs.
+ */
+export class OrphanRow {
+    /**
+     * Creates a new OrphanRow instance.
+     * @param {Partial<OrphanRow>} [$$source = {}] - The source object to create the OrphanRow.
+     */
+    constructor($$source = {}) {
+        if (!("area" in $$source)) {
+            /**
+             * "html", "data" or "logs"
+             * @member
+             * @type {string}
+             */
+            this["area"] = "";
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["path"] = "";
+        }
+        if (!("size" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["size"] = 0;
+        }
+        if (!("sizeText" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["sizeText"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new OrphanRow instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {OrphanRow}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new OrphanRow(/** @type {Partial<OrphanRow>} */($$parsedSource));
     }
 }
 

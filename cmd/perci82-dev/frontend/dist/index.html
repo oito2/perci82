@@ -190,6 +190,10 @@
                 <div class="o2-card-k" data-i18n="dashboard.containers">Contêineres Docker</div>
                 <div id="dashboard-docker-summary" class="o2-card-v">—</div>
               </div>
+              <button id="dashboard-diag-card" type="button" class="o2-card text-left cursor-pointer">
+                <div class="o2-card-k" data-i18n="dashboard.diagnostics">Diagnóstico</div>
+                <div id="dashboard-diag-summary" class="o2-card-v">—</div>
+              </button>
               <div class="o2-card">
                 <div class="o2-card-k" data-i18n="dashboard.repositories">Repositórios</div>
                 <div id="dashboard-repos-summary" class="o2-card-v">—</div>
@@ -503,6 +507,35 @@
               </table>
             </div>
             <p id="dockerlist-empty" class="opacity-70 mb-4 hidden" data-i18n="docker.listEmpty">Nenhum contêiner Docker registrado ainda — crie um em Docker → Criar Contêiner.</p>
+          </div>
+
+          <!-- "Docker :: Diagnóstico": one card per check, with what to do
+               and a button to the screen that fixes a problem. -->
+          <div id="dockerdiag-container" class="hidden">
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+              <button id="btn-dockerdiag-refresh" class="btn btn-sm" data-i18n="diag.refresh">Verificar de novo</button>
+              <p id="dockerdiag-summary" class="text-sm opacity-70"></p>
+            </div>
+            <div id="dockerdiag-list" class="space-y-2 mb-4"></div>
+          </div>
+
+          <!-- "Docker :: Pastas Órfãs": the localhost folders no app owns,
+               each with "Mover para a lixeira". -->
+          <div id="dockerorphans-container" class="hidden">
+            <p class="opacity-80 mb-4" data-i18n="orphans.intro">Pastas de localhost/html, localhost/data e localhost/logs que não pertencem a nenhum contêiner registrado. Elas vão para a lixeira do sistema, de onde podem ser restauradas.</p>
+            <div class="overflow-x-auto mb-4">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th data-i18n="orphans.col.folder">Pasta</th>
+                    <th data-i18n="orphans.col.size">Tamanho</th>
+                    <th data-i18n="itemTable.actions">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="dockerorphans-rows"></tbody>
+              </table>
+            </div>
+            <p id="dockerorphans-empty" class="opacity-70 mb-4 hidden" data-i18n="orphans.empty">Nenhuma pasta órfã em localhost.</p>
           </div>
 
           <!-- "Docker :: Exportar/Importar": the Exportar checklist; the
@@ -1723,6 +1756,7 @@
 <script defer src="./js/dev-widgets.js"></script>
 <script defer src="./js/screens/docker.js"></script>
 <script defer src="./js/screens/transfer.js"></script>
+<script defer src="./js/screens/diagnostics.js"></script>
 <script defer src="./js/screens/moodle-plugins.js"></script>
 <script defer src="./js/screens/git-accounts.js"></script>
 <script defer src="./js/screens/git-transfer.js"></script>

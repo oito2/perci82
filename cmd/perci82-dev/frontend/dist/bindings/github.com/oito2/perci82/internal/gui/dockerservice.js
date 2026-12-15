@@ -106,11 +106,22 @@ export function GetContainerRows() {
 }
 
 /**
+ * GetDiagnostics runs every check of the environment (appstack.Diagnose)
+ * without changing anything.
+ * @returns {$CancellablePromise<$models.DiagnosticRow[]>}
+ */
+export function GetDiagnostics() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetDiagnostics").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType4($result);
+    }));
+}
+
+/**
  * @returns {$CancellablePromise<$models.DockerCreateCatalog>}
  */
 export function GetDockerCreateCatalog() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetDockerCreateCatalog").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType5($result);
     }));
 }
 
@@ -121,7 +132,7 @@ export function GetDockerCreateCatalog() {
  */
 export function GetExportItems() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetExportItems").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType6($result);
     }));
 }
 
@@ -134,7 +145,18 @@ export function GetExportItems() {
  */
 export function GetMoodleSetup(folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetMoodleSetup", folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType5($result);
+        return $$createType7($result);
+    }));
+}
+
+/**
+ * GetOrphanFolders lists the folders of localhost/html, localhost/data
+ * and localhost/logs that no registered app owns, with their sizes.
+ * @returns {$CancellablePromise<$models.OrphanRow[]>}
+ */
+export function GetOrphanFolders() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetOrphanFolders").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType9($result);
     }));
 }
 
@@ -148,7 +170,7 @@ export function GetMoodleSetup(folder) {
  */
 export function GetPHPVersionsForMoodleVersion(moodleVersion) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetPHPVersionsForMoodleVersion", moodleVersion).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType10($result);
     }));
 }
 
@@ -174,7 +196,7 @@ export function ImportDockerContainerConfig(path, sel) {
  */
 export function ListMariaDBDatabases() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.ListMariaDBDatabases").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType10($result);
     }));
 }
 
@@ -246,7 +268,7 @@ export function PickRestorePath() {
  */
 export function PreviewImportConfig(path) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.PreviewImportConfig", path).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType6($result);
     }));
 }
 
@@ -325,6 +347,18 @@ export function StopDockerContainer(folder) {
 }
 
 /**
+ * TrashOrphanFolder moves the orphan folder name of area ("html", "data"
+ * or "logs") to the trash; it is refused when the folder is no longer an
+ * orphan or no trash is available.
+ * @param {string} area
+ * @param {string} name
+ * @returns {$CancellablePromise<void>}
+ */
+export function TrashOrphanFolder(area, name) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.TrashOrphanFolder", area, name);
+}
+
+/**
  * UpdateAllDockerImages updates the images of every registered container
  * (see updateImages).
  * @returns {$CancellablePromise<void>}
@@ -361,7 +395,11 @@ export function UpdateDockerContainerImage(kind, folder) {
 const $$createType0 = $models.ContainerFormRequest.createFrom;
 const $$createType1 = $models.ContainerRow.createFrom;
 const $$createType2 = $Create.Array($$createType1);
-const $$createType3 = $models.DockerCreateCatalog.createFrom;
-const $$createType4 = $models.TransferItems.createFrom;
-const $$createType5 = appstack$0.MoodleSetup.createFrom;
-const $$createType6 = $Create.Array($Create.Any);
+const $$createType3 = $models.DiagnosticRow.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = $models.DockerCreateCatalog.createFrom;
+const $$createType6 = $models.TransferItems.createFrom;
+const $$createType7 = appstack$0.MoodleSetup.createFrom;
+const $$createType8 = $models.OrphanRow.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $Create.Array($Create.Any);

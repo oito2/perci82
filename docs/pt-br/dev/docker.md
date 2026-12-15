@@ -4,7 +4,7 @@
 
 # Docker
 
-Cria e gerencia um ambiente de desenvolvimento local no Docker: um proxy reverso Nginx que serve cada aplicativo por HTTPS em `https://<app>.localhost`, um banco MariaDB compartilhado, um contêiner por aplicativo e, se você quiser, um contêiner Selenium compartilhado para os testes Behat do Moodle. A lista lateral tem quatro telas: **Criar Contêiner**, **Gerenciar Contêineres**, **Pastas de Desenvolvimento** e **Exportar/Importar**.
+Cria e gerencia um ambiente de desenvolvimento local no Docker: um proxy reverso Nginx que serve cada aplicativo por HTTPS em `https://<app>.localhost`, um banco MariaDB compartilhado, um contêiner por aplicativo e, se você quiser, um contêiner Selenium compartilhado para os testes Behat do Moodle. A lista lateral tem seis telas: **Criar Contêiner**, **Gerenciar Contêineres**, **Pastas de Desenvolvimento**, **Exportar/Importar**, **Diagnóstico** e **Pastas Órfãs**.
 
 ![Docker → Criar Contêiner](../../img/dev-docker.png)
 
@@ -253,6 +253,28 @@ O arquivo guarda só as definições: o caminho do workspace, os contêineres Ng
 - O arquivo inteiro é conferido antes de qualquer mudança. Ele é recusado quando esta máquina tem outro caminho de workspace definido, e quando um aplicativo usa o banco e o MariaDB não existe aqui nem na seleção.
 - Os itens marcados são adicionados às configurações desta máquina, substituindo os de mesma pasta; nada mais muda. Quando não há caminho de workspace definido aqui, o do arquivo é adotado.
 - As pastas marcadas são montadas, e então Nginx, MariaDB, Selenium, os serviços compartilhados e os aplicativos são recriados, nessa ordem. Contêineres rodando que ganharam uma montagem nova e não foram recriados são reiniciados.
+
+## Diagnóstico
+
+Roda cada verificação abaixo, sem mudar nada, e mostra cada uma num cartão verde, amarelo ou vermelho com o que encontrou e o que fazer. Um problema que uma tela resolve tem um botão para ela. **Verificar de novo** roda as verificações outra vez; o cartão **Diagnóstico** da [Visão Geral](overview.md) mostra quantos problemas há e abre esta tela.
+
+| Verificação | Problema quando |
+|---|---|
+| **Workspace** | A pasta do workspace não existe (vermelho) ou, com a pasta localhost ligada, `localhost` não existe (amarelo) |
+| **Docker** | O Docker não está instalado ou o serviço dele não responde |
+| **Portas 80, 443 e 3306** | Outro programa aceita conexões numa porta do Nginx (80, 443) ou do MariaDB (3306) enquanto esse contêiner não está rodando, e ele não vai iniciar |
+| **Certificado HTTPS (mkcert)** | Falta o mkcert ou a autoridade certificadora dele, ou, depois que o Nginx existe, o certificado falta, venceu, vence em até 30 dias ou não cobre a URL de um aplicativo (**Recriar** o Nginx o renova) |
+| **Pastas de Desenvolvimento** | Uma pasta montada não está ativa ou não está aplicada, ou uma unidade de montagem está desatualizada |
+| **Imagens** | Um contêiner roda uma imagem diferente da atual da referência dele, ou o Perci82 Dev agora constrói a imagem dele com outro conteúdo. Nada é baixado: **Atualizar imagens** em Gerenciar Contêineres também encontra builds novos das imagens oficiais |
+| **Pastas órfãs** | `localhost` tem pastas que nenhum contêiner usa (veja abaixo) |
+
+As verificações de Pastas de Desenvolvimento e Imagens precisam do Docker e ficam de fora enquanto ele está inacessível.
+
+## Pastas Órfãs
+
+Lista as pastas de `localhost/html`, `localhost/data` e `localhost/logs` cujo nome não é a pasta de nenhum aplicativo registrado, com o tamanho delas, por exemplo o que sobrou de um contêiner removido. `logs/nginx`, os nomes dos contêineres do ambiente (`nginx`, `mariadb`, `selenium`, `mailpit`, `redis`, `adminer`) e pastas ocultas nunca aparecem.
+
+**Mover para a lixeira** (depois de uma confirmação) manda a pasta para a lixeira do sistema com `gio trash`, de onde ela pode ser restaurada. Nada é apagado de vez: sem o `gio`, ou quando a lixeira não aceita a pasta, ela fica onde está. Uma pasta que contém uma [pasta de desenvolvimento](#pastas-de-desenvolvimento) montada é recusada; remova a montagem antes.
 
 ## O que pede a senha
 

@@ -968,3 +968,63 @@ func (s *DockerService) MigrateAppCommand(folder string) error {
 		return appstack.MigrateAppCommand(stdout, folder)
 	})
 }
+
+// DiagnosticRow is one check of Docker → Diagnóstico: level "ok",
+// "warning" or "error", translated title and detail, and the screen that
+// fixes it ("" when none): "settings", "prereqs", "docker-manage",
+// "devfolders" or "orphans".
+type DiagnosticRow struct {
+	ID     string `json:"id"`
+	Level  string `json:"level"`
+	Title  string `json:"title"`
+	Detail string `json:"detail"`
+	Action string `json:"action"`
+}
+
+// GetDiagnostics runs every check of the environment (appstack.Diagnose)
+// without changing anything.
+func (s *DockerService) GetDiagnostics() ([]DiagnosticRow, error) {
+	checks, err := appstack.Diagnose(context.Background(), s.exe)
+	if err != nil {
+		return nil, err
+	}
+	rows := make([]DiagnosticRow, 0, len(checks))
+	for _, c := range checks {
+		rows = append(rows, DiagnosticRow{ID: c.ID, Level: c.Level, Title: c.Title, Detail: c.Detail, Action: c.Action})
+	}
+	return rows, nil
+}
+
+// OrphanRow is one folder of Docker → Pastas Órfãs.
+type OrphanRow struct {
+	Area     string `json:"area"` // "html", "data" or "logs"
+	Name     string `json:"name"`
+	Path     string `json:"path"`
+	Size     int64  `json:"size"`
+	SizeText string `json:"sizeText"`
+}
+
+// GetOrphanFolders lists the folders of localhost/html, localhost/data
+// and localhost/logs that no registered app owns, with their sizes.
+func (s *DockerService) GetOrphanFolders() ([]OrphanRow, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	orphans, err := appstack.OrphanFolders(cfg)
+	if err != nil {
+		return nil, err
+	}
+	rows := make([]OrphanRow, 0, len(orphans))
+	for _, o := range orphans {
+		rows = append(rows, OrphanRow{Area: o.Area, Name: o.Name, Path: o.Path, Size: o.Size, SizeText: appstack.HumanSize(o.Size)})
+	}
+	return rows, nil
+}
+
+// TrashOrphanFolder moves the orphan folder name of area ("html", "data"
+// or "logs") to the trash; it is refused when the folder is no longer an
+// orphan or no trash is available.
+func (s *DockerService) TrashOrphanFolder(area, name string) error {
+	return appstack.TrashOrphanFolder(context.Background(), s.exe, area, name)
+}

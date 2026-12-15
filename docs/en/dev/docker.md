@@ -4,7 +4,7 @@
 
 # Docker
 
-Creates and manages a local development stack in Docker: one Nginx reverse proxy that serves every app over HTTPS at `https://<app>.localhost`, one shared MariaDB database, one container per app and, optionally, a shared Selenium container for Moodle's Behat tests. The side list has four screens: **Create Container**, **Manage Containers**, **Development Folders** and **Export/Import**.
+Creates and manages a local development stack in Docker: one Nginx reverse proxy that serves every app over HTTPS at `https://<app>.localhost`, one shared MariaDB database, one container per app and, optionally, a shared Selenium container for Moodle's Behat tests. The side list has six screens: **Create Container**, **Manage Containers**, **Development Folders**, **Export/Import**, **Diagnostics** and **Orphan Folders**.
 
 ![Docker → Create Container](../../img/dev-docker.png)
 
@@ -253,6 +253,28 @@ The file holds only definitions: the workspace path, the Nginx, MariaDB, Seleniu
 - The whole file is checked before anything changes. It is refused when this machine has another workspace path set, and when an app uses the database and MariaDB exists neither here nor in the selection.
 - The checked items are added to this machine's settings, replacing the ones with the same folder; nothing else changes. When no workspace path is set here, the file's is adopted.
 - The checked folders are mounted, then Nginx, MariaDB, Selenium, the shared services and the apps are recreated in that order. Running containers that got a new mount and weren't recreated are restarted.
+
+## Diagnostics
+
+Runs every check below, changing nothing, and shows each one as a green, yellow or red card with what was found and what to do. A problem that a screen fixes has a button to it. **Check again** runs the checks once more; the **Diagnostics** card of [Overview](overview.md) shows how many problems there are and opens this screen.
+
+| Check | Problem when |
+|---|---|
+| **Workspace** | The workspace folder doesn't exist (red) or, with the localhost folder on, `localhost` doesn't exist (yellow) |
+| **Docker** | Docker isn't installed or its service doesn't answer |
+| **Ports 80, 443 and 3306** | Another program accepts connections on a port of Nginx (80, 443) or MariaDB (3306) while that container isn't running, so it won't start |
+| **HTTPS certificate (mkcert)** | mkcert or its certificate authority is missing, or, once Nginx exists, the certificate is missing, expired, expires within 30 days or doesn't cover an app's URL (**Recreate** Nginx renews it) |
+| **Development Folders** | A mounted folder is not active or not applied, or a mount unit is outdated |
+| **Images** | A container runs another image than the current one of its reference, or Perci82 Dev builds its image from other content now. Nothing is pulled: **Update images** in Manage Containers also finds newer upstream builds |
+| **Orphan folders** | `localhost` has folders no container owns (see below) |
+
+The Development Folders and Images checks need Docker and are skipped while it is unreachable.
+
+## Orphan Folders
+
+Lists the folders of `localhost/html`, `localhost/data` and `localhost/logs` whose name is no registered app's folder, with their size, for example what a removed container left behind. `logs/nginx`, the names of the stack's containers (`nginx`, `mariadb`, `selenium`, `mailpit`, `redis`, `adminer`) and hidden folders are never listed.
+
+**Move to the trash** (after a confirmation) moves the folder to the system trash with `gio trash`, where it can be restored from. Nothing is ever deleted for good: without `gio`, or when the trash can't take the folder, the folder stays where it is. A folder that holds a mounted [development folder](#development-folders) is refused; remove the mount first.
 
 ## What needs the password
 

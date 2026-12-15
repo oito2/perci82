@@ -23,8 +23,8 @@
 
 const dashboardReposSummary = document.getElementById("dashboard-repos-summary");
 
-// renderAppDashboardStats fills the "Contêineres Docker" and "Repositórios"
-// cards of Visão Geral.
+// renderAppDashboardStats fills the "Contêineres Docker", "Diagnóstico" and
+// "Repositórios" cards of Visão Geral.
 function renderAppDashboardStats() {
   App.GetContainerRows().then(function (rows) {
     rows = rows || [];
@@ -39,6 +39,7 @@ function renderAppDashboardStats() {
     const running = rows.filter(function (r) { return r.status === "running"; }).length;
     dashboardDockerSummary.textContent = t("dashboard.dockerRunning", { running: running, total: rows.length });
   });
+  renderDashboardDiagnostics();
   App.GetRepositorySummary().then(function (sum) {
     dashboardReposSummary.textContent = !sum || sum.accounts === 0
       ? t("dashboard.reposNone")
