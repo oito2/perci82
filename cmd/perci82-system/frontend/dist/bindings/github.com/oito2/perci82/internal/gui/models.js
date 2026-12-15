@@ -187,6 +187,296 @@ export class AboutLink {
 }
 
 /**
+ * CleanupItem is one row of the Limpeza screen.
+ */
+export class CleanupItem {
+    /**
+     * Creates a new CleanupItem instance.
+     * @param {Partial<CleanupItem>} [$$source = {}] - The source object to create the CleanupItem.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("label" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["label"] = "";
+        }
+        if (!("description" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["description"] = "";
+        }
+        if (!("sizeText" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["sizeText"] = "";
+        }
+        if (!("available" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["available"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CleanupItem instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {CleanupItem}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new CleanupItem(/** @type {Partial<CleanupItem>} */($$parsedSource));
+    }
+}
+
+/**
+ * DiagnosticRow is one check of Docker → Diagnóstico: level "ok",
+ * "warning" or "error", translated title and detail, and the screen that
+ * fixes it ("" when none): "settings", "prereqs", "docker-manage",
+ * "devfolders" or "orphans".
+ */
+export class DiagnosticRow {
+    /**
+     * Creates a new DiagnosticRow instance.
+     * @param {Partial<DiagnosticRow>} [$$source = {}] - The source object to create the DiagnosticRow.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("level" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["level"] = "";
+        }
+        if (!("title" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["title"] = "";
+        }
+        if (!("detail" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["detail"] = "";
+        }
+        if (!("action" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["action"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DiagnosticRow instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {DiagnosticRow}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DiagnosticRow(/** @type {Partial<DiagnosticRow>} */($$parsedSource));
+    }
+}
+
+/**
+ * FlathubApp is one application of the Flathub search or of the other
+ * installed Flatpaks in the Flatpaks screen.
+ */
+export class FlathubApp {
+    /**
+     * Creates a new FlathubApp instance.
+     * @param {Partial<FlathubApp>} [$$source = {}] - The source object to create the FlathubApp.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["summary"] = undefined;
+        }
+        if (!("installed" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["installed"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FlathubApp instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {FlathubApp}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new FlathubApp(/** @type {Partial<FlathubApp>} */($$parsedSource));
+    }
+}
+
+/**
+ * HealthDisk is one file system of the "Saúde" section of Visão Geral.
+ */
+export class HealthDisk {
+    /**
+     * Creates a new HealthDisk instance.
+     * @param {Partial<HealthDisk>} [$$source = {}] - The source object to create the HealthDisk.
+     */
+    constructor($$source = {}) {
+        if (!("path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["path"] = "";
+        }
+        if (!("text" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["text"] = "";
+        }
+        if (!("low" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["low"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new HealthDisk instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {HealthDisk}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new HealthDisk(/** @type {Partial<HealthDisk>} */($$parsedSource));
+    }
+}
+
+/**
+ * HealthInfo is the "Saúde" section of Visão Geral: disks, memory, swap,
+ * uptime and whether a restart is pending, as display texts.
+ */
+export class HealthInfo {
+    /**
+     * Creates a new HealthInfo instance.
+     * @param {Partial<HealthInfo>} [$$source = {}] - The source object to create the HealthInfo.
+     */
+    constructor($$source = {}) {
+        if (!("disks" in $$source)) {
+            /**
+             * @member
+             * @type {HealthDisk[]}
+             */
+            this["disks"] = [];
+        }
+        if (!("memory" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["memory"] = "";
+        }
+        if (!("swap" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["swap"] = "";
+        }
+        if (!("uptime" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["uptime"] = "";
+        }
+        if (!("reboot" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["reboot"] = false;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["rebootDetail"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new HealthInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {HealthInfo}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType5;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("disks" in $$parsedSource) {
+            $$parsedSource["disks"] = $$createField0_0($$parsedSource["disks"]);
+        }
+        return new HealthInfo(/** @type {Partial<HealthInfo>} */($$parsedSource));
+    }
+}
+
+/**
  * LanguageState is an application's language: the stored choice and the
  * locale it resolves to.
  */
@@ -317,7 +607,7 @@ export class MenuItem {
      * @returns {MenuItem}
      */
     static createFrom($$source = {}) {
-        const $$createField4_0 = $$createType4;
+        const $$createField4_0 = $$createType6;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("notes" in $$parsedSource) {
             $$parsedSource["notes"] = $$createField4_0($$parsedSource["notes"]);
@@ -440,6 +730,113 @@ export class PackageInfo {
 }
 
 /**
+ * PendingGroup is one kind of pending update, as shown by Atualizar SO &
+ * Apps: its title and one "name version" line per update.
+ */
+export class PendingGroup {
+    /**
+     * Creates a new PendingGroup instance.
+     * @param {Partial<PendingGroup>} [$$source = {}] - The source object to create the PendingGroup.
+     */
+    constructor($$source = {}) {
+        if (!("kind" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["kind"] = "";
+        }
+        if (!("title" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["title"] = "";
+        }
+        if (!("items" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["items"] = [];
+        }
+        if (!("failed" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["failed"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new PendingGroup instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {PendingGroup}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $$createType6;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("items" in $$parsedSource) {
+            $$parsedSource["items"] = $$createField2_0($$parsedSource["items"]);
+        }
+        return new PendingGroup(/** @type {Partial<PendingGroup>} */($$parsedSource));
+    }
+}
+
+/**
+ * PendingInfo is the result of a check for pending updates. ListsNote
+ * says, on apt systems, when the package lists were last refreshed.
+ */
+export class PendingInfo {
+    /**
+     * Creates a new PendingInfo instance.
+     * @param {Partial<PendingInfo>} [$$source = {}] - The source object to create the PendingInfo.
+     */
+    constructor($$source = {}) {
+        if (!("total" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["total"] = 0;
+        }
+        if (!("groups" in $$source)) {
+            /**
+             * @member
+             * @type {PendingGroup[]}
+             */
+            this["groups"] = [];
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["listsNote"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new PendingInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {PendingInfo}
+     */
+    static createFrom($$source = {}) {
+        const $$createField1_0 = $$createType8;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("groups" in $$parsedSource) {
+            $$parsedSource["groups"] = $$createField1_0($$parsedSource["groups"]);
+        }
+        return new PendingInfo(/** @type {Partial<PendingInfo>} */($$parsedSource));
+    }
+}
+
+/**
  * PostinstallActionInfo is one item of "Linux :: Pós-instalação", without
  * the Run and Applied funcs of internal/system/postinstall.Action (func
  * values aren't JSON-safe).
@@ -535,7 +932,7 @@ export class PostinstallProfileInfo {
      * @returns {PostinstallProfileInfo}
      */
     static createFrom($$source = {}) {
-        const $$createField2_0 = $$createType6;
+        const $$createField2_0 = $$createType10;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("actions" in $$parsedSource) {
             $$parsedSource["actions"] = $$createField2_0($$parsedSource["actions"]);
@@ -595,7 +992,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType8;
+        const $$createField3_0 = $$createType12;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -702,6 +1099,59 @@ export class SystemInfo {
 }
 
 /**
+ * SystemUpdateOptions are the options of "Atualizar SO & Apps", all
+ * unchecked by default (update.Options).
+ */
+export class SystemUpdateOptions {
+    /**
+     * Creates a new SystemUpdateOptions instance.
+     * @param {Partial<SystemUpdateOptions>} [$$source = {}] - The source object to create the SystemUpdateOptions.
+     */
+    constructor($$source = {}) {
+        if (!("cleanJournal" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["cleanJournal"] = false;
+        }
+        if (!("autoremove" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["autoremove"] = false;
+        }
+        if (!("snapshot" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["snapshot"] = false;
+        }
+        if (!("firmware" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["firmware"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SystemUpdateOptions instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {SystemUpdateOptions}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SystemUpdateOptions(/** @type {Partial<SystemUpdateOptions>} */($$parsedSource));
+    }
+}
+
+/**
  * ThemeOption is one choice of the theme selector.
  */
 export class ThemeOption {
@@ -758,13 +1208,57 @@ export class ThemeOption {
     }
 }
 
+/**
+ * UpdateTools says which optional steps of "Atualizar SO & Apps" can run:
+ * SnapshotReason is why a Timeshift snapshot can't ("" when it can) and
+ * Firmware whether fwupd is installed.
+ */
+export class UpdateTools {
+    /**
+     * Creates a new UpdateTools instance.
+     * @param {Partial<UpdateTools>} [$$source = {}] - The source object to create the UpdateTools.
+     */
+    constructor($$source = {}) {
+        if (!("snapshotReason" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["snapshotReason"] = "";
+        }
+        if (!("firmware" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["firmware"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new UpdateTools instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {UpdateTools}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new UpdateTools(/** @type {Partial<UpdateTools>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = AboutLink.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = AboutCredit.createFrom;
 const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $Create.Array($Create.Any);
-const $$createType5 = PostinstallActionInfo.createFrom;
-const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = MenuItem.createFrom;
+const $$createType4 = HealthDisk.createFrom;
+const $$createType5 = $Create.Array($$createType4);
+const $$createType6 = $Create.Array($Create.Any);
+const $$createType7 = PendingGroup.createFrom;
 const $$createType8 = $Create.Array($$createType7);
+const $$createType9 = PostinstallActionInfo.createFrom;
+const $$createType10 = $Create.Array($$createType9);
+const $$createType11 = MenuItem.createFrom;
+const $$createType12 = $Create.Array($$createType11);

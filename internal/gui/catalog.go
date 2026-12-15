@@ -213,6 +213,22 @@ var systemCatalog = []sectionDef{
 		ActionID: "flatpak-apps",
 		Tab:      "nav.tab.items",
 	}}},
+	{id: "cleanup", label: "nav.cleanup", icon: "trash2", items: []MenuItem{{
+		// "limpeza" mode (#cleanup-container): one checkbox per item, with
+		// its size, and "Limpar".
+		Title:    "nav.cleanup",
+		Desc:     "nav.cleanup.desc",
+		ActionID: "cleanup",
+		Tab:      "nav.tab.items",
+	}}},
+	{id: "diagnostics", label: "nav.diagnostics", icon: "wrench", items: []MenuItem{{
+		// "diagnóstico" mode (#sysdiag-container): one card per check,
+		// nothing changed.
+		Title:    "nav.diagnostics",
+		Desc:     "nav.diagnostics.desc",
+		ActionID: "system-diagnostics",
+		Tab:      "nav.diagnostics",
+	}}},
 	settingsSection("nav.settings.systemDesc"),
 	aboutSection("nav.about.systemDesc"),
 }

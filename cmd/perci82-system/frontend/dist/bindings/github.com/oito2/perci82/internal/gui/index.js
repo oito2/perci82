@@ -4,23 +4,34 @@
 
 import * as LinuxService from "./linuxservice.js";
 import * as SystemHomeService from "./systemhomeservice.js";
+import * as TrayService from "./trayservice.js";
 export {
     LinuxService,
-    SystemHomeService
+    SystemHomeService,
+    TrayService
 };
 
 export {
     AboutCredit,
     AboutInfo,
     AboutLink,
+    CleanupItem,
+    DiagnosticRow,
+    FlathubApp,
+    HealthDisk,
+    HealthInfo,
     LanguageState,
     MenuItem,
     MultiSelectItemInfo,
     PackageInfo,
+    PendingGroup,
+    PendingInfo,
     PostinstallActionInfo,
     PostinstallProfileInfo,
     Section,
     SelfUpdateInfo,
     SystemInfo,
-    ThemeOption
+    SystemUpdateOptions,
+    ThemeOption,
+    UpdateTools
 } from "./models.js";

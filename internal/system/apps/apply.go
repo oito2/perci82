@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"sync"
 
@@ -40,12 +41,18 @@ type unprivilegedAppJob struct {
 }
 
 // Apply installs apps listed in toInstall and uninstalls those in
-// toUninstall, emitting one ui.Step per app processed. Both lists hold
-// Catalogue members; Catalogue is iterated in declared order.
+// toUninstall, emitting one ui.Step per app processed. Catalogue members
+// are processed in declared order, then any other Flatpak ID (an app found
+// by Search), sorted; an ID that isn't a valid Flatpak ID is refused.
 func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInstall, toUninstall []string) error {
 	total := len(toInstall) + len(toUninstall)
 	if total == 0 {
 		return nil
+	}
+	for _, id := range append(slices.Clone(toInstall), toUninstall...) {
+		if !ValidID(id) {
+			return fmt.Errorf("invalid Flatpak ID %q", id)
+		}
 	}
 
 	scope := config.FlatpakFlag()
@@ -89,7 +96,7 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 	// jobs and run concurrently below.
 	var jobs []unprivilegedAppJob
 
-	for _, app := range Catalogue {
+	for _, app := range withExtraApps(appByID, toInstall, toUninstall) {
 		switch {
 		case installSet[app.FlatID]:
 			step++
@@ -194,4 +201,21 @@ func uninstallStep(id, scope string) executor.PrivilegedStep {
 		Name: "flatpak", Args: []string{"uninstall", "--noninteractive", scope, "-y", id},
 		Env: []string{"TERM=dumb"},
 	}
+}
+
+// withExtraApps returns Catalogue followed, sorted, by an App for every ID
+// of toInstall and toUninstall that isn't in it, named by its ID.
+func withExtraApps(appByID map[string]App, toInstall, toUninstall []string) []App {
+	out := slices.Clone(Catalogue)
+	var extra []string
+	for _, id := range append(slices.Clone(toInstall), toUninstall...) {
+		if _, ok := appByID[id]; !ok && !slices.Contains(extra, id) {
+			extra = append(extra, id)
+		}
+	}
+	slices.Sort(extra)
+	for _, id := range extra {
+		out = append(out, App{Name: id, FlatID: id})
+	}
+	return out
 }

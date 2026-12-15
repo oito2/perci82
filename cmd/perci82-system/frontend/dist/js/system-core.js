@@ -51,3 +51,20 @@ function getPostinstallProfile() {
 
 const suOptJournal = document.getElementById("su-opt-journal");
 const suOptAutoremove = document.getElementById("su-opt-autoremove");
+const suOptSnapshot = document.getElementById("su-opt-snapshot");
+const suOptSnapshotReason = document.getElementById("su-opt-snapshot-reason");
+const suOptFirmware = document.getElementById("su-opt-firmware");
+const suOptFirmwareReason = document.getElementById("su-opt-firmware-reason");
+const suPreviewStatus = document.getElementById("su-preview-status");
+const btnSuPreview = document.getElementById("btn-su-preview");
+const suPreviewLists = document.getElementById("su-preview-lists");
+const suPreviewGroups = document.getElementById("su-preview-groups");
+const btnPiPending = document.getElementById("btn-pi-pending");
+const flathubPanel = document.getElementById("flathub-panel");
+const flathubForm = document.getElementById("flathub-form");
+const flathubQuery = document.getElementById("flathub-query");
+const btnFlathubSearch = document.getElementById("btn-flathub-search");
+const flathubStatus = document.getElementById("flathub-status");
+const flathubResults = document.getElementById("flathub-results");
+const flathubOthers = document.getElementById("flathub-others");
+const flathubOthersEmpty = document.getElementById("flathub-others-empty");

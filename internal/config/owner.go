@@ -53,6 +53,7 @@ var ownedKeys = map[App][]string{
 		"flatpak_scope",
 		"system_gui_theme",
 		"system_language",
+		"system_tray_enabled",
 	},
 	AppDev: {
 		"workspace_path",

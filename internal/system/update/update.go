@@ -17,13 +17,17 @@ package update
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"os"
 
 	"github.com/oito2/perci82/internal/distro"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
+	"github.com/oito2/perci82/internal/system/health"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -36,6 +40,12 @@ type Options struct {
 	// Autoremove removes orphaned packages (apt/dnf autoremove) and unused
 	// Flatpak runtimes.
 	Autoremove bool
+	// Snapshot creates a Timeshift snapshot before anything else; when it
+	// fails, nothing is updated.
+	Snapshot bool
+	// Firmware installs the firmware updates fwupd offers, after the
+	// packages.
+	Firmware bool
 }
 
 // Run updates the system: packages, snap and flatpak (when available),
@@ -65,6 +75,13 @@ func Run(ctx context.Context, exe *executor.Executor, stdout io.Writer, opts Opt
 		ui.Err(stdout, err.Error())
 		return err
 	}
+	if opts.Snapshot {
+		if reason := SnapshotUnavailable(ctx, exe); reason != "" {
+			ui.Err(stdout, reason)
+			return errors.New(reason)
+		}
+		steps = append([]executor.PrivilegedStep{snapshotStep()}, steps...)
+	}
 
 	hasSnap := exe.CommandAvailable(ctx, "snap")
 	hasFlatpak := exe.CommandAvailable(ctx, "flatpak")
@@ -81,6 +98,13 @@ func Run(ctx context.Context, exe *executor.Executor, stdout io.Writer, opts Opt
 	}
 	if hasFlatpak {
 		steps = append(steps, systemFlatpakSteps(opts.Autoremove)...)
+	}
+	if opts.Firmware {
+		if exe.CommandAvailable(ctx, "fwupdmgr") {
+			steps = append(steps, firmwareSteps()...)
+		} else {
+			ui.Warning(stdout, i18n.Tr("update.noFwupd", nil))
+		}
 	}
 	if opts.CleanJournal && hasJournal {
 		steps = append(steps, executor.PrivilegedStep{
@@ -121,8 +145,18 @@ func Run(ctx context.Context, exe *executor.Executor, stdout io.Writer, opts Opt
 		ui.Info(stdout, i18n.Tr("update.noFlatpak", nil))
 	}
 
+	if opts.Firmware && exe.CommandAvailable(ctx, "fwupdmgr") {
+		ui.Info(stdout, i18n.Tr("update.firmwareRestart", nil))
+	}
+	if reboot, _ := rebootRequired(ctx, exe); reboot {
+		ui.Warning(stdout, i18n.Tr("update.rebootRequired", nil))
+	}
 	return finish(stdout, warned)
 }
+
+// rebootRequired reports whether the system asks for a restart; replaced
+// in tests.
+var rebootRequired = health.RebootRequired
 
 // finish reports the end of the update: success, or — when a Soft step of
 // the batch or the user's Flatpak update failed — a completion with warnings.
@@ -203,4 +237,65 @@ func updateUserFlatpak(ctx context.Context, exe *executor.Executor, stdout io.Wr
 		return fmt.Errorf("flatpak uninstall --unused: %w", err)
 	}
 	return nil
+}
+
+// timeshiftConfigs are the files Timeshift keeps its settings in, newest
+// location first; a variable so tests can point it at a temporary tree.
+var timeshiftConfigs = []string{"/etc/timeshift/timeshift.json", "/etc/timeshift.json"}
+
+// SnapshotUnavailable returns why a Timeshift snapshot can't be taken, in
+// the current language, or "" when it can: Timeshift must be installed and
+// have a snapshot device set. A settings file that can't be read counts as
+// set, and Timeshift itself reports the problem.
+func SnapshotUnavailable(ctx context.Context, exe *executor.Executor) string {
+	if !exe.CommandAvailable(ctx, "timeshift") {
+		return i18n.Tr("update.snapshotNotInstalled", nil)
+	}
+	for _, path := range timeshiftConfigs {
+		data, err := os.ReadFile(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return ""
+		}
+		var cfg struct {
+			Device string `json:"backup_device_uuid"`
+		}
+		if json.Unmarshal(data, &cfg) == nil && cfg.Device == "" {
+			break
+		}
+		return ""
+	}
+	return i18n.Tr("update.snapshotNotConfigured", nil)
+}
+
+// snapshotStep creates an on-demand Timeshift snapshot. It isn't Soft: a
+// failed snapshot stops the batch before anything is updated.
+func snapshotStep() executor.PrivilegedStep {
+	return executor.PrivilegedStep{
+		Announce: i18n.Tr("update.snapshot", nil),
+		Name:     "timeshift", Args: []string{"--create", "--scripted", "--comments", "Perci82 System"},
+	}
+}
+
+// fwupdOK runs the fwupdmgr command given as its arguments and counts exit
+// code 2 ("nothing to do") as success.
+const fwupdOK = `"$@"; rc=$?; [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]`
+
+// firmwareSteps refresh fwupd's metadata and install the firmware updates
+// without restarting. Both are Soft: a firmware failure is a warning.
+func firmwareSteps() []executor.PrivilegedStep {
+	return []executor.PrivilegedStep{
+		{
+			Announce: i18n.Tr("update.firmwareRefresh", nil),
+			Soft:     true, SoftReport: true, WarnMessage: i18n.Tr("update.firmwareRefreshFailed", nil),
+			Name: "sh", Args: []string{"-c", fwupdOK, "sh", "fwupdmgr", "refresh", "--force"},
+		},
+		{
+			Announce: i18n.Tr("update.firmware", nil),
+			Soft:     true, SoftReport: true, WarnMessage: i18n.Tr("update.firmwareFailed", nil),
+			Name: "sh", Args: []string{"-c", fwupdOK, "sh", "fwupdmgr", "update", "-y", "--no-reboot-check", "--no-unreported-check"},
+		},
+	}
 }

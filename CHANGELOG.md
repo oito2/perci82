@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 System: Overview has a **System health** section with the free space of `/` (and of `/home` when it is a disk of its own, marked when under 10% or 5 GiB), memory, swap, uptime, a notice when the system needs a restart, the number of pending updates and a Diagnostics card.
+- Perci82 System: Update OS & Apps shows what is pending before running, grouped into system packages, Snaps and the system's and the user's Flatpaks, without a password; on apt systems it says when the package list was last refreshed. The update ends with a notice when the system needs a restart.
+- Perci82 System: Update OS & Apps has two more options, both unchecked: **Create a Timeshift snapshot first** (when Timeshift is set up; if the snapshot fails, nothing is updated) and **Update the firmware (fwupd)**.
+- Perci82 System: Post-install has **Apply pending**, which applies in order every item not applied yet, after listing them; the video drivers, the Budgie backports and the additional drivers are left to the user. An item that fails doesn't stop the others, but skips the ones that depend on it.
+- Perci82 System: Flatpaks marks the installed applications that have an update, searches Flathub to install any other application, and lists the installed applications outside the list with **Remove**.
+- Perci82 System: a **Cleanup** screen shows the size of the downloaded packages, the journal logs, the unused Flatpak runtimes, the thumbnail cache and the trash, and cleans the checked ones.
+- Perci82 System: a **Diagnostics** screen checks the package manager, half-installed packages, disk space, a pending restart, the PolicyKit authentication agent, Flathub and the post-install profile, without changing anything, with a button to the screen that fixes each problem.
+- Perci82 System: Settings → **System tray** shows Perci82 System in the tray and starts it hidden with the session; it checks for updates every 6 hours and shows a desktop notification when there are new ones. The tray menu has Open, **Check for updates** and Quit.
+
 ## [Dev 1.8.0] - 2026-12-15
 
 ### Added

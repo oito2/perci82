@@ -81,7 +81,7 @@ func TestActions_ReachTheirDomainCode(t *testing.T) {
 		{"RunFlatpakApps", func(b *serviceBase) error {
 			return (&LinuxService{*b}).RunFlatpakApps([]string{"org.gnome.Loupe"})
 		}, []string{"flatpak", "org.gnome.Loupe"}},
-		{"RunSystemUpdate", func(b *serviceBase) error { return (&LinuxService{*b}).RunSystemUpdate(false, false) },
+		{"RunSystemUpdate", func(b *serviceBase) error { return (&LinuxService{*b}).RunSystemUpdate(SystemUpdateOptions{}) },
 			[]string{"[dry-run] /usr/bin/sudo", "update"}},
 		{"ApplyGlobalGitIdentity", func(b *serviceBase) error {
 			return (&RepositoriesService{serviceBase: *b}).ApplyGlobalGitIdentity("Dev", "dev@example.com")
@@ -121,7 +121,7 @@ func TestHomeSettings_RoundTripAndFallback(t *testing.T) {
 	isolateActions(t)
 	b, _ := newTestBase(t)
 	dev := &DevHomeService{homeCore: homeCore{*b}}
-	sys := &SystemHomeService{homeCore{*b}}
+	sys := &SystemHomeService{homeCore: homeCore{*b}}
 
 	options := dev.GetThemeOptions()
 	if len(options) != 14 || options[0].ID != "system" {
@@ -175,7 +175,7 @@ func TestHomeLanguage_RoundTripEventsAndOwnership(t *testing.T) {
 	b, rec := newTestBase(t)
 	var trayLocales []string
 	dev := &DevHomeService{homeCore: homeCore{*b}, onLanguageChanged: func(l string) { trayLocales = append(trayLocales, l) }}
-	sys := &SystemHomeService{homeCore{*b}}
+	sys := &SystemHomeService{homeCore: homeCore{*b}}
 
 	if got := dev.GetLanguage(); got != (LanguageState{Choice: "system", Locale: "pt-BR"}) {
 		t.Errorf("unset Dev language got %+v, want system/pt-BR", got)
@@ -249,7 +249,7 @@ func TestHomeTheme_Perci19ValueReadsAsSystem(t *testing.T) {
 func TestHomeTheme_SystemScheme(t *testing.T) {
 	isolateActions(t)
 	b, _ := newTestBase(t)
-	sys := &SystemHomeService{homeCore{*b}}
+	sys := &SystemHomeService{homeCore: homeCore{*b}}
 	orig := readSystemSettings
 	t.Cleanup(func() { readSystemSettings = orig })
 	readSystemSettings = func(context.Context) theme.SystemSettings {

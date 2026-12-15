@@ -125,6 +125,10 @@ type Config struct {
 	// TrayEnabled turns on the system tray icon. Off by default; the zero
 	// value is the default, so there is no OrDefault helper.
 	TrayEnabled bool `yaml:"tray_enabled,omitempty"`
+
+	// SystemTrayEnabled turns on Perci82 System's tray icon and its watch
+	// for updates. Off by default.
+	SystemTrayEnabled bool `yaml:"system_tray_enabled,omitempty"`
 }
 
 // MoodlePluginMount is one plugin development folder bind-mounted into a

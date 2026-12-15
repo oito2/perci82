@@ -44,7 +44,7 @@ func TestWriteAutostartDesktopFile(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 
-	if err := writeAutostartDesktopFile(); err != nil {
+	if err := writeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Fatalf("writeAutostartDesktopFile: %v", err)
 	}
 
@@ -64,7 +64,7 @@ func TestWriteAutostartDesktopFile(t *testing.T) {
 		t.Error("arquivo .desktop sem linha Exec=")
 	}
 
-	if err := removeAutostartDesktopFile(); err != nil {
+	if err := removeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Fatalf("removeAutostartDesktopFile: %v", err)
 	}
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -74,7 +74,7 @@ func TestWriteAutostartDesktopFile(t *testing.T) {
 
 func TestRemoveAutostartDesktopFile_NeverEnabled(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	if err := removeAutostartDesktopFile(); err != nil {
+	if err := removeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Errorf("remover um autostart que nunca existiu não deveria ser erro: %v", err)
 	}
 }
@@ -116,10 +116,10 @@ func TestDesktopExecQuote(t *testing.T) {
 // The autostart entry starts Perci hidden in the tray.
 func TestWriteAutostartDesktopFile_StartsHidden(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	if err := writeAutostartDesktopFile(); err != nil {
+	if err := writeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Fatal(err)
 	}
-	path, _ := autostartDesktopPath()
+	path, _ := autostartDesktopPath(config.AppDev)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -253,7 +253,7 @@ func TestSetTrayEnabled_Off(t *testing.T) {
 	if err := config.Update(func(c *config.Config) error { c.TrayEnabled = true; return nil }); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeAutostartDesktopFile(); err != nil {
+	if err := writeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Fatal(err)
 	}
 	tray, _ := newTestTray()
@@ -263,7 +263,7 @@ func TestSetTrayEnabled_Off(t *testing.T) {
 	if tray.GetTrayEnabled() {
 		t.Error("TrayEnabled still true in config")
 	}
-	path, _ := autostartDesktopPath()
+	path, _ := autostartDesktopPath(config.AppDev)
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Error("autostart entry should be gone")
 	}
@@ -432,7 +432,7 @@ func registerNginx(t *testing.T) {
 func TestSelfUninstall_FailedBackupAborts(t *testing.T) {
 	h, calls := newUninstallHome(t, func() error { return nil })
 	registerNginx(t)
-	if err := writeAutostartDesktopFile(); err != nil {
+	if err := writeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Fatal(err)
 	}
 	blocker := filepath.Join(t.TempDir(), "file")
@@ -447,7 +447,7 @@ func TestSelfUninstall_FailedBackupAborts(t *testing.T) {
 	if err == nil || *calls != 0 {
 		t.Errorf("uninstall ran after a failed backup (calls=%d, err=%v)", *calls, err)
 	}
-	if path, _ := autostartDesktopPath(); !fileExists(path) {
+	if path, _ := autostartDesktopPath(config.AppDev); !fileExists(path) {
 		t.Error("the autostart entry was removed despite the failed backup")
 	}
 	if cfg, err := config.Load(); err != nil || !cfg.Docker.NginxCreated {
@@ -467,7 +467,7 @@ func TestSelfUninstall_BackupBeforeUninstall(t *testing.T) {
 		return nil
 	})
 	registerNginx(t)
-	if err := writeAutostartDesktopFile(); err != nil {
+	if err := writeAutostartDesktopFile(config.AppDev); err != nil {
 		t.Fatal(err)
 	}
 	err := h.selfUninstall(io.Discard, false, false, backup, "", "")
@@ -477,7 +477,7 @@ func TestSelfUninstall_BackupBeforeUninstall(t *testing.T) {
 	if !backedUp {
 		t.Error("the uninstall ran before the backup was written")
 	}
-	if path, _ := autostartDesktopPath(); fileExists(path) {
+	if path, _ := autostartDesktopPath(config.AppDev); fileExists(path) {
 		t.Error("the autostart entry should be removed after the uninstall")
 	}
 }
@@ -633,7 +633,7 @@ func TestSystemSelfUninstall_RunsAsAction(t *testing.T) {
 	}
 	t.Cleanup(func() { uninstallApp = prev })
 	b, rec := newTestBase(t)
-	if err := (&SystemHomeService{homeCore{*b}}).RunSelfUninstall(true); err != nil {
+	if err := (&SystemHomeService{homeCore: homeCore{*b}}).RunSelfUninstall(true); err != nil {
 		t.Fatal(err)
 	}
 	<-rec.done

@@ -40,16 +40,42 @@ type LinuxService struct {
 	serviceBase
 }
 
+// SystemUpdateOptions are the options of "Atualizar SO & Apps", all
+// unchecked by default (update.Options).
+type SystemUpdateOptions struct {
+	CleanJournal bool `json:"cleanJournal"`
+	Autoremove   bool `json:"autoremove"`
+	Snapshot     bool `json:"snapshot"`
+	Firmware     bool `json:"firmware"`
+}
+
 // RunSystemUpdate runs "Linux :: Atualizar Sistema" through
 // internal/system/update.Run. Uses context.Background() instead of a
 // request-scoped ctx for the run itself: a package update isn't aborted
 // midway just because the window closed, which could corrupt dpkg's
-// state. cleanJournal/autoremove are the screen's optional cleanups
-// (update.Options), both unchecked by default.
-func (l *LinuxService) RunSystemUpdate(cleanJournal, autoremove bool) error {
+// state. The cached check of pending updates is dropped afterwards.
+func (l *LinuxService) RunSystemUpdate(opts SystemUpdateOptions) error {
 	return l.runAction(func(stdout io.Writer) error {
-		return update.Run(context.Background(), l.exe, stdout, update.Options{CleanJournal: cleanJournal, Autoremove: autoremove})
+		defer forgetPending()
+		return update.Run(context.Background(), l.exe, stdout, update.Options{
+			CleanJournal: opts.CleanJournal, Autoremove: opts.Autoremove, Snapshot: opts.Snapshot, Firmware: opts.Firmware,
+		})
 	})
+}
+
+// UpdateTools says which optional steps of "Atualizar SO & Apps" can run:
+// SnapshotReason is why a Timeshift snapshot can't ("" when it can) and
+// Firmware whether fwupd is installed.
+type UpdateTools struct {
+	SnapshotReason string `json:"snapshotReason"`
+	Firmware       bool   `json:"firmware"`
+}
+
+// GetUpdateTools checks Timeshift and fwupd for the options of "Atualizar
+// SO & Apps".
+func (l *LinuxService) GetUpdateTools() UpdateTools {
+	ctx := context.Background()
+	return UpdateTools{SnapshotReason: update.SnapshotUnavailable(ctx, l.exe), Firmware: l.exe.CommandAvailable(ctx, "fwupdmgr")}
 }
 
 // PostinstallActionInfo is one item of "Linux :: Pós-instalação", without
@@ -155,28 +181,93 @@ func (l *LinuxService) RunPostinstallAction(actionID string) error {
 		if err := act.Run(context.Background(), l.exe, stdout); err != nil {
 			return fmt.Errorf("%s: %w", act.LabelText(), err)
 		}
-		if act.Applied != nil {
+		return recordPostinstall(profile, act)
+	})
+}
+
+// GetPostinstallPending lists, in order, the labels of the items "Aplicar
+// pendentes" would apply now; empty when the machine isn't supported.
+func (l *LinuxService) GetPostinstallPending() []string {
+	labels := []string{}
+	profile := detectPostinstallProfile()
+	if profile == nil {
+		return labels
+	}
+	for _, act := range profile.PendingPlan(l.postinstallStatus(profile)) {
+		labels = append(labels, act.LabelText())
+	}
+	return labels
+}
+
+// RunPostinstallPending applies, in order, every item of the detected
+// profile that isn't applied yet, except the ones left to the user
+// (postinstall.Profile.PendingPlan). An item that fails doesn't stop the
+// others, but the items that depend on it are skipped. Each item asks for
+// the password on its own, as when applied alone.
+func (l *LinuxService) RunPostinstallPending() error {
+	return l.runAction(func(stdout io.Writer) error {
+		profile := detectPostinstallProfile()
+		if profile == nil {
+			return errors.New(i18n.Tr("linux.unsupported", nil))
+		}
+		plan := profile.PendingPlan(l.postinstallStatus(profile))
+		if len(plan) == 0 {
+			ui.Info(stdout, i18n.Tr("linux.nothingPending", nil))
 			return nil
 		}
-		machineID := postinstallMachineID()
-		if machineID == "" {
-			return nil // without a machine ID the record could never count
+		failed := map[string]bool{}
+		var failedLabels []string
+		for i, act := range plan {
+			ui.Step(stdout, i+1, len(plan), act.LabelText())
+			if failed[act.DependsOn] {
+				dep, _ := profile.Action(act.DependsOn)
+				ui.Warning(stdout, i18n.Tr("linux.skippedDependency", i18n.Args{"item": act.LabelText(), "dependency": dep.LabelText()}))
+				failed[act.ID] = true
+				failedLabels = append(failedLabels, act.LabelText())
+				continue
+			}
+			err := act.Run(context.Background(), l.exe, stdout)
+			if err == nil {
+				err = recordPostinstall(profile, act)
+			}
+			if err != nil {
+				ui.Warning(stdout, i18n.Tr("linux.itemFailed", i18n.Args{"item": act.LabelText(), "error": err}))
+				failed[act.ID] = true
+				failedLabels = append(failedLabels, act.LabelText())
+			}
 		}
-		return config.Update(func(cfg *config.Config) error {
-			if cfg.PostinstallMachineID != machineID {
-				// Records made on another machine ID are replaced.
-				cfg.PostinstallApplied = nil
-				cfg.PostinstallMachineID = machineID
-			}
-			if slices.Contains(cfg.PostinstallApplied[profile.ID], act.ID) {
-				return nil
-			}
-			if cfg.PostinstallApplied == nil {
-				cfg.PostinstallApplied = make(map[string][]string)
-			}
-			cfg.PostinstallApplied[profile.ID] = append(cfg.PostinstallApplied[profile.ID], act.ID)
+		if len(failedLabels) > 0 {
+			return errors.New(i18n.Tr("linux.pendingFailed", i18n.Args{"items": strings.Join(failedLabels, ", ")}))
+		}
+		return nil
+	})
+}
+
+// recordPostinstall saves in config.yaml that act, an action without a
+// detectable state, ran successfully on this machine; actions with a
+// detectable state need no record.
+func recordPostinstall(profile *postinstall.Profile, act postinstall.Action) error {
+	if act.Applied != nil {
+		return nil
+	}
+	machineID := postinstallMachineID()
+	if machineID == "" {
+		return nil // without a machine ID the record could never count
+	}
+	return config.Update(func(cfg *config.Config) error {
+		if cfg.PostinstallMachineID != machineID {
+			// Records made on another machine ID are replaced.
+			cfg.PostinstallApplied = nil
+			cfg.PostinstallMachineID = machineID
+		}
+		if slices.Contains(cfg.PostinstallApplied[profile.ID], act.ID) {
 			return nil
-		})
+		}
+		if cfg.PostinstallApplied == nil {
+			cfg.PostinstallApplied = make(map[string][]string)
+		}
+		cfg.PostinstallApplied[profile.ID] = append(cfg.PostinstallApplied[profile.ID], act.ID)
+		return nil
 	})
 }
 

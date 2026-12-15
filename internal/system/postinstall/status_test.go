@@ -227,3 +227,22 @@ func TestAptComponents(t *testing.T) {
 		t.Error("multiverse is disabled, so the pair must not count as enabled")
 	}
 }
+
+// PendingPlan skips applied actions and user choices, and keeps an action
+// whose dependency runs earlier in the plan.
+func TestPendingPlan(t *testing.T) {
+	p := &Profile{Actions: []Action{
+		{ID: "update-index"},
+		{ID: "upgrade-system", DependsOn: "update-index"},
+		{ID: "vaapi-intel", DependsOn: "update-index"},
+		{ID: "setup-flatpak"},
+		{ID: "needs-choice", DependsOn: "vaapi-intel"},
+	}}
+	var ids []string
+	for _, a := range p.PendingPlan(map[string]bool{"setup-flatpak": true}) {
+		ids = append(ids, a.ID)
+	}
+	if want := []string{"update-index", "upgrade-system"}; !slices.Equal(ids, want) {
+		t.Errorf("PendingPlan = %v, want %v", ids, want)
+	}
+}

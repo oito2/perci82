@@ -17,6 +17,17 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as $models from "./models.js";
 
 /**
+ * GetCleanupItems measures what the Limpeza screen can clean, without
+ * changing anything.
+ * @returns {$CancellablePromise<$models.CleanupItem[]>}
+ */
+export function GetCleanupItems() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetCleanupItems").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType1($result);
+    }));
+}
+
+/**
  * GetFlatpakAppsInfo lists the Flatpak app catalogue (internal/system/apps)
  * with its current installed state — same pattern as GetFontsInfo/
  * GetTemplatesInfo.
@@ -24,7 +35,18 @@ import * as $models from "./models.js";
  */
 export function GetFlatpakAppsInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetFlatpakAppsInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType3($result);
+    }));
+}
+
+/**
+ * GetFlatpakUpdates lists, sorted, the IDs of the installed Flatpak
+ * applications that have an update waiting.
+ * @returns {$CancellablePromise<string[]>}
+ */
+export function GetFlatpakUpdates() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetFlatpakUpdates").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType4($result);
     }));
 }
 
@@ -36,7 +58,42 @@ export function GetFlatpakAppsInfo() {
  */
 export function GetFontsInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetFontsInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType3($result);
+    }));
+}
+
+/**
+ * GetOtherFlatpaks lists the installed Flatpak applications that aren't
+ * in the screen's fixed list.
+ * @returns {$CancellablePromise<$models.FlathubApp[]>}
+ */
+export function GetOtherFlatpaks() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetOtherFlatpaks").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
+    }));
+}
+
+/**
+ * GetPendingUpdates lists the updates waiting for the system, without a
+ * password; force asks the tools again instead of reusing a check made in
+ * the last 10 minutes.
+ * @param {boolean} force
+ * @returns {$CancellablePromise<$models.PendingInfo>}
+ */
+export function GetPendingUpdates(force) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetPendingUpdates", force).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType7($result);
+    }));
+}
+
+/**
+ * GetPostinstallPending lists, in order, the labels of the items "Aplicar
+ * pendentes" would apply now; empty when the machine isn't supported.
+ * @returns {$CancellablePromise<string[]>}
+ */
+export function GetPostinstallPending() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetPostinstallPending").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType4($result);
     }));
 }
 
@@ -48,7 +105,7 @@ export function GetFontsInfo() {
  */
 export function GetPostinstallProfile() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetPostinstallProfile").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType2($result);
+        return $$createType8($result);
     }));
 }
 
@@ -60,7 +117,7 @@ export function GetPostinstallProfile() {
  */
 export function GetPostinstallStatus() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetPostinstallStatus").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType9($result);
     }));
 }
 
@@ -73,8 +130,48 @@ export function GetPostinstallStatus() {
  */
 export function GetTemplatesInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetTemplatesInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType3($result);
     }));
+}
+
+/**
+ * GetUpdateTools checks Timeshift and fwupd for the options of "Atualizar
+ * SO & Apps".
+ * @returns {$CancellablePromise<$models.UpdateTools>}
+ */
+export function GetUpdateTools() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetUpdateTools").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType10($result);
+    }));
+}
+
+/**
+ * InstallFlatpak installs the Flathub application id in the configured
+ * scope.
+ * @param {string} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function InstallFlatpak(id) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.InstallFlatpak", id);
+}
+
+/**
+ * RemoveFlatpak uninstalls the Flatpak application id from the scope it
+ * is installed in.
+ * @param {string} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function RemoveFlatpak(id) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.RemoveFlatpak", id);
+}
+
+/**
+ * RunCleanup cleans the items whose IDs are in ids (cleanup.Order).
+ * @param {string[]} ids
+ * @returns {$CancellablePromise<void>}
+ */
+export function RunCleanup(ids) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.RunCleanup", ids);
 }
 
 /**
@@ -116,18 +213,28 @@ export function RunPostinstallAction(actionID) {
 }
 
 /**
+ * RunPostinstallPending applies, in order, every item of the detected
+ * profile that isn't applied yet, except the ones left to the user
+ * (postinstall.Profile.PendingPlan). An item that fails doesn't stop the
+ * others, but the items that depend on it are skipped. Each item asks for
+ * the password on its own, as when applied alone.
+ * @returns {$CancellablePromise<void>}
+ */
+export function RunPostinstallPending() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.RunPostinstallPending");
+}
+
+/**
  * RunSystemUpdate runs "Linux :: Atualizar Sistema" through
  * internal/system/update.Run. Uses context.Background() instead of a
  * request-scoped ctx for the run itself: a package update isn't aborted
  * midway just because the window closed, which could corrupt dpkg's
- * state. cleanJournal/autoremove are the screen's optional cleanups
- * (update.Options), both unchecked by default.
- * @param {boolean} cleanJournal
- * @param {boolean} autoremove
+ * state. The cached check of pending updates is dropped afterwards.
+ * @param {$models.SystemUpdateOptions} opts
  * @returns {$CancellablePromise<void>}
  */
-export function RunSystemUpdate(cleanJournal, autoremove) {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.RunSystemUpdate", cleanJournal, autoremove);
+export function RunSystemUpdate(opts) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.RunSystemUpdate", opts);
 }
 
 /**
@@ -142,8 +249,27 @@ export function RunTemplates(selectedFilenames) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.RunTemplates", selectedFilenames);
 }
 
+/**
+ * SearchFlathub looks query up in the Flathub catalog (2 to 80
+ * characters) and marks the applications already installed.
+ * @param {string} query
+ * @returns {$CancellablePromise<$models.FlathubApp[]>}
+ */
+export function SearchFlathub(query) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.SearchFlathub", query).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
+    }));
+}
+
 // Private type creation functions
-const $$createType0 = $models.MultiSelectItemInfo.createFrom;
+const $$createType0 = $models.CleanupItem.createFrom;
 const $$createType1 = $Create.Array($$createType0);
-const $$createType2 = $models.PostinstallProfileInfo.createFrom;
-const $$createType3 = $Create.Map($Create.Any, $Create.Any);
+const $$createType2 = $models.MultiSelectItemInfo.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = $Create.Array($Create.Any);
+const $$createType5 = $models.FlathubApp.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = $models.PendingInfo.createFrom;
+const $$createType8 = $models.PostinstallProfileInfo.createFrom;
+const $$createType9 = $Create.Map($Create.Any, $Create.Any);
+const $$createType10 = $models.UpdateTools.createFrom;

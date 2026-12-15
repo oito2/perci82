@@ -46,13 +46,20 @@ func run() int {
 	}
 	home := &gui.SystemHomeService{}
 	linux := &gui.LinuxService{}
+	tray := &gui.TrayService{}
 	return gui.Run(gui.Profile{
 		App:        config.AppSystem,
 		Name:       "Perci82 System",
 		ID:         packaging.IconName(packaging.AppSystem),
 		WindowIcon: packaging.MustIcon(packaging.AppSystem, 512),
+		// The symbolic app icon, painted by the panel in its own color; the
+		// app icon is the fallback when the panel doesn't find it.
+		TrayIconName:    packaging.IconName(packaging.AppSystem) + "-symbolic",
+		TrayPixmapDark:  packaging.MustIcon(packaging.AppSystem, 64),
+		TrayPixmapLight: packaging.MustIcon(packaging.AppSystem, 64),
 	}, dist, os.Args, os.Stdout, os.Stderr,
 		gui.Bind(home, application.NewService(home)),
 		gui.Bind(linux, application.NewService(linux)),
+		gui.Bind(tray, application.NewService(tray)),
 	)
 }

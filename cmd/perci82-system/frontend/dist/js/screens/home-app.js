@@ -14,7 +14,8 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Perci82 System parts of Visão Geral (detected system and desktop,
-// Desinstalar) and of Configurações (Flatpak scope).
+// Saúde do sistema, Desinstalar) and of Configurações (tray, Flatpak
+// scope).
 //
 // Classic script (not a module): shares one global scope with the other
 // scripts under js/.
@@ -28,6 +29,7 @@ function renderAppDashboardStats() {
     dashboardSystemLabel.textContent = (info && info.system) || t("shell.unknownSystem");
     dashboardDesktopLabel.textContent = (info && info.desktop) || t("shell.unknownSystem");
   });
+  renderHealth();
 }
 
 // --- "Desinstalar Perci82 System" (Visão Geral): the modal's only option
@@ -45,8 +47,23 @@ scFlatpak.addEventListener("change", function () {
   });
 });
 
-// renderAppSelfConfig shows the persisted Flatpak scope in Configurações.
+// Bandeja do sistema — applies right away; the checkbox goes back when the
+// call fails, so it never shows a state that wasn't applied.
+const scTrayEnabled = document.getElementById("sc-tray-enabled");
+scTrayEnabled.addEventListener("change", function () {
+  const enabled = scTrayEnabled.checked;
+  App.SetTrayEnabled(enabled).catch(function (err) {
+    scTrayEnabled.checked = !enabled;
+    openError(t(enabled ? "settings.trayOnFailed" : "settings.trayOffFailed", { error: err }));
+  });
+});
+
+// renderAppSelfConfig shows the persisted tray setting and Flatpak scope
+// in Configurações.
 function renderAppSelfConfig() {
+  App.GetTrayEnabled().then(function (enabled) {
+    scTrayEnabled.checked = !!enabled;
+  });
   App.GetFlatpakScope().then(function (scope) {
     scFlatpak.value = scope === "user" ? "user" : "system";
   });

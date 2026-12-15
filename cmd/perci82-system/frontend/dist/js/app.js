@@ -27,11 +27,22 @@ SCREENS["system-update"] = {
   render: function (it) {
     contentDesc.textContent = it.desc;
     loadSimpleSystemStat();
+    loadUpdateTools();
+    renderPendingPreview(false);
     updateExecutarButton();
   },
 };
+SCREENS.cleanup = { el: cleanupContainer, render: renderCleanupScreen };
+SCREENS["system-diagnostics"] = { el: sysdiagContainer, render: renderSysdiagScreen, noTerminal: true };
 
 // Re-fetches which items are applied now.
 ACTION_DONE_HANDLERS.postinstall = function () { renderPostinstallScreen(); };
-// Re-evaluates the "Executar" button.
-ACTION_DONE_HANDLERS["system-update"] = function () { updateExecutarButton(); };
+// Re-evaluates the "Executar" button and lists what is still pending.
+ACTION_DONE_HANDLERS["system-update"] = function () {
+  updateExecutarButton();
+  renderPendingPreview(false);
+};
+// Measures the items again.
+ACTION_DONE_HANDLERS.cleanup = function () { renderCleanupScreen(window.__selectedItem); };
+// Lists the applications again, with their new installed state.
+ACTION_DONE_HANDLERS["flatpak-apps"] = function () { renderMultiselectScreen(window.__selectedItem); };

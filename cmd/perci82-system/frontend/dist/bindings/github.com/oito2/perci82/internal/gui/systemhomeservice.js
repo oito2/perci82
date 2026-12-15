@@ -4,6 +4,8 @@
 
 /**
  * SystemHomeService binds Perci82 System's "Home" category.
+ * onLanguageChanged, set by Run when the tray is bound, receives the locale
+ * SetLanguage switched to.
  * @module
  */
 
@@ -52,13 +54,23 @@ export function GetFlatpakScope() {
 }
 
 /**
+ * GetHealth reads the state of the machine without changing anything.
+ * @returns {$CancellablePromise<$models.HealthInfo>}
+ */
+export function GetHealth() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetHealth").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType1($result);
+    }));
+}
+
+/**
  * GetLanguage returns Perci82 System's language (~/.perci/config.yaml,
  * field system_language).
  * @returns {$CancellablePromise<$models.LanguageState>}
  */
 export function GetLanguage() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetLanguage").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType2($result);
     }));
 }
 
@@ -69,7 +81,7 @@ export function GetLanguage() {
  */
 export function GetLanguageOptions() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetLanguageOptions").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType4($result);
     }));
 }
 
@@ -80,8 +92,17 @@ export function GetLanguageOptions() {
  */
 export function GetPackageInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetPackageInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType5($result);
     }));
+}
+
+/**
+ * GetPendingCount is the number of pending updates for Visão Geral,
+ * reusing a recent check.
+ * @returns {$CancellablePromise<number>}
+ */
+export function GetPendingCount() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetPendingCount");
 }
 
 /**
@@ -90,7 +111,7 @@ export function GetPackageInfo() {
  */
 export function GetSections() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSections").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType7($result);
     }));
 }
 
@@ -101,7 +122,19 @@ export function GetSections() {
  */
 export function GetSelfUpdateInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSelfUpdateInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType8($result);
+    }));
+}
+
+/**
+ * GetSystemDiagnostics checks the system (package manager, broken
+ * packages, disk space, pending restart, PolicyKit agent, Flathub and the
+ * post-install profile) without changing anything.
+ * @returns {$CancellablePromise<$models.DiagnosticRow[]>}
+ */
+export function GetSystemDiagnostics() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSystemDiagnostics").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType10($result);
     }));
 }
 
@@ -111,7 +144,7 @@ export function GetSelfUpdateInfo() {
  */
 export function GetSystemInfo() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSystemInfo").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType11($result);
     }));
 }
 
@@ -123,7 +156,7 @@ export function GetSystemInfo() {
  */
 export function GetSystemScheme() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetSystemScheme").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType9($result);
+        return $$createType12($result);
     }));
 }
 
@@ -144,7 +177,7 @@ export function GetTheme() {
  */
 export function GetThemeOptions() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.GetThemeOptions").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType11($result);
+        return $$createType14($result);
     }));
 }
 
@@ -188,7 +221,7 @@ export function SetFlatpakScope(scope) {
  */
 export function SetLanguage(choice) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.SystemHomeService.SetLanguage", choice).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType2($result);
     }));
 }
 
@@ -204,14 +237,17 @@ export function SetTheme(choice) {
 
 // Private type creation functions
 const $$createType0 = $models.AboutInfo.createFrom;
-const $$createType1 = $models.LanguageState.createFrom;
-const $$createType2 = i18n$0.Option.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $models.PackageInfo.createFrom;
-const $$createType5 = $models.Section.createFrom;
-const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = $models.SelfUpdateInfo.createFrom;
-const $$createType8 = $models.SystemInfo.createFrom;
-const $$createType9 = theme$0.SystemScheme.createFrom;
-const $$createType10 = $models.ThemeOption.createFrom;
-const $$createType11 = $Create.Array($$createType10);
+const $$createType1 = $models.HealthInfo.createFrom;
+const $$createType2 = $models.LanguageState.createFrom;
+const $$createType3 = i18n$0.Option.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = $models.PackageInfo.createFrom;
+const $$createType6 = $models.Section.createFrom;
+const $$createType7 = $Create.Array($$createType6);
+const $$createType8 = $models.SelfUpdateInfo.createFrom;
+const $$createType9 = $models.DiagnosticRow.createFrom;
+const $$createType10 = $Create.Array($$createType9);
+const $$createType11 = $models.SystemInfo.createFrom;
+const $$createType12 = theme$0.SystemScheme.createFrom;
+const $$createType13 = $models.ThemeOption.createFrom;
+const $$createType14 = $Create.Array($$createType13);

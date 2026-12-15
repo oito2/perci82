@@ -192,3 +192,34 @@ func TestGetSystemInfo(t *testing.T) {
 		t.Errorf("unsupported system: got %+v", got)
 	}
 }
+
+// Aplicar pendentes runs the pending items in order, leaves the user's
+// choices alone, keeps going after a failure and skips what depends on the
+// failed item.
+func TestRunPostinstallPending(t *testing.T) {
+	isolateActions(t)
+	ran := fakePostinstallProfile(t, &postinstall.Profile{ID: "test", Actions: []postinstall.Action{
+		{ID: "repos", Label: "Repositórios", Applied: detected(true)},
+		{ID: "update-index", Label: "Atualizar lista", Run: func(context.Context, *executor.Executor, io.Writer) error {
+			return errors.New("sem rede")
+		}},
+		{ID: "upgrade-system", Label: "Atualizar pacotes", DependsOn: "update-index"},
+		{ID: "vaapi-intel", Label: "Intel"},
+		{ID: "trim", Label: "TRIM", Applied: detected(false)},
+	}})
+	if got := (&LinuxService{}).GetPostinstallPending(); !slices.Equal(got, []string{"Atualizar lista", "Atualizar pacotes", "TRIM"}) {
+		t.Errorf("GetPostinstallPending = %v", got)
+	}
+
+	b, rec := newTestBase(t)
+	if err := (&LinuxService{*b}).RunPostinstallPending(); err != nil {
+		t.Fatalf("refused: %v", err)
+	}
+	_, done := rec.wait(t)
+	if done["ok"] == true || !strings.Contains(done["error"].(string), "Atualizar lista, Atualizar pacotes") {
+		t.Errorf("done = %v", done)
+	}
+	if !slices.Equal(*ran, []string{"trim"}) {
+		t.Errorf("ran = %v, want only trim", *ran)
+	}
+}

@@ -53,6 +53,26 @@ func sequentialIndexes(t *testing.T, out string, want []string) {
 	}
 }
 
+// TestMain keeps the machine's own restart state out of the tests.
+func TestMain(m *testing.M) {
+	rebootRequired = func(context.Context, *executor.Executor) (bool, []string) { return false, nil }
+	os.Exit(m.Run())
+}
+
+// A pending restart is reported at the end of the update.
+func TestRun_ReportsPendingRestart(t *testing.T) {
+	old := rebootRequired
+	t.Cleanup(func() { rebootRequired = old })
+	rebootRequired = func(context.Context, *executor.Executor) (bool, []string) { return true, nil }
+	var buf bytes.Buffer
+	if err := Run(context.Background(), dryRunExecutor(&buf), &buf, Options{}); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if !strings.Contains(buf.String(), "restart") && !strings.Contains(buf.String(), "reiniciado") {
+		t.Errorf("no restart notice in:\n%s", buf.String())
+	}
+}
+
 func TestPackageSteps_Debian(t *testing.T) {
 	steps, err := packageSteps(distro.Debian, true)
 	if err != nil {
@@ -305,5 +325,80 @@ func TestFinish(t *testing.T) {
 	}
 	if err := finish(&buf, true); !errors.Is(err, executor.ErrCompletedWithWarnings) {
 		t.Errorf("warned run: got %v, want ErrCompletedWithWarnings", err)
+	}
+}
+
+// The snapshot is the batch's first step and the firmware steps come after
+// the packages.
+func TestRun_SnapshotFirstFirmwareAfterPackages(t *testing.T) {
+	old := timeshiftConfigs
+	t.Cleanup(func() { timeshiftConfigs = old })
+	cfg := filepath.Join(t.TempDir(), "timeshift.json")
+	if err := os.WriteFile(cfg, []byte(`{"backup_device_uuid":"abc"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	timeshiftConfigs = []string{cfg}
+
+	var buf bytes.Buffer
+	if err := Run(context.Background(), dryRunExecutor(&buf), &buf, Options{Snapshot: true, Firmware: true}); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	sequentialIndexes(t, buf.String(), []string{"timeshift", "--create", "apt-get", "fwupdmgr", "refresh", "fwupdmgr", "update"})
+}
+
+// Without a snapshot device, a run that asks for a snapshot updates
+// nothing.
+func TestRun_SnapshotUnavailableStops(t *testing.T) {
+	old := timeshiftConfigs
+	t.Cleanup(func() { timeshiftConfigs = old })
+	cfg := filepath.Join(t.TempDir(), "timeshift.json")
+	if err := os.WriteFile(cfg, []byte(`{"backup_device_uuid":""}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	timeshiftConfigs = []string{cfg}
+
+	var buf bytes.Buffer
+	if err := Run(context.Background(), dryRunExecutor(&buf), &buf, Options{Snapshot: true}); err == nil {
+		t.Fatal("Run succeeded without a snapshot device")
+	}
+	if strings.Contains(buf.String(), "full-upgrade") {
+		t.Errorf("packages were updated:\n%s", buf.String())
+	}
+}
+
+func TestSnapshotUnavailable(t *testing.T) {
+	old := timeshiftConfigs
+	t.Cleanup(func() { timeshiftConfigs = old })
+	dir := t.TempDir()
+	set := filepath.Join(dir, "set.json")
+	unset := filepath.Join(dir, "unset.json")
+	if err := os.WriteFile(set, []byte(`{"backup_device_uuid":"abc"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(unset, []byte(`{}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	exe := dryRunExecutor(&buf)
+	tests := []struct {
+		name    string
+		configs []string
+		want    bool // available
+	}{
+		{"device set", []string{filepath.Join(dir, "missing.json"), set}, true},
+		{"no device", []string{unset}, false},
+		{"no settings", []string{filepath.Join(dir, "missing.json")}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			timeshiftConfigs = tt.configs
+			if got := SnapshotUnavailable(context.Background(), exe) == ""; got != tt.want {
+				t.Errorf("available = %v, want %v", got, tt.want)
+			}
+		})
+	}
+	noTimeshift := &executor.Executor{DryRun: true, LookPath: func(string) (string, error) { return "", os.ErrNotExist }}
+	if SnapshotUnavailable(context.Background(), noTimeshift) == "" {
+		t.Error("available without timeshift")
 	}
 }

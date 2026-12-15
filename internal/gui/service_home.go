@@ -49,8 +49,11 @@ type homeCore struct {
 }
 
 // SystemHomeService binds Perci82 System's "Home" category.
+// onLanguageChanged, set by Run when the tray is bound, receives the locale
+// SetLanguage switched to.
 type SystemHomeService struct {
 	homeCore
+	onLanguageChanged func(locale string)
 }
 
 // DevHomeService binds Perci82 Dev's "Home" category. onLanguageChanged,
@@ -165,6 +168,9 @@ func (h *SystemHomeService) SetLanguage(choice string) (LanguageState, error) {
 	}
 	i18n.SetLocale(state.Locale)
 	h.emit("language-changed", state)
+	if h.onLanguageChanged != nil {
+		h.onLanguageChanged(state.Locale)
+	}
 	return state, nil
 }
 
@@ -380,7 +386,15 @@ func (h *SystemHomeService) SetFlatpakScope(scope string) error {
 // with the command the uninstall prints (PackageInfo.RemoveCommand).
 func (h *SystemHomeService) RunSelfUninstall(removeConfig bool) error {
 	return h.runAction(func(w io.Writer) error {
-		return uninstallApp(w, packaging.AppSystem, selfupdate.UninstallOptions{RemoveConfig: removeConfig})
+		err := uninstallApp(w, packaging.AppSystem, selfupdate.UninstallOptions{RemoveConfig: removeConfig})
+		if err == nil {
+			// The tray's login autostart would start a binary that no
+			// longer exists.
+			if rmErr := removeAutostartDesktopFile(config.AppSystem); rmErr != nil {
+				ui.Warning(w, i18n.Tr("devuninstall.autostartFailed", i18n.Args{"error": rmErr.Error()}))
+			}
+		}
+		return err
 	})
 }
 
@@ -673,7 +687,7 @@ func (h *DevHomeService) selfUninstall(w io.Writer, removeConfig, removeDocker b
 		// Tray autostart (~/.config/autostart/io.github.oito2.perci82.dev.desktop)
 		// — removed regardless of TrayEnabled: once the package is removed, it
 		// would start a binary that no longer exists.
-		if rmErr := removeAutostartDesktopFile(); rmErr != nil {
+		if rmErr := removeAutostartDesktopFile(config.AppDev); rmErr != nil {
 			ui.Warning(w, i18n.Tr("devuninstall.autostartFailed", i18n.Args{"error": rmErr.Error()}))
 		}
 	}

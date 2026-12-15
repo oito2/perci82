@@ -23,8 +23,11 @@
 // --- "checklist simples" screens (installed ⇄ unchecked, no dependency
 // between items) — MULTISELECT_SCREENS maps actionId to the two bound
 // methods the screen needs: fetch() brings the items with their current
-// state (installed), run(ids) executes whatever got checked. Each
-// application adds one entry per screen of this type. -----------------------
+// state (installed), run(ids) executes whatever got checked. An optional
+// afterRender(items, labels) runs once the items are on screen, with the
+// <label> of each item by ID. Each application adds one entry per screen
+// of this type, and may define onMultiselectRender(actionId), called
+// before a screen of this type renders. ------------------------------------
 const MULTISELECT_SCREENS = {};
 
 // buildChecklistItemLI builds the <li> (checkbox + label [+ description])
@@ -67,7 +70,7 @@ function buildChecklistItemLI(idPrefix, item, opts) {
   } else {
     li.appendChild(label);
   }
-  return { li: li, checkbox: cb };
+  return { li: li, checkbox: cb, label: label };
 }
 
 // multiselectButtons lists every button of the current checklist screen —
@@ -79,6 +82,7 @@ function multiselectButtons() {
 function renderMultiselectScreen(item) {
   multiselectIntro.textContent = item.desc || "";
   multiselectItemsList.innerHTML = "";
+  if (typeof onMultiselectRender === "function") onMultiselectRender(item.actionId);
 
   const cfg = MULTISELECT_SCREENS[item.actionId];
 
@@ -109,11 +113,14 @@ function renderMultiselectScreen(item) {
   cfg.fetch().then(latestOnly("multiselect", function (items) {
     items = items || [];
     const checkboxes = {}; // it.id -> checkbox, captured at creation time
+    const labels = {}; // it.id -> label
     items.forEach(function (it) {
       const built = buildChecklistItemLI("ms-check-", it, { withDescription: true });
       checkboxes[it.id] = built.checkbox;
+      labels[it.id] = built.label;
       multiselectItemsList.appendChild(built.li);
     });
+    if (cfg.afterRender) cfg.afterRender(items, labels);
 
     btnExecutarMultiselect.disabled = running;
     btnExecutarMultiselect.onclick = function () {

@@ -16,6 +16,7 @@
 package gui
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -42,7 +43,9 @@ import (
 // leave `tray` inconsistent.
 type TrayService struct {
 	serviceBase
-
+	// app is the application the tray belongs to, set by Run; the zero
+	// value is Perci82 Dev.
+	app           config.App
 	mainWindow    *application.WebviewWindow
 	windowMu      sync.Mutex
 	tray          *statusnotifier.Item
@@ -56,6 +59,29 @@ type TrayService struct {
 	trayPixmapLight []byte
 	// trayDark reports whether the desktop prefers a dark color scheme.
 	trayDark bool
+	// stopWatch stops Perci82 System's watch for updates; nil while it
+	// doesn't run. Guarded by windowMu.
+	stopWatch context.CancelFunc
+}
+
+// isSystem reports whether the tray belongs to Perci82 System.
+func (t *TrayService) isSystem() bool { return t.app == config.AppSystem }
+
+// appOrDev returns app, or Perci82 Dev for the zero value.
+func appOrDev(app config.App) config.App {
+	if app == "" {
+		return config.AppDev
+	}
+	return app
+}
+
+// trayEnabled reads the tray setting of app from cfg: system_tray_enabled
+// for Perci82 System, tray_enabled for Perci82 Dev.
+func trayEnabled(cfg *config.Config, app config.App) bool {
+	if app == config.AppSystem {
+		return cfg.SystemTrayEnabled
+	}
+	return cfg.TrayEnabled
 }
 
 // compactTabs is the fixed set of tabs the single compact window's tab
@@ -74,7 +100,7 @@ func (t *TrayService) GetTrayEnabled() bool {
 	if err != nil {
 		return false
 	}
-	return cfg.TrayEnabled
+	return trayEnabled(cfg, t.app)
 }
 
 // SetTrayEnabled turns the system tray icon on/off (Home ::
@@ -84,21 +110,23 @@ func (t *TrayService) GetTrayEnabled() bool {
 // the GUI was open.
 func (t *TrayService) SetTrayEnabled(enabled bool) error {
 	if err := config.Update(func(cfg *config.Config) error {
-		cfg.TrayEnabled = enabled
+		if t.isSystem() {
+			cfg.SystemTrayEnabled = enabled
+		} else {
+			cfg.TrayEnabled = enabled
+		}
 		return nil
 	}); err != nil {
 		return err
 	}
-
 	if enabled {
 		if err := t.ensureTray(); err != nil {
 			return err
 		}
-		return writeAutostartDesktopFile()
+		return writeAutostartDesktopFile(t.app)
 	}
-
 	t.destroyTray()
-	return removeAutostartDesktopFile()
+	return removeAutostartDesktopFile(t.app)
 }
 
 // ensureTray creates the tray icon if it doesn't exist yet — idempotent
@@ -114,11 +142,11 @@ func (t *TrayService) ensureTray() error {
 		return nil
 	}
 	opts := statusnotifier.Options{
-		ID:         "perci82-dev",
-		Title:      "Perci82 Dev",
+		ID:         "perci82-" + string(appOrDev(t.app)),
+		Title:      appOrDev(t.app).DisplayName(),
 		IconName:   t.trayIconName,
 		OnActivate: func() { application.InvokeAsync(t.FocusMainWindow) },
-		Menu:       t.trayMenu(trayLocale()),
+		Menu:       t.trayMenu(trayLocale(t.app)),
 	}
 	if p, ok := t.fallbackPixmap(); ok {
 		opts.Pixmap = &p
@@ -128,6 +156,11 @@ func (t *TrayService) ensureTray() error {
 		return fmt.Errorf("show the tray icon: %w", err)
 	}
 	t.tray = item
+	if t.isSystem() {
+		ctx, cancel := context.WithCancel(context.Background())
+		t.stopWatch = cancel
+		go t.watchUpdates(ctx)
+	}
 	return nil
 }
 
@@ -168,12 +201,16 @@ func (t *TrayService) setColorScheme(scheme string) {
 	}
 }
 
-// trayLocale returns the locale of Perci82 Dev's language choice (field
-// language); an unreadable config reads as "system".
-func trayLocale() string {
+// trayLocale returns the locale of app's language choice (field
+// system_language for Perci82 System, language for Perci82 Dev); an
+// unreadable config reads as "system".
+func trayLocale(app config.App) string {
 	cfg, err := config.Load()
 	if err != nil {
 		return i18n.Resolve(i18n.SystemChoice)
+	}
+	if app == config.AppSystem {
+		return i18n.Resolve(cfg.SystemLanguage)
 	}
 	return i18n.Resolve(cfg.Language)
 }
@@ -198,6 +235,10 @@ func (t *TrayService) destroyTray() {
 	if t.tray == nil {
 		return
 	}
+	if t.stopWatch != nil {
+		t.stopWatch()
+		t.stopWatch = nil
+	}
 	_ = t.tray.Close()
 	t.tray = nil
 }
@@ -209,6 +250,9 @@ func (t *TrayService) destroyTray() {
 // enabled, since closing the main window only hides it). The clicks arrive
 // on the D-Bus goroutine and run on the UI thread.
 func (t *TrayService) trayMenu(locale string) []statusnotifier.MenuItem {
+	if t.isSystem() {
+		return t.systemTrayMenu(locale)
+	}
 	return []statusnotifier.MenuItem{
 		{Label: i18n.T(locale, "tray.open", nil), OnClick: func() {
 			application.InvokeAsync(t.FocusMainWindow)
@@ -257,7 +301,7 @@ func (t *TrayService) quitBlocked() bool {
 // cancels the close only while an action is running (quitBlocked), and lets
 // the application quit when idle.
 func (t *TrayService) mainCloseDecision() (cancel, hide bool) {
-	if cfg, err := config.Load(); err == nil && cfg.TrayEnabled {
+	if cfg, err := config.Load(); err == nil && trayEnabled(cfg, t.app) {
 		return true, true
 	}
 	if t.quitBlocked() {
@@ -322,16 +366,23 @@ func (t *TrayService) openCompactWindow(tab string) {
 // removeAutostartDesktopFile read/write — XDG autostart, read by the
 // graphical session at login (not by the application menu:
 // NoDisplay=true below).
-// autostartFileName is the login autostart entry's file name under
-// ~/.config/autostart.
-const autostartFileName = "io.github.oito2.perci82.dev.desktop"
+// autostartFileName is Perci82 Dev's login autostart entry's file name
+// under ~/.config/autostart; Perci82 System's is systemAutostartFileName.
+const (
+	autostartFileName       = "io.github.oito2.perci82.dev.desktop"
+	systemAutostartFileName = "io.github.oito2.perci82.system.desktop"
+)
 
-func autostartDesktopPath() (string, error) {
+func autostartDesktopPath(app config.App) (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".config", "autostart", autostartFileName), nil
+	name := autostartFileName
+	if app == config.AppSystem {
+		name = systemAutostartFileName
+	}
+	return filepath.Join(home, ".config", "autostart", name), nil
 }
 
 // writeAutostartDesktopFile creates/updates the hidden tray autostart
@@ -339,12 +390,12 @@ func autostartDesktopPath() (string, error) {
 // real binary resolved via os.Executable() (the same function
 // internal/selfupdate uses to find the binary itself), not the `perci`
 // symlink — which may not exist, depending on how it was installed.
-func writeAutostartDesktopFile() error {
+func writeAutostartDesktopFile(app config.App) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	path, err := autostartDesktopPath()
+	path, err := autostartDesktopPath(app)
 	if err != nil {
 		return err
 	}
@@ -355,15 +406,16 @@ func writeAutostartDesktopFile() error {
 	if err != nil {
 		return err
 	}
+	name := appOrDev(app).DisplayName()
 	content := fmt.Sprintf(`[Desktop Entry]
 Type=Application
-Name=Perci82 Dev
-Comment=Perci82 Dev iniciado oculto na bandeja do sistema
+Name=%s
+Comment=%s iniciado oculto na bandeja do sistema
 Exec=%s %s
 X-GNOME-Autostart-enabled=true
 NoDisplay=true
 Terminal=false
-`, execLine, hiddenFlag)
+`, name, name, execLine, hiddenFlag)
 	return os.WriteFile(path, []byte(content), 0o644)
 }
 
@@ -401,8 +453,8 @@ func desktopExecQuote(arg string) (string, error) {
 
 // removeAutostartDesktopFile undoes writeAutostartDesktopFile when the
 // toggle is turned off — a missing file (never enabled) is not an error.
-func removeAutostartDesktopFile() error {
-	path, err := autostartDesktopPath()
+func removeAutostartDesktopFile(app config.App) error {
+	path, err := autostartDesktopPath(app)
 	if err != nil {
 		return err
 	}

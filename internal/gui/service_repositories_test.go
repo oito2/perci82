@@ -315,7 +315,7 @@ func TestSections_Translated(t *testing.T) {
 }
 
 // Each application shows only its own screens: Visão Geral, Configurações
-// and Sobre are the only items in both, and System has the eight approved
+// and Sobre are the only items in both, and System has the ten approved
 // sections.
 func TestSections_SplitBetweenApps(t *testing.T) {
 	var ids []string
@@ -326,10 +326,10 @@ func TestSections_SplitBetweenApps(t *testing.T) {
 			system[it.ActionID] = true
 		}
 	}
-	if got := strings.Join(ids, ","); got != "overview,postinstall,update,fonts,templates,flatpaks,settings,about" {
+	if got := strings.Join(ids, ","); got != "overview,postinstall,update,fonts,templates,flatpaks,cleanup,diagnostics,settings,about" {
 		t.Errorf("System sections: %s", got)
 	}
-	for _, want := range []string{"dashboard", "self-config", "about", "system-update", "postinstall", "fonts", "templates", "flatpak-apps"} {
+	for _, want := range []string{"dashboard", "self-config", "about", "system-update", "postinstall", "fonts", "templates", "flatpak-apps", "cleanup", "system-diagnostics"} {
 		if !system[want] {
 			t.Errorf("System has no %q item", want)
 		}

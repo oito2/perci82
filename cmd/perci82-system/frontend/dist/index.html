@@ -164,6 +164,30 @@
               </div>
             </div>
 
+            <!-- Health: disks, memory, swap, uptime, pending updates and a
+                 pending restart, read without a password; the Diagnóstico
+                 card opens Diagnóstico. -->
+            <div class="o2-sec">
+              <h3 data-i18n="health.title">Saúde do sistema</h3>
+              <div id="health-reboot" role="status" class="alert alert-soft alert-warning mb-3 hidden">
+                <div>
+                  <p class="font-semibold" data-i18n="health.reboot">O sistema precisa ser reiniciado.</p>
+                  <p id="health-reboot-detail" class="text-sm o2-wrap"></p>
+                </div>
+              </div>
+              <div id="health-rows" class="o2-grid2"></div>
+              <div class="o2-cards mt-3">
+                <button id="dashboard-pending-card" type="button" class="o2-card text-left cursor-pointer">
+                  <div class="o2-card-k" data-i18n="health.pending">Atualizações pendentes</div>
+                  <div id="dashboard-pending" class="o2-card-v">—</div>
+                </button>
+                <button id="dashboard-sysdiag-card" type="button" class="o2-card text-left cursor-pointer">
+                  <div class="o2-card-k" data-i18n="sysdiag.card">Diagnóstico</div>
+                  <div id="dashboard-sysdiag" class="o2-card-v">—</div>
+                </button>
+              </div>
+            </div>
+
             <!-- Update: the status of the last check, "Verificar" and, when a
                  newer release exists and the app runs from its package, the
                  package manager's command that installs it. -->
@@ -217,6 +241,32 @@
                 <input id="su-opt-autoremove" type="checkbox" class="checkbox checkbox-sm" />
                 <span data-i18n="update.autoremove">Remover pacotes órfãos (autoremove) e runtimes Flatpak sem uso</span>
               </label>
+              <!-- Timeshift and fwupd: disabled, with the reason, when the
+                   tool can't run (App.GetUpdateTools). -->
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="su-opt-snapshot" type="checkbox" class="checkbox checkbox-sm mt-0.5" disabled />
+                <span>
+                  <span data-i18n="update.snapshotOption">Criar um snapshot do Timeshift antes (se falhar, nada é atualizado)</span>
+                  <span id="su-opt-snapshot-reason" class="block text-xs opacity-60"></span>
+                </span>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="su-opt-firmware" type="checkbox" class="checkbox checkbox-sm mt-0.5" disabled />
+                <span>
+                  <span data-i18n="update.firmwareOption">Atualizar o firmware (fwupd)</span>
+                  <span id="su-opt-firmware-reason" class="block text-xs opacity-60"></span>
+                </span>
+              </label>
+            </div>
+            <!-- Preview: what is pending, listed without a password. -->
+            <div class="o2-sec">
+              <h3 data-i18n="pending.title">O que será atualizado</h3>
+              <div class="o2-row">
+                <span id="su-preview-status" class="o2-grow" data-i18n="pending.intro">Veja o que está pendente antes de atualizar.</span>
+                <button id="btn-su-preview" type="button" class="btn btn-sm" data-i18n="pending.check">Verificar</button>
+              </div>
+              <p id="su-preview-lists" class="text-xs opacity-60 mb-2 hidden"></p>
+              <div id="su-preview-groups" class="space-y-2"></div>
             </div>
             <button id="btn-executar" class="btn btn-primary" disabled data-i18n="action.run">Executar</button>
             <p id="executar-hint" class="text-xs opacity-50 mt-2"></p>
@@ -271,6 +321,17 @@
               <div id="cfg-theme-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
             </div>
 
+            <!-- System tray: opt-in, off by default. Turns on/off immediately
+                 (App.SetTrayEnabled). -->
+            <div class="o2-sec">
+              <h3 data-i18n="settings.traySection">Bandeja do sistema</h3>
+              <label class="label cursor-pointer justify-start gap-3">
+                <input id="sc-tray-enabled" type="checkbox" class="toggle toggle-primary" />
+                <span class="label-text" data-i18n="settings.tray">Mostrar o Perci82 System na bandeja e avisar de atualizações</span>
+              </label>
+              <p class="text-xs opacity-60 mt-1" data-i18n="settings.trayHelp">Ao ligar: o Perci82 System inicia oculto na bandeja junto com a sessão, verifica as atualizações a cada 6 horas e avisa com uma notificação quando há novas; fechar a janela a esconde na bandeja (use "Sair" no menu do ícone para encerrar). O ícone requer suporte a StatusNotifierItem: funciona em KDE, XFCE, Cinnamon, Budgie e COSMIC; no GNOME, só com a extensão AppIndicator.</p>
+            </div>
+
             <div class="o2-sec">
               <h3>Flatpak</h3>
               <div class="o2-grid2">
@@ -295,6 +356,10 @@
             <div id="postinstall-supported" class="hidden">
               <p id="postinstall-title" class="font-semibold mb-1"></p>
               <p class="opacity-80 mb-4" data-i18n="postinstall.intro">Aplique abaixo cada item da pós-instalação.</p>
+              <div class="o2-row mb-4">
+                <span class="o2-grow text-sm opacity-80" data-i18n="postinstall.pendingHint">Aplica de uma vez, em ordem, os itens ainda não aplicados. Drivers de vídeo, backports e drivers adicionais ficam para você escolher.</span>
+                <button id="btn-pi-pending" type="button" class="btn btn-sm btn-primary mr-4" data-i18n="postinstall.applyPending">Aplicar pendentes</button>
+              </div>
               <ul id="postinstall-actions" class="space-y-4 mb-4"></ul>
             </div>
           </div>
@@ -315,6 +380,42 @@
                    empty when a screen doesn't define any. -->
               <div id="multiselect-extras" class="flex gap-2"></div>
             </div>
+            <!-- Flatpaks only: search Flathub and the installed apps outside
+                 the list above. -->
+            <div id="flathub-panel" class="hidden">
+              <div class="o2-sec">
+                <h3 data-i18n="flathub.title">Buscar no Flathub</h3>
+                <form id="flathub-form" class="o2-row">
+                  <input id="flathub-query" type="search" maxlength="80" class="input input-bordered input-sm o2-grow" data-i18n-placeholder="flathub.placeholder" placeholder="Nome do aplicativo" />
+                  <button id="btn-flathub-search" type="submit" class="btn btn-sm" data-i18n="flathub.search">Buscar</button>
+                </form>
+                <p id="flathub-status" class="text-sm opacity-70 mt-2"></p>
+                <ul id="flathub-results" class="space-y-2 mt-2"></ul>
+              </div>
+              <div class="o2-sec">
+                <h3 data-i18n="flathub.others">Outros aplicativos instalados</h3>
+                <p id="flathub-others-empty" class="text-sm opacity-70 hidden" data-i18n="flathub.othersEmpty">Nenhum além dos da lista acima.</p>
+                <ul id="flathub-others" class="space-y-2"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- "limpeza" mode (Limpeza): one checkbox per item with its size;
+               "Limpar" cleans the checked ones. -->
+          <div id="cleanup-container" class="hidden">
+            <p id="cleanup-intro" class="opacity-80 mb-4"></p>
+            <ul id="cleanup-items" class="space-y-3 mb-4"></ul>
+            <button id="btn-cleanup" type="button" class="btn btn-primary" data-i18n="cleanup.button">Limpar</button>
+          </div>
+
+          <!-- "diagnóstico" mode (Diagnóstico): one card per check, nothing
+               changed. -->
+          <div id="sysdiag-container" class="hidden">
+            <div class="o2-row mb-4">
+              <span id="sysdiag-summary" class="o2-grow"></span>
+              <button id="btn-sysdiag-refresh" type="button" class="btn btn-sm" data-i18n="sysdiag.refresh">Verificar de novo</button>
+            </div>
+            <div id="sysdiag-list" class="space-y-2"></div>
           </div>
 
         </div>
@@ -411,6 +512,7 @@
 <script defer src="./js/screens/checklists.js"></script>
 <script defer src="./js/screens/linux.js"></script>
 <script defer src="./js/screens/home-app.js"></script>
+<script defer src="./js/screens/maintenance.js"></script>
 <script defer src="./js/screens/home.js"></script>
 <script defer src="./js/screens/about.js"></script>
 <script defer src="./js/navigation.js"></script>

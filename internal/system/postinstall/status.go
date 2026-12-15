@@ -171,3 +171,38 @@ func (p *Probe) flatpakAppsInstalled(appIDs ...string) bool {
 	}
 	return true
 }
+
+// userChoices are the actions "Aplicar pendentes" leaves to the user: the
+// video driver of one GPU vendor, the Budgie backports and the detection of
+// additional drivers.
+var userChoices = map[string]bool{
+	"vaapi-intel":      true,
+	"vaapi-amd":        true,
+	"backports-budgie": true,
+	"detect-drivers":   true,
+}
+
+// UserChoice reports whether the action is applied only on its own, never
+// by "Aplicar pendentes".
+func (a Action) UserChoice() bool {
+	return userChoices[a.ID]
+}
+
+// PendingPlan returns, in order, the actions "Aplicar pendentes" runs given
+// status: those not applied yet and not a user choice, whose dependency is
+// applied or runs earlier in the plan.
+func (p *Profile) PendingPlan(status map[string]bool) []Action {
+	var plan []Action
+	planned := map[string]bool{}
+	for _, act := range p.Actions {
+		if status[act.ID] || act.UserChoice() {
+			continue
+		}
+		if act.DependsOn != "" && !status[act.DependsOn] && !planned[act.DependsOn] {
+			continue
+		}
+		plan = append(plan, act)
+		planned[act.ID] = true
+	}
+	return plan
+}

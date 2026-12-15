@@ -150,8 +150,12 @@ func Run(p Profile, assets fs.FS, args []string, stdout, stderr io.Writer, servi
 	}
 	// A language switch relabels the tray menu.
 	if tray != nil {
+		tray.app = p.App
 		for _, s := range services {
-			if h, ok := s.svc.(*DevHomeService); ok {
+			switch h := s.svc.(type) {
+			case *DevHomeService:
+				h.onLanguageChanged = tray.setLanguage
+			case *SystemHomeService:
 				h.onLanguageChanged = tray.setLanguage
 			}
 		}
@@ -172,7 +176,7 @@ func Run(p Profile, assets fs.FS, args []string, stdout, stderr io.Writer, servi
 	}
 	i18n.SetLocale(i18n.Resolve(language))
 
-	trayOn := tray != nil && cfgErr == nil && cfg.TrayEnabled
+	trayOn := tray != nil && cfgErr == nil && trayEnabled(cfg, p.App)
 	// The tray's autostart entry launches the binary with hiddenFlag: on
 	// login the application starts in the tray only. Honored only while the
 	// tray is enabled — without it, a hidden window would leave no way to
@@ -307,7 +311,7 @@ func Run(p Profile, assets fs.FS, args []string, stdout, stderr io.Writer, servi
 		}
 		// Rewritten on every start while the tray is on, so an entry with an
 		// outdated format or pointing at a moved binary is brought up to date.
-		if err := writeAutostartDesktopFile(); err != nil {
+		if err := writeAutostartDesktopFile(p.App); err != nil {
 			fmt.Fprintln(stderr, "warning: could not update the tray autostart entry:", err)
 		}
 	}
