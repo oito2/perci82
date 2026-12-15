@@ -137,6 +137,18 @@ export function GetExportItems() {
 }
 
 /**
+ * GetMoodleBranches lists, newest first, the stable Moodle branches that
+ * fit the Moodle version of the app in folder.
+ * @param {string} folder
+ * @returns {$CancellablePromise<$models.MoodleBranchOption[]>}
+ */
+export function GetMoodleBranches(folder) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetMoodleBranches", folder).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType8($result);
+    }));
+}
+
+/**
  * GetMoodleSetup returns what the registered Moodle app folder needs in its
  * config.php (appstack.MoodleSetupFor), with the Behat commands when its
  * Behat test site is on. An app that is not a Moodle app is an error.
@@ -145,7 +157,7 @@ export function GetExportItems() {
  */
 export function GetMoodleSetup(folder) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetMoodleSetup", folder).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType9($result);
     }));
 }
 
@@ -156,7 +168,7 @@ export function GetMoodleSetup(folder) {
  */
 export function GetOrphanFolders() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetOrphanFolders").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType9($result);
+        return $$createType11($result);
     }));
 }
 
@@ -170,7 +182,7 @@ export function GetOrphanFolders() {
  */
 export function GetPHPVersionsForMoodleVersion(moodleVersion) {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.GetPHPVersionsForMoodleVersion", moodleVersion).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType12($result);
     }));
 }
 
@@ -189,6 +201,18 @@ export function ImportDockerContainerConfig(path, sel) {
 }
 
 /**
+ * InstallMoodle clones branch into the empty folder of the Moodle app in
+ * folder, creates its database and writes its config.php
+ * (appstack.InstallMoodle), streaming the progress to the run log.
+ * @param {string} folder
+ * @param {string} branch
+ * @returns {$CancellablePromise<void>}
+ */
+export function InstallMoodle(folder, branch) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.InstallMoodle", folder, branch);
+}
+
+/**
  * ListMariaDBDatabases returns the databases of the MariaDB container,
  * without MariaDB's own ones (db.ListDatabases). The container must be
  * running.
@@ -196,7 +220,7 @@ export function ImportDockerContainerConfig(path, sel) {
  */
 export function ListMariaDBDatabases() {
     return $Call.ByName("github.com/oito2/perci82/internal/gui.DockerService.ListMariaDBDatabases").then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType12($result);
     }));
 }
 
@@ -399,7 +423,9 @@ const $$createType3 = $models.DiagnosticRow.createFrom;
 const $$createType4 = $Create.Array($$createType3);
 const $$createType5 = $models.DockerCreateCatalog.createFrom;
 const $$createType6 = $models.TransferItems.createFrom;
-const $$createType7 = appstack$0.MoodleSetup.createFrom;
-const $$createType8 = $models.OrphanRow.createFrom;
-const $$createType9 = $Create.Array($$createType8);
-const $$createType10 = $Create.Array($Create.Any);
+const $$createType7 = $models.MoodleBranchOption.createFrom;
+const $$createType8 = $Create.Array($$createType7);
+const $$createType9 = appstack$0.MoodleSetup.createFrom;
+const $$createType10 = $models.OrphanRow.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = $Create.Array($Create.Any);

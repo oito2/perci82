@@ -1295,6 +1295,26 @@
   <form method="dialog" class="modal-backdrop"><button data-i18n="oito2.close">fechar</button></form>
 </dialog>
 
+<!-- Instalar Moodle: the stable branch to clone into the app's empty
+     folder. -->
+<dialog id="moodle-install-modal" class="modal">
+  <div class="modal-box">
+    <h3 class="font-bold text-lg mb-2" data-i18n="docker.install.title">Instalar Moodle</h3>
+    <p id="mi-app" class="text-sm font-medium mb-2"></p>
+    <p class="opacity-80 text-sm mb-4" data-i18n="docker.install.intro">Baixa o código do Moodle na pasta vazia do aplicativo, cria o banco com o nome da pasta, gera o config.php e roda o composer install. A instalação do site você termina no instalador web.</p>
+    <label class="form-control w-full">
+      <div class="label"><span class="label-text" data-i18n="docker.install.branch">Versão</span></div>
+      <select id="mi-branch" class="select select-bordered w-full"></select>
+    </label>
+    <p id="mi-hint" class="text-xs opacity-70 mt-2"></p>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn" data-i18n="oito2.cancel">Cancelar</button></form>
+      <button id="btn-mi-install" type="button" class="btn btn-primary" data-i18n="docker.install.go">Instalar</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button data-i18n="oito2.close">fechar</button></form>
+</dialog>
+
 <!-- MariaDB Restore: where the chosen file goes — as it is (the
      databases it names) or into one database, existing or new. -->
 <dialog id="db-restore-modal" class="modal">

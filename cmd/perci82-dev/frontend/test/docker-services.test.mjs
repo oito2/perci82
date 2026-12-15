@@ -75,3 +75,26 @@ test("a Moodle app has the cron checkbox; its row shows the last run or the fail
   assert.match(off.children[0].children[0].textContent, /timer não está ativo/);
   assert.equal(ctx.buildDockerRow(base).children[0].children.length, 0, "no cron, no line");
 });
+
+test("Instalar Moodle: only on an empty Moodle app, newest branch selected, installs the chosen one", async () => {
+  const branches = [{ name: "MOODLE_503_STABLE", version: "5.3" }, { name: "MOODLE_502_STABLE", version: "5.2" }];
+  const { ctx, element, calls } = loadScripts(scriptOrder(), { fixtures: { GetMoodleBranches: branches, InstallMoodle: null } });
+  const base = { family: "app", type: "moodle", name: "Mdle", folder: "mdle", status: "running" };
+  const titles = (tr) => tr.children[2].children[0].children.map((b) => b.title);
+  assert.ok(!titles(ctx.buildDockerRow(base)).includes("Instalar Moodle"));
+  const tr = ctx.buildDockerRow({ ...base, canInstallMoodle: true });
+  const btn = tr.children[2].children[0].children.find((b) => b.title === "Instalar Moodle");
+  assert.ok(btn, "no install button");
+
+  btn.listeners.click[0]();
+  await new Promise((r) => setTimeout(r, 0));
+  const select = element("mi-branch");
+  assert.equal(JSON.stringify(select.children.map((o) => o.textContent)), JSON.stringify(["5.3 (MOODLE_503_STABLE)", "5.2 (MOODLE_502_STABLE)"]));
+  assert.equal(select.value, "MOODLE_503_STABLE");
+  assert.equal(element("btn-mi-install").disabled, false);
+
+  select.value = "MOODLE_502_STABLE";
+  element("btn-mi-install").onclick();
+  const call = calls.find((c) => c.name === "InstallMoodle");
+  assert.equal(JSON.stringify(call && call.args), JSON.stringify(["mdle", "MOODLE_502_STABLE"]));
+});

@@ -111,6 +111,7 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 | **Recreate** | all | Removes the container and creates it again with the saved parameters (and writes the app's command again) |
 | **Update image** | all | Pulls or rebuilds the image at the newest fix of the same version and recreates the containers that use it; nothing is recreated when nothing changed. The images of Selenium, Mailpit, Redis and Adminer have a fixed tag, which changes only with a Perci82 Dev update |
 | **Create the app's command** | apps that still have the old `php-<folder>`, `composer-<folder>`… commands | Replaces them with the [app's command](#the-apps-command), without recreating the container |
+| **Install Moodle** | Moodle apps with an empty folder | Clones Moodle and writes `config.php` (see [Install Moodle](#install-moodle)) |
 | **Moodle configuration** | Moodle apps | Shows the lines to add to the app's `config.php` and, with **Behat test site** on, the commands that initialize the test site and run the scenarios, each with **Copy** (see [Moodle](#moodle) and [Behat](#behat)) |
 | **Open in the browser** | Mailpit, Adminer | Opens `https://mailpit.localhost` or `https://adminer.localhost` |
 | **View Logs** | all | Shows the container's last 200 lines; **Update** fetches them again and **Export** saves them to a `.txt` file |
@@ -149,7 +150,21 @@ The first argument picks the tool when it is one of the type's subcommands; anyt
 
 ## Moodle
 
-Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version** and leaves the code and `config.php` to you. To install one:
+Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version**. **Install Moodle** puts the code and a `config.php` in an empty folder for you; otherwise the code and `config.php` are yours.
+
+### Install Moodle
+
+**Install Moodle** shows in the row of a Moodle app whose project folder is empty. Its window lists the stable branches of the official repository that fit the app's **Moodle version** (for `4.4-4.5`, 4.5 and 4.4), newest first and selected. MariaDB and the app's container must be running. Then, in the run log:
+
+1. `git clone --depth 1 --branch MOODLE_<version>_STABLE https://github.com/moodle/moodle.git` into the project folder, run as you on the host.
+2. The database named after the folder is created in MariaDB (utf8mb4), unless it exists.
+3. `config.php` is written, readable only by you: MariaDB (`mariadb`, that database, MariaDB's user and password), `dataroot` `/var/www/data` and the lines of **Moodle configuration** (wwwroot, router, Mailpit, Redis and Behat when they apply). Perci82 Dev never reads or replaces a `config.php` that already exists.
+4. `composer install` runs in the container.
+5. The log ends with the address of the web installer (`https://<url>/`), where you finish the installation.
+
+### Manual setup
+
+To set a Moodle up by hand:
 
 1. Put Moodle's code in the project folder (for example with `git clone`) before creating the container, or use **Recreate** after.
 2. **Composer dependencies:** when the container is created or recreated (**Update image** included) and the folder has `composer.json` but no `vendor/`, Perci82 Dev runs `composer install` in it, development packages included (PHPUnit and Behat need them). The run log shows the progress; a failure is only a warning, and the container stays created. After a `git pull` that changes `composer.lock`, run `mdle composer install` (with the [app's command](#the-apps-command)). The **Composer** tool of the app's command must be checked.

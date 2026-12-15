@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: Docker → Diagnostics checks the workspace, Docker, the ports of Nginx and MariaDB, the mkcert CA and certificate, the development folders, the images and the orphan folders without changing anything, and shows what to do for each problem, with a button to the screen that fixes it. A Diagnostics card in Overview shows the number of problems.
 - Perci82 Dev: Docker → Orphan Folders lists the folders of `localhost/html`, `data` and `logs` that no container owns, with their sizes, and moves the chosen ones to the system trash; without a trash nothing is removed.
 - Perci82 Dev: Moodle apps have a **Moodle cron (every minute)** option, run by a timer of the user's systemd (no password, only while the session is open) and skipped while the container is stopped. Manage Containers shows the last run of each app's cron; turning it off or removing the app removes the timer.
+- Perci82 Dev: **Install Moodle**, in the row of a Moodle app with an empty folder, clones the chosen stable branch of the app's Moodle version, creates its database, writes `config.php` (never over an existing one) and runs `composer install`, ending with the address of the web installer.
 
 ### Changed
 

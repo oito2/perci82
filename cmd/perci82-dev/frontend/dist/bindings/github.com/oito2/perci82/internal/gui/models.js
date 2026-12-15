@@ -1145,6 +1145,15 @@ export class ContainerRow {
              */
             this["cron"] = undefined;
         }
+        if (!("canInstallMoodle" in $$source)) {
+            /**
+             * CanInstallMoodle is true for a Moodle app whose project folder is
+             * empty: the "Instalar Moodle" action can put the code there.
+             * @member
+             * @type {boolean}
+             */
+            this["canInstallMoodle"] = false;
+        }
 
         Object.assign(this, $$source);
     }
@@ -2336,6 +2345,46 @@ export class MenuItem {
             $$parsedSource["notes"] = $$createField4_0($$parsedSource["notes"]);
         }
         return new MenuItem(/** @type {Partial<MenuItem>} */($$parsedSource));
+    }
+}
+
+/**
+ * MoodleBranchOption is one stable branch offered by "Instalar Moodle".
+ */
+export class MoodleBranchOption {
+    /**
+     * Creates a new MoodleBranchOption instance.
+     * @param {Partial<MoodleBranchOption>} [$$source = {}] - The source object to create the MoodleBranchOption.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * e.g. "MOODLE_405_STABLE"
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("version" in $$source)) {
+            /**
+             * e.g. "4.5"
+             * @member
+             * @type {string}
+             */
+            this["version"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MoodleBranchOption instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {MoodleBranchOption}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new MoodleBranchOption(/** @type {Partial<MoodleBranchOption>} */($$parsedSource));
     }
 }
 

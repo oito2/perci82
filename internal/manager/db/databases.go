@@ -72,6 +72,25 @@ func ListDatabases(ctx context.Context, exe *executor.Executor, container, user,
 	return names, err
 }
 
+// CreateDatabase creates database in utf8mb4 (utf8mb4_unicode_ci) when it
+// doesn't exist; an existing database is left as it is.
+func CreateDatabase(ctx context.Context, exe *executor.Executor, stdout io.Writer, container, user, pass, database string) error {
+	if err := ValidateDatabaseName(database); err != nil {
+		return err
+	}
+	return withDBSession(ctx, exe, container, pass, func(envPath string) error {
+		ui.Info(stdout, i18n.Tr("db.run.creatingDatabase", i18n.Args{"name": database}))
+		if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout},
+			"docker", "exec", "--env-file", envPath, container,
+			"mariadb", "-u", user, "-e",
+			"CREATE DATABASE IF NOT EXISTS `"+database+"` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
+		); err != nil {
+			return fmt.Errorf("create the database %s: %w", database, err)
+		}
+		return nil
+	})
+}
+
 // RestoreInto imports the SQL file srcFile into database, creating the
 // database when it doesn't exist. An empty database restores the file as
 // it is (Restore). A file that selects or creates databases itself (a

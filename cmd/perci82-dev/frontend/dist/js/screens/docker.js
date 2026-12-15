@@ -365,6 +365,11 @@ function buildDockerRow(row) {
     btnMoodle.addEventListener("click", function () { openMoodleSetup(row); });
     wrap.appendChild(btnMoodle);
   }
+  if (row.canInstallMoodle) {
+    const btnInstall = iconButton("package", t("docker.install.title"));
+    btnInstall.addEventListener("click", function () { openMoodleInstall(row); });
+    wrap.appendChild(btnInstall);
+  }
 
   if (row.webUrl) {
     const btnOpen = iconButton("externalLink", t("docker.openService"));
@@ -445,6 +450,41 @@ let __moodleSetup = null;
 // test site's initialization, then one run command per plugin component.
 function behatCommandsText(behat) {
   return [behat.initCommand].concat(behat.runCommands || []).join("\n");
+}
+
+// openMoodleInstall asks which stable branch to put in the empty folder
+// of a Moodle app row, listing the ones of its Moodle version (newest
+// first), then runs the installation.
+function openMoodleInstall(row) {
+  const modal = document.getElementById("moodle-install-modal");
+  const select = document.getElementById("mi-branch");
+  const hint = document.getElementById("mi-hint");
+  const btn = document.getElementById("btn-mi-install");
+  document.getElementById("mi-app").textContent = row.name + " (" + row.folder + ")";
+  select.innerHTML = "";
+  btn.disabled = true;
+  hint.textContent = t("docker.install.loading");
+  showDialog(modal);
+  App.GetMoodleBranches(row.folder).then(latestOnly("moodle-branches", function (branches) {
+    branches = branches || [];
+    branches.forEach(function (b) {
+      const opt = document.createElement("option");
+      opt.value = b.name;
+      opt.textContent = b.version + " (" + b.name + ")";
+      select.appendChild(opt);
+    });
+    if (branches.length) select.value = branches[0].name;
+    btn.disabled = branches.length === 0;
+    hint.textContent = branches.length ? t("docker.install.hint") : t("docker.install.noBranches");
+  })).catch(function (err) {
+    hint.textContent = String(err);
+  });
+  btn.onclick = function () {
+    const branch = select.value;
+    if (!branch || running) return;
+    modal.close();
+    beginRun(t("docker.install.title"), function () { return App.InstallMoodle(row.folder, branch); });
+  };
 }
 
 // openMoodleSetup fills and shows the Moodle modal of a Moodle app row: the

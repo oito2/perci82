@@ -47,6 +47,7 @@ export {
     MCPServerRow,
     ManagedItemInfo,
     MenuItem,
+    MoodleBranchOption,
     MultiSelectItemInfo,
     OrphanRow,
     PackageInfo,

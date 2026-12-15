@@ -310,6 +310,9 @@ type ContainerRow struct {
 	Behat bool `json:"behat"`
 	// Cron is the cron of a Moodle app with Cron on (nil otherwise).
 	Cron *CronInfo `json:"cron,omitempty"`
+	// CanInstallMoodle is true for a Moodle app whose project folder is
+	// empty: the "Instalar Moodle" action can put the code there.
+	CanInstallMoodle bool `json:"canInstallMoodle"`
 }
 
 // CronInfo is what the user's systemd reports of an app's cron: whether
@@ -373,6 +376,7 @@ func (s *DockerService) GetContainerRows() []ContainerRow {
 		row := ContainerRow{
 			Family: kindApp, Type: app.Type, Name: app.Name, Folder: app.Folder, CanEdit: true,
 			LegacyCommands: appstack.HasLegacyWrappers(app.Folder), Behat: behat,
+			CanInstallMoodle: app.Type == config.AppTypeMoodle && appstack.MoodleFolderEmpty(cfg, app.Folder),
 		}
 		if slices.Contains(cronApps, app.Folder) {
 			st := crons[app.Folder]
@@ -987,6 +991,51 @@ func (s *DockerService) RestoreMariaDBContainer(database, path string) error {
 			return err
 		}
 		return db.RestoreInto(context.Background(), s.exe, stdout, appstack.MariaDBContainerName, cfg.Docker.MariaDB.DBUser, cfg.Docker.MariaDB.DBPass, database, path)
+	})
+}
+
+// MoodleBranchOption is one stable branch offered by "Instalar Moodle".
+type MoodleBranchOption struct {
+	Name    string `json:"name"`    // e.g. "MOODLE_405_STABLE"
+	Version string `json:"version"` // e.g. "4.5"
+}
+
+// GetMoodleBranches lists, newest first, the stable Moodle branches that
+// fit the Moodle version of the app in folder.
+func (s *DockerService) GetMoodleBranches(ctx context.Context, folder string) ([]MoodleBranchOption, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	app, ok := appstack.FindAppByFolder(cfg.Docker.Apps, folder)
+	if !ok || app.Type != config.AppTypeMoodle {
+		return nil, errors.New(i18n.Tr("docker.notMoodle", i18n.Args{"app": folder}))
+	}
+	branches, err := appstack.MoodleBranches(ctx, s.exe, app.MoodleVersion)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]MoodleBranchOption, len(branches))
+	for i, b := range branches {
+		out[i] = MoodleBranchOption{Name: b.Name, Version: b.Version}
+	}
+	return out, nil
+}
+
+// InstallMoodle clones branch into the empty folder of the Moodle app in
+// folder, creates its database and writes its config.php
+// (appstack.InstallMoodle), streaming the progress to the run log.
+func (s *DockerService) InstallMoodle(folder, branch string) error {
+	return s.runAction(func(stdout io.Writer) error {
+		ctx := context.Background()
+		cfg, err := config.Load()
+		if err != nil {
+			return err
+		}
+		m := cfg.Docker.MariaDB
+		return appstack.InstallMoodle(ctx, s.exe, stdout, folder, branch, func(database string) error {
+			return db.CreateDatabase(ctx, s.exe, stdout, appstack.MariaDBContainerName, m.DBUser, m.DBPass, database)
+		})
 	})
 }
 

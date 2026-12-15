@@ -86,6 +86,27 @@ func TestListDatabases(t *testing.T) {
 
 // Restoring into a database creates it and feeds the file to that
 // database; a dump of all databases is refused before anything runs.
+// The database is created in utf8mb4 only when missing; a bad name never
+// reaches docker.
+func TestCreateDatabase(t *testing.T) {
+	rec := fakeDocker(t, "running", 0)
+	var buf bytes.Buffer
+	if err := CreateDatabase(context.Background(), executor.New(&buf, &buf), &buf, "mariadb", "dev", "x", "mdle-503"); err != nil {
+		t.Fatalf("CreateDatabase: %v\n%s", err, buf.String())
+	}
+	args, _ := os.ReadFile(filepath.Join(rec, "args"))
+	if !strings.Contains(string(args), "CREATE DATABASE IF NOT EXISTS `mdle-503` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci") {
+		t.Errorf("args = %s", args)
+	}
+	_ = os.Remove(filepath.Join(rec, "args"))
+	if err := CreateDatabase(context.Background(), executor.New(&buf, &buf), &buf, "mariadb", "dev", "x", "a`b"); err == nil {
+		t.Error("a name with a backtick was accepted")
+	}
+	if _, err := os.Stat(filepath.Join(rec, "args")); !os.IsNotExist(err) {
+		t.Error("docker ran for a bad name")
+	}
+}
+
 func TestRestoreInto(t *testing.T) {
 	rec := fakeDocker(t, "running", 0)
 	src := filepath.Join(t.TempDir(), "one.sql")
