@@ -6,6 +6,8 @@
 
 Updates the operating system and the applications in one run, asking for your password once. Before running, it shows what will be updated.
 
+![Update OS & Apps](../../img/system-update.png)
+
 ## What will be updated
 
 When the screen opens, it lists what is waiting, without a password, grouped into **System packages** (`apt list --upgradable` or `dnf list --upgrades`), **Snaps** (`snap refresh --list`), **System Flatpaks** and **User Flatpaks** (`flatpak remote-ls --updates`). Each group opens to show its packages and versions; a group that couldn't be read says so.

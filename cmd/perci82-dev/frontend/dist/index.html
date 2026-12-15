@@ -178,7 +178,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-desc" checked />
           <span id="tab-desc-label">Perci82 Dev</span>
         </label>
-        <div id="panel-desc" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-desc" class="tab-content o2-panel overflow-y-auto pr-4">
           <!-- "dashboard" mode (Home :: Visão Geral): the Docker and
                repositories summary and the version, then Atualização and
                Desinstalar. Shown by default (no class="hidden"), so the first
@@ -1064,7 +1064,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-mp-mounted" />
           <span class="mr-1">🧩</span> <span data-i18n="devfolders.mountedTab">Pastas montadas</span>
         </label>
-        <div id="panel-mp-mounted" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-mp-mounted" class="tab-content o2-panel overflow-y-auto pr-4">
           <div id="mp-units-alert" role="alert" class="alert alert-warning mb-4 hidden">
             <span id="mp-units-text"></span>
             <button id="btn-mp-units" class="btn btn-sm" data-i18n="devfolders.unitsUpdate">Corrigir</button>
@@ -1101,7 +1101,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-transfer-import" />
           <span class="mr-1">📥</span> <span data-i18n="transfer.importTab">Importar</span>
         </label>
-        <div id="panel-transfer-import" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-transfer-import" class="tab-content o2-panel overflow-y-auto pr-4">
           <p class="opacity-80 mb-4" data-i18n="transfer.importIntro">Escolha um arquivo exportado e marque o que importar. Os itens marcados são criados ou substituem os de mesma pasta; o resto desta máquina não muda.</p>
           <div class="flex items-center gap-3 mb-4 flex-wrap">
             <button id="btn-transfer-pick" class="btn btn-sm" data-i18n="fileapp.pick">Selecionar arquivo</button>
@@ -1122,7 +1122,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-git-import" />
           <span class="mr-1">📥</span> <span data-i18n="transfer.importTab">Importar</span>
         </label>
-        <div id="panel-git-import" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-git-import" class="tab-content o2-panel overflow-y-auto pr-4">
           <p class="opacity-80 mb-4" data-i18n="gt.importIntro">Escolha um arquivo de repositórios exportado e marque o que importar. Uma conta nova ganha a pasta, uma chave SSH sem senha e a regra no ~/.gitconfig; uma conta já cadastrada (mesmo usuário no mesmo servidor) mantém os dados dela. Os repositórios ficam pendentes na tela da conta, para clonar depois de cadastrar a chave no servidor.</p>
           <div class="flex items-center gap-3 mb-4 flex-wrap">
             <button id="btn-gt-pick" class="btn btn-sm" data-i18n="fileapp.pick">Selecionar arquivo</button>
@@ -1143,7 +1143,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-aic-applied" />
           <span class="mr-1">📋</span> <span data-i18n="aic.appliedTab">Contextos aplicados</span>
         </label>
-        <div id="panel-aic-applied" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-aic-applied" class="tab-content o2-panel overflow-y-auto pr-4">
           <p class="opacity-80 mb-4" data-i18n="aic.intro">Contextos de IA são regras para direcionar o seu agente na realização de tarefas. Aqui ficam as pastas onde o Perci82 Dev aplicou um contexto.</p>
           <!-- Filtrar by category and by group, and Atualizar todos for
                the folders shown. -->
@@ -1185,7 +1185,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-aic-custom" />
           <span class="mr-1">✏️</span> <span data-i18n="aic.lib.customTab">Contextos personalizados</span>
         </label>
-        <div id="panel-aic-custom" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-aic-custom" class="tab-content o2-panel overflow-y-auto pr-4">
           <p class="opacity-80 mb-4" data-i18n="aic.lib.customIntro">Contextos com as suas próprias regras. Eles aparecem em Aplicar Contexto, abaixo dos contextos do Perci82, e ficam em ~/.perci/user-contexts.</p>
           <button id="btn-aic-custom-add" class="btn btn-sm btn-primary mb-4" data-i18n="aic.lib.add">Adicionar novo contexto</button>
           <div class="overflow-x-auto">
@@ -1210,7 +1210,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-aic-import" />
           <span class="mr-1">📥</span> <span data-i18n="transfer.importTab">Importar</span>
         </label>
-        <div id="panel-aic-import" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-aic-import" class="tab-content o2-panel overflow-y-auto pr-4">
           <p class="opacity-80 mb-4" data-i18n="aic.importIntro">Escolha um arquivo exportado e marque o que importar. Pastas que existem nesta máquina recebem o contexto; as que ainda não existem ficam pendentes na aba Contextos aplicados. Pastas já registradas aqui são mantidas como estão.</p>
           <div class="flex items-center gap-3 mb-4 flex-wrap">
             <button id="btn-aic-import-pick" class="btn btn-sm" data-i18n="fileapp.pick">Selecionar arquivo</button>
@@ -1230,7 +1230,7 @@
           <input type="radio" name="content-tabs" id="tab-radio-git-identity" />
           <span class="mr-1">🪪</span> <span data-i18n="ga.idTab">Identidade padrão</span>
         </label>
-        <div id="panel-git-identity" class="tab-content o2-panel overflow-y-auto">
+        <div id="panel-git-identity" class="tab-content o2-panel overflow-y-auto pr-4">
           <p class="opacity-80 mb-4" data-i18n="ga.idIntro">Nome e e-mail dos commits feitos fora das pastas das contas (git config --global). Dentro da pasta de uma conta valem o nome e o e-mail da conta.</p>
           <div class="grid gap-4 max-w-md">
             <label class="form-control">

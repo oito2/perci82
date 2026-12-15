@@ -6,6 +6,8 @@
 
 As preferências do próprio Perci82 System. Toda mudança é salva e aplicada na hora; não há botão Salvar.
 
+![Configurações](../../img/system-settings.png)
+
 ## Geral
 
 **Idioma** escolhe o idioma do aplicativo inteiro, inclusive das mensagens de progresso das ações:

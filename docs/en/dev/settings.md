@@ -6,7 +6,7 @@
 
 Perci82 Dev's own preferences, in two tabs: **General** and **Work Environment**. Every change is saved and applied at once; there is no Save button.
 
-![Settings](../../img/dev-settings.png)
+![Settings → General](../../img/dev-settings.png)
 
 ## General
 
@@ -39,6 +39,8 @@ Perci82 Dev keeps its theme apart from Perci82 System's.
 The icon needs a desktop with StatusNotifierItem support: KDE, XFCE and COSMIC show it natively; GNOME shows it only with the "AppIndicator and KStatusNotifierItem Support" extension. The tray menu is described in [Overview](overview.md#system-tray).
 
 ## Work Environment
+
+![Settings → Work Environment](../../img/dev-settings-work-environment.png)
 
 The **Work Environment** tab organizes the folders Perci82 Dev works with: the workspace, its structure (localhost, project notes and backups) and **Normalize permissions**.
 

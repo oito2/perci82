@@ -6,7 +6,7 @@
 
 An AI context is the set of rule files Perci82 Dev writes into a project folder for coding agents: the shared rules in `AGENTS.md`, one standard per technology under `.instructions/`, and each agent's own files. The side list has five screens: **Manage Categories**, **Manage Groups**, **Manage Projects**, **Manage Contexts** and **Export/Import**.
 
-![AI Contexts → Manage Projects](../../img/dev-ai-contexts.png)
+![AI Contexts → Manage Categories](../../img/dev-ai-contexts.png)
 
 ## What a context writes
 

@@ -6,7 +6,7 @@
 
 As preferências do próprio Perci82 Dev, em duas abas: **Geral** e **Ambiente de Trabalho**. Toda mudança é salva e aplicada na hora; não há botão Salvar.
 
-![Configurações](../../img/dev-settings.png)
+![Configurações → Geral](../../img/dev-settings.png)
 
 ## Geral
 
@@ -39,6 +39,8 @@ O Perci82 Dev guarda o tema separado do tema do Perci82 System.
 O ícone precisa de um ambiente gráfico com suporte a StatusNotifierItem: KDE, XFCE e COSMIC o mostram nativamente; o GNOME só o mostra com a extensão "AppIndicator and KStatusNotifierItem Support". O menu da bandeja está descrito na [Visão Geral](overview.md#bandeja-do-sistema).
 
 ## Ambiente de Trabalho
+
+![Configurações → Ambiente de Trabalho](../../img/dev-settings-work-environment.png)
 
 A aba **Ambiente de Trabalho** organiza as pastas com que o Perci82 Dev trabalha: o workspace, a estrutura dele (localhost, anotações de projeto e backups) e o **Normalizar permissões**.
 

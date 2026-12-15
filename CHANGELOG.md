@@ -6,9 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [System 1.6.0] - 2026-12-15
+
 ### Changed
 
-- Both apps follow the revised OITO2 design system: new colors in every scheme and preset, and corners of 2 px on check boxes and 8 px elsewhere. When following the system, the accent color is matched by hue to the closest of the six OITO2 accents (blue, cyan, green, orange, purple and pink), which replace the nine of before: GNOME's teal becomes cyan, yellow becomes orange, red becomes pink and slate becomes blue, and a gray accent gets blue.
+- Perci82 System follows the revised OITO2 design system: new colors in every scheme and preset, and corners of 2 px on check boxes and 8 px elsewhere. When following the system, the accent color is matched by hue to the closest of the six OITO2 accents (blue, cyan, green, orange, purple and pink), which replace the nine of before: GNOME's teal becomes cyan, yellow becomes orange, red becomes pink and slate becomes blue, and a gray accent gets blue.
+
+## [Dev 1.9.0] - 2026-12-15
+
+### Changed
+
+- Perci82 Dev follows the revised OITO2 design system: new colors in every scheme and preset, and corners of 2 px on check boxes and 8 px elsewhere. When following the system, the accent color is matched by hue to the closest of the six OITO2 accents (blue, cyan, green, orange, purple and pink), which replace the nine of before: GNOME's teal becomes cyan, yellow becomes orange, red becomes pink and slate becomes blue, and a gray accent gets blue.
+
+### Fixed
+
+- Perci82 Dev: the scrollbar of a screen that scrolls no longer covers the right edge of its content.
 
 ## [System 1.5.0] - 2026-12-15
 
@@ -378,7 +390,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.8.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.9.0...HEAD
+[System 1.6.0]: https://github.com/oito2/perci82/releases/tag/system-v1.6.0
+[Dev 1.9.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.9.0
 [System 1.5.0]: https://github.com/oito2/perci82/releases/tag/system-v1.5.0
 [Dev 1.8.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.8.0
 [Dev 1.7.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.7.0

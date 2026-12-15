@@ -6,6 +6,8 @@
 
 Perci82 System's own preferences. Every change is saved and applied at once; there is no Save button.
 
+![Settings](../../img/system-settings.png)
+
 ## General
 
 **Language** chooses the language of the whole app, including the progress messages of its actions:

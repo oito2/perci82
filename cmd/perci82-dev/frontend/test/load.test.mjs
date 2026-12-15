@@ -15,6 +15,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { distDir, loadScripts, scriptOrder, unhideableClasses } from "./harness.mjs";
 
 // Every script the page loads runs its top-level code without throwing,
@@ -33,4 +35,12 @@ test("all classic scripts load together", () => {
 // its "hidden" class.
 test("every hidden element can be hidden", () => {
   assert.deepEqual(unhideableClasses(distDir), []);
+});
+
+test("every scrolling panel keeps its content off the scrollbar", () => {
+  const html = readFileSync(join(distDir, "index.html"), "utf8");
+  const panels = [...html.matchAll(/<div id="([^"]+)" class="([^"]*\bo2-panel\b[^"]*\boverflow-y-auto\b[^"]*)"/g)];
+  assert.ok(panels.length > 0);
+  const bare = panels.filter(([, , cls]) => !cls.split(/\s+/).includes("pr-4")).map(([, id]) => id);
+  assert.deepEqual(bare, []);
 });

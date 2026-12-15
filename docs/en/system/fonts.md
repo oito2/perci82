@@ -6,6 +6,8 @@
 
 Installs and removes fonts. Each checkbox shows whether the font is installed: check the fonts you want, uncheck the ones to remove, then click **Run**.
 
+![Manage Fonts](../../img/system-fonts.png)
+
 | Font | Source |
 |---|---|
 | JetBrains Mono | Downloaded from the JetBrains release on GitHub (SHA-256 checked) into `~/.local/share/fonts/perci/jetbrains-mono/` |

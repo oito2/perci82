@@ -6,7 +6,7 @@
 
 Um contexto de IA é o conjunto de arquivos de regras que o Perci82 Dev grava na pasta de um projeto para os agentes de programação: as regras comuns no `AGENTS.md`, um padrão por tecnologia em `.instructions/` e os arquivos próprios de cada agente. A lista lateral tem cinco telas: **Gerenciar Categorias**, **Gerenciar Grupos**, **Gerenciar Projetos**, **Gerenciar Contextos** e **Exportar/Importar**.
 
-![Contextos de IA → Gerenciar Projetos](../../img/dev-ai-contexts.png)
+![Contextos de IA → Gerenciar Categorias](../../img/dev-ai-contexts.png)
 
 ## O que um contexto grava
 

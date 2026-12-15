@@ -6,6 +6,8 @@
 
 Atualiza o sistema operacional e os aplicativos de uma vez, pedindo a senha uma só vez. Antes de executar, mostra o que será atualizado.
 
+![Atualizar SO & Apps](../../img/system-update.png)
+
 ## O que será atualizado
 
 Quando a tela abre, ela lista o que está esperando, sem senha, agrupado em **Pacotes do sistema** (`apt list --upgradable` ou `dnf list --upgrades`), **Snaps** (`snap refresh --list`), **Flatpaks do sistema** e **Flatpaks do usuário** (`flatpak remote-ls --updates`). Cada grupo abre para mostrar os pacotes e as versões; um grupo que não pôde ser lido avisa isso.

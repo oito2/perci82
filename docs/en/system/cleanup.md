@@ -6,6 +6,8 @@
 
 Frees up space by deleting caches and leftovers that are safe to remove. Each item shows how much space it takes; check the ones to clean and click **Clean**.
 
+![Cleanup](../../img/system-cleanup.png)
+
 ## Items
 
 | Item | What it deletes | Password |

@@ -6,6 +6,8 @@
 
 Libera espaço apagando caches e sobras que podem ser removidos com segurança. Cada item mostra quanto espaço ocupa; marque os que quer limpar e clique em **Limpar**.
 
+![Limpeza](../../img/system-cleanup.png)
+
 ## Itens
 
 | Item | O que apaga | Senha |
