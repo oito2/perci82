@@ -174,13 +174,13 @@ const THEME_OPTIONS = [
 test("theme: the saved choice sets data-oito2-scheme, following the system scheme and contrast", async () => {
   const { ctx, emit } = load({
     GetThemeOptions: THEME_OPTIONS,
-    GetSystemScheme: { scheme: "dark-teal", highContrast: false },
+    GetSystemScheme: { scheme: "dark-cyan", highContrast: false },
     GetTheme: "system",
   });
   const scheme = () => evalIn(ctx, "document.documentElement").attributes["data-oito2-scheme"];
   await tick();
   await tick();
-  assert.equal(scheme(), "dark-teal");
+  assert.equal(scheme(), "dark-cyan");
 
   ctx.applyTheme("nordDark");
   assert.equal(scheme(), "nord-dark");

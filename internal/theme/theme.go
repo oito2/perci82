@@ -37,14 +37,19 @@ var parity embed.FS
 // settings.
 const SystemChoice = "system"
 
+// Roundness is the corner style of tokens.json the apps use.
+const Roundness = "slightlyRound"
+
 // Tokens are the design measures and fixed colors of tokens.json.
 type Tokens struct {
-	Radius     map[string]float64           `json:"radius"`
-	Spacing    map[string]float64           `json:"spacing"`
-	Sizes      map[string]float64           `json:"sizes"`
-	Accents    map[string]string            `json:"accents"`
-	Typography Typography                   `json:"typography"`
-	Neutrals   map[string]map[string]string `json:"neutrals"`
+	// Radius holds the corner radii of each corner style ("round",
+	// "slightlyRound", "square"), by size ("xs", "s", "m", "l", "full").
+	Radius     map[string]map[string]float64 `json:"radius"`
+	Spacing    map[string]float64            `json:"spacing"`
+	Sizes      map[string]float64            `json:"sizes"`
+	Accents    map[string]string             `json:"accents"`
+	Typography Typography                    `json:"typography"`
+	Neutrals   map[string]map[string]string  `json:"neutrals"`
 }
 
 // Typography is the type scale of tokens.json.

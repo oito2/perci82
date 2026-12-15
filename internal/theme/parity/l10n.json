@@ -21,7 +21,432 @@
 			"previousMonth": "Previous month",
 			"nextMonth": "Next month",
 			"today": "Today",
-			"selectDate": "Select date"
+			"selectDate": "Select date",
+			"selectTime": "Select time"
+		},
+		"dates": {
+			"firstDayOfWeekIndex": 0,
+			"narrowWeekdays": [
+				"S",
+				"M",
+				"T",
+				"W",
+				"T",
+				"F",
+				"S"
+			],
+			"monthYear": [
+				{
+					"date": "2026-01-01",
+					"result": "January 2026"
+				},
+				{
+					"date": "2026-02-01",
+					"result": "February 2026"
+				},
+				{
+					"date": "2026-03-01",
+					"result": "March 2026"
+				},
+				{
+					"date": "2026-04-01",
+					"result": "April 2026"
+				},
+				{
+					"date": "2026-05-01",
+					"result": "May 2026"
+				},
+				{
+					"date": "2026-06-01",
+					"result": "June 2026"
+				},
+				{
+					"date": "2026-07-01",
+					"result": "July 2026"
+				},
+				{
+					"date": "2026-08-01",
+					"result": "August 2026"
+				},
+				{
+					"date": "2026-09-01",
+					"result": "September 2026"
+				},
+				{
+					"date": "2026-10-01",
+					"result": "October 2026"
+				},
+				{
+					"date": "2026-11-01",
+					"result": "November 2026"
+				},
+				{
+					"date": "2026-12-01",
+					"result": "December 2026"
+				}
+			],
+			"compactDate": [
+				{
+					"date": "2026-01-05",
+					"result": "01/05/2026"
+				},
+				{
+					"date": "2026-07-04",
+					"result": "07/04/2026"
+				},
+				{
+					"date": "2026-11-17",
+					"result": "11/17/2026"
+				},
+				{
+					"date": "1999-12-31",
+					"result": "12/31/1999"
+				},
+				{
+					"date": "2000-02-29",
+					"result": "02/29/2000"
+				}
+			],
+			"parseCompactDate": [
+				{
+					"text": "11/17/2026",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "17/11/2026",
+					"result": null
+				},
+				{
+					"text": "1/5/2026",
+					"result": "2026-01-05"
+				},
+				{
+					"text": "05/01/2026",
+					"result": "2026-05-01"
+				},
+				{
+					"text": "2/29/2000",
+					"result": "2000-02-29"
+				},
+				{
+					"text": "29/02/2000",
+					"result": null
+				},
+				{
+					"text": "2/29/2026",
+					"result": null
+				},
+				{
+					"text": "31/04/2026",
+					"result": null
+				},
+				{
+					"text": "13/13/2026",
+					"result": null
+				},
+				{
+					"text": "2026-11-17",
+					"result": null
+				},
+				{
+					"text": "1/5/26",
+					"result": "0026-01-05"
+				},
+				{
+					"text": " 17/11/2026 ",
+					"result": null
+				},
+				{
+					"text": "17.11.2026",
+					"result": null
+				},
+				{
+					"text": "17/11/26",
+					"result": null
+				},
+				{
+					"text": "11/17/26",
+					"result": "0026-11-17"
+				},
+				{
+					"text": "1/1/45",
+					"result": "0045-01-01"
+				},
+				{
+					"text": "1/1/46",
+					"result": "0046-01-01"
+				},
+				{
+					"text": "31/12/99",
+					"result": null
+				},
+				{
+					"text": "29/02/00",
+					"result": null
+				},
+				{
+					"text": "1/5/6",
+					"result": "0006-01-05"
+				},
+				{
+					"text": "1/5/026",
+					"result": "0026-01-05"
+				},
+				{
+					"text": "1/5/0026",
+					"result": "0026-01-05"
+				},
+				{
+					"text": "abc",
+					"result": null
+				},
+				{
+					"text": "",
+					"result": null
+				}
+			],
+			"parseDateReference": "2026-11-17",
+			"parseDate": [
+				{
+					"text": "11/17/2026",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "17/11/2026",
+					"result": null
+				},
+				{
+					"text": "1/5/2026",
+					"result": "2026-01-05"
+				},
+				{
+					"text": "05/01/2026",
+					"result": "2026-05-01"
+				},
+				{
+					"text": "2/29/2000",
+					"result": "2000-02-29"
+				},
+				{
+					"text": "29/02/2000",
+					"result": null
+				},
+				{
+					"text": "2/29/2026",
+					"result": null
+				},
+				{
+					"text": "31/04/2026",
+					"result": null
+				},
+				{
+					"text": "13/13/2026",
+					"result": null
+				},
+				{
+					"text": "2026-11-17",
+					"result": null
+				},
+				{
+					"text": "1/5/26",
+					"result": "2026-01-05"
+				},
+				{
+					"text": " 17/11/2026 ",
+					"result": null
+				},
+				{
+					"text": "17.11.2026",
+					"result": null
+				},
+				{
+					"text": "17/11/26",
+					"result": null
+				},
+				{
+					"text": "11/17/26",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "1/1/45",
+					"result": "2045-01-01"
+				},
+				{
+					"text": "1/1/46",
+					"result": "1946-01-01"
+				},
+				{
+					"text": "31/12/99",
+					"result": null
+				},
+				{
+					"text": "29/02/00",
+					"result": null
+				},
+				{
+					"text": "1/5/6",
+					"result": "2006-01-05"
+				},
+				{
+					"text": "1/5/026",
+					"result": "0026-01-05"
+				},
+				{
+					"text": "1/5/0026",
+					"result": "0026-01-05"
+				},
+				{
+					"text": "abc",
+					"result": null
+				},
+				{
+					"text": "",
+					"result": null
+				}
+			],
+			"timeOfDay": [
+				{
+					"hour": 0,
+					"minute": 5,
+					"h12": "12:05 AM",
+					"h24": "00:05"
+				},
+				{
+					"hour": 9,
+					"minute": 30,
+					"h12": "9:30 AM",
+					"h24": "09:30"
+				},
+				{
+					"hour": 12,
+					"minute": 0,
+					"h12": "12:00 PM",
+					"h24": "12:00"
+				},
+				{
+					"hour": 13,
+					"minute": 45,
+					"h12": "1:45 PM",
+					"h24": "13:45"
+				},
+				{
+					"hour": 23,
+					"minute": 59,
+					"h12": "11:59 PM",
+					"h24": "23:59"
+				}
+			],
+			"parseTime": [
+				{
+					"text": "9:30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "09:30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "21:45",
+					"result": [
+						21,
+						45
+					]
+				},
+				{
+					"text": "21h45",
+					"result": [
+						21,
+						45
+					]
+				},
+				{
+					"text": "9.30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "9:30 AM",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "9:30 pm",
+					"result": [
+						21,
+						30
+					]
+				},
+				{
+					"text": "9:30p",
+					"result": [
+						21,
+						30
+					]
+				},
+				{
+					"text": "am 9:30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "12:00 AM",
+					"result": [
+						0,
+						0
+					]
+				},
+				{
+					"text": "12:00 PM",
+					"result": [
+						12,
+						0
+					]
+				},
+				{
+					"text": "0:00 PM",
+					"result": null
+				},
+				{
+					"text": "13:00 PM",
+					"result": null
+				},
+				{
+					"text": "24:00",
+					"result": null
+				},
+				{
+					"text": "9:60",
+					"result": null
+				},
+				{
+					"text": "9:5",
+					"result": null
+				},
+				{
+					"text": "am 9:30 pm",
+					"result": null
+				},
+				{
+					"text": "9:30 xm",
+					"result": null
+				},
+				{
+					"text": "",
+					"result": null
+				}
+			]
 		},
 		"getters": {
 			"minimizeWindow": "Minimize",
@@ -38,7 +463,15 @@
 			"pressShortcut": "Press a shortcut",
 			"noShortcut": "No shortcut",
 			"clearShortcut": "Clear shortcut",
+			"keyboardShortcuts": "Keyboard shortcuts",
+			"searchShortcutsHint": "Search shortcuts",
+			"noShortcutsFound": "No shortcuts found",
+			"generalShortcuts": "General",
 			"noResults": "No results",
+			"noData": "No data",
+			"trendRising": "rising",
+			"trendSteady": "steady",
+			"trendFalling": "falling",
 			"close": "Close",
 			"dismiss": "Dismiss",
 			"notifications": "Notifications",
@@ -67,10 +500,36 @@
 			"copyFailed": "Couldn't copy",
 			"moveWithArrowKeys": "Use the arrow keys to move it",
 			"mainMenu": "Main menu",
+			"searchOrRunCommand": "Search or run a command",
+			"showSidebar": "Show sidebar",
+			"hideSidebar": "Hide sidebar",
+			"appearanceStyle": "Style",
+			"appearanceMode": "Appearance",
+			"appearanceSystem": "System",
+			"appearanceLight": "Light",
+			"appearanceDark": "Dark",
+			"appearanceHighContrast": "High contrast",
+			"appearanceAccentColor": "Accent color",
+			"appearanceSystemAccent": "Use the system accent color",
+			"appearanceShapes": "Shapes",
+			"appearanceCorners": "Corners",
+			"appearanceRound": "Round",
+			"appearanceSlightlyRound": "Slightly round",
+			"appearanceSquare": "Square",
+			"appearanceSpacing": "Spacing",
+			"appearanceCompact": "Compact",
+			"appearanceStandard": "Standard",
+			"appearanceSpacious": "Spacious",
+			"appearanceWindow": "Window",
+			"appearanceDecoration": "Title bar and borders",
+			"appearanceAutomatic": "Automatic",
+			"appearanceDecorationApp": "App",
+			"appearanceDecorationSystem": "System",
 			"moveUp": "Move up",
 			"moveDown": "Move down",
 			"moveLeft": "Move left",
 			"moveRight": "Move right",
+			"activateItem": "Open",
 			"itemsPerPage": "Items per page",
 			"stepCompleted": "Completed",
 			"stepCurrent": "Current",
@@ -83,6 +542,15 @@
 			"infoDanger": "Error",
 			"infoImportant": "Important",
 			"loading": "Loading",
+			"pendingChange": "Pending change",
+			"notSorted": "Not sorted",
+			"sortedAscending": "Sorted ascending",
+			"sortedDescending": "Sorted descending",
+			"loadingMore": "Loading more…",
+			"loadFailed": "Couldn't load the items",
+			"retry": "Retry",
+			"noItems": "No items",
+			"showFewer": "Show fewer",
 			"statusOnline": "Online",
 			"statusAway": "Away",
 			"statusBusy": "Busy",
@@ -106,7 +574,47 @@
 			"chooseFiles": "Choose files",
 			"chooseFile": "Choose a file",
 			"download": "Download",
-			"downloadUnavailable": "Downloads are not available on this device"
+			"downloadUnavailable": "Downloads are not available on this device",
+			"passwordStrength": "Password strength",
+			"passwordVeryWeak": "Very weak",
+			"passwordWeak": "Weak",
+			"passwordFair": "Fair",
+			"passwordGood": "Good",
+			"passwordStrong": "Strong",
+			"passwordAvoidCommon": "Avoid common passwords",
+			"passwordAvoidPersonalInfo": "Avoid your name or email",
+			"passwordAvoidWords": "Avoid common words",
+			"passwordAvoidDates": "Avoid dates",
+			"passwordAvoidSequences": "Avoid sequences",
+			"passwordAvoidRepeats": "Avoid repeated characters",
+			"passwordAddLength": "Add more characters",
+			"passwordMixCharacters": "Mix letters, numbers and symbols",
+			"weekSchedule": "Weekly schedule",
+			"codeEditor": "Code editor",
+			"applyingSyntaxHighlighting": "Applying syntax highlighting…",
+			"dropFilesOrFoldersHere": "Drop files or folders here",
+			"folderItem": "Folder",
+			"accounts": "Accounts",
+			"addAccount": "Add account",
+			"pathBar": "Path",
+			"showPathSegments": "Show hidden path segments",
+			"editPath": "Edit path",
+			"currentLocation": "Current location",
+			"dragToReorder": "Drag to reorder",
+			"cantDropHere": "Can't drop here",
+			"indentItem": "Indent",
+			"outdentItem": "Outdent",
+			"moveColumnLeft": "Move column left",
+			"moveColumnRight": "Move column right",
+			"resetColumns": "Reset columns",
+			"fieldRequired": "This field is required",
+			"invalidValue": "Invalid value",
+			"goToField": "Go to the field",
+			"unsavedChangesTitle": "Discard unsaved changes?",
+			"unsavedChangesMessage": "The changes made here will be lost.",
+			"keepEditing": "Keep editing",
+			"discardChanges": "Discard",
+			"saveChanges": "Save"
 		},
 		"calls": [
 			{
@@ -116,6 +624,55 @@
 					5
 				],
 				"result": "Page 2 of 5"
+			},
+			{
+				"name": "addTo",
+				"args": [
+					"Folders"
+				],
+				"result": "Add to Folders"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"blue"
+				],
+				"result": "Blue"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"cyan"
+				],
+				"result": "Cyan"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"green"
+				],
+				"result": "Green"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"orange"
+				],
+				"result": "Orange"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"purple"
+				],
+				"result": "Purple"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"pink"
+				],
+				"result": "Pink"
 			},
 			{
 				"name": "partOf",
@@ -431,11 +988,25 @@
 				"result": "1/2 – 3/4"
 			},
 			{
+				"name": "resizeColumn",
+				"args": [
+					"Size"
+				],
+				"result": "Resize column Size"
+			},
+			{
 				"name": "moreCount",
 				"args": [
 					4
 				],
 				"result": "4 more"
+			},
+			{
+				"name": "showMore",
+				"args": [
+					2
+				],
+				"result": "Show 2 more"
 			},
 			{
 				"name": "acceptedFileTypes",
@@ -488,6 +1059,176 @@
 					"docs"
 				],
 				"result": "docs: folders are not accepted"
+			},
+			{
+				"name": "fileUnreadable",
+				"args": [
+					"a.png"
+				],
+				"result": "a.png: the file could not be read"
+			},
+			{
+				"name": "scheduleSlot",
+				"args": [
+					"Monday",
+					"14:00",
+					"15:00",
+					"Limited"
+				],
+				"result": "Monday 14:00–15:00, Limited"
+			},
+			{
+				"name": "usageOf",
+				"args": [
+					"1.2 GB",
+					"15 GB"
+				],
+				"result": "1.2 GB of 15 GB"
+			},
+			{
+				"name": "sparklineValue",
+				"args": [
+					"5"
+				],
+				"result": "Value 5"
+			},
+			{
+				"name": "sparklineSummary",
+				"args": [
+					"3",
+					"12",
+					"8",
+					"rising"
+				],
+				"result": "Minimum 3, maximum 12, last 8, rising"
+			},
+			{
+				"name": "lineMessage",
+				"args": [
+					3,
+					"Error",
+					"Unexpected token"
+				],
+				"result": "Line 3, Error: Unexpected token"
+			},
+			{
+				"name": "switchAccount",
+				"args": [
+					"Ana"
+				],
+				"result": "Switch account, current: Ana"
+			},
+			{
+				"name": "shortcutEntry",
+				"args": [
+					"Open settings",
+					[
+						"Ctrl+,"
+					]
+				],
+				"result": "Open settings, shortcut Ctrl+,"
+			},
+			{
+				"name": "shortcutEntry",
+				"args": [
+					"Keyboard shortcuts",
+					[
+						"F1",
+						"Ctrl+Shift+/"
+					]
+				],
+				"result": "Keyboard shortcuts, shortcuts F1 or Ctrl+Shift+/"
+			},
+			{
+				"name": "pendingCount",
+				"args": [
+					1
+				],
+				"result": "1 pending"
+			},
+			{
+				"name": "pendingCount",
+				"args": [
+					3
+				],
+				"result": "3 pending"
+			},
+			{
+				"name": "dragItemCount",
+				"args": [
+					1
+				],
+				"result": "1 item"
+			},
+			{
+				"name": "dragItemCount",
+				"args": [
+					3
+				],
+				"result": "3 items"
+			},
+			{
+				"name": "movedToPosition",
+				"args": [
+					"Docs",
+					2,
+					5
+				],
+				"result": "Moved Docs to position 2 of 5"
+			},
+			{
+				"name": "movedColumn",
+				"args": [
+					"Size",
+					2,
+					4
+				],
+				"result": "Moved column Size to position 2 of 4"
+			},
+			{
+				"name": "formErrorSummary",
+				"args": [
+					1
+				],
+				"result": "Fix 1 error to continue"
+			},
+			{
+				"name": "formErrorSummary",
+				"args": [
+					3
+				],
+				"result": "Fix 3 errors to continue"
+			},
+			{
+				"name": "formErrorCount",
+				"args": [
+					1
+				],
+				"result": "1 error in the form"
+			},
+			{
+				"name": "formErrorCount",
+				"args": [
+					3
+				],
+				"result": "3 errors in the form"
+			},
+			{
+				"name": "movedInto",
+				"args": [
+					"Docs",
+					"Projects",
+					3
+				],
+				"result": "Moved Docs into Projects, position 3"
+			},
+			{
+				"name": "movedToTopLevel",
+				"args": [
+					"Docs",
+					1
+				],
+				"result": "Moved Docs to the top level, position 1"
 			}
 		]
 	},
@@ -513,7 +1254,432 @@
 			"previousMonth": "Mês anterior",
 			"nextMonth": "Próximo mês",
 			"today": "Hoje",
-			"selectDate": "Selecione a data"
+			"selectDate": "Selecione a data",
+			"selectTime": "Selecione o horário"
+		},
+		"dates": {
+			"firstDayOfWeekIndex": 0,
+			"narrowWeekdays": [
+				"D",
+				"S",
+				"T",
+				"Q",
+				"Q",
+				"S",
+				"S"
+			],
+			"monthYear": [
+				{
+					"date": "2026-01-01",
+					"result": "janeiro de 2026"
+				},
+				{
+					"date": "2026-02-01",
+					"result": "fevereiro de 2026"
+				},
+				{
+					"date": "2026-03-01",
+					"result": "março de 2026"
+				},
+				{
+					"date": "2026-04-01",
+					"result": "abril de 2026"
+				},
+				{
+					"date": "2026-05-01",
+					"result": "maio de 2026"
+				},
+				{
+					"date": "2026-06-01",
+					"result": "junho de 2026"
+				},
+				{
+					"date": "2026-07-01",
+					"result": "julho de 2026"
+				},
+				{
+					"date": "2026-08-01",
+					"result": "agosto de 2026"
+				},
+				{
+					"date": "2026-09-01",
+					"result": "setembro de 2026"
+				},
+				{
+					"date": "2026-10-01",
+					"result": "outubro de 2026"
+				},
+				{
+					"date": "2026-11-01",
+					"result": "novembro de 2026"
+				},
+				{
+					"date": "2026-12-01",
+					"result": "dezembro de 2026"
+				}
+			],
+			"compactDate": [
+				{
+					"date": "2026-01-05",
+					"result": "05/01/2026"
+				},
+				{
+					"date": "2026-07-04",
+					"result": "04/07/2026"
+				},
+				{
+					"date": "2026-11-17",
+					"result": "17/11/2026"
+				},
+				{
+					"date": "1999-12-31",
+					"result": "31/12/1999"
+				},
+				{
+					"date": "2000-02-29",
+					"result": "29/02/2000"
+				}
+			],
+			"parseCompactDate": [
+				{
+					"text": "11/17/2026",
+					"result": null
+				},
+				{
+					"text": "17/11/2026",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "1/5/2026",
+					"result": "2026-05-01"
+				},
+				{
+					"text": "05/01/2026",
+					"result": "2026-01-05"
+				},
+				{
+					"text": "2/29/2000",
+					"result": null
+				},
+				{
+					"text": "29/02/2000",
+					"result": "2000-02-29"
+				},
+				{
+					"text": "2/29/2026",
+					"result": null
+				},
+				{
+					"text": "31/04/2026",
+					"result": null
+				},
+				{
+					"text": "13/13/2026",
+					"result": null
+				},
+				{
+					"text": "2026-11-17",
+					"result": null
+				},
+				{
+					"text": "1/5/26",
+					"result": "0026-05-01"
+				},
+				{
+					"text": " 17/11/2026 ",
+					"result": null
+				},
+				{
+					"text": "17.11.2026",
+					"result": null
+				},
+				{
+					"text": "17/11/26",
+					"result": "0026-11-17"
+				},
+				{
+					"text": "11/17/26",
+					"result": null
+				},
+				{
+					"text": "1/1/45",
+					"result": "0045-01-01"
+				},
+				{
+					"text": "1/1/46",
+					"result": "0046-01-01"
+				},
+				{
+					"text": "31/12/99",
+					"result": "0099-12-31"
+				},
+				{
+					"text": "29/02/00",
+					"result": "0000-02-29"
+				},
+				{
+					"text": "1/5/6",
+					"result": "0006-05-01"
+				},
+				{
+					"text": "1/5/026",
+					"result": "0026-05-01"
+				},
+				{
+					"text": "1/5/0026",
+					"result": "0026-05-01"
+				},
+				{
+					"text": "abc",
+					"result": null
+				},
+				{
+					"text": "",
+					"result": null
+				}
+			],
+			"parseDateReference": "2026-11-17",
+			"parseDate": [
+				{
+					"text": "11/17/2026",
+					"result": null
+				},
+				{
+					"text": "17/11/2026",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "1/5/2026",
+					"result": "2026-05-01"
+				},
+				{
+					"text": "05/01/2026",
+					"result": "2026-01-05"
+				},
+				{
+					"text": "2/29/2000",
+					"result": null
+				},
+				{
+					"text": "29/02/2000",
+					"result": "2000-02-29"
+				},
+				{
+					"text": "2/29/2026",
+					"result": null
+				},
+				{
+					"text": "31/04/2026",
+					"result": null
+				},
+				{
+					"text": "13/13/2026",
+					"result": null
+				},
+				{
+					"text": "2026-11-17",
+					"result": null
+				},
+				{
+					"text": "1/5/26",
+					"result": "2026-05-01"
+				},
+				{
+					"text": " 17/11/2026 ",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "17.11.2026",
+					"result": null
+				},
+				{
+					"text": "17/11/26",
+					"result": "2026-11-17"
+				},
+				{
+					"text": "11/17/26",
+					"result": null
+				},
+				{
+					"text": "1/1/45",
+					"result": "2045-01-01"
+				},
+				{
+					"text": "1/1/46",
+					"result": "1946-01-01"
+				},
+				{
+					"text": "31/12/99",
+					"result": "1999-12-31"
+				},
+				{
+					"text": "29/02/00",
+					"result": "2000-02-29"
+				},
+				{
+					"text": "1/5/6",
+					"result": "2006-05-01"
+				},
+				{
+					"text": "1/5/026",
+					"result": "0026-05-01"
+				},
+				{
+					"text": "1/5/0026",
+					"result": "0026-05-01"
+				},
+				{
+					"text": "abc",
+					"result": null
+				},
+				{
+					"text": "",
+					"result": null
+				}
+			],
+			"timeOfDay": [
+				{
+					"hour": 0,
+					"minute": 5,
+					"h12": "00:05",
+					"h24": "00:05"
+				},
+				{
+					"hour": 9,
+					"minute": 30,
+					"h12": "09:30",
+					"h24": "09:30"
+				},
+				{
+					"hour": 12,
+					"minute": 0,
+					"h12": "12:00",
+					"h24": "12:00"
+				},
+				{
+					"hour": 13,
+					"minute": 45,
+					"h12": "13:45",
+					"h24": "13:45"
+				},
+				{
+					"hour": 23,
+					"minute": 59,
+					"h12": "23:59",
+					"h24": "23:59"
+				}
+			],
+			"parseTime": [
+				{
+					"text": "9:30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "09:30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "21:45",
+					"result": [
+						21,
+						45
+					]
+				},
+				{
+					"text": "21h45",
+					"result": [
+						21,
+						45
+					]
+				},
+				{
+					"text": "9.30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "9:30 AM",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "9:30 pm",
+					"result": [
+						21,
+						30
+					]
+				},
+				{
+					"text": "9:30p",
+					"result": [
+						21,
+						30
+					]
+				},
+				{
+					"text": "am 9:30",
+					"result": [
+						9,
+						30
+					]
+				},
+				{
+					"text": "12:00 AM",
+					"result": [
+						0,
+						0
+					]
+				},
+				{
+					"text": "12:00 PM",
+					"result": [
+						12,
+						0
+					]
+				},
+				{
+					"text": "0:00 PM",
+					"result": null
+				},
+				{
+					"text": "13:00 PM",
+					"result": null
+				},
+				{
+					"text": "24:00",
+					"result": null
+				},
+				{
+					"text": "9:60",
+					"result": null
+				},
+				{
+					"text": "9:5",
+					"result": null
+				},
+				{
+					"text": "am 9:30 pm",
+					"result": null
+				},
+				{
+					"text": "9:30 xm",
+					"result": null
+				},
+				{
+					"text": "",
+					"result": null
+				}
+			]
 		},
 		"getters": {
 			"minimizeWindow": "Minimizar",
@@ -530,7 +1696,15 @@
 			"pressShortcut": "Pressione um atalho",
 			"noShortcut": "Sem atalho",
 			"clearShortcut": "Limpar atalho",
+			"keyboardShortcuts": "Atalhos de teclado",
+			"searchShortcutsHint": "Buscar atalhos",
+			"noShortcutsFound": "Nenhum atalho encontrado",
+			"generalShortcuts": "Geral",
 			"noResults": "Nenhum resultado",
+			"noData": "Sem dados",
+			"trendRising": "em alta",
+			"trendSteady": "estável",
+			"trendFalling": "em queda",
 			"close": "Fechar",
 			"dismiss": "Dispensar",
 			"notifications": "Notificações",
@@ -559,10 +1733,36 @@
 			"copyFailed": "Não foi possível copiar",
 			"moveWithArrowKeys": "Use as setas do teclado para mover",
 			"mainMenu": "Menu principal",
+			"searchOrRunCommand": "Buscar ou executar um comando",
+			"showSidebar": "Mostrar barra lateral",
+			"hideSidebar": "Ocultar barra lateral",
+			"appearanceStyle": "Estilo",
+			"appearanceMode": "Aparência",
+			"appearanceSystem": "Sistema",
+			"appearanceLight": "Claro",
+			"appearanceDark": "Escuro",
+			"appearanceHighContrast": "Alto contraste",
+			"appearanceAccentColor": "Cor de destaque",
+			"appearanceSystemAccent": "Usar a cor de destaque do sistema",
+			"appearanceShapes": "Formas",
+			"appearanceCorners": "Cantos",
+			"appearanceRound": "Arredondados",
+			"appearanceSlightlyRound": "Pouco arredondados",
+			"appearanceSquare": "Retos",
+			"appearanceSpacing": "Espaçamento",
+			"appearanceCompact": "Compacto",
+			"appearanceStandard": "Padrão",
+			"appearanceSpacious": "Amplo",
+			"appearanceWindow": "Janela",
+			"appearanceDecoration": "Barra de título e bordas",
+			"appearanceAutomatic": "Automática",
+			"appearanceDecorationApp": "Do app",
+			"appearanceDecorationSystem": "Do sistema",
 			"moveUp": "Mover para cima",
 			"moveDown": "Mover para baixo",
 			"moveLeft": "Mover para a esquerda",
 			"moveRight": "Mover para a direita",
+			"activateItem": "Abrir",
 			"itemsPerPage": "Itens por página",
 			"stepCompleted": "Concluído",
 			"stepCurrent": "Atual",
@@ -575,9 +1775,18 @@
 			"infoDanger": "Erro",
 			"infoImportant": "Importante",
 			"loading": "Carregando",
+			"pendingChange": "Alteração pendente",
+			"notSorted": "Sem ordenação",
+			"sortedAscending": "Ordem crescente",
+			"sortedDescending": "Ordem decrescente",
+			"loadingMore": "Carregando mais…",
+			"loadFailed": "Não foi possível carregar os itens",
+			"retry": "Tentar de novo",
+			"noItems": "Nenhum item",
+			"showFewer": "Mostrar menos",
 			"statusOnline": "Online",
 			"statusAway": "Ausente",
-			"statusBusy": "Ocupado",
+			"statusBusy": "Indisponível",
 			"statusOffline": "Offline",
 			"qrCode": "Código QR",
 			"qrTooLong": "Dados demais para um código QR",
@@ -598,7 +1807,47 @@
 			"chooseFiles": "Escolher arquivos",
 			"chooseFile": "Escolher um arquivo",
 			"download": "Baixar",
-			"downloadUnavailable": "Downloads não estão disponíveis neste dispositivo"
+			"downloadUnavailable": "Downloads não estão disponíveis neste dispositivo",
+			"passwordStrength": "Força da senha",
+			"passwordVeryWeak": "Muito fraca",
+			"passwordWeak": "Fraca",
+			"passwordFair": "Razoável",
+			"passwordGood": "Boa",
+			"passwordStrong": "Forte",
+			"passwordAvoidCommon": "Evite senhas comuns",
+			"passwordAvoidPersonalInfo": "Evite seu nome ou e-mail",
+			"passwordAvoidWords": "Evite palavras comuns",
+			"passwordAvoidDates": "Evite datas",
+			"passwordAvoidSequences": "Evite sequências",
+			"passwordAvoidRepeats": "Evite caracteres repetidos",
+			"passwordAddLength": "Use mais caracteres",
+			"passwordMixCharacters": "Misture letras, números e símbolos",
+			"weekSchedule": "Agenda semanal",
+			"codeEditor": "Editor de código",
+			"applyingSyntaxHighlighting": "Aplicando o destaque de sintaxe…",
+			"dropFilesOrFoldersHere": "Solte arquivos ou pastas aqui",
+			"folderItem": "Pasta",
+			"accounts": "Contas",
+			"addAccount": "Adicionar conta",
+			"pathBar": "Caminho",
+			"showPathSegments": "Mostrar partes ocultas do caminho",
+			"editPath": "Editar caminho",
+			"currentLocation": "Local atual",
+			"dragToReorder": "Arraste para reordenar",
+			"cantDropHere": "Não é possível soltar aqui",
+			"indentItem": "Aumentar recuo",
+			"outdentItem": "Diminuir recuo",
+			"moveColumnLeft": "Mover coluna para a esquerda",
+			"moveColumnRight": "Mover coluna para a direita",
+			"resetColumns": "Redefinir colunas",
+			"fieldRequired": "Este campo é obrigatório",
+			"invalidValue": "Valor inválido",
+			"goToField": "Ir para o campo",
+			"unsavedChangesTitle": "Descartar as alterações não salvas?",
+			"unsavedChangesMessage": "As alterações feitas aqui serão perdidas.",
+			"keepEditing": "Continuar editando",
+			"discardChanges": "Descartar",
+			"saveChanges": "Salvar"
 		},
 		"calls": [
 			{
@@ -608,6 +1857,55 @@
 					5
 				],
 				"result": "Página 2 de 5"
+			},
+			{
+				"name": "addTo",
+				"args": [
+					"Folders"
+				],
+				"result": "Adicionar em Folders"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"blue"
+				],
+				"result": "Azul"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"cyan"
+				],
+				"result": "Ciano"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"green"
+				],
+				"result": "Verde"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"orange"
+				],
+				"result": "Laranja"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"purple"
+				],
+				"result": "Roxo"
+			},
+			{
+				"name": "accentName",
+				"args": [
+					"pink"
+				],
+				"result": "Rosa"
 			},
 			{
 				"name": "partOf",
@@ -923,11 +2221,25 @@
 				"result": "1/2 – 3/4"
 			},
 			{
+				"name": "resizeColumn",
+				"args": [
+					"Size"
+				],
+				"result": "Redimensionar coluna Size"
+			},
+			{
 				"name": "moreCount",
 				"args": [
 					4
 				],
 				"result": "Mais 4"
+			},
+			{
+				"name": "showMore",
+				"args": [
+					2
+				],
+				"result": "Mostrar mais 2"
 			},
 			{
 				"name": "acceptedFileTypes",
@@ -980,6 +2292,176 @@
 					"docs"
 				],
 				"result": "docs: pastas não são aceitas"
+			},
+			{
+				"name": "fileUnreadable",
+				"args": [
+					"a.png"
+				],
+				"result": "a.png: não foi possível ler o arquivo"
+			},
+			{
+				"name": "scheduleSlot",
+				"args": [
+					"Monday",
+					"14:00",
+					"15:00",
+					"Limited"
+				],
+				"result": "Monday 14:00–15:00, Limited"
+			},
+			{
+				"name": "usageOf",
+				"args": [
+					"1.2 GB",
+					"15 GB"
+				],
+				"result": "1.2 GB de 15 GB"
+			},
+			{
+				"name": "sparklineValue",
+				"args": [
+					"5"
+				],
+				"result": "Valor 5"
+			},
+			{
+				"name": "sparklineSummary",
+				"args": [
+					"3",
+					"12",
+					"8",
+					"rising"
+				],
+				"result": "Mínimo 3, máximo 12, último valor 8, rising"
+			},
+			{
+				"name": "lineMessage",
+				"args": [
+					3,
+					"Error",
+					"Unexpected token"
+				],
+				"result": "Linha 3, Error: Unexpected token"
+			},
+			{
+				"name": "switchAccount",
+				"args": [
+					"Ana"
+				],
+				"result": "Trocar de conta, atual: Ana"
+			},
+			{
+				"name": "shortcutEntry",
+				"args": [
+					"Open settings",
+					[
+						"Ctrl+,"
+					]
+				],
+				"result": "Open settings, atalho Ctrl+,"
+			},
+			{
+				"name": "shortcutEntry",
+				"args": [
+					"Keyboard shortcuts",
+					[
+						"F1",
+						"Ctrl+Shift+/"
+					]
+				],
+				"result": "Keyboard shortcuts, atalhos F1 ou Ctrl+Shift+/"
+			},
+			{
+				"name": "pendingCount",
+				"args": [
+					1
+				],
+				"result": "1 pendente"
+			},
+			{
+				"name": "pendingCount",
+				"args": [
+					3
+				],
+				"result": "3 pendentes"
+			},
+			{
+				"name": "dragItemCount",
+				"args": [
+					1
+				],
+				"result": "1 item"
+			},
+			{
+				"name": "dragItemCount",
+				"args": [
+					3
+				],
+				"result": "3 itens"
+			},
+			{
+				"name": "movedToPosition",
+				"args": [
+					"Docs",
+					2,
+					5
+				],
+				"result": "Item \"Docs\" movido para a posição 2 de 5"
+			},
+			{
+				"name": "movedColumn",
+				"args": [
+					"Size",
+					2,
+					4
+				],
+				"result": "Coluna \"Size\" movida para a posição 2 de 4"
+			},
+			{
+				"name": "formErrorSummary",
+				"args": [
+					1
+				],
+				"result": "Corrija 1 erro para continuar"
+			},
+			{
+				"name": "formErrorSummary",
+				"args": [
+					3
+				],
+				"result": "Corrija 3 erros para continuar"
+			},
+			{
+				"name": "formErrorCount",
+				"args": [
+					1
+				],
+				"result": "1 erro no formulário"
+			},
+			{
+				"name": "formErrorCount",
+				"args": [
+					3
+				],
+				"result": "3 erros no formulário"
+			},
+			{
+				"name": "movedInto",
+				"args": [
+					"Docs",
+					"Projects",
+					3
+				],
+				"result": "Item \"Docs\" movido para Projects, posição 3"
+			},
+			{
+				"name": "movedToTopLevel",
+				"args": [
+					"Docs",
+					1
+				],
+				"result": "Item \"Docs\" movido para o nível superior, posição 1"
 			}
 		]
 	}

@@ -67,9 +67,9 @@ var daisyMapping = [][2]string{
 	{"--color-warning-content", "var(--oito2-color-on-warning)"},
 	{"--color-error", "var(--oito2-color-error)"},
 	{"--color-error-content", "var(--oito2-color-on-error)"},
-	{"--radius-selector", "var(--oito2-radius-check)"},
-	{"--radius-field", "var(--oito2-radius-medium)"},
-	{"--radius-box", "var(--oito2-radius-large)"},
+	{"--radius-selector", "var(--oito2-radius-xs)"},
+	{"--radius-field", "var(--oito2-radius-s)"},
+	{"--radius-box", "var(--oito2-radius-m)"},
 	// daisyUI's medium field is ten units high: 3.4px gives the 34px
 	// button height.
 	{"--size-field", "calc(var(--oito2-size-button-height) / 10)"},
@@ -105,8 +105,9 @@ func GenerateCSS() string {
 // writeTokens writes the :root rule with the design tokens.
 func writeTokens(b *strings.Builder, t Tokens) {
 	b.WriteString(":root {\n")
-	for _, k := range slices.Sorted(maps.Keys(t.Radius)) {
-		fmt.Fprintf(b, "\t--oito2-radius-%s: %spx;\n", kebab(k), number(t.Radius[k]))
+	radius := t.Radius[Roundness]
+	for _, k := range slices.Sorted(maps.Keys(radius)) {
+		fmt.Fprintf(b, "\t--oito2-radius-%s: %spx;\n", kebab(k), number(radius[k]))
 	}
 	for _, k := range slices.Sorted(maps.Keys(t.Spacing)) {
 		fmt.Fprintf(b, "\t--oito2-space-%s: %spx;\n", kebab(k), number(t.Spacing[k]))

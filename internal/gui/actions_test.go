@@ -253,10 +253,10 @@ func TestHomeTheme_SystemScheme(t *testing.T) {
 	orig := readSystemSettings
 	t.Cleanup(func() { readSystemSettings = orig })
 	readSystemSettings = func(context.Context) theme.SystemSettings {
-		return theme.SystemSettings{ColorScheme: "dark", Accent: "#2190A4", HighContrast: true}
+		return theme.SystemSettings{ColorScheme: "dark", Accent: "#12C6EE", HighContrast: true}
 	}
-	if got := sys.GetSystemScheme(t.Context()); got.Scheme != "dark-teal-hc" || !got.HighContrast {
-		t.Errorf("GetSystemScheme = %+v, want dark-teal-hc", got)
+	if got := sys.GetSystemScheme(t.Context()); got.Scheme != "dark-cyan-hc" || !got.HighContrast {
+		t.Errorf("GetSystemScheme = %+v, want dark-cyan-hc", got)
 	}
 }
 

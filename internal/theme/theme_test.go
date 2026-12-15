@@ -157,11 +157,11 @@ func u32(v uint32) *uint32 { return &v }
 func TestCompose(t *testing.T) {
 	gnome := map[string]string{
 		gnomeInterface + "/color-scheme": "'prefer-dark'\n",
-		gnomeInterface + "/accent-color": "'teal'\n",
+		gnomeInterface + "/accent-color": "'green'\n",
 		gnomeA11y + "/high-contrast":     "true\n",
 	}
 	get := func(_ context.Context, schema, key string) string { return gnome[schema+"/"+key] }
-	teal := DesignTokens().Accents["teal"]
+	green := DesignTokens().Accents["green"]
 
 	cases := []struct {
 		name   string
@@ -175,7 +175,7 @@ func TestCompose(t *testing.T) {
 			SystemSettings{ColorScheme: "light", Accent: "#0000FF", HighContrast: true}},
 		{"portal without preference", portalValues{colorScheme: u32(0), accent: &[3]float64{-1, -1, -1}}, DesktopGNOME,
 			SystemSettings{HighContrast: true}},
-		{"no portal on GNOME", portalValues{}, DesktopGNOME, SystemSettings{ColorScheme: "dark", Accent: teal, HighContrast: true}},
+		{"no portal on GNOME", portalValues{}, DesktopGNOME, SystemSettings{ColorScheme: "dark", Accent: green, HighContrast: true}},
 		{"no portal on KDE", portalValues{}, DesktopKDE, SystemSettings{}},
 	}
 	for _, c := range cases {
@@ -200,12 +200,12 @@ func TestResolve(t *testing.T) {
 	}
 }
 
-// schemes.json gives the 36 base schemes, the 13 presets in both
+// schemes.json gives the 24 base schemes, the 13 presets in both
 // contrasts, and unique names.
 func TestSchemesAndPresets(t *testing.T) {
 	schemes := Schemes()
-	if len(schemes) != 62 {
-		t.Errorf("%d schemes, want 62", len(schemes))
+	if len(schemes) != 50 {
+		t.Errorf("%d schemes, want 50", len(schemes))
 	}
 	seen := map[string]bool{}
 	for _, s := range schemes {
@@ -225,6 +225,19 @@ func TestSchemesAndPresets(t *testing.T) {
 	}
 	if presets[0].ID != "everforestLight" || presets[0].Scheme != "everforest-light" {
 		t.Errorf("first preset = %+v", presets[0])
+	}
+}
+
+// tokens.json has every radius size of the corner style the apps use.
+func TestRoundness(t *testing.T) {
+	radius, ok := DesignTokens().Radius[Roundness]
+	if !ok {
+		t.Fatalf("tokens.json has no corner style %q", Roundness)
+	}
+	for _, size := range []string{"xs", "s", "m", "l", "full"} {
+		if radius[size] <= 0 {
+			t.Errorf("%s radius %s = %v", Roundness, size, radius[size])
+		}
 	}
 }
 

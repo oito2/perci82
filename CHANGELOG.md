@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Both apps follow the revised OITO2 design system: new colors in every scheme and preset, and corners of 2 px on check boxes and 8 px elsewhere. When following the system, the accent color is matched to the closest of the six OITO2 accents (blue, cyan, green, orange, purple and pink), which replace the nine of before.
+
 ## [System 1.5.0] - 2026-12-15
 
 ### Added
