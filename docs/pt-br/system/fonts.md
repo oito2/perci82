@@ -6,8 +6,6 @@
 
 Instala e remove fontes. Cada caixa de seleção mostra se a fonte está instalada: marque as fontes que quer, desmarque as que quer remover e clique em **Executar**.
 
-![Gerenciar Fontes](../../img/system-fonts.png)
-
 | Fonte | Origem |
 |---|---|
 | JetBrains Mono | Baixada da release da JetBrains no GitHub (com SHA-256 conferido) para `~/.local/share/fonts/perci/jetbrains-mono/` |

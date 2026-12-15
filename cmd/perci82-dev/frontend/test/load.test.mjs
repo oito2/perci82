@@ -15,7 +15,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadScripts, scriptOrder } from "./harness.mjs";
+import { distDir, loadScripts, scriptOrder, unhideableClasses } from "./harness.mjs";
 
 // Every script the page loads runs its top-level code without throwing,
 // in order, in one shared scope — a missing global or a const declared
@@ -27,4 +27,10 @@ test("all classic scripts load together", () => {
   for (const fn of ["escHTML", "escAttr", "reconcileKeyedList", "latestOnly", "linkifyDesc", "createScopedTable", "runScreenAction"]) {
     assert.equal(typeof ctx[fn], "function", fn + " is defined");
   }
+});
+
+// An element hidden at load stays hidden: no shell.css display rule beats
+// its "hidden" class.
+test("every hidden element can be hidden", () => {
+  assert.deepEqual(unhideableClasses(distDir), []);
 });

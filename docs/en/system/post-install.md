@@ -4,7 +4,7 @@
 
 # Post-install
 
-Recommended setup for a freshly installed system, item by item. Each item has its own **Apply** button.
+Recommended setup for a freshly installed system, item by item. Each item has its own **Apply** button, and **Apply pending** applies every item not applied yet.
 
 ![Post-install](../../img/system-post-install.png)
 
@@ -48,6 +48,12 @@ Items are listed in order. Some require another one first: they show **Requires:
 | Clean up unneeded packages | `dnf autoremove` and `dnf clean all` | Fedora |
 
 The Flatpak items use the scope chosen in [Settings](settings.md).
+
+## Apply pending
+
+The **Pending items** card, at the top of the screen, lists in order the items not applied yet, and **Apply pending** applies them all after a confirmation. The items that are a choice of yours are left out: the Intel and AMD video drivers, backports-budgie and detecting additional drivers. When nothing is pending, the card says so and the button stays off.
+
+Each item asks for your password when it needs it. An item that fails doesn't stop the others, but the items that require it are skipped; the run ends naming the items that weren't applied.
 
 ## How "Applied" is decided
 

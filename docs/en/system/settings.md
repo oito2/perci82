@@ -6,8 +6,6 @@
 
 Perci82 System's own preferences. Every change is saved and applied at once; there is no Save button.
 
-![Settings](../../img/system-settings.png)
-
 ## General
 
 **Language** chooses the language of the whole app, including the progress messages of its actions:
@@ -25,6 +23,17 @@ The switch applies at once, without a restart. Technical error details are shown
 
 Perci82 System keeps its theme apart from Perci82 Dev's.
 
+## System tray
+
+**Show Perci82 System in the tray and announce updates**, off by default. When on:
+
+- Perci82 System starts hidden in the tray with the session (an autostart entry in `~/.config/autostart/io.github.oito2.perci82.system.desktop`);
+- closing the window hides it in the tray; **Quit** in the icon's menu quits the app;
+- it checks for updates 2 minutes after starting and then every 6 hours, and shows a desktop notification when there are new ones. The same updates are announced once;
+- the icon's menu has **Open Application**, **Check for updates** (which always answers, with a notification) and **Quit**.
+
+The icon needs StatusNotifierItem support: it works on KDE, XFCE, Cinnamon, Budgie and COSMIC; on GNOME, only with the AppIndicator extension. Perci82 Dev has its own tray setting.
+
 ## Flatpak
 
 **Installation scope** is where [Flatpaks](flatpaks.md) and the Flatpak items of [Post-install](post-install.md) install applications:
@@ -41,5 +50,6 @@ In `~/.perci/config.yaml`, shared with Perci82 Dev. Each app writes only its own
 | `system_language` | The language: `system`, `pt-BR` or `en` |
 | `system_gui_theme` | The theme |
 | `flatpak_scope` | `system` or `user` |
+| `system_tray_enabled` | Whether the system tray is on |
 | `postinstall_applied` | The post-install items that ran successfully, per profile |
 | `postinstall_machine_id` | The `/etc/machine-id` those records belong to |

@@ -29,15 +29,18 @@ Perci82 is a monorepo with two independent desktop apps built with Go and [Wails
 
 | App | Binary | What it does |
 |---|---|---|
-| **Perci82 System** | `perci82-system` | Linux administration: post-install setup, system and app updates (packages, Snap, Flatpak), fonts, file templates and Flatpak apps |
+| **Perci82 System** | `perci82-system` | Linux administration: post-install setup, system and app updates (packages, Snap, Flatpak, firmware), system health, cleanup and diagnostics, fonts, file templates and Flatpak apps; optional system tray with update notifications |
 | **Perci82 Dev** | `perci82-dev` | Development environment: prerequisites, languages and SDKs, AI apps, terminals, IDEs, Docker containers, Git repositories and accounts, AI contexts, skills and MCP servers; optional system tray |
 
 Perci82 System's main features:
 
-- **Post-install** — the recommended setup of Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora and Pop!_OS, item by item.
-- **Update OS & Apps** — distribution packages, Snap and Flatpak updated in one run, with a single password prompt.
-- **Fonts, file templates and Flatpaks** — checklists that install what you check and remove what you uncheck.
-- **Update notice and uninstall** on the Overview screen, with the `apt`/`dnf` command to copy; Portuguese and English interface; OITO2 themes.
+- **Overview** — disk, memory, swap and uptime, a notice when the system needs a restart, the pending updates and the diagnostics at a glance.
+- **Post-install** — the recommended setup of Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora and Pop!_OS, item by item or every pending item at once.
+- **Update OS & Apps** — distribution packages, Snap and Flatpak updated in one run, with a single password prompt; a preview of what will be updated, an optional Timeshift snapshot first and optional firmware updates (fwupd).
+- **Flatpaks** — suggested apps, a Flathub search to install any other one and the installed apps with their pending updates.
+- **Cleanup** and **Diagnostics** — free up space from caches and leftovers, and check the system with a button to the screen that fixes each problem.
+- **Fonts and file templates** — checklists that install what you check and remove what you uncheck.
+- **System tray** with update notifications every 6 hours (optional); update notice and uninstall on the Overview screen; Portuguese and English interface; OITO2 themes.
 
 Perci82 Dev's main features:
 
@@ -126,7 +129,7 @@ The script needs `curl`, `gpg` and `sudo`. It downloads the Perci82 repository k
 
 - [Documentation index](docs/en/index.md)
 - [Installing Perci82 System](docs/en/system/installation.md) and [uninstalling it](docs/en/system/uninstallation.md)
-- Perci82 System's screens: [Overview](docs/en/system/overview.md), [Post-install](docs/en/system/post-install.md), [Update OS & Apps](docs/en/system/update.md), [Fonts](docs/en/system/fonts.md), [Templates](docs/en/system/templates.md), [Flatpaks](docs/en/system/flatpaks.md), [Settings](docs/en/system/settings.md), [About](docs/en/system/about.md)
+- Perci82 System's screens: [Overview](docs/en/system/overview.md), [Post-install](docs/en/system/post-install.md), [Update OS & Apps](docs/en/system/update.md), [Fonts](docs/en/system/fonts.md), [Templates](docs/en/system/templates.md), [Flatpaks](docs/en/system/flatpaks.md), [Cleanup](docs/en/system/cleanup.md), [Diagnostics](docs/en/system/diagnostics.md), [Settings](docs/en/system/settings.md), [About](docs/en/system/about.md)
 - [Installing Perci82 Dev](docs/en/dev/installation.md) and [uninstalling it](docs/en/dev/uninstallation.md)
 - Perci82 Dev's screens: [Overview](docs/en/dev/overview.md), [Environment](docs/en/dev/environment.md), [Docker](docs/en/dev/docker.md), [Repositories](docs/en/dev/repositories.md), [AI Contexts](docs/en/dev/ai-contexts.md), [Skills & MCPs](docs/en/dev/skills-mcps.md), [Settings](docs/en/dev/settings.md), [About](docs/en/dev/about.md)
 - Troubleshooting: [Perci82 System](docs/en/system/troubleshooting.md) and [Perci82 Dev](docs/en/dev/troubleshooting.md)

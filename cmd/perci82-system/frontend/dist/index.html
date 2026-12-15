@@ -217,7 +217,7 @@
 
           <!-- Simple mode: static description + a single button (most
                screens, e.g. "Atualizar Sistema"). -->
-          <div id="simple-container" class="hidden">
+          <div id="simple-container" class="hidden pr-4">
             <!-- Same status bar as Home :: Visão Geral, but with only "Sistema"
                  — #simple-container is only used by "Linux :: Atualizar Sistema"
                  (the only item falling into the generic "simple" mode), so it's
@@ -274,7 +274,7 @@
 
           <!-- "about" mode (Sobre): filled from App.GetAboutInfo; the
                links open in the browser. -->
-          <div id="about-container" class="hidden">
+          <div id="about-container" class="hidden pr-4">
             <img class="o2-about-logo o2-about-logo-light" src="./img/oito2-apps-horizontal-fundo-claro.svg" alt="OITO2 APPS" />
             <img class="o2-about-logo o2-about-logo-dark" src="./img/oito2-apps-horizontal-fundo-escuro.svg" alt="OITO2 APPS" />
             <h2 id="about-name" class="text-xl font-bold"></h2>
@@ -303,7 +303,7 @@
                persists) immediately on swatch click, and Flatpak on select —
                none of this screen's actions are async/streamed, so the
                "Execução" tab stays hidden here (see selectItem). -->
-          <div id="selfconfig-container" class="hidden">
+          <div id="selfconfig-container" class="hidden pr-4">
             <!-- Idioma applies (and persists) immediately on select, and
                  switches the open windows without a restart. -->
             <div class="o2-sec">
@@ -378,7 +378,7 @@
                the same pattern reused across fonts, templates, Flatpak, AI
                apps and terminals. Triggered via the MULTISELECT_SCREENS registry, one
                entry per actionId. -->
-          <div id="multiselect-container" class="hidden">
+          <div id="multiselect-container" class="hidden pr-4">
             <p id="multiselect-intro" class="opacity-80 mb-4" style="white-space: pre-line;"></p>
             <ul id="multiselect-items" class="space-y-2 mb-4"></ul>
             <div class="flex gap-2">

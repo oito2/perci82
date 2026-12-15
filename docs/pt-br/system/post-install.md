@@ -4,7 +4,7 @@
 
 # Pós-instalação
 
-Configuração recomendada para um sistema recém-instalado, item por item. Cada item tem o seu próprio botão **Aplicar**.
+Configuração recomendada para um sistema recém-instalado, item por item. Cada item tem o seu próprio botão **Aplicar**, e **Aplicar pendentes** aplica todos os itens ainda não aplicados.
 
 ![Pós-instalação](../../img/system-post-install.png)
 
@@ -48,6 +48,12 @@ Os itens aparecem em ordem. Alguns exigem outro antes: eles mostram **Requer: �
 | Limpar pacotes desnecessários | `dnf autoremove` e `dnf clean all` | Fedora |
 
 Os itens de Flatpak usam o escopo escolhido em [Configurações](settings.md).
+
+## Aplicar pendentes
+
+O card **Itens pendentes**, no alto da tela, lista em ordem os itens ainda não aplicados, e **Aplicar pendentes** aplica todos depois de uma confirmação. Ficam de fora os itens que são uma escolha sua: os drivers de vídeo Intel e AMD, o backports-budgie e a detecção de drivers adicionais. Quando não há nada pendente, o card avisa e o botão fica desativado.
+
+Cada item pede a sua senha quando precisa. Um item que falha não interrompe os outros, mas os itens que dependem dele são pulados; a execução termina dizendo quais itens não foram aplicados.
 
 ## Como "Aplicado" é decidido
 

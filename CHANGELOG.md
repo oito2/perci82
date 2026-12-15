@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [System 1.5.0] - 2026-12-15
+
 ### Added
 
 - Perci82 System: Overview has a **System health** section with the free space of `/` (and of `/home` when it is a disk of its own, marked when under 10% or 5 GiB), memory, swap, uptime, a notice when the system needs a restart, the number of pending updates and a Diagnostics card.
@@ -16,6 +18,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 System: a **Cleanup** screen shows the size of the downloaded packages, the journal logs, the unused Flatpak runtimes, the thumbnail cache and the trash, and cleans the checked ones.
 - Perci82 System: a **Diagnostics** screen checks the package manager, half-installed packages, disk space, a pending restart, the PolicyKit authentication agent, Flathub and the post-install profile, without changing anything, with a button to the screen that fixes each problem.
 - Perci82 System: Settings → **System tray** shows Perci82 System in the tray and starts it hidden with the session; it checks for updates every 6 hours and shows a desktop notification when there are new ones. The tray menu has Open, **Check for updates** and Quit.
+
+### Changed
+
+- Built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
+- Perci82 System: About, the application menu entry and the package describe the new system health, cleanup and diagnostics.
+
+### Fixed
+
+- Perci82 System: Overview no longer shows "To update, run in a terminal:" with an empty command when there is no command to show, and the uninstall window no longer shows an empty command row with Copy before uninstalling.
 
 ## [Dev 1.8.0] - 2026-12-15
 
@@ -40,13 +51,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Perci82 Dev: Overview no longer shows "To update, run in a terminal:" with an empty command when there is no command to show, and the uninstall window no longer shows an empty command row with Copy before uninstalling.
 - Perci82 Dev: the workspace can no longer change while containers or Development Folders are registered, which left their containers, mounts and app commands pointing at the old folder.
-
-## [System 1.4.0] - 2026-12-15
-
-### Changed
-
-- Built with the stable Wails v3.1.0, which replaces the v3.0.0-beta.28 pre-release.
 
 ## [Dev 1.7.0] - 2026-12-11
 
@@ -369,8 +375,8 @@ First release of Perci82 System, split from Perci 1.9.0.
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
 [Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.8.0...HEAD
+[System 1.5.0]: https://github.com/oito2/perci82/releases/tag/system-v1.5.0
 [Dev 1.8.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.8.0
-[System 1.4.0]: https://github.com/oito2/perci82/releases/tag/system-v1.4.0
 [Dev 1.7.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.7.0
 [System 1.3.2]: https://github.com/oito2/perci82/releases/tag/system-v1.3.2
 [Dev 1.6.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.6.0

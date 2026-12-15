@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeHarness } from "../../../../internal/gui/web/test/harness.mjs";
 
-export { FakeElement, evalIn } from "../../../../internal/gui/web/test/harness.mjs";
+export { FakeElement, evalIn, unhideableClasses } from "../../../../internal/gui/web/test/harness.mjs";
 
 const harness = makeHarness(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist"));
 

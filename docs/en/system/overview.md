@@ -4,13 +4,13 @@
 
 # Overview
 
-The first screen of Perci82 System: what it detected, its version, its updates and its uninstall.
+The first screen of Perci82 System: what it detected, the system's health, its version, its updates and its uninstall.
 
 ![Overview](../../img/system-overview.png)
 
 ## The window
 
-Perci82 System's sections are tabs at the top of the window: **Overview**, **Post-install**, **Update**, **Fonts**, **Templates**, **Flatpaks**, **Settings** and **About**. Screens that run actions have two inner tabs:
+Perci82 System's sections are tabs at the top of the window: **Overview**, **Post-install**, **Update**, **Fonts**, **Templates**, **Flatpaks**, **Cleanup**, **Diagnostics**, **Settings** and **About**. Screens that run actions have two inner tabs (Flatpaks has two more, see [Flatpaks](flatpaks.md)):
 
 - **Items** — what to apply, install or remove, and the button that starts it.
 - **Run** — the running action: its progress bar and the commands' output.
@@ -24,6 +24,24 @@ Only one action runs at a time, and the window doesn't close while one runs. Act
 | **System** | The [post-install](post-install.md) profile of the machine (e.g. "ZorinOS 18.1 Lite"); on a system without a profile, the distribution's name and version |
 | **Desktop** | The desktop environment (GNOME, KDE Plasma, Cinnamon, XFCE, Budgie, COSMIC…) |
 | **Version** | Perci82 System's version, with an **up to date** or **update available** badge after each check |
+
+## System health
+
+Read without a password each time Overview opens:
+
+| Row | Shows |
+|---|---|
+| **Disk (/)** | Free space of the root file system, out of its size; a separate `/home` gets its own row. Marked when less than 10% or less than 5 GiB is free |
+| **Memory** | Available memory, out of the total |
+| **Swap** | Swap in use, out of the total, or **No swap** |
+| **Up for** | Time since the system started |
+
+When the system needs a restart to finish an update (`/var/run/reboot-required` on `apt` systems, `dnf needs-restarting -r` on `dnf` systems), a notice says so, naming the packages that asked for it when the system lists them.
+
+Two cards open their screens:
+
+- **Pending updates** — how many updates are waiting, from the same check as [Update OS & Apps](update.md#what-will-be-updated); click it to open Update.
+- **Diagnostics** — **No problems** or how many problems [Diagnostics](diagnostics.md) found; click it to open Diagnostics.
 
 ## Updates
 

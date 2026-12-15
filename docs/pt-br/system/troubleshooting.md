@@ -49,7 +49,23 @@ A pós-instalação só tem itens para os sistemas listados em [Pós-instalaçã
 
 ## Uma ação falha logo depois da janela de senha
 
-A autenticação foi cancelada ou a senha estava errada. Rode a ação de novo. O aplicativo usa a janela de autenticação do ambiente gráfico (`pkexec`), então um agente de autenticação do PolicyKit precisa estar rodando, como acontece nas sessões desktop comuns.
+A autenticação foi cancelada ou a senha estava errada. Rode a ação de novo. O aplicativo usa a janela de autenticação do ambiente gráfico (`pkexec`), então um agente de autenticação do PolicyKit precisa estar rodando, como acontece nas sessões desktop comuns; o [Diagnóstico](diagnostics.md) verifica se há um.
+
+## A opção do Timeshift está desativada
+
+O Timeshift não está instalado ou ainda não tem um disco de snapshots: o motivo aparece ao lado da opção. Instale o Timeshift, abra-o e conclua o assistente de configuração; depois abra o Atualizar de novo.
+
+## A opção de firmware está desativada
+
+O `fwupd` não está instalado. Instale-o (`sudo apt install fwupd` ou `sudo dnf install fwupd`) e abra o Atualizar de novo. Algumas atualizações de firmware só são instaladas no próximo reinício.
+
+## O ícone da bandeja não aparece
+
+O ícone requer suporte a StatusNotifierItem. No GNOME, instale e ative a extensão AppIndicator (`gnome-shell-extension-appindicator`); KDE, XFCE, Cinnamon, Budgie e COSMIC o mostram sem nada a mais.
+
+## Nenhuma notificação de atualização aparece
+
+As notificações vêm do servidor de notificações do ambiente gráfico. Confira se as notificações não estão pausadas (não perturbe) e se a [bandeja do sistema](settings.md#bandeja-do-sistema) está ligada. As mesmas atualizações são avisadas uma vez só; **Verificar atualizações** no menu do ícone sempre responde.
 
 ## "Não foi possível verificar atualizações"
 

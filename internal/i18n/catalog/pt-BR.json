@@ -1,6 +1,6 @@
 {
 	"about.devDesc": "Prepara o ambiente de desenvolvimento: pré-requisitos e SDKs, contêineres Docker, repositórios Git, contextos de IA, skills e servidores MCP.",
-	"about.systemDesc": "Gerencia o sistema operacional: configuração pós-instalação, atualizações do sistema e dos aplicativos, fontes, modelos de arquivo e aplicativos Flatpak.",
+	"about.systemDesc": "Gerencia o sistema operacional: configuração pós-instalação, atualizações do sistema e dos aplicativos, saúde do sistema, limpeza e diagnóstico, fontes, modelos de arquivo e aplicativos Flatpak.",
 	"action.running": "Outra ação já está em execução — aguarde ela terminar.",
 	"agide.exists": "{dir} já existe — use Atualizar em vez de Instalar",
 	"agide.noBinary": "não encontrei nenhum binário começando com 'antigravity' dentro do tarball",

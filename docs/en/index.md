@@ -2,7 +2,7 @@
 
 🌐 [Português](../pt-br/index.md) | **English** | 🏠 [Back to README](../../README.md)
 
-Perci82 is two Linux desktop apps: **Perci82 System** manages the operating system — post-install setup, system and app updates, fonts, file templates and Flatpak apps — and **Perci82 Dev** sets up the development environment. Both read and write the same `~/.perci` folder. These pages cover both apps.
+Perci82 is two Linux desktop apps: **Perci82 System** manages the operating system — post-install setup, system and app updates, system health, cleanup and diagnostics, fonts, file templates and Flatpak apps — and **Perci82 Dev** sets up the development environment. Both read and write the same `~/.perci` folder. These pages cover both apps.
 
 ## 🚀 Getting Started
 
@@ -13,13 +13,15 @@ Perci82 is two Linux desktop apps: **Perci82 System** manages the operating syst
 
 ## 🖥️ Perci82 System Screens
 
-- [Overview](system/overview.md) — the detected system, the version, updates and uninstall.
-- [Post-install](system/post-install.md) — recommended setup for a freshly installed system, per supported distribution.
-- [Update OS & Apps](system/update.md) — packages, Snap and Flatpak updated in one run.
+- [Overview](system/overview.md) — the detected system, the system's health, the version, updates and uninstall.
+- [Post-install](system/post-install.md) — recommended setup for a freshly installed system, per supported distribution, item by item or every pending item at once.
+- [Update OS & Apps](system/update.md) — what will be updated, then packages, Snap, Flatpak and optionally the firmware updated in one run, with an optional Timeshift snapshot first.
 - [Manage Fonts](system/fonts.md) — JetBrains Mono, Carlito, Caladea and Noto fonts.
 - [Manage File Templates](system/templates.md) — empty files for the file manager's New Document menu.
-- [Flatpaks](system/flatpaks.md) — desktop applications from Flathub.
-- [Settings](system/settings.md) — language, theme, Flatpak scope and where they are saved.
+- [Flatpaks](system/flatpaks.md) — suggested desktop applications, a Flathub search and the installed applications.
+- [Cleanup](system/cleanup.md) — downloaded packages, journal logs, unused Flatpak runtimes, thumbnails and the trash.
+- [Diagnostics](system/diagnostics.md) — checks of the package manager, packages, disk, restart, PolicyKit, Flathub and post-install.
+- [Settings](system/settings.md) — language, theme, system tray, Flatpak scope and where they are saved.
 - [About](system/about.md) — the version, the license, the project links and the third-party credits.
 
 ## 🧰 Perci82 Dev Screens
@@ -35,5 +37,5 @@ Perci82 is two Linux desktop apps: **Perci82 System** manages the operating syst
 
 ## 🛠️ Troubleshooting
 
-- [Perci82 System](system/troubleshooting.md) — missing libraries, installer messages, authentication and update checks.
+- [Perci82 System](system/troubleshooting.md) — missing libraries, installer messages, authentication, update checks, Timeshift, firmware and the tray.
 - [Perci82 Dev](dev/troubleshooting.md) — missing libraries, the running instance, the tray icon, Docker access and the keyring.

@@ -16,8 +16,8 @@ license: GPL-3.0-or-later
 description: |-
   Linux administration desktop application
   Perci82 System sets up and maintains a Linux desktop: the recommended
-  post-install setup, system, Snap and Flatpak updates, fonts, file
-  templates and Flatpak apps.
+  post-install setup, system, Snap, Flatpak and firmware updates, system
+  health, cleanup and diagnostics, fonts, file templates and Flatpak apps.
 
 overrides:
   deb:

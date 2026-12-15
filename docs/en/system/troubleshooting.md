@@ -49,7 +49,23 @@ Post-install has items only for the systems listed in [Post-install](post-instal
 
 ## An action fails right after the password dialog
 
-The authentication was cancelled or the password was wrong. Run the action again. The app uses the desktop's authentication dialog (`pkexec`), so a PolicyKit authentication agent must be running, as it is in the usual desktop sessions.
+The authentication was cancelled or the password was wrong. Run the action again. The app uses the desktop's authentication dialog (`pkexec`), so a PolicyKit authentication agent must be running, as it is in the usual desktop sessions; [Diagnostics](diagnostics.md) checks for one.
+
+## The Timeshift option is off
+
+Timeshift isn't installed, or it has no snapshot disk yet: the reason shows next to the option. Install Timeshift, open it and finish its setup wizard, then open Update again.
+
+## The firmware option is off
+
+`fwupd` isn't installed. Install it (`sudo apt install fwupd` or `sudo dnf install fwupd`) and open Update again. Some firmware updates are only installed at the next restart.
+
+## The tray icon doesn't show
+
+The icon needs StatusNotifierItem support. On GNOME, install and turn on the AppIndicator extension (`gnome-shell-extension-appindicator`); KDE, XFCE, Cinnamon, Budgie and COSMIC show it as is.
+
+## No update notification shows
+
+Notifications come from the desktop's notification server. Check that notifications aren't paused (do not disturb) and that the [system tray](settings.md#system-tray) is on. The same updates are announced only once; **Check for updates** in the icon's menu always answers.
 
 ## "Couldn't check for updates"
 

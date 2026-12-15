@@ -1,6 +1,6 @@
 {
 	"about.devDesc": "Sets up the development environment: prerequisites and SDKs, Docker containers, Git repositories, AI contexts, skills and MCP servers.",
-	"about.systemDesc": "Manages the operating system: post-install setup, system and app updates, fonts, file templates and Flatpak apps.",
+	"about.systemDesc": "Manages the operating system: post-install setup, system and app updates, system health, cleanup and diagnostics, fonts, file templates and Flatpak apps.",
 	"action.running": "Another action is already running — wait for it to finish.",
 	"agide.exists": "{dir} already exists — use Update instead of Install",
 	"agide.noBinary": "no binary starting with 'antigravity' was found in the tarball",

@@ -6,8 +6,6 @@
 
 Adds empty file templates to your templates folder, so the file manager's **New Document** menu can create them. Check the templates you want, uncheck the ones to remove, then click **Run**.
 
-![Manage File Templates](../../img/system-templates.png)
-
 | Template | File |
 |---|---|
 | Word document (.docx) | `Documento.docx` |

@@ -126,6 +126,10 @@
 
 /* A row of a form section: text that takes the free space, then actions. */
 .o2-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+/* This file is outside any cascade layer, so its display rules win over
+   Tailwind's layered .hidden: a class here that sets display and goes
+   together with "hidden" needs its own hidden rule. */
+.o2-row.hidden { display: none; }
 .o2-row > .o2-grow { flex: 1; }
 .o2-hint { font-size: 12.5px; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
 

@@ -29,15 +29,18 @@ O Perci82 é um monorepo com dois aplicativos desktop independentes, feitos em G
 
 | Aplicativo | Binário | O que faz |
 |---|---|---|
-| **Perci82 System** | `perci82-system` | Administração do Linux: pós-instalação, atualização do sistema e dos aplicativos (pacotes, Snap, Flatpak), fontes, templates de arquivos e aplicativos Flatpak |
+| **Perci82 System** | `perci82-system` | Administração do Linux: pós-instalação, atualização do sistema e dos aplicativos (pacotes, Snap, Flatpak, firmware), saúde do sistema, limpeza e diagnóstico, fontes, templates de arquivos e aplicativos Flatpak; bandeja do sistema opcional com aviso de atualizações |
 | **Perci82 Dev** | `perci82-dev` | Ambiente de desenvolvimento: pré-requisitos, linguagens e SDKs, aplicativos de IA, terminais, IDEs, contêineres Docker, repositórios e contas Git, contextos de IA, skills e servidores MCP; bandeja do sistema opcional |
 
 Principais recursos do Perci82 System:
 
-- **Pós-instalação** — a configuração recomendada do Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora e Pop!_OS, item por item.
-- **Atualizar SO & Apps** — pacotes da distribuição, Snap e Flatpak atualizados de uma vez, pedindo a senha uma só vez.
-- **Fontes, templates de arquivos e Flatpaks** — listas que instalam o que você marca e removem o que você desmarca.
-- **Aviso de atualização e desinstalação** na Visão Geral, com o comando do `apt`/`dnf` para copiar; interface em português e inglês; temas do OITO2.
+- **Visão Geral** — disco, memória, swap e tempo ligado, um aviso quando o sistema precisa reiniciar, as atualizações pendentes e o diagnóstico num relance.
+- **Pós-instalação** — a configuração recomendada do Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora e Pop!_OS, item por item ou todos os pendentes de uma vez.
+- **Atualizar SO & Apps** — pacotes da distribuição, Snap e Flatpak atualizados de uma vez, pedindo a senha uma só vez; uma prévia do que será atualizado, um snapshot do Timeshift antes (opcional) e a atualização do firmware pelo fwupd (opcional).
+- **Flatpaks** — aplicativos sugeridos, uma busca no Flathub para instalar qualquer outro e os aplicativos instalados com as atualizações pendentes.
+- **Limpeza** e **Diagnóstico** — liberam espaço de caches e sobras, e verificam o sistema com um botão para a tela que resolve cada problema.
+- **Fontes e templates de arquivos** — listas que instalam o que você marca e removem o que você desmarca.
+- **Bandeja do sistema** com aviso de atualizações a cada 6 horas (opcional); aviso de nova versão e desinstalação na Visão Geral; interface em português e inglês; temas do OITO2.
 
 Principais recursos do Perci82 Dev:
 
@@ -126,7 +129,7 @@ O script precisa de `curl`, `gpg` e `sudo`. Ele baixa a chave do repositório do
 
 - [Índice da documentação](index.md)
 - [Instalar o Perci82 System](system/installation.md) e [desinstalá-lo](system/uninstallation.md)
-- Telas do Perci82 System: [Visão Geral](system/overview.md), [Pós-instalação](system/post-install.md), [Atualizar SO & Apps](system/update.md), [Fontes](system/fonts.md), [Templates](system/templates.md), [Flatpaks](system/flatpaks.md), [Configurações](system/settings.md), [Sobre](system/about.md)
+- Telas do Perci82 System: [Visão Geral](system/overview.md), [Pós-instalação](system/post-install.md), [Atualizar SO & Apps](system/update.md), [Fontes](system/fonts.md), [Templates](system/templates.md), [Flatpaks](system/flatpaks.md), [Limpeza](system/cleanup.md), [Diagnóstico](system/diagnostics.md), [Configurações](system/settings.md), [Sobre](system/about.md)
 - [Instalar o Perci82 Dev](dev/installation.md) e [desinstalá-lo](dev/uninstallation.md)
 - Telas do Perci82 Dev: [Visão Geral](dev/overview.md), [Ambiente](dev/environment.md), [Docker](dev/docker.md), [Repositórios](dev/repositories.md), [Contextos de IA](dev/ai-contexts.md), [Skills & MCPs](dev/skills-mcps.md), [Configurações](dev/settings.md), [Sobre](dev/about.md)
 - Solução de problemas: [Perci82 System](system/troubleshooting.md) e [Perci82 Dev](dev/troubleshooting.md)

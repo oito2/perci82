@@ -4,13 +4,13 @@
 
 # Visão Geral
 
-A primeira tela do Perci82 System: o que ele detectou, a versão, as atualizações e a desinstalação.
+A primeira tela do Perci82 System: o que ele detectou, a saúde do sistema, a versão, as atualizações e a desinstalação.
 
 ![Visão Geral](../../img/system-overview.png)
 
 ## A janela
 
-As seções do Perci82 System são abas no alto da janela: **Visão Geral**, **Pós-instalação**, **Atualizar**, **Fontes**, **Templates**, **Flatpaks**, **Configurações** e **Sobre**. As telas que executam ações têm duas abas internas:
+As seções do Perci82 System são abas no alto da janela: **Visão Geral**, **Pós-instalação**, **Atualizar**, **Fontes**, **Templates**, **Flatpaks**, **Limpeza**, **Diagnóstico**, **Configurações** e **Sobre**. As telas que executam ações têm duas abas internas (a de Flatpaks tem mais duas, veja [Flatpaks](flatpaks.md)):
 
 - **Itens** — o que aplicar, instalar ou remover, e o botão que inicia a ação.
 - **Execução** — a ação em andamento: a barra de progresso e a saída dos comandos.
@@ -24,6 +24,24 @@ Só uma ação roda por vez, e a janela não fecha enquanto uma está rodando. A
 | **Sistema** | O perfil de [pós-instalação](post-install.md) da máquina (ex.: "ZorinOS 18.1 Lite"); num sistema sem perfil, o nome e a versão da distribuição |
 | **Ambiente** | O ambiente gráfico (GNOME, KDE Plasma, Cinnamon, XFCE, Budgie, COSMIC…) |
 | **Versão** | A versão do Perci82 System, com o selo **em dia** ou **nova versão** depois de cada verificação |
+
+## Saúde do sistema
+
+Lida sem senha sempre que a Visão Geral abre:
+
+| Linha | Mostra |
+|---|---|
+| **Disco (/)** | O espaço livre do sistema de arquivos raiz, do tamanho total; um `/home` separado ganha a própria linha. Marcado quando há menos de 10% ou menos de 5 GiB livres |
+| **Memória** | A memória disponível, do total |
+| **Swap** | O swap em uso, do total, ou **Sem swap** |
+| **Ligado há** | O tempo desde que o sistema iniciou |
+
+Quando o sistema precisa reiniciar para concluir uma atualização (`/var/run/reboot-required` nos sistemas com `apt`, `dnf needs-restarting -r` nos sistemas com `dnf`), um aviso diz isso, com os pacotes que pediram o reinício quando o sistema os lista.
+
+Dois cards abrem as suas telas:
+
+- **Atualizações pendentes** — quantas atualizações estão esperando, da mesma verificação de [Atualizar SO & Apps](update.md#o-que-será-atualizado); clique para abrir Atualizar.
+- **Diagnóstico** — **Nenhum problema** ou quantos problemas o [Diagnóstico](diagnostics.md) encontrou; clique para abrir o Diagnóstico.
 
 ## Atualização
 

@@ -6,8 +6,6 @@
 
 As preferências do próprio Perci82 System. Toda mudança é salva e aplicada na hora; não há botão Salvar.
 
-![Configurações](../../img/system-settings.png)
-
 ## Geral
 
 **Idioma** escolhe o idioma do aplicativo inteiro, inclusive das mensagens de progresso das ações:
@@ -25,6 +23,17 @@ A troca vale na hora, sem reiniciar. Detalhes técnicos de erros aparecem em ing
 
 O Perci82 System guarda o tema separado do tema do Perci82 Dev.
 
+## Bandeja do sistema
+
+**Mostrar o Perci82 System na bandeja e avisar de atualizações**, desligada por padrão. Quando ligada:
+
+- o Perci82 System inicia oculto na bandeja junto com a sessão (uma entrada de abertura automática em `~/.config/autostart/io.github.oito2.perci82.system.desktop`);
+- fechar a janela a esconde na bandeja; **Sair** no menu do ícone encerra o aplicativo;
+- ele verifica as atualizações 2 minutos depois de iniciar e depois a cada 6 horas, e mostra uma notificação do ambiente gráfico quando há novas. As mesmas atualizações são avisadas uma vez só;
+- o menu do ícone tem **Abrir Aplicativo**, **Verificar atualizações** (que sempre responde, com uma notificação) e **Sair**.
+
+O ícone requer suporte a StatusNotifierItem: funciona em KDE, XFCE, Cinnamon, Budgie e COSMIC; no GNOME, só com a extensão AppIndicator. O Perci82 Dev tem a própria configuração de bandeja.
+
 ## Flatpak
 
 **Escopo de instalação** é onde os [Flatpaks](flatpaks.md) e os itens de Flatpak da [Pós-instalação](post-install.md) instalam os aplicativos:
@@ -41,5 +50,6 @@ No `~/.perci/config.yaml`, compartilhado com o Perci82 Dev. Cada aplicativo grav
 | `system_language` | O idioma: `system`, `pt-BR` ou `en` |
 | `system_gui_theme` | O tema |
 | `flatpak_scope` | `system` ou `user` |
+| `system_tray_enabled` | Se a bandeja do sistema está ligada |
 | `postinstall_applied` | Os itens da pós-instalação que rodaram com sucesso, por perfil |
 | `postinstall_machine_id` | O `/etc/machine-id` a que esses registros pertencem |

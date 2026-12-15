@@ -237,6 +237,26 @@ export function makeHarness(distDir) {
   };
 }
 
+// unhideableClasses lists the shell.css classes that set display and that
+// an element of distDir's index.html combines with "hidden" without a
+// ".class.hidden" rule in shell.css. shell.css is outside any cascade
+// layer, so its display wins over Tailwind's layered .hidden and such an
+// element would always show.
+export function unhideableClasses(distDir) {
+  const css = fs.readFileSync(path.join(commonDir, "css", "shell.css"), "utf8");
+  const html = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  const display = new Set([...css.matchAll(/^\.([a-z0-9-]+)\s*\{[^}]*\bdisplay\s*:/gm)].map((m) => m[1]));
+  const out = new Set();
+  for (const m of html.matchAll(/class="([^"]*)"/g)) {
+    const classes = m[1].split(/\s+/);
+    if (!classes.includes("hidden")) continue;
+    for (const c of classes) {
+      if (display.has(c) && !css.includes("." + c + ".hidden")) out.add(c);
+    }
+  }
+  return [...out];
+}
+
 // evalIn runs code in a loaded context — needed to read or set the
 // scripts' top-level let/const bindings (e.g. `running`), which, as in a
 // browser, aren't properties of the global object.

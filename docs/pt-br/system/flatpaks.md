@@ -4,9 +4,17 @@
 
 # Flatpaks
 
-Instala e remove aplicativos desktop do [Flathub](https://flathub.org). Cada caixa de seleção mostra se o aplicativo está instalado: marque os que quer, desmarque os que quer remover e clique em **Executar**.
+Instala e remove aplicativos desktop do [Flathub](https://flathub.org). A tela tem três abas antes de **Execução**:
 
-![Flatpaks](../../img/system-flatpaks.png)
+- **Aplicativos sugeridos** — a lista abaixo.
+- **Buscar no Flathub** — qualquer outro aplicativo.
+- **Aplicativos instalados** — todos os aplicativos Flatpak instalados, para removê-los.
+
+![Flatpaks → Buscar no Flathub](../../img/system-flatpaks-search.png)
+
+## Aplicativos sugeridos
+
+Cada caixa de seleção mostra se o aplicativo está instalado: marque os que quer, desmarque os que quer remover e clique em **Executar**. Um aplicativo instalado com atualização esperando ganha o selo **atualização disponível**; o [Atualizar SO & Apps](update.md) a instala.
 
 | Aplicativo | ID do Flatpak |
 |---|---|
@@ -38,5 +46,15 @@ Instala e remove aplicativos desktop do [Flathub](https://flathub.org). Cada cai
 | Meld — Comparar Arquivos | `org.gnome.meld` |
 | Tomatillo — Pomodoro | `io.github.diegopvlk.Tomatillo` |
 | Extension Manager (GNOME) | `com.mattjakeman.ExtensionManager` |
+
+## Buscar no Flathub
+
+Digite pelo menos 2 letras do nome do aplicativo e clique em **Buscar**: a tela lista até 50 aplicativos do Flathub, com o resumo e o ID. **Instalar** instala um deles; um aplicativo já instalado mostra **Instalado**. A busca lê o catálogo do Flathub que o Flatpak guarda no disco; a primeira busca que não encontra nada baixa o catálogo de novo e busca mais uma vez.
+
+## Aplicativos instalados
+
+Lista todos os aplicativos Flatpak instalados no sistema ou para você, em ordem de nome, cada um com **atualização disponível** quando há atualização esperando e **Remover**, que pede confirmação antes. Remover mantém os dados do aplicativo na sua pasta pessoal.
+
+## Escopo
 
 Quando faltam o Flatpak ou o repositório Flathub, a execução instala e adiciona os dois antes. Os aplicativos são instalados no escopo escolhido em [Configurações](settings.md): **Sistema (todos os usuários)**, o padrão, pede a sua senha; **Usuário (só você)** não pede. Um aplicativo que falha não interrompe os outros: a execução termina listando os que falharam.

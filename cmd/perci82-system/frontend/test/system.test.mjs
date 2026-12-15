@@ -20,7 +20,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { commonDir, distDir, evalIn, loadScripts, scriptOrder } from "./harness.mjs";
+import { commonDir, distDir, evalIn, loadScripts, scriptOrder, unhideableClasses } from "./harness.mjs";
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -271,4 +271,10 @@ test("Sobre: name, version, license and the project links and credits, opened in
   assert.deepEqual(rows.map((r) => r.children[1].textContent), ["v3.0.0-beta.28", "—"]);
   rows[0].children[0].children[0].listeners.click.forEach((fn) => fn({ preventDefault() {} }));
   assert.deepEqual(opened, [info.links[1].url, info.licenseUrl, "https://wails.io"]);
+});
+
+// An element hidden at load stays hidden: no shell.css display rule beats
+// its "hidden" class.
+test("every hidden element can be hidden", () => {
+  assert.deepEqual(unhideableClasses(distDir), []);
 });

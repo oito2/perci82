@@ -2,7 +2,7 @@
 
 🌐 [English](../en/index.md) | **Português** | 🏠 [Voltar ao Leiame](leiame.md)
 
-O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** administra o sistema operacional — pós-instalação, atualização do sistema e dos aplicativos, fontes, templates de arquivos e aplicativos Flatpak — e o **Perci82 Dev** prepara o ambiente de desenvolvimento. Os dois leem e gravam a mesma pasta `~/.perci`. Estas páginas tratam dos dois aplicativos.
+O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** administra o sistema operacional — pós-instalação, atualização do sistema e dos aplicativos, saúde do sistema, limpeza e diagnóstico, fontes, templates de arquivos e aplicativos Flatpak — e o **Perci82 Dev** prepara o ambiente de desenvolvimento. Os dois leem e gravam a mesma pasta `~/.perci`. Estas páginas tratam dos dois aplicativos.
 
 ## 🚀 Primeiros passos
 
@@ -13,13 +13,15 @@ O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** adminis
 
 ## 🖥️ Telas do Perci82 System
 
-- [Visão Geral](system/overview.md) — o sistema detectado, a versão, as atualizações e a desinstalação.
-- [Pós-instalação](system/post-install.md) — configuração recomendada para um sistema recém-instalado, por distribuição suportada.
-- [Atualizar SO & Apps](system/update.md) — pacotes, Snap e Flatpak atualizados de uma vez.
+- [Visão Geral](system/overview.md) — o sistema detectado, a saúde do sistema, a versão, as atualizações e a desinstalação.
+- [Pós-instalação](system/post-install.md) — configuração recomendada para um sistema recém-instalado, por distribuição suportada, item por item ou todos os pendentes de uma vez.
+- [Atualizar SO & Apps](system/update.md) — o que será atualizado e, depois, pacotes, Snap, Flatpak e, se quiser, o firmware atualizados de uma vez, com um snapshot do Timeshift antes (opcional).
 - [Gerenciar Fontes](system/fonts.md) — fontes JetBrains Mono, Carlito, Caladea e Noto.
 - [Gerenciar Templates de Arquivos](system/templates.md) — arquivos vazios para o menu Novo Documento do gerenciador de arquivos.
-- [Flatpaks](system/flatpaks.md) — aplicativos desktop do Flathub.
-- [Configurações](system/settings.md) — idioma, tema, escopo do Flatpak e onde ficam salvos.
+- [Flatpaks](system/flatpaks.md) — aplicativos desktop sugeridos, a busca no Flathub e os aplicativos instalados.
+- [Limpeza](system/cleanup.md) — pacotes baixados, logs do journal, runtimes Flatpak sem uso, miniaturas e a lixeira.
+- [Diagnóstico](system/diagnostics.md) — verificações do gerenciador de pacotes, pacotes, disco, reinício, PolicyKit, Flathub e pós-instalação.
+- [Configurações](system/settings.md) — idioma, tema, bandeja do sistema, escopo do Flatpak e onde ficam salvos.
 - [Sobre](system/about.md) — a versão, a licença, os links do projeto e os créditos de terceiros.
 
 ## 🧰 Telas do Perci82 Dev
@@ -35,5 +37,5 @@ O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** adminis
 
 ## 🛠️ Solução de problemas
 
-- [Perci82 System](system/troubleshooting.md) — bibliotecas ausentes, mensagens do instalador, autenticação e verificação de atualizações.
+- [Perci82 System](system/troubleshooting.md) — bibliotecas ausentes, mensagens do instalador, autenticação, verificação de atualizações, Timeshift, firmware e a bandeja.
 - [Perci82 Dev](dev/troubleshooting.md) — bibliotecas ausentes, a instância em execução, o ícone da bandeja, o acesso ao Docker e o chaveiro.
