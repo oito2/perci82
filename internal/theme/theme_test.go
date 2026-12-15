@@ -20,6 +20,8 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -302,6 +304,41 @@ func TestGeneratedCSS_SchemesDefineMappedVariables(t *testing.T) {
 			if r := contrastRatio(foregroundFor(bg), bg); r < 4.5 {
 				t.Errorf("%s: text on %s reaches only %.2f:1", s.Name, k, r)
 			}
+		}
+	}
+}
+
+// The shell stylesheet takes every corner radius from the design system,
+// each radius it names is generated, and the apps' pages use no Tailwind
+// radius of a fixed size.
+func TestStylesheetsUseDesignRadii(t *testing.T) {
+	shell, err := os.ReadFile("../gui/web/css/shell.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := GenerateCSS()
+	for _, m := range regexp.MustCompile(`border-radius:\s*([^;}]+)`).FindAllStringSubmatch(string(shell), -1) {
+		name, ok := strings.CutPrefix(strings.TrimSpace(m[1]), "var(")
+		if !ok || !strings.HasPrefix(name, "--oito2-radius-") {
+			t.Errorf("shell.css sets border-radius: %s", m[1])
+			continue
+		}
+		if name = strings.TrimSuffix(name, ")"); !strings.Contains(css, "\t"+name+": ") {
+			t.Errorf("shell.css uses %s, which oito2.css doesn't define", name)
+		}
+	}
+	pages, err := filepath.Glob("../../cmd/*/frontend/dist/index.html")
+	if err != nil || len(pages) == 0 {
+		t.Fatalf("no app pages: %v", err)
+	}
+	fixed := regexp.MustCompile(`\brounded(-(t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(-(none|xs|sm|md|lg|xl|2xl|3xl|4xl))?["\s]`)
+	for _, page := range pages {
+		html, err := os.ReadFile(page)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range fixed.FindAllString(string(html), -1) {
+			t.Errorf("%s uses the fixed radius %q: use rounded-selector, rounded-field or rounded-box", page, strings.TrimSpace(strings.Trim(m, `"`)))
 		}
 	}
 }
