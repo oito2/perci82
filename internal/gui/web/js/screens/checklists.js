@@ -26,8 +26,7 @@
 // state (installed), run(ids) executes whatever got checked. An optional
 // afterRender(items, labels) runs once the items are on screen, with the
 // <label> of each item by ID. Each application adds one entry per screen
-// of this type, and may define onMultiselectRender(actionId), called
-// before a screen of this type renders. ------------------------------------
+// of this type. ---------------------------------------------------------------
 const MULTISELECT_SCREENS = {};
 
 // buildChecklistItemLI builds the <li> (checkbox + label [+ description])
@@ -82,7 +81,6 @@ function multiselectButtons() {
 function renderMultiselectScreen(item) {
   multiselectIntro.textContent = item.desc || "";
   multiselectItemsList.innerHTML = "";
-  if (typeof onMultiselectRender === "function") onMultiselectRender(item.actionId);
 
   const cfg = MULTISELECT_SCREENS[item.actionId];
 

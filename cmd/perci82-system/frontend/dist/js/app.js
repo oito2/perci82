@@ -32,6 +32,13 @@ SCREENS["system-update"] = {
     updateExecutarButton();
   },
 };
+// Flatpaks is a checklist with two more inner tabs: Buscar no Flathub and
+// Aplicativos instalados.
+SCREENS["flatpak-apps"] = {
+  el: multiselectContainer,
+  alsoShow: [tabLabelFlathubSearch, tabLabelFlatpakInstalled],
+  render: renderMultiselectScreen,
+};
 SCREENS.cleanup = { el: cleanupContainer, render: renderCleanupScreen };
 SCREENS["system-diagnostics"] = { el: sysdiagContainer, render: renderSysdiagScreen, noTerminal: true };
 
@@ -44,5 +51,9 @@ ACTION_DONE_HANDLERS["system-update"] = function () {
 };
 // Measures the items again.
 ACTION_DONE_HANDLERS.cleanup = function () { renderCleanupScreen(window.__selectedItem); };
-// Lists the applications again, with their new installed state.
-ACTION_DONE_HANDLERS["flatpak-apps"] = function () { renderMultiselectScreen(window.__selectedItem); };
+// Lists the applications again, with their new installed state, and
+// repeats the Flathub search on screen.
+ACTION_DONE_HANDLERS["flatpak-apps"] = function () {
+  renderMultiselectScreen(window.__selectedItem);
+  if (flathubResults.children.length > 0) runFlathubSearch();
+};

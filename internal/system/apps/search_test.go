@@ -91,3 +91,13 @@ func TestApplyRefusesInvalidID(t *testing.T) {
 		t.Errorf("something ran:\n%s", buf.String())
 	}
 }
+
+// Every valid application is kept once, named by its ID when it has no name.
+func TestParseInstalled(t *testing.T) {
+	out := parseInstalled("org.gnome.Loupe\tLoupe\nbad id\tBad\norg.example.NoName\t\n", nil)
+	out = parseInstalled("org.gnome.Loupe\tLoupe\n", out)
+	want := []Installed{{ID: "org.gnome.Loupe", Name: "Loupe"}, {ID: "org.example.NoName", Name: "org.example.NoName"}}
+	if !slices.Equal(out, want) {
+		t.Errorf("parseInstalled = %+v", out)
+	}
+}

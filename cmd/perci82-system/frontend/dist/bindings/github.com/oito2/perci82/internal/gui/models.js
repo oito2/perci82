@@ -308,8 +308,8 @@ export class DiagnosticRow {
 }
 
 /**
- * FlathubApp is one application of the Flathub search or of the other
- * installed Flatpaks in the Flatpaks screen.
+ * FlathubApp is one application of the Flathub search or of the installed
+ * Flatpaks in the Flatpaks screen.
  */
 export class FlathubApp {
     /**

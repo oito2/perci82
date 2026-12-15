@@ -725,6 +725,7 @@
 	"nav.tab.export": "Export",
 	"nav.tab.items": "Items",
 	"nav.tab.newContainer": "New Container",
+	"nav.tab.suggestedApps": "Suggested apps",
 	"nav.templates": "Templates",
 	"nav.templates.desc": "Check the file templates you want installed. Uncheck one to remove it.",
 	"nav.templates.title": "Manage File Templates",

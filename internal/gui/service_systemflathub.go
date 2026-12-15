@@ -23,8 +23,8 @@ import (
 	"github.com/oito2/perci82/internal/system/apps"
 )
 
-// FlathubApp is one application of the Flathub search or of the other
-// installed Flatpaks in the Flatpaks screen.
+// FlathubApp is one application of the Flathub search or of the installed
+// Flatpaks in the Flatpaks screen.
 type FlathubApp struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
@@ -32,10 +32,10 @@ type FlathubApp struct {
 	Installed bool   `json:"installed"`
 }
 
-// searchFlathub and otherFlatpaks are replaced in tests.
+// searchFlathub and installedFlatpaks are replaced in tests.
 var (
-	searchFlathub = apps.Search
-	otherFlatpaks = apps.OtherInstalled
+	searchFlathub     = apps.Search
+	installedFlatpaks = apps.InstalledApps
 )
 
 // SearchFlathub looks query up in the Flathub catalog (2 to 80
@@ -54,11 +54,11 @@ func (l *LinuxService) SearchFlathub(query string) ([]FlathubApp, error) {
 	return out, nil
 }
 
-// GetOtherFlatpaks lists the installed Flatpak applications that aren't
-// in the screen's fixed list.
-func (l *LinuxService) GetOtherFlatpaks() []FlathubApp {
+// GetInstalledFlatpaks lists the Flatpak applications installed in either
+// scope.
+func (l *LinuxService) GetInstalledFlatpaks() []FlathubApp {
 	out := []FlathubApp{}
-	for _, a := range otherFlatpaks(context.Background(), l.exe) {
+	for _, a := range installedFlatpaks(context.Background(), l.exe) {
 		out = append(out, FlathubApp{ID: a.ID, Name: a.Name, Installed: true})
 	}
 	return out

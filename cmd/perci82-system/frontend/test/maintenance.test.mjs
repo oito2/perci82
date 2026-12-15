@@ -145,30 +145,59 @@ test("the update preview lists each group and forces a new check on Verificar", 
   assert.deepEqual(callsOf(calls, "GetPendingUpdates").map((c) => c.args[0]), [false, true]);
 });
 
-test("Aplicar pendentes lists the items and runs them after the confirmation", async () => {
-  const { element, calls } = load({ GetPostinstallPending: ["Atualizar lista", "TRIM"] });
-  element("btn-pi-pending").listeners.click[0]();
+test("Itens pendentes lists the items in the card, and Aplicar pendentes runs them after the confirmation", async () => {
+  const { ctx, element, calls } = load({
+    GetPostinstallProfile: { supported: true, label: "Ubuntu", actions: [] },
+    GetPostinstallPending: ["Atualizar lista", "TRIM"],
+  });
+  ctx.renderPostinstallScreen();
   await settle();
-  assert.match(element("confirm-modal-message").textContent, /1\. Atualizar lista\n2\. TRIM/);
+  assert.deepEqual(element("pi-pending-list").children.map((li) => li.textContent), ["Atualizar lista", "TRIM"]);
+  assert.equal(element("btn-pi-pending").disabled, false);
+  element("btn-pi-pending").listeners.click[0]();
+  assert.match(element("confirm-modal-message").textContent, /\b2 itens/);
   confirm(element);
   assert.equal(callsOf(calls, "RunPostinstallPending").length, 1);
 });
 
-test("Flatpaks: badges, the Flathub search and the other installed apps", async () => {
+test("Itens pendentes: with nothing pending, the button stays off", async () => {
+  const { ctx, element } = load({
+    GetPostinstallProfile: { supported: true, label: "Ubuntu", actions: [] },
+    GetPostinstallPending: [],
+  });
+  ctx.renderPostinstallScreen();
+  await settle();
+  assert.equal(element("pi-pending-list").children.length, 0);
+  assert.match(element("pi-pending-status").textContent, /Nenhum item pendente/);
+  assert.equal(element("btn-pi-pending").disabled, true);
+});
+
+test("Flatpaks: its own inner tabs, update badges, the Flathub search and every installed app", async () => {
   const { ctx, element, calls } = load({
     GetFlatpakAppsInfo: [{ id: "org.gnome.Loupe", label: "Loupe", installed: true }],
     GetFlatpakUpdates: ["org.gnome.Loupe"],
-    GetOtherFlatpaks: [{ id: "org.example.Other", name: "Other", installed: true }],
+    GetInstalledFlatpaks: [
+      { id: "org.gnome.Loupe", name: "Loupe", installed: true },
+      { id: "org.example.Other", name: "Other", installed: true },
+    ],
     SearchFlathub: [
       { id: "org.example.New", name: "New", summary: "Novo", installed: false },
       { id: "org.example.Other", name: "Other", installed: true },
     ],
   });
-  ctx.renderMultiselectScreen({ actionId: "flatpak-apps", title: "Flatpaks" });
+  const screen = ctx.screenFor({ actionId: "flatpak-apps" });
+  assert.equal(screen.alsoShow.length, 2);
+  assert.equal(screen.alsoShow[0], element("tab-label-flathub-search"));
+  assert.equal(screen.alsoShow[1], element("tab-label-flatpak-installed"));
+  screen.render({ actionId: "flatpak-apps", title: "Flatpaks" });
   await settle();
   const label = element("multiselect-items").children[0].children[1].children[0];
   assert.equal(label.children[0].textContent, "atualização disponível");
-  assert.equal(element("flathub-others").children.length, 1);
+  const installed = element("flatpak-installed").children;
+  assert.equal(installed.length, 2);
+  assert.equal(installed[0].children[0].children[0].children[0].textContent, "atualização disponível", "Loupe has an update");
+  assert.equal(installed[1].children[0].children[0].children.length, 0, "Other has none");
+  assert.equal(element("flatpak-installed-status").textContent, "2 aplicativo(s) instalado(s).");
 
   element("flathub-query").value = "new";
   element("flathub-form").listeners.submit[0]({ preventDefault() {} });
@@ -178,6 +207,10 @@ test("Flatpaks: badges, the Flathub search and the other installed apps", async 
   assert.equal(results[1].children[1].disabled, true, "an installed app can't be installed again");
   results[0].children[1].listeners.click[0]();
   assert.deepEqual(callsOf(calls, "InstallFlatpak").map((c) => c.args[0]), ["org.example.New"]);
+
+  ctx.__selectedItem = { actionId: "flatpak-apps", title: "Flatpaks", desc: "" };
+  ctx.doneHandlerFor("flatpak-apps")({ buttons: [], actionId: "flatpak-apps" });
+  assert.equal(callsOf(calls, "SearchFlathub").length, 2, "the search on screen runs again after a run");
 });
 
 test("Configurações: the tray toggle shows and saves Perci82 System's setting", async () => {

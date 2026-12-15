@@ -145,7 +145,7 @@
                "Atualizar" and "Desinstalar" screens embedded right
                here. Shown by default (no class="hidden"), so the first section
                needs no flash of empty content while the sections load. -->
-          <div id="dashboard-container">
+          <div id="dashboard-container" class="pr-4">
             <div class="o2-cards">
               <div class="o2-card">
                 <div class="o2-card-k" data-i18n="shell.system">Sistema</div>
@@ -356,9 +356,18 @@
             <div id="postinstall-supported" class="hidden">
               <p id="postinstall-title" class="font-semibold mb-1"></p>
               <p class="opacity-80 mb-4" data-i18n="postinstall.intro">Aplique abaixo cada item da pós-instalação.</p>
-              <div class="o2-row mb-4">
-                <span class="o2-grow text-sm opacity-80" data-i18n="postinstall.pendingHint">Aplica de uma vez, em ordem, os itens ainda não aplicados. Drivers de vídeo, backports e drivers adicionais ficam para você escolher.</span>
-                <button id="btn-pi-pending" type="button" class="btn btn-sm btn-primary mr-4" data-i18n="postinstall.applyPending">Aplicar pendentes</button>
+              <!-- Aplicar pendentes: the items not applied yet, in the order
+                   they run, and the button that applies them all. -->
+              <div class="card card-border bg-base-200 mb-6 mr-4">
+                <div class="card-body p-4 gap-2">
+                  <div class="o2-row">
+                    <h3 class="font-semibold o2-grow" data-i18n="postinstall.pendingTitle">Itens pendentes</h3>
+                    <button id="btn-pi-pending" type="button" class="btn btn-sm btn-primary" data-i18n="postinstall.applyPending">Aplicar pendentes</button>
+                  </div>
+                  <p class="text-sm opacity-80" data-i18n="postinstall.pendingHint">Aplica de uma vez, em ordem, os itens ainda não aplicados. Drivers de vídeo, backports e drivers adicionais ficam para você escolher.</p>
+                  <p id="pi-pending-status" class="text-sm opacity-70"></p>
+                  <ol id="pi-pending-list" class="list-decimal list-inside text-sm space-y-1 max-h-48 overflow-y-auto"></ol>
+                </div>
               </div>
               <ul id="postinstall-actions" class="space-y-4 mb-4"></ul>
             </div>
@@ -380,29 +389,11 @@
                    empty when a screen doesn't define any. -->
               <div id="multiselect-extras" class="flex gap-2"></div>
             </div>
-            <!-- Flatpaks only: search Flathub and the installed apps outside
-                 the list above. -->
-            <div id="flathub-panel" class="hidden">
-              <div class="o2-sec">
-                <h3 data-i18n="flathub.title">Buscar no Flathub</h3>
-                <form id="flathub-form" class="o2-row">
-                  <input id="flathub-query" type="search" maxlength="80" class="input input-bordered input-sm o2-grow" data-i18n-placeholder="flathub.placeholder" placeholder="Nome do aplicativo" />
-                  <button id="btn-flathub-search" type="submit" class="btn btn-sm" data-i18n="flathub.search">Buscar</button>
-                </form>
-                <p id="flathub-status" class="text-sm opacity-70 mt-2"></p>
-                <ul id="flathub-results" class="space-y-2 mt-2"></ul>
-              </div>
-              <div class="o2-sec">
-                <h3 data-i18n="flathub.others">Outros aplicativos instalados</h3>
-                <p id="flathub-others-empty" class="text-sm opacity-70 hidden" data-i18n="flathub.othersEmpty">Nenhum além dos da lista acima.</p>
-                <ul id="flathub-others" class="space-y-2"></ul>
-              </div>
-            </div>
           </div>
 
           <!-- "limpeza" mode (Limpeza): one checkbox per item with its size;
                "Limpar" cleans the checked ones. -->
-          <div id="cleanup-container" class="hidden">
+          <div id="cleanup-container" class="hidden pr-4">
             <p id="cleanup-intro" class="opacity-80 mb-4"></p>
             <ul id="cleanup-items" class="space-y-3 mb-4"></ul>
             <button id="btn-cleanup" type="button" class="btn btn-primary" data-i18n="cleanup.button">Limpar</button>
@@ -410,7 +401,7 @@
 
           <!-- "diagnóstico" mode (Diagnóstico): one card per check, nothing
                changed. -->
-          <div id="sysdiag-container" class="hidden">
+          <div id="sysdiag-container" class="hidden pr-4">
             <div class="o2-row mb-4">
               <span id="sysdiag-summary" class="o2-grow"></span>
               <button id="btn-sysdiag-refresh" type="button" class="btn btn-sm" data-i18n="sysdiag.refresh">Verificar de novo</button>
@@ -418,6 +409,34 @@
             <div id="sysdiag-list" class="space-y-2"></div>
           </div>
 
+        </div>
+
+        <!-- Flatpaks only: search Flathub, and the installed applications
+             with "Remover". -->
+        <label id="tab-label-flathub-search" class="tab flex-none hidden">
+          <input type="radio" name="content-tabs" id="tab-radio-flathub-search" />
+          <span data-i18n="flathub.title">Buscar no Flathub</span>
+        </label>
+        <div id="panel-flathub-search" class="tab-content o2-panel overflow-y-auto">
+          <div class="pr-4">
+            <form id="flathub-form" class="o2-row">
+              <input id="flathub-query" type="search" maxlength="80" class="input input-bordered input-sm o2-grow" data-i18n-placeholder="flathub.placeholder" placeholder="Nome do aplicativo" />
+              <button id="btn-flathub-search" type="submit" class="btn btn-sm" data-i18n="flathub.search">Buscar</button>
+            </form>
+            <p id="flathub-status" class="text-sm opacity-70 mt-2"></p>
+            <ul id="flathub-results" class="space-y-3 mt-2"></ul>
+          </div>
+        </div>
+
+        <label id="tab-label-flatpak-installed" class="tab flex-none hidden">
+          <input type="radio" name="content-tabs" id="tab-radio-flatpak-installed" />
+          <span data-i18n="flathub.installedTab">Aplicativos instalados</span>
+        </label>
+        <div id="panel-flatpak-installed" class="tab-content o2-panel overflow-y-auto">
+          <div class="pr-4">
+            <p id="flatpak-installed-status" class="text-sm opacity-70 mb-2"></p>
+            <ul id="flatpak-installed" class="space-y-3"></ul>
+          </div>
         </div>
 
         <label id="tab-label-terminal" class="tab flex-none">

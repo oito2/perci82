@@ -120,31 +120,35 @@ type Installed struct {
 	Name string
 }
 
-// OtherInstalled lists the Flatpak applications installed in either scope
-// that aren't in Catalogue, sorted by name.
-func OtherInstalled(ctx context.Context, exe *executor.Executor) []Installed {
-	inCatalogue := map[string]bool{}
-	for _, a := range Catalogue {
-		inCatalogue[a.FlatID] = true
-	}
+// InstalledApps lists the Flatpak applications installed in either scope,
+// sorted by name, once each.
+func InstalledApps(ctx context.Context, exe *executor.Executor) []Installed {
 	var out []Installed
 	for _, scope := range []string{"--system", "--user"} {
 		list, err := exe.Output(ctx, executor.Options{}, "flatpak", "list", scope, "--app", "--columns=application,name")
 		if err != nil {
 			continue
 		}
-		for _, line := range strings.Split(list, "\n") {
-			id, name, _ := strings.Cut(line, "\t")
-			id = strings.TrimSpace(id)
-			if !ValidID(id) || inCatalogue[id] || slices.ContainsFunc(out, func(i Installed) bool { return i.ID == id }) {
-				continue
-			}
-			if name = strings.TrimSpace(name); name == "" {
-				name = id
-			}
-			out = append(out, Installed{ID: id, Name: name})
-		}
+		out = parseInstalled(list, out)
 	}
 	slices.SortFunc(out, func(a, b Installed) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
+	return out
+}
+
+// parseInstalled appends to out the applications of a "flatpak list
+// --columns=application,name" output that have a valid ID and aren't in out
+// yet; an application without a name is named by its ID.
+func parseInstalled(list string, out []Installed) []Installed {
+	for _, line := range strings.Split(list, "\n") {
+		id, name, _ := strings.Cut(line, "\t")
+		id = strings.TrimSpace(id)
+		if !ValidID(id) || slices.ContainsFunc(out, func(i Installed) bool { return i.ID == id }) {
+			continue
+		}
+		if name = strings.TrimSpace(name); name == "" {
+			name = id
+		}
+		out = append(out, Installed{ID: id, Name: name})
+	}
 	return out
 }

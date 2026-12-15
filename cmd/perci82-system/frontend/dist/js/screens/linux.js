@@ -78,7 +78,8 @@ function renderPostinstallScreen() {
   postinstallSupported.classList.add("hidden");
   postinstallActionsList.innerHTML = "";
   postinstallButtons = [btnPiPending];
-  btnPiPending.disabled = running;
+  btnPiPending.disabled = true;
+  renderPostinstallPending();
 
   const status = App.GetPostinstallStatus().catch(function () { return {}; });
   Promise.all([getPostinstallProfile(), status]).then(latestOnly("postinstall", function (results) {
@@ -105,20 +106,35 @@ function renderPostinstallScreen() {
 }
 
 // "Aplicar pendentes" lists what it would apply and asks before running.
-btnPiPending.addEventListener("click", function () {
-  if (running) return;
-  App.GetPostinstallPending().then(function (labels) {
+// pendingCount is the number of items in the Itens pendentes card.
+let pendingCount = 0;
+
+// renderPostinstallPending lists, in the card, the items "Aplicar
+// pendentes" would apply, in order; the button is enabled only when there
+// is one.
+function renderPostinstallPending() {
+  pendingCount = 0;
+  piPendingList.innerHTML = "";
+  piPendingStatus.textContent = t("pending.checking");
+  App.GetPostinstallPending().then(latestOnly("postinstall-pending", function (labels) {
     labels = labels || [];
-    if (labels.length === 0) {
-      openMessage(t("postinstall.applyPending"), t("postinstall.nothingPending"), false);
-      return;
-    }
-    const list = labels.map(function (l, i) { return (i + 1) + ". " + l; }).join("\n");
-    openConfirm(t("postinstall.applyPending"), t("postinstall.pendingConfirm", { items: list }), function () {
-      beginRun(t("postinstall.applyPending"), function () { return App.RunPostinstallPending(); },
-        { buttons: postinstallButtons, maxSteps: labels.length });
+    pendingCount = labels.length;
+    piPendingStatus.textContent = labels.length ? "" : t("postinstall.nothingPending");
+    labels.forEach(function (label) {
+      const li = document.createElement("li");
+      li.textContent = label;
+      piPendingList.appendChild(li);
     });
-  }).catch(function (err) { openError(err); });
+    btnPiPending.disabled = running || labels.length === 0;
+  })).catch(function (err) { piPendingStatus.textContent = t("pending.failed", { error: err }); });
+}
+
+btnPiPending.addEventListener("click", function () {
+  if (running || pendingCount === 0) return;
+  openConfirm(t("postinstall.applyPending"), t("postinstall.pendingConfirm", { count: pendingCount }), function () {
+    beginRun(t("postinstall.applyPending"), function () { return App.RunPostinstallPending(); },
+      { buttons: postinstallButtons, maxSteps: pendingCount });
+  });
 });
 
 // --- "Linux :: Atualizar Sistema" — a status bar with just "Sistema",
@@ -147,44 +163,44 @@ MULTISELECT_SCREENS["flatpak-apps"] = {
   fetch: function () { return App.GetFlatpakAppsInfo(); },
   run: function (ids) { return App.RunFlatpakApps(ids); },
   afterRender: function (items, labels) {
-    renderFlatpakBadges(labels);
-    renderOtherFlatpaks();
+    const updates = App.GetFlatpakUpdates().catch(function () { return []; });
+    renderFlatpakBadges(labels, updates);
+    renderInstalledFlatpaks(updates);
   },
 };
 
-// The Flathub panel shows only on the Flatpaks screen.
-function onMultiselectRender(actionId) {
-  flathubPanel.classList.toggle("hidden", actionId !== "flatpak-apps");
-}
-
-// flatpakRunButtons are the buttons of the Flathub panel, disabled while a
-// run is in progress.
+// flatpakRunButtons are the buttons of Buscar no Flathub and Aplicativos
+// instalados, disabled while a run is in progress.
 let flatpakRunButtons = [];
 
-// renderFlatpakBadges adds "atualização disponível" next to the installed
-// applications that have an update waiting.
-function renderFlatpakBadges(labels) {
-  App.GetFlatpakUpdates().then(latestOnly("flatpak-badges", function (ids) {
+// updateBadge builds the "atualização disponível" badge.
+function updateBadge() {
+  const badge = document.createElement("span");
+  badge.className = "badge badge-sm badge-info ml-2";
+  badge.textContent = t("flathub.updateBadge");
+  return badge;
+}
+
+// renderFlatpakBadges marks the suggested applications that have an update
+// waiting; updates resolves to their IDs.
+function renderFlatpakBadges(labels, updates) {
+  updates.then(latestOnly("flatpak-badges", function (ids) {
     (ids || []).forEach(function (id) {
-      const label = labels[id];
-      if (!label) return;
-      const badge = document.createElement("span");
-      badge.className = "badge badge-sm badge-info ml-2";
-      badge.textContent = t("flathub.updateBadge");
-      label.appendChild(badge);
+      if (labels[id]) labels[id].appendChild(updateBadge());
     });
-  })).catch(function () {});
+  }));
 }
 
 // flatpakRow builds one application row: name, summary and ID, plus a
-// button.
-function flatpakRow(app, button) {
+// button; update marks an application with an update waiting.
+function flatpakRow(app, button, update) {
   const li = document.createElement("li");
   li.className = "flex items-start justify-between gap-4";
   const text = document.createElement("div");
   const name = document.createElement("p");
   name.className = "font-medium";
   name.textContent = app.name;
+  if (update) name.appendChild(updateBadge());
   text.appendChild(name);
   if (app.summary) {
     const summary = document.createElement("p");
@@ -206,7 +222,7 @@ function flatpakRow(app, button) {
 function flatpakRunButton(text, label, call, confirm) {
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "btn btn-sm shrink-0 mr-4";
+  btn.className = "btn btn-sm shrink-0";
   btn.textContent = text;
   btn.disabled = running;
   btn.addEventListener("click", function () {
@@ -224,29 +240,27 @@ function flatpakRunButton(text, label, call, confirm) {
   return btn;
 }
 
-// renderOtherFlatpaks lists the installed applications outside the fixed
-// list, each with "Remover".
-function renderOtherFlatpaks() {
+// renderInstalledFlatpaks lists every installed application, each with
+// "Remover"; updates resolves to the IDs with an update waiting.
+function renderInstalledFlatpaks(updates) {
   flatpakRunButtons = [];
-  flathubOthers.innerHTML = "";
-  flathubOthersEmpty.classList.add("hidden");
-  flathubResults.innerHTML = "";
-  flathubStatus.textContent = "";
-  App.GetOtherFlatpaks().then(latestOnly("flatpak-others", function (apps) {
-    apps = apps || [];
-    flathubOthersEmpty.classList.toggle("hidden", apps.length > 0);
+  flatpakInstalled.innerHTML = "";
+  flatpakInstalledStatus.textContent = t("pending.checking");
+  Promise.all([App.GetInstalledFlatpaks(), updates]).then(latestOnly("flatpak-installed", function (results) {
+    const apps = results[0] || [];
+    const waiting = results[1] || [];
+    flatpakInstalledStatus.textContent = apps.length ? t("flathub.installedCount", { count: apps.length }) : t("flathub.installedEmpty");
     apps.forEach(function (app) {
       const btn = flatpakRunButton(t("flathub.remove"), t("flathub.removing", { name: app.name }),
         function () { return App.RemoveFlatpak(app.id); }, t("flathub.removeConfirm", { name: app.name }));
-      flathubOthers.appendChild(flatpakRow(app, btn));
+      flatpakInstalled.appendChild(flatpakRow(app, btn, waiting.indexOf(app.id) >= 0));
     });
-  })).catch(function () { flathubOthersEmpty.classList.remove("hidden"); });
+  })).catch(function () { flatpakInstalledStatus.textContent = t("flathub.installedEmpty"); });
 }
 
-// The search lists the Flathub applications found, each with "Instalar"
-// (or "Instalado").
-flathubForm.addEventListener("submit", function (e) {
-  e.preventDefault();
+// runFlathubSearch lists the Flathub applications found for the query, each
+// with "Instalar" (or "Instalado").
+function runFlathubSearch() {
   const query = flathubQuery.value.trim();
   if (query.length < 2) {
     flathubStatus.textContent = t("flathub.tooShort");
@@ -264,19 +278,23 @@ flathubForm.addEventListener("submit", function (e) {
       if (app.installed) {
         btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "btn btn-sm shrink-0 mr-4";
+        btn.className = "btn btn-sm shrink-0";
         btn.textContent = t("flathub.installed");
         btn.disabled = true;
       } else {
         btn = flatpakRunButton(t("flathub.install"), t("flathub.installing", { name: app.name }),
           function () { return App.InstallFlatpak(app.id); });
       }
-      flathubResults.appendChild(flatpakRow(app, btn));
+      flathubResults.appendChild(flatpakRow(app, btn, false));
     });
   })).catch(function (err) {
     btnFlathubSearch.disabled = false;
     flathubStatus.textContent = t("flathub.failed", { error: err });
   });
+}
+flathubForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  runFlathubSearch();
 });
 
 // --- "Linux :: Atualizar Sistema": the simple screen (description + a

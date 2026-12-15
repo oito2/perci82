@@ -63,12 +63,12 @@ export function GetFontsInfo() {
 }
 
 /**
- * GetOtherFlatpaks lists the installed Flatpak applications that aren't
- * in the screen's fixed list.
+ * GetInstalledFlatpaks lists the Flatpak applications installed in either
+ * scope.
  * @returns {$CancellablePromise<$models.FlathubApp[]>}
  */
-export function GetOtherFlatpaks() {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetOtherFlatpaks").then(/** @type {($result: any) => any} */(($result) => {
+export function GetInstalledFlatpaks() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.LinuxService.GetInstalledFlatpaks").then(/** @type {($result: any) => any} */(($result) => {
         return $$createType6($result);
     }));
 }

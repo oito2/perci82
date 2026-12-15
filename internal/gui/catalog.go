@@ -211,7 +211,7 @@ var systemCatalog = []sectionDef{
 		Title:    "nav.flatpaks",
 		Desc:     "nav.flatpaks.desc",
 		ActionID: "flatpak-apps",
-		Tab:      "nav.tab.items",
+		Tab:      "nav.tab.suggestedApps",
 	}}},
 	{id: "cleanup", label: "nav.cleanup", icon: "trash2", items: []MenuItem{{
 		// "limpeza" mode (#cleanup-container): one checkbox per item, with
