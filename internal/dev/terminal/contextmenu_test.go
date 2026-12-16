@@ -97,7 +97,7 @@ func TestContextMenuContent(t *testing.T) {
 	}
 	d := dolphinMenu(blackbox)
 	for _, want := range []string{
-		"Exec=" + wantCmd + " %f\n",
+		`Exec="flatpak" "run" "com.raggesilver.BlackBox" "--working-directory" %f` + "\n",
 		"Name=Abrir no Black Box\n",
 		"Actions=perci-open-black-box;\n",
 		"[Desktop Action perci-open-black-box]\n",
@@ -199,5 +199,26 @@ func TestContextMenuScripts_KeepUserScripts(t *testing.T) {
 	RemoveContextMenuEntries(kitty, io.Discard)
 	if _, err := os.Stat(nemo); !os.IsNotExist(err) {
 		t.Errorf("Perci82's Nemo script should be removed (err=%v)", err)
+	}
+}
+
+// The Dolphin entry's Exec quotes words with double quotes, as the Desktop
+// Entry Specification requires (a single quote is a reserved character).
+func TestDesktopExecWords(t *testing.T) {
+	cases := map[string]string{
+		"flatpak run net.kovidgoyal.kitty": `"flatpak" "run" "net.kovidgoyal.kitty"`,
+		"--directory":                      `"--directory"`,
+		`a"b`:                              `"a\\"b"`,
+		"$HOME":                            `"\\$HOME"`,
+		"100%":                             `"100%%"`,
+		`c:\x`:                             `"c:\\\\x"`,
+	}
+	for in, want := range cases {
+		if got := desktopExecWords(in); got != want {
+			t.Errorf("desktopExecWords(%q) = %s, want %s", in, got, want)
+		}
+	}
+	if menu := dolphinMenu(Terminal{Name: "Kitty", Cmd: "kitty", DirFlag: "--directory"}); strings.Contains(menu, "'") {
+		t.Errorf("the Dolphin entry has a single quote:\n%s", menu)
 	}
 }

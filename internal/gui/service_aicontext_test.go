@@ -273,7 +273,11 @@ func TestAIContextExportImport(t *testing.T) {
 		t.Fatal(err)
 	}
 	inside := filepath.Join(ws, "org", "app")
-	outside := filepath.Join(t.TempDir(), "gone")
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	outside := filepath.Join(home, "gone") // absolute, outside the workspace
 	if err := os.MkdirAll(inside, 0o755); err != nil {
 		t.Fatal(err)
 	}

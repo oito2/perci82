@@ -171,9 +171,12 @@ MULTISELECT_SCREENS["flatpak-apps"] = {
   },
 };
 
-// flatpakRunButtons are the buttons of Buscar no Flathub and Aplicativos
-// instalados, disabled while a run is in progress.
-let flatpakRunButtons = [];
+// flatpakSearchButtons and flatpakInstalledButtons are the buttons of
+// Buscar no Flathub and of Aplicativos instalados, disabled while a run is
+// in progress. Each list is rebuilt only with its own section, so
+// re-rendering one keeps the other's buttons.
+let flatpakSearchButtons = [];
+let flatpakInstalledButtons = [];
 
 // updateBadge builds the "atualização disponível" badge.
 function updateBadge() {
@@ -220,8 +223,8 @@ function flatpakRow(app, button, update) {
 }
 
 // flatpakRunButton builds a button that runs call as an action labeled
-// label, after confirm when given.
-function flatpakRunButton(text, label, call, confirm) {
+// label, after confirm when given, and adds it to list.
+function flatpakRunButton(list, text, label, call, confirm) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn btn-sm shrink-0";
@@ -230,7 +233,7 @@ function flatpakRunButton(text, label, call, confirm) {
   btn.addEventListener("click", function () {
     if (running) return;
     const run = function () {
-      beginRun(label, call, { buttons: multiselectButtons().concat(flatpakRunButtons) });
+      beginRun(label, call, { buttons: multiselectButtons().concat(flatpakSearchButtons, flatpakInstalledButtons) });
     };
     if (confirm) {
       openConfirm(label, confirm, run);
@@ -238,14 +241,14 @@ function flatpakRunButton(text, label, call, confirm) {
     }
     run();
   });
-  flatpakRunButtons.push(btn);
+  list.push(btn);
   return btn;
 }
 
 // renderInstalledFlatpaks lists every installed application, each with
 // "Remover"; updates resolves to the IDs with an update waiting.
 function renderInstalledFlatpaks(updates) {
-  flatpakRunButtons = [];
+  flatpakInstalledButtons = [];
   flatpakInstalled.innerHTML = "";
   flatpakInstalledStatus.textContent = t("pending.checking");
   Promise.all([App.GetInstalledFlatpaks(), updates]).then(latestOnly("flatpak-installed", function (results) {
@@ -253,7 +256,7 @@ function renderInstalledFlatpaks(updates) {
     const waiting = results[1] || [];
     flatpakInstalledStatus.textContent = apps.length ? t("flathub.installedCount", { count: apps.length }) : t("flathub.installedEmpty");
     apps.forEach(function (app) {
-      const btn = flatpakRunButton(t("flathub.remove"), t("flathub.removing", { name: app.name }),
+      const btn = flatpakRunButton(flatpakInstalledButtons, t("flathub.remove"), t("flathub.removing", { name: app.name }),
         function () { return App.RemoveFlatpak(app.id); }, t("flathub.removeConfirm", { name: app.name }));
       flatpakInstalled.appendChild(flatpakRow(app, btn, waiting.indexOf(app.id) >= 0));
     });
@@ -269,6 +272,7 @@ function runFlathubSearch() {
     return;
   }
   flathubResults.innerHTML = "";
+  flatpakSearchButtons = [];
   flathubStatus.textContent = t("flathub.searching");
   btnFlathubSearch.disabled = true;
   App.SearchFlathub(query).then(latestOnly("flathub-search", function (apps) {
@@ -284,7 +288,7 @@ function runFlathubSearch() {
         btn.textContent = t("flathub.installed");
         btn.disabled = true;
       } else {
-        btn = flatpakRunButton(t("flathub.install"), t("flathub.installing", { name: app.name }),
+        btn = flatpakRunButton(flatpakSearchButtons, t("flathub.install"), t("flathub.installing", { name: app.name }),
           function () { return App.InstallFlatpak(app.id); });
       }
       flathubResults.appendChild(flatpakRow(app, btn, false));

@@ -153,6 +153,34 @@ func menuSlug(t Terminal) string {
 	return strings.ToLower(strings.ReplaceAll(t.Name, " ", "-"))
 }
 
+// desktopExecWords quotes each whitespace-separated word of s for the Exec
+// key of a desktop entry: in double quotes, with ", ` and $ preceded by an
+// escaped backslash, a backslash written as four (doubled inside the
+// quotes, then again for the key's string value), and % doubled.
+func desktopExecWords(s string) string {
+	words := strings.Fields(s)
+	for i, w := range words {
+		var b strings.Builder
+		b.WriteByte('"')
+		for _, r := range w {
+			switch r {
+			case '"', '`', '$':
+				b.WriteString(`\\`)
+				b.WriteRune(r)
+			case '\\':
+				b.WriteString(`\\\\`)
+			case '%':
+				b.WriteString("%%")
+			default:
+				b.WriteRune(r)
+			}
+		}
+		b.WriteByte('"')
+		words[i] = b.String()
+	}
+	return strings.Join(words, " ")
+}
+
 // shellescapeWords quotes each whitespace-separated word in s individually
 // via executor.ShellQuote.
 func shellescapeWords(s string) string {
@@ -233,5 +261,5 @@ Actions=%s;
 Name=%s
 Icon=utilities-terminal
 Exec=%s %s %%f
-`, actionID, actionID, openInLabel(t, i18n.Locale()), shellescapeWords(execCmd(t)), shellescapeWords(t.DirFlag))
+`, actionID, actionID, openInLabel(t, i18n.Locale()), desktopExecWords(execCmd(t)), desktopExecWords(t.DirFlag))
 }

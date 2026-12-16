@@ -287,3 +287,27 @@ func TestPlanImport_RefusesSensitiveFolders(t *testing.T) {
 		t.Errorf("a picked folder was refused: %v", err)
 	}
 }
+
+// An imported folder must be inside the home folder or the workspace.
+func TestFileFolderProblem_HomeOrWorkspace(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	workspace := t.TempDir()
+	outside := t.TempDir()
+	cases := []struct {
+		name, path string
+		wantErr    bool
+	}{
+		{"inside home", filepath.Join(home, "proj"), false},
+		{"inside workspace", filepath.Join(workspace, "proj"), false},
+		{"outside both", filepath.Join(outside, "proj"), true},
+		{"hidden folder of home", filepath.Join(home, ".config", "x"), true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := fileFolderProblem(c.path, false, workspace); (got != "") != c.wantErr {
+				t.Errorf("fileFolderProblem(%s) = %q, want error %v", c.path, got, c.wantErr)
+			}
+		})
+	}
+}

@@ -82,7 +82,7 @@ Quando a conta ainda não alcança o servidor — chave não encontrada, bloquea
 
 ### Lista de repositórios
 
-A lista traz todo repositório Git encontrado dentro da pasta da conta (pastas ocultas, `node_modules` e `vendor` são ignoradas). Abrir a tela não acessa a rede.
+A lista traz todo repositório Git encontrado dentro da pasta da conta até 6 níveis de pastas abaixo dela (pastas ocultas, `node_modules` e `vendor` são ignoradas). Abrir a tela não acessa a rede.
 
 | Coluna | Mostra |
 |---|---|

@@ -213,6 +213,29 @@ test("Flatpaks: its own inner tabs, update badges, the Flathub search and every 
   assert.equal(callsOf(calls, "SearchFlathub").length, 2, "the search on screen runs again after a run");
 });
 
+test("Flatpaks: re-rendering the installed list keeps the search buttons among those a run disables", async () => {
+  const { ctx, element } = load({
+    GetFlatpakAppsInfo: [],
+    GetFlatpakUpdates: [],
+    GetInstalledFlatpaks: [{ id: "org.example.Other", name: "Other", installed: true }],
+    SearchFlathub: [{ id: "org.example.New", name: "New", installed: false }],
+    InstallFlatpak: () => new Promise(() => {}),
+  });
+  const screen = ctx.screenFor({ actionId: "flatpak-apps" });
+  screen.render({ actionId: "flatpak-apps", title: "Flatpaks" });
+  await settle();
+  element("flathub-query").value = "new";
+  element("flathub-form").listeners.submit[0]({ preventDefault() {} });
+  await settle();
+  ctx.renderInstalledFlatpaks(Promise.resolve([]));
+  await settle();
+  const install = element("flathub-results").children[0].children[1];
+  const remove = element("flatpak-installed").children[0].children[1];
+  install.listeners.click[0]();
+  assert.equal(install.disabled, true, "the search's Install is disabled during the run");
+  assert.equal(remove.disabled, true, "the installed list's Remove is disabled during the run");
+});
+
 test("Configurações: the tray toggle shows and saves Perci82 System's setting", async () => {
   const { ctx, element, calls } = load({ GetTrayEnabled: true, GetFlatpakScope: "system" });
   ctx.renderAppSelfConfig();

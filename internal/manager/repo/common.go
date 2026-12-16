@@ -49,8 +49,9 @@ func resolveCredHelper(ctx context.Context, exe *executor.Executor) string {
 
 // setCredentialHelper sets git's credential.helper in the given scope
 // ("--global" or "--local", the latter in dir), unless a helper is already
-// configured there — one set up by the user (gh, Git Credential Manager)
-// is never replaced. With no libsecret helper available it falls back to
+// configured in that scope — for "--local", one that applies in dir from
+// any scope (the repository, the user's or the system's config) counts. A
+// helper set up by the user (gh, Git Credential Manager) is never replaced. With no libsecret helper available it falls back to
 // "cache" and says so.
 func setCredentialHelper(ctx context.Context, exe *executor.Executor, stdout io.Writer, scope, dir string) error {
 	probe := []string{"config", "--get-all", "credential.helper"}

@@ -145,9 +145,14 @@ func Start(opts Options) (*Item, error) {
 		_ = conn.Close()
 		return nil, err
 	}
-	if _, err := conn.RequestName(it.busName, dbus.NameFlagDoNotQueue); err != nil {
+	reply, err := conn.RequestName(it.busName, dbus.NameFlagDoNotQueue)
+	if err != nil {
 		_ = conn.Close()
 		return nil, fmt.Errorf("request bus name %s: %w", it.busName, err)
+	}
+	if reply != dbus.RequestNameReplyPrimaryOwner {
+		_ = conn.Close()
+		return nil, fmt.Errorf("request bus name %s: already owned by another connection", it.busName)
 	}
 	if err := conn.AddMatchSignal(
 		dbus.WithMatchSender("org.freedesktop.DBus"),

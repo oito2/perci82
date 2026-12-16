@@ -357,6 +357,7 @@ function wireMoodlePHPFilter(prefix) {
     const current = document.getElementById(prefix + "-phpVersion");
     const currentVal = current ? current.value : "";
     App.GetPHPVersionsForMoodleVersion(moodleSel.value).then(latestOnly("php-versions-" + prefix, function (versions) {
+      versions = versions || [];
       phpWrap.innerHTML = selectFieldHTML(prefix + "-phpVersion", t("docker.field.phpVersion"), versions, versions.indexOf(currentVal) >= 0 ? currentVal : versions[0]);
     }));
   }

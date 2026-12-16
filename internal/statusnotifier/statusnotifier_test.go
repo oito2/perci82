@@ -18,9 +18,11 @@ package statusnotifier
 import (
 	"bufio"
 	"bytes"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
+	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -255,5 +257,24 @@ func TestItemOnBus(t *testing.T) {
 	}
 	if hasOwner {
 		t.Errorf("%s still owned after Close", service)
+	}
+}
+
+// Start fails when its bus name is already owned by another connection,
+// instead of serving an item no host can reach.
+func TestStart_NameAlreadyOwned(t *testing.T) {
+	startBus(t)
+	other, err := dbus.ConnectSessionBus()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = other.Close() }()
+	next := fmt.Sprintf("org.kde.StatusNotifierItem-%d-%d", os.Getpid(), itemSeq.Load()+1)
+	if reply, err := other.RequestName(next, dbus.NameFlagDoNotQueue); err != nil || reply != dbus.RequestNameReplyPrimaryOwner {
+		t.Fatalf("claim %s: %v, %v", next, reply, err)
+	}
+	if it, err := Start(Options{ID: "test.tray", Title: "Test", IconName: "x"}); err == nil {
+		_ = it.Close()
+		t.Fatal("Start succeeded with its bus name owned elsewhere")
 	}
 }

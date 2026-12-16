@@ -357,8 +357,9 @@ func planOne(t TransferContext, path string, contexts []config.AIContext, all []
 // checkFileFolder marks plan invalid when its folder, as the import file
 // gives it, is one Perci must not write agent files into without the user
 // choosing it in the file picker: the home folder, a folder above it, a
-// hidden folder of it (~/.claude, ~/.config...), or a relative folder that
-// a link leads out of the workspace.
+// hidden folder of it (~/.claude, ~/.config...), a folder outside both the
+// home folder and the workspace, or a relative folder that a link leads out
+// of the workspace.
 func checkFileFolder(plan *ImportContext, t TransferContext, workspace string) {
 	if plan.State != ImportApply && plan.State != ImportPending {
 		return
@@ -384,11 +385,17 @@ func fileFolderProblem(path string, relative bool, workspace string) string {
 			return i18n.Tr("aic.folderTooWide", i18n.Args{"path": path})
 		}
 	}
-	if relative {
+	inWorkspace := false
+	if workspace != "" {
 		ws := fsutil.ResolveExisting(filepath.Clean(workspace))
-		if rel, err := filepath.Rel(ws, real); err != nil || !filepath.IsLocal(rel) {
-			return i18n.Tr("aic.folderOutsideWorkspace", i18n.Args{"path": path})
-		}
+		rel, err := filepath.Rel(ws, real)
+		inWorkspace = err == nil && filepath.IsLocal(rel)
+	}
+	if relative && !inWorkspace {
+		return i18n.Tr("aic.folderOutsideWorkspace", i18n.Args{"path": path})
+	}
+	if rel, err := filepath.Rel(home, real); !inWorkspace && (err != nil || !filepath.IsLocal(rel)) {
+		return i18n.Tr("aic.folderOutsideHome", i18n.Args{"path": path})
 	}
 	return ""
 }

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Perci82 Dev: the repository list looks for repositories up to 6 folder levels below the account's folder.
 - Perci82 System and Perci82 Dev: the Overview re-reads its cards at most once a minute, and again after any action ends.
 - Perci82 Dev: **Start**, **Stop** and **Restart** refresh the container list once.
 - Perci82 System and Perci82 Dev: the release binaries are built without symbol tables, so the packages are smaller.
@@ -22,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- Perci82 Dev: importing AI contexts refuses a folder outside both the home folder and the workspace until you choose it with **Change folder**.
 - Perci82 Dev: Antigravity IDE no longer makes any file of the chosen archive setuid root. Google publishes no checksum to confirm the archive is genuine, so `chrome-sandbox` stays a plain file and the menu entry runs the IDE with `--no-sandbox`; **Update** removes the setuid permission an earlier version gave it.
 - Perci82 Dev: the Claude Code, Antigravity CLI, OpenCode, Zed, Kitty and Starship installers download the vendor's script in full before running it, so a download cut short never runs part of a script.
 - Perci82 System and Perci82 Dev: the update check no longer uses the GitHub CLI's token or `GH_TOKEN`/`GITHUB_TOKEN`; only an optional `PERCI82_GITHUB_TOKEN` is read.
@@ -100,6 +102,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Perci82 Dev: the Dolphin "Open in" entry quotes its command the way desktop entries require, so Dolphin runs it.
+- Perci82 Dev: a repository whose git commands hang no longer holds up the repository list.
+- Perci82 Dev: the PHP version list of a Moodle app stays usable when no version matches.
+- Perci82 System: Fedora updates whose package name dnf wraps onto its own line are counted.
+- Perci82 System: while an install or removal runs, the Flathub search buttons stay disabled after the installed list refreshes.
+- Perci82 System and Perci82 Dev: the tray icon reports an error instead of staying invisible when its D-Bus name is already taken.
 - Perci82 Dev: the scrollbar of a screen that scrolls no longer covers the right edge of its content.
 
 ## [System 1.5.0] - 2026-12-15

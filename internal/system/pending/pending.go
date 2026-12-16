@@ -212,11 +212,21 @@ func parseApt(out string) []Update {
 }
 
 // parseDnf reads `dnf list --upgrades -q`: a heading line, then
-// "name.arch version repo" lines.
+// "name.arch version repo" lines; a name too long for the terminal width
+// is alone on its line and its version and repo follow, indented.
 func parseDnf(out string) []Update {
 	var updates []Update
+	var pending string // a package name alone on its line, wrapped by dnf
 	for _, line := range strings.Split(out, "\n") {
 		fields := strings.Fields(line)
+		if pending != "" && len(fields) == 2 && strings.HasPrefix(line, " ") {
+			fields = append([]string{pending}, fields...)
+		}
+		pending = ""
+		if len(fields) == 1 && strings.Contains(fields[0], ".") {
+			pending = fields[0]
+			continue
+		}
 		if len(fields) != 3 || !strings.Contains(fields[0], ".") || !strings.ContainsAny(fields[1], "0123456789") {
 			continue
 		}

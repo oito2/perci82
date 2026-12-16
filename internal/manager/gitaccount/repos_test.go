@@ -16,11 +16,13 @@
 package gitaccount
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
@@ -261,5 +263,56 @@ func TestReadRepo_ReadOnlyGit(t *testing.T) {
 		if !strings.HasPrefix(l, "-c core.fsmonitor=false --no-optional-locks -C "+dir+" ") {
 			t.Errorf("git %s", l)
 		}
+	}
+}
+
+// A git command that hangs makes ReadRepo report an error once
+// readRepoTimeout passes, instead of blocking the listing.
+func TestReadRepo_Timeout(t *testing.T) {
+	home := isolate(t)
+	acc := validAccount(t, home)
+	dir := filepath.Join(acc.Folder, "r")
+	if err := os.MkdirAll(filepath.Join(dir, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	fakeBin(t, map[string]string{"git": "exec sleep 10"})
+	old := readRepoTimeout
+	readRepoTimeout = 100 * time.Millisecond
+	t.Cleanup(func() { readRepoTimeout = old })
+
+	start := time.Now()
+	st := ReadRepo(t.Context(), quietExecutor(), acc, dir)
+	if st.Error == "" {
+		t.Error("ReadRepo reported no error for a hung git")
+	}
+	if d := time.Since(start); d > 8*time.Second {
+		t.Errorf("ReadRepo took %v, want it bounded by readRepoTimeout", d)
+	}
+}
+
+// Discover finds a repository discoverDepth levels below root and does not
+// descend any further.
+func TestDiscover_Depth(t *testing.T) {
+	root := t.TempDir()
+	at := func(levels int) string {
+		parts := []string{root}
+		for i := range levels {
+			parts = append(parts, fmt.Sprintf("d%d", i))
+		}
+		return filepath.Join(parts...)
+	}
+	// One repository at the limit, one a level beyond it in a sibling
+	// branch.
+	for _, dir := range []string{at(discoverDepth), filepath.Join(at(discoverDepth-1), "other", "x")} {
+		if err := os.MkdirAll(filepath.Join(dir, ".git"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	repos, err := Discover(t.Context(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{at(discoverDepth)}; !slices.Equal(repos, want) {
+		t.Errorf("Discover = %v, want %v", repos, want)
 	}
 }

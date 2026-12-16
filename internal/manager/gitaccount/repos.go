@@ -38,10 +38,15 @@ import (
 // skippedDirs are folders Discover never descends into.
 var skippedDirs = []string{"node_modules", "vendor"}
 
+// discoverDepth is how many folder levels below root Discover looks for
+// repositories.
+const discoverDepth = 6
+
 // Discover returns the absolute paths of the Git repositories under root,
 // root itself included, sorted. It never descends into a repository, a
-// hidden folder, node_modules or vendor, and does not follow symlinks.
-// Folders it can't read are skipped.
+// hidden folder, node_modules or vendor, nor more than discoverDepth
+// levels below root, and does not follow symlinks. Folders it can't read
+// are skipped.
 func Discover(ctx context.Context, root string) ([]string, error) {
 	info, err := os.Stat(root)
 	if err != nil {
@@ -70,6 +75,9 @@ func Discover(ctx context.Context, root string) ([]string, error) {
 		}
 		if _, err := os.Lstat(filepath.Join(path, ".git")); err == nil {
 			repos = append(repos, path)
+			return fs.SkipDir
+		}
+		if rel, err := filepath.Rel(root, path); err == nil && rel != "." && strings.Count(rel, string(filepath.Separator))+1 >= discoverDepth {
 			return fs.SkipDir
 		}
 		return nil
@@ -274,9 +282,16 @@ func ListRepos(ctx context.Context, exe *executor.Executor, acc config.GitAccoun
 	return res, nil
 }
 
+// readRepoTimeout bounds the git commands ReadRepo runs for one
+// repository (a variable so tests shorten it).
+var readRepoTimeout = 30 * time.Second
+
 // ReadRepo reads the local state of the repository at dir, under acc's
-// folder. A failure to read it is reported in Error.
+// folder. A failure to read it, a git command that outlasts
+// readRepoTimeout included, is reported in Error.
 func ReadRepo(ctx context.Context, exe *executor.Executor, acc config.GitAccount, dir string) RepoState {
+	ctx, cancel := context.WithTimeout(ctx, readRepoTimeout)
+	defer cancel()
 	st := RepoState{Dir: dir, Path: dir}
 	if rel, err := filepath.Rel(acc.Folder, dir); err == nil {
 		st.Path = rel

@@ -38,6 +38,7 @@
 	"aic.dialog.exportName": "perci-ai-contexts.yaml",
 	"aic.dialog.folder": "Select the project folder",
 	"aic.dialog.importFile": "Select the AI contexts file",
+	"aic.folderOutsideHome": "The folder {path} in the file is outside your home folder and the workspace. Choose the project's folder in the file picker.",
 	"aic.folderOutsideWorkspace": "The folder {path} in the file leads out of the workspace through a symbolic link. Choose the folder in the file picker.",
 	"aic.folderTooWide": "The folder {path} in the file is your home folder, a folder above it or a hidden folder of it. Choose the project's folder in the file picker.",
 	"aic.folderTwice": "{name}: the folder {path} was chosen for more than one context",

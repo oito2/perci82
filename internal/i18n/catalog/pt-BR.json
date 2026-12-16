@@ -38,6 +38,7 @@
 	"aic.dialog.exportName": "perci-contextos-ia.yaml",
 	"aic.dialog.folder": "Selecionar a pasta do projeto",
 	"aic.dialog.importFile": "Selecionar o arquivo de contextos de IA",
+	"aic.folderOutsideHome": "A pasta {path} do arquivo está fora da sua pasta pessoal e do workspace. Escolha a pasta do projeto no seletor.",
 	"aic.folderOutsideWorkspace": "A pasta {path} do arquivo sai do workspace por um link simbólico. Escolha a pasta no seletor.",
 	"aic.folderTooWide": "A pasta {path} do arquivo é a sua pasta pessoal, uma pasta acima dela ou uma pasta oculta dela. Escolha a pasta do projeto no seletor.",
 	"aic.folderTwice": "{name}: a pasta {path} foi escolhida para mais de um contexto",

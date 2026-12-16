@@ -82,7 +82,7 @@ When the account can't reach its server yet — key not found, locked, no SSH ag
 
 ### Repository list
 
-The list holds every Git repository found under the account's folder (hidden folders, `node_modules` and `vendor` are skipped). Opening the screen doesn't reach the network.
+The list holds every Git repository found under the account's folder up to 6 folder levels deep (hidden folders, `node_modules` and `vendor` are skipped). Opening the screen doesn't reach the network.
 
 | Column | Shows |
 |---|---|
