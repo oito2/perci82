@@ -18,12 +18,14 @@ package appstack
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strconv"
 	"strings"
 
 	"github.com/oito2/perci82/internal/executor"
+	"github.com/oito2/perci82/internal/i18n"
 )
 
 // ContainerStatus returns a Container Aplicativo/Nginx/MariaDB's current
@@ -36,6 +38,31 @@ func ContainerStatus(ctx context.Context, exe *executor.Executor, name string) s
 		return ""
 	}
 	return strings.TrimSpace(out)
+}
+
+// containerPresent reports whether a container named name exists. When
+// docker inspect finds none, the Docker daemon is asked for its version:
+// an unreachable daemon (stopped, no permission on its socket) returns an
+// error, so a caller that removes the container and then its registration
+// never drops the registration of a container it could not see.
+func containerPresent(ctx context.Context, exe *executor.Executor, name string) (bool, error) {
+	if ContainerStatus(ctx, exe, name) != "" {
+		return true, nil
+	}
+	var stderr bytes.Buffer
+	if _, err := exe.Output(ctx, executor.Options{Stderr: &stderr}, "docker", "version", "--format", "{{.Server.Version}}"); err != nil {
+		return false, errors.New(i18n.Tr("docker.unreachableKept", i18n.Args{"name": name, "error": dockerErrText(err, stderr.String())}))
+	}
+	return false, nil
+}
+
+// dockerErrText is docker's trimmed stderr, or err's text when stderr is
+// empty.
+func dockerErrText(err error, stderr string) string {
+	if msg := strings.TrimSpace(stderr); msg != "" {
+		return msg
+	}
+	return err.Error()
 }
 
 // ContainerStatuses is the batched form of ContainerStatus: one `docker

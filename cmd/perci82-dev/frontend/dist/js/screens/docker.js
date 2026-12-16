@@ -165,7 +165,7 @@ function openBackupModal() {
     App.PickBackupPath(database).then(function (path) {
       if (!path || running) return; // re-checked: the dialog is async
       beginRun(t("docker.run.backup"), function () { return App.BackupMariaDBContainer(database, path); });
-    }).catch(function (err) { openError(String(err)); });
+    }).catch(function (err) { openError(errorText(err)); });
   };
 }
 
@@ -306,7 +306,7 @@ function buildDockerRow(row) {
       setRowLoading();
       fn().then(refreshRowStatus).catch(function (err) {
         refreshRowStatus();
-        openError(String(err));
+        openError(errorText(err));
       }).finally(function () { dockerQuickActionBusy = false; });
     });
   }
@@ -418,7 +418,7 @@ function buildDockerRow(row) {
         renderDockerListScreen();
       }).catch(function (err) {
         refreshRowStatus();
-        openError(String(err));
+        openError(errorText(err));
       });
     });
   });
@@ -477,7 +477,7 @@ function openMoodleInstall(row) {
     btn.disabled = branches.length === 0;
     hint.textContent = branches.length ? t("docker.install.hint") : t("docker.install.noBranches");
   })).catch(function (err) {
-    hint.textContent = String(err);
+    hint.textContent = errorText(err);
   });
   btn.onclick = function () {
     const branch = select.value;
@@ -504,7 +504,7 @@ function openMoodleSetup(row) {
     moodleModalNote.textContent = !behat ? "" :
       t(behat.selenium ? "docker.moodle.withSelenium" : "docker.moodle.withoutSelenium", { url: behat.wwwroot });
     showDialog(moodleModal);
-  }).catch(function (err) { openError(String(err)); });
+  }).catch(function (err) { openError(errorText(err)); });
 }
 
 // copyMoodleText copies text to the clipboard and briefly says so on btn.
@@ -512,7 +512,7 @@ function copyMoodleText(btn, text) {
   Clipboard.SetText(text).then(function () {
     btn.textContent = t("docker.moodle.copied");
     setTimeout(function () { btn.textContent = t("docker.moodle.copy"); }, 1500);
-  }).catch(function (err) { openError(String(err)); });
+  }).catch(function (err) { openError(errorText(err)); });
 }
 
 btnMoodleCopyConfig.addEventListener("click", function () {

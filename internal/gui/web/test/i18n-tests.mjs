@@ -81,6 +81,16 @@ export function registerI18nTests({ distDir, evalIn, loadScripts, scriptOrder })
     assert.equal(ctx.t("no.such.key"), "no.such.key");
   });
 
+  test("i18n: an error shows its message without the type name the binding call adds", async () => {
+    const { ctx } = load();
+    await evalIn(ctx, "i18nReady");
+    const err = evalIn(ctx, "(function () { const e = new Error(\"x\"); e.name = \"RuntimeError\"; return e; })()");
+    assert.equal(String(err), "RuntimeError: x");
+    assert.equal(ctx.t("settings.themeSaveFailed", { error: err }), "Falha ao salvar o tema: x");
+    assert.equal(ctx.errorText(err), "x");
+    assert.equal(ctx.errorText("plain"), "plain");
+  });
+
   test("i18n: starts in the saved locale and switches live on language-changed", async () => {
     const { ctx, emit, query } = load({ GetLanguage: { choice: "en", locale: "en" } });
     const heading = new FakeElement("h3");

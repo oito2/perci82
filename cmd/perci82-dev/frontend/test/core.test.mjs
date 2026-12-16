@@ -222,7 +222,7 @@ test("item table: a failed query shows the error instead of waiting forever", as
   await tick();
   await tick();
   const cell = element("itemtable-rows").children[0].children[0];
-  assert.match(cell.textContent, /Falha ao verificar o que está instalado: Error: sem rede/);
+  assert.match(cell.textContent, /Falha ao verificar o que está instalado: sem rede$/);
 });
 
 test("item table: the error of an older query does not replace a newer screen", async () => {
@@ -295,7 +295,7 @@ test("the update check shows a failure instead of staying on Verificando", async
   ctx.loadSelfUpdateStatus(true);
   await tick();
   await tick();
-  assert.match(element("su-status").textContent, /Não foi possível verificar atualizações: Error: offline/);
+  assert.match(element("su-status").textContent, /Não foi possível verificar atualizações: offline$/);
   assert.equal(evalIn(ctx, "selfUpdateCheckedAt"), 0);
 });
 

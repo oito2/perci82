@@ -197,11 +197,26 @@ func writeNewFile(path string, data []byte, perm fs.FileMode) error {
 	return f.Close()
 }
 
+// removeContents removes everything inside dir and keeps dir itself, which
+// may be a bind mount of a container.
+func removeContents(dir string) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	var errs []error
+	for _, e := range entries {
+		errs = append(errs, os.RemoveAll(filepath.Join(dir, e.Name())))
+	}
+	return errors.Join(errs...)
+}
+
 // InstallMoodle puts Moodle's code and a config.php in the empty project
 // folder of the Moodle app in folder: it clones branch (a stable branch in
-// the app's version range) from MoodleRepoURL as the user, creates the
-// database named after the folder with createDB, writes config.php
-// (never over an existing one) and runs `composer install` in the
+// the app's version range) from MoodleRepoURL as the user after creating
+// the database named after the folder with createDB, writes config.php
+// (never over an existing one; the folder is emptied again when that
+// fails) and runs `composer install` in the
 // container. MariaDB and the app's container must be running. The site
 // itself is installed afterwards in the web installer.
 func InstallMoodle(ctx context.Context, exe *executor.Executor, stdout io.Writer, folder, branch string, createDB func(database string) error) error {
@@ -238,16 +253,23 @@ func InstallMoodle(ctx context.Context, exe *executor.Executor, stdout io.Writer
 		return i18n.NewError("docker.install.noGit")
 	}
 
+	// The database comes first: a failure after the clone would leave the
+	// folder full and refuse the next attempt.
+	if err := createDB(app.Folder); err != nil {
+		return err
+	}
 	ui.Info(stdout, i18n.Tr("docker.run.cloningMoodle", i18n.Args{"branch": branch, "path": dir}))
 	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout},
 		"git", "clone", "--depth", "1", "--single-branch", "--branch", branch, "--", MoodleRepoURL, dir); err != nil {
 		return fmt.Errorf("git clone %s: %w", branch, err)
 	}
-	if err := createDB(app.Folder); err != nil {
-		return err
-	}
 	configPath := filepath.Join(dir, "config.php")
 	if err := writeNewFile(configPath, []byte(moodleConfigPHP(cfg, app)), 0o600); err != nil {
+		// The folder was empty before the clone: emptying it again lets
+		// the installation be retried.
+		if rmErr := removeContents(dir); rmErr != nil {
+			ui.Warning(stdout, rmErr.Error())
+		}
 		if errors.Is(err, fs.ErrExist) {
 			return errors.New(i18n.Tr("docker.install.configExists", i18n.Args{"path": configPath}))
 		}

@@ -307,10 +307,17 @@ func (h *homeCore) packageInfo(app string) PackageInfo {
 
 // QuitApp closes the application, like the tray's "Sair" — the last step
 // of an uninstall, once the command that removes the package was shown.
-func (h *homeCore) QuitApp() {
+// Like every other way out, it is refused while an action holds the
+// action lock.
+func (h *homeCore) QuitApp() error {
+	if actionRunning() {
+		return errActionRunning
+	}
 	if h.wailsApp != nil {
+		quitAllowed.Store(true)
 		h.wailsApp.Quit()
 	}
+	return nil
 }
 
 // GetSelfUpdateInfo reports the running and newest published versions of

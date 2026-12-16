@@ -51,7 +51,7 @@ Each checkbox shows whether the application is installed: check the ones you wan
 
 ![Flatpaks → Search Flathub](../../img/system-flatpaks-search.png)
 
-Type at least 2 letters of the application's name and click **Search**: the screen lists up to 50 Flathub applications, with their summaries and IDs. **Install** installs one; an application already installed shows **Installed**. The search reads the Flathub catalog Flatpak keeps on disk; the first search that finds nothing downloads the catalog again and searches once more.
+Type at least 2 letters of the application's name and click **Search**: the screen lists up to 50 Flathub applications, with their summaries and IDs. **Install** installs one; an application already installed shows **Installed**. The search reads the Flathub catalog Flatpak keeps on disk; a search that finds nothing downloads the catalog again (until that succeeds once, waiting at most 2 minutes) and searches once more.
 
 ## Installed apps
 

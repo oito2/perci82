@@ -516,7 +516,7 @@ function buildAicCatRow(cat) {
       : t("aic.cat.deleteConfirm", { name: cat.name });
     openConfirm(t("aic.cat.deleteTitle"), msg, function () {
       App.DeleteAICategory(cat.name).then(aicCategoriesChanged)
-        .catch(function (err) { openError(String(err)); });
+        .catch(function (err) { openError(errorText(err)); });
     });
   });
   wrap.appendChild(btnDelete);
@@ -560,7 +560,7 @@ btnAicCatAdd.addEventListener("click", function () {
   App.AddAICategory(name).then(function () {
     aicCatNew.value = "";
     aicCategoriesChanged();
-  }).catch(function (err) { openError(String(err)); });
+  }).catch(function (err) { openError(errorText(err)); });
 });
 
 btnAicCatSave.addEventListener("click", function () {
@@ -572,7 +572,7 @@ btnAicCatSave.addEventListener("click", function () {
   App.RenameAICategory(aicCatRenaming, name).then(function () {
     aicCatModal.close();
     aicCategoriesChanged();
-  }).catch(function (err) { openError(String(err)); });
+  }).catch(function (err) { openError(errorText(err)); });
 });
 
 // ===========================================================================
@@ -624,7 +624,7 @@ function buildAicGroupRow(g) {
     if (g.members) return;
     openConfirm(t("aic.grp.deleteTitle"), t("aic.grp.deleteConfirm", { name: g.name }), function () {
       App.DeleteAIContextGroup(g.name).then(aicGroupsChanged)
-        .catch(function (err) { openError(String(err)); });
+        .catch(function (err) { openError(errorText(err)); });
     });
   });
   wrap.appendChild(btnDelete);
@@ -712,7 +712,7 @@ btnAicGroupSave.addEventListener("click", function () {
     if (before && before.members && (before.name !== name || (before.instructions || "") !== instructions.trim())) {
       openMessage(t("aic.grp.savedTitle"), t("aic.grp.updateMembers", { count: before.members }), false);
     }
-  }).catch(function (err) { openError(String(err)); });
+  }).catch(function (err) { openError(errorText(err)); });
 });
 
 // ===========================================================================

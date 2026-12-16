@@ -124,7 +124,7 @@ function checkMpForm() {
       return;
     }
     setMpStatus(check.message, "warning");
-  })).catch(function (err) { setMpStatus(String(err), "error"); });
+  })).catch(function (err) { setMpStatus(errorText(err), "error"); });
 }
 
 // loadMpTypes shows the fields of the selected app and, for a Moodle app,
@@ -140,7 +140,7 @@ function loadMpTypes() {
     checkMpForm();
   })).catch(function (err) {
     fillMpSelect(mpType, [], t("devfolders.noTypes"));
-    setMpStatus(String(err), "error");
+    setMpStatus(errorText(err), "error");
   });
 }
 

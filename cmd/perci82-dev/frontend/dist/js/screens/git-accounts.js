@@ -128,10 +128,6 @@ let gaKeyPath = ""; // the key chosen in the form ("existing" mode)
 let gaDetail = null; // the account the details view shows
 let gaOpenOnRender = ""; // account ID whose details the next render opens
 
-function gaErrText(err) {
-  return String((err && err.message) || err);
-}
-
 function gaProviderLabel(v) {
   const p = GA_PROVIDERS[v.provider];
   return p ? p.label : v.provider;
@@ -245,7 +241,7 @@ function gaConfirmRemove(v) {
         loadMenu();
         gaShowList();
       }).catch(function (err) {
-        openError(t("ga.removeFailed", { error: gaErrText(err) }));
+        openError(t("ga.removeFailed", { error: errorText(err) }));
       });
     }
   );
@@ -375,7 +371,7 @@ btnGaSave.addEventListener("click", function () {
     loadMenu();
     gaShowDetail(v.id, v);
   }).catch(function (err) {
-    openError(t("ga.saveFailed", { error: gaErrText(err) }));
+    openError(t("ga.saveFailed", { error: errorText(err) }));
   }).finally(function () {
     btnGaSave.disabled = false;
   });
@@ -403,7 +399,7 @@ function gaShowDetail(id, v) {
     return;
   }
   App.GetGitAccount(id).then(latestOnly("ga-detail", gaRenderDetail)).catch(function (err) {
-    openError(t("ga.readFailed", { error: gaErrText(err) }));
+    openError(t("ga.readFailed", { error: errorText(err) }));
     gaShowList();
   });
 }
@@ -437,7 +433,7 @@ btnGaCopy.addEventListener("click", function () {
   Clipboard.SetText(gaDetail.publicKey).then(function () {
     btnGaCopy.textContent = t("ga.copied");
   }).catch(function (err) {
-    openError(t("ga.copyFailed", { error: gaErrText(err) }));
+    openError(t("ga.copyFailed", { error: errorText(err) }));
   });
 });
 
@@ -452,7 +448,7 @@ btnGaUnlock.addEventListener("click", function () {
   App.UnlockGitAccountKey(id, gaUnlockPass.value).then(function () {
     gaShowDetail(id);
   }).catch(function (err) {
-    openError(gaErrText(err));
+    openError(errorText(err));
   }).finally(function () {
     gaUnlockPass.value = "";
     btnGaUnlock.disabled = false;
@@ -475,7 +471,7 @@ btnGaScan.addEventListener("click", function () {
     btnGaTrust.classList.remove("hidden");
   }).catch(function (err) {
     gaHostKeys.textContent = "";
-    openError(gaErrText(err));
+    openError(errorText(err));
   }).finally(function () {
     btnGaScan.disabled = false;
   });
@@ -487,7 +483,7 @@ btnGaTrust.addEventListener("click", function () {
   App.TrustGitAccountHostKeys(id).then(function () {
     gaShowDetail(id);
   }).catch(function (err) {
-    openError(gaErrText(err));
+    openError(errorText(err));
   });
 });
 
@@ -499,7 +495,7 @@ btnGaTest.addEventListener("click", function () {
   App.TestGitAccountConnection(id).then(function (user) {
     if (gaDetail && gaDetail.id === id) gaShowTestResult("success", t("ga.connected", { user: user }));
   }).catch(function (err) {
-    if (gaDetail && gaDetail.id === id) gaShowTestResult("error", gaErrText(err));
+    if (gaDetail && gaDetail.id === id) gaShowTestResult("error", errorText(err));
   }).finally(function () {
     btnGaTest.disabled = false;
   });
@@ -801,7 +797,7 @@ btnRaRemote.addEventListener("click", function () {
     repoActionsModal.close();
     loadGacRepos();
   }).catch(function (err) {
-    openError(t("ra.remoteFailed", { error: gaErrText(err) }));
+    openError(t("ra.remoteFailed", { error: errorText(err) }));
   }).finally(function () {
     btnRaRemote.disabled = false;
   });
@@ -817,7 +813,7 @@ btnRaIdent.addEventListener("click", function () {
     t("ra.identityConfirm", { path: st.path, identity: gacAccount.gitName + " <" + gacAccount.gitEmail + ">" }),
     function () {
       App.ResetGitAccountRepoIdentity(id, st.dir).then(loadGacRepos).catch(function (err) {
-        openError(t("ra.identityFailed", { error: gaErrText(err) }));
+        openError(t("ra.identityFailed", { error: errorText(err) }));
       });
     }
   );
@@ -852,7 +848,7 @@ function raLoadFiles(license) {
     raRenderFiles(view);
   }).catch(function (err) {
     if (seq !== raFilesSeq) return;
-    raShowFilesMsg(t("ra.filesFailed", { error: gaErrText(err) }), true);
+    raShowFilesMsg(t("ra.filesFailed", { error: errorText(err) }), true);
   });
 }
 
@@ -1019,7 +1015,7 @@ function raApply(row) {
       raShowFilesMsg(msg, false);
       raLoadFiles(choice.license);
     }).catch(function (err) {
-      raShowFilesMsg(t("ra.writeFailed", { name: row.label, error: gaErrText(err) }), true);
+      raShowFilesMsg(t("ra.writeFailed", { name: row.label, error: errorText(err) }), true);
     });
   };
   if (row.state === "missing" || row.id === "gitignore") {
@@ -1045,7 +1041,7 @@ function raRemove(row) {
         raShowFilesMsg(t("ra.removed", { name: row.label }), false);
         raLoadFiles(raLicense.value);
       }).catch(function (err) {
-        raShowFilesMsg(t("ra.removeFailed", { name: row.label, error: gaErrText(err) }), true);
+        raShowFilesMsg(t("ra.removeFailed", { name: row.label, error: errorText(err) }), true);
       });
     }
   );
@@ -1067,7 +1063,7 @@ function raSaveEmail(forRepo) {
   App.SetGitAccountContactEmail(gacAccountId, forRepo ? raRepo.dir : "", value).then(function () {
     raLoadFiles(raLicense.value);
   }).catch(function (err) {
-    openError(t("ra.emailFailed", { error: gaErrText(err) }));
+    openError(t("ra.emailFailed", { error: errorText(err) }));
   }).finally(function () {
     btn.disabled = false;
   });
@@ -1121,7 +1117,7 @@ function renderGitAccountScreen(item) {
     gacSetReady(!alert);
     loadGacRepos();
   })).catch(function (err) {
-    openError(t("ga.readFailed", { error: gaErrText(err) }));
+    openError(t("ga.readFailed", { error: errorText(err) }));
   });
 }
 
@@ -1156,7 +1152,7 @@ function loadGacRepos() {
   }); }, function (err) { latest(function () {
     gacLoading.classList.add("hidden");
     btnGacReload.disabled = running;
-    openError(t("gac.listFailed", { error: gaErrText(err) }));
+    openError(t("gac.listFailed", { error: errorText(err) }));
   }); });
 }
 
@@ -1188,7 +1184,7 @@ function renderGacPending(pending) {
       openConfirm(t("gac.discardTitle"), t("gac.discardConfirm", { path: p.path }), function () {
         App.DiscardGitAccountPending(id, p.path).then(function () {
           loadGacRepos();
-        }).catch(function (err) { openError(t("gac.discardFailed", { error: gaErrText(err) })); });
+        }).catch(function (err) { openError(t("gac.discardFailed", { error: errorText(err) })); });
       });
     });
     li.appendChild(discard);
@@ -1291,7 +1287,7 @@ btnNrLoad.addEventListener("click", function () {
     repos.forEach(function (r) { nrList.appendChild(buildNrItem(r)); });
   })).catch(mine(function (err) {
     nrListNote.textContent = "";
-    openError(t("nr.listFailed", { error: gaErrText(err) }));
+    openError(t("nr.listFailed", { error: errorText(err) }));
   })).finally(function () {
     btnNrLoad.disabled = false;
   });
@@ -1336,7 +1332,7 @@ btnNrGo.addEventListener("click", function () {
       newRepoModal.close();
       loadGacRepos();
     }).catch(function (err) {
-      openError(t("nr.initFailed", { error: gaErrText(err) }));
+      openError(t("nr.initFailed", { error: errorText(err) }));
     }).finally(nrUpdate);
     return;
   }
@@ -1349,6 +1345,6 @@ btnNrGo.addEventListener("click", function () {
     beginRun(t("nr.run.clone", { path: dest }), function () { return App.CloneGitAccountRepo(id, source, dest); },
       { buttons: GAC_RUN_BUTTONS });
   }).catch(function (err) {
-    openError(t("nr.cloneFailed", { error: gaErrText(err) }));
+    openError(t("nr.cloneFailed", { error: errorText(err) }));
   }).finally(nrUpdate);
 });

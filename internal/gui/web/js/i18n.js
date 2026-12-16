@@ -63,6 +63,13 @@ function loadCatalog(locale) {
   return i18nCatalogs[locale];
 }
 
+// errorText returns the message of an error, such as the rejection of a
+// binding call, without its type name; any other value as a string.
+function errorText(value) {
+  if (value && typeof value === "object" && typeof value.message === "string") return value.message;
+  return String(value);
+}
+
 // Returns the message key of the current locale with each {name}
 // placeholder replaced by args[name]; an unknown key returns the key
 // itself, and a placeholder without an argument is kept as is.
@@ -70,7 +77,7 @@ function t(key, args) {
   const msg = Object.prototype.hasOwnProperty.call(i18nMessages, key) ? i18nMessages[key] : key;
   if (!args) return msg;
   return msg.replace(/\{([A-Za-z0-9_]+)\}/g, function (m, name) {
-    return Object.prototype.hasOwnProperty.call(args, name) ? String(args[name]) : m;
+    return Object.prototype.hasOwnProperty.call(args, name) ? errorText(args[name]) : m;
   });
 }
 

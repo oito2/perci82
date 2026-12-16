@@ -219,7 +219,7 @@ Events.On("quit-blocked", function () {
 // startExecution() chains .catch(failRun).
 function failRun(err) {
   if (!activeRun) return;
-  finishRun({ ok: false, error: String((err && err.message) || err) });
+  finishRun({ ok: false, error: errorText(err) });
 }
 
 // finishRun closes the run lifecycle: terminal status, then every button
@@ -282,6 +282,6 @@ function wireUninstall(opts) {
         maxSteps: 1,
         announce: t("uninstall.starting"),
       });
-    }).catch(function (err) { openError(String(err)); });
+    }).catch(function (err) { openError(errorText(err)); });
   });
 }

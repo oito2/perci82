@@ -118,7 +118,7 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 | **Edit** | MariaDB and apps | Opens the creation fields with the current values. For an app the folder can't change; when only **PHP memory limit** or **Xdebug** changed, the container is restarted, not recreated, and when only **Moodle cron** changed, it is kept as it is; otherwise the image is built and the input checked before the running container is replaced. For MariaDB, new credentials are refused when the data was created with others |
 | **Backup** | MariaDB | Saves **All databases** or one database to a `.sql` file you choose (MariaDB must be running). A one-database file can be restored into any database. The save dialog opens in `mariadb/` of the [Backups folder](settings.md#workspace-structure), when one is set |
 | **Restore** | MariaDB | Loads a `.sql` file (MariaDB must be running). **As it is in the file** overwrites the databases the file holds; choosing a database, existing or **New database…**, loads a one-database backup into it, creating it when missing, and leaves the other databases alone (a backup of all databases is refused there) |
-| **Remove** | all | Removes the container and its settings. Project, data and database folders stay on disk. For an app, its command and old commands are deleted and Nginx's routing is updated |
+| **Remove** | all | Removes the container and its settings. Project, data and database folders stay on disk. For an app, its command and old commands are deleted and Nginx's routing is updated. When Docker doesn't answer, nothing is removed and the container stays registered |
 
 **Update images**, above the table, updates the images of every container the same way. Files, databases and mounted folders are kept. Before MariaDB is recreated by an update, a full backup is saved in `mariadb/auto` of the Backups folder (without one, in `~/.perci/appstack/backups`); MariaDB must be running for that, or the update stops.
 
@@ -156,9 +156,9 @@ Perci82 Dev serves a Moodle app with the Nginx recipe of its **Moodle version**.
 
 **Install Moodle** shows in the row of a Moodle app whose project folder is empty. Its window lists the stable branches of the official repository that fit the app's **Moodle version** (for `4.4-4.5`, 4.5 and 4.4), newest first and selected. MariaDB and the app's container must be running. Then, in the run log:
 
-1. `git clone --depth 1 --branch MOODLE_<version>_STABLE https://github.com/moodle/moodle.git` into the project folder, run as you on the host.
-2. The database named after the folder is created in MariaDB (utf8mb4), unless it exists.
-3. `config.php` is written, readable only by you: MariaDB (`mariadb`, that database, MariaDB's user and password), `dataroot` `/var/www/data` and the lines of **Moodle configuration** (wwwroot, router, Mailpit, Redis and Behat when they apply). Perci82 Dev never reads or replaces a `config.php` that already exists.
+1. The database named after the folder is created in MariaDB (utf8mb4), unless it exists.
+2. `git clone --depth 1 --branch MOODLE_<version>_STABLE https://github.com/moodle/moodle.git` into the project folder, run as you on the host.
+3. `config.php` is written, readable only by you: MariaDB (`mariadb`, that database, MariaDB's user and password), `dataroot` `/var/www/data` and the lines of **Moodle configuration** (wwwroot, router, Mailpit, Redis and Behat when they apply). Perci82 Dev never reads or replaces a `config.php` that already exists. When it can't be written, the project folder is emptied again, so **Install Moodle** can be run again.
 4. `composer install` runs in the container.
 5. The log ends with the address of the web installer (`https://<url>/`), where you finish the installation.
 
@@ -272,7 +272,7 @@ In Moodle, after applying, open Site administration → Notifications to install
 
 The file holds only definitions: the workspace path, the Nginx, MariaDB, Selenium and shared service containers with MariaDB's credentials **in plain text** (keep it as a secret), the app settings and the mounted folders. It doesn't hold project files nor databases. The format is the same as Perci 1.9's: files exported by Perci 1.9 import here without conversion.
 
-**Import**: **Choose file**, check the items and click **Import**. The tab shows the file's workspace, marks the items that already exist here (they are replaced and recreated) and disables the mounted folders that can't be made on this machine (for example a development folder that doesn't exist here, or one outside your home folder, the home folder itself or inside a hidden folder of it, such as `~/.ssh`; mount such a folder by hand in [Development Folders](#development-folders)). The confirmation lists the start and worker commands the checked apps will run. Then:
+**Import**: **Choose file**, check the items and click **Import**. The tab shows the file's workspace, marks the items that already exist here (they are replaced and recreated) and disables the mounted folders that can't be made on this machine (for example a development folder that doesn't exist here, or one outside both your home folder and the workspace this machine already had, one of those folders itself, or one inside a hidden folder of them (such as `~/.ssh`) or inside the workspace's `localhost`; mount such a folder by hand in [Development Folders](#development-folders)). The confirmation lists the start and worker commands the checked apps will run. Then:
 
 - The file must be the one the tab listed: when it changed since you chose it, the import is refused and you choose it again.
 - The whole file is checked before anything changes. It is refused when this machine has another workspace path set, and when an app uses the database and MariaDB exists neither here nor in the selection.

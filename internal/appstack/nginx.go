@@ -723,8 +723,7 @@ func ReloadNginxConfig(ctx context.Context, exe *executor.Executor, stdout io.Wr
 			return err
 		}
 		ui.Info(stdout, i18n.Tr("docker.run.nginxConfSaved", nil))
-		syncNginxAliases(ctx, exe, stdout, apps)
-		return nil
+		return syncNginxAliases(ctx, exe, stdout, apps)
 	}
 
 	oldContent, readErr := os.ReadFile(path) // readErr != nil is fine if it doesn't exist yet
@@ -752,8 +751,7 @@ func ReloadNginxConfig(ctx context.Context, exe *executor.Executor, stdout io.Wr
 		return fmt.Errorf("reload nginx: %w", err)
 	}
 	ui.Success(stdout, i18n.Tr("docker.run.nginxReloaded", nil))
-	syncNginxAliases(ctx, exe, stdout, apps)
-	return nil
+	return syncNginxAliases(ctx, exe, stdout, apps)
 }
 
 // behatAliases returns the sorted host names of the Behat test sites of
@@ -804,26 +802,38 @@ func parseBehatAliases(out string) ([]string, error) {
 // container joins a network, so when they differ from the current ones the
 // container is disconnected from NetworkName and connected again with the
 // new list; Nginx stays up, unreachable from the other containers for that
-// moment only. A failure is reported as a warning: the routing change has
-// already been applied, and recreating Nginx sets the aliases too.
-func syncNginxAliases(ctx context.Context, exe *executor.Executor, stdout io.Writer, apps []config.AppContainer) {
+// moment only. A failure that leaves Nginx on the network is reported as a
+// warning: the routing change has already been applied, and recreating
+// Nginx sets the aliases too. Nginx left off the network, where it reaches
+// no app, is returned as an error.
+func syncNginxAliases(ctx context.Context, exe *executor.Executor, stdout io.Writer, apps []config.AppContainer) error {
 	if !NginxExists(ctx, exe) {
-		return
+		return nil
 	}
 	want := behatAliases(apps)
 	have, err := nginxBehatAliases(ctx, exe)
 	if (err == nil && slices.Equal(have, want)) || (err != nil && len(want) == 0) {
-		return
+		return nil
 	}
 	if err := reconnectNginx(ctx, exe, stdout, want); err != nil {
+		if errors.Is(err, errNginxOffNetwork) {
+			return errors.New(i18n.Tr("docker.nginxOffNetwork", i18n.Args{"error": err.Error()}))
+		}
 		ui.Warning(stdout, i18n.Tr("docker.run.nginxAliasesFailed", i18n.Args{"error": err.Error()}))
-		return
+		return nil
 	}
 	ui.Info(stdout, i18n.Tr("docker.run.nginxAliasesUpdated", nil))
+	return nil
 }
 
+// errNginxOffNetwork marks a reconnectNginx failure that left the Nginx
+// container disconnected from NetworkName.
+var errNginxOffNetwork = errors.New("nginx is off the network")
+
 // reconnectNginx disconnects the Nginx container from NetworkName and
-// connects it again with aliases.
+// connects it again with aliases. When that connection fails, Nginx is
+// connected again without aliases, so the apps stay reachable; the error
+// wraps errNginxOffNetwork when that fails too.
 func reconnectNginx(ctx context.Context, exe *executor.Executor, stdout io.Writer, aliases []string) error {
 	var out bytes.Buffer
 	opts := executor.Options{Stdout: &out, Stderr: &out}
@@ -837,7 +847,13 @@ func reconnectNginx(ctx context.Context, exe *executor.Executor, stdout io.Write
 	args = append(args, "--", NetworkName, NginxContainerName)
 	out.Reset()
 	if err := exe.Run(ctx, opts, "docker", args...); err != nil {
-		return fmt.Errorf("connect nginx to %s: %w: %s", NetworkName, err, strings.TrimSpace(out.String()))
+		connectErr := fmt.Errorf("connect nginx to %s: %w: %s", NetworkName, err, strings.TrimSpace(out.String()))
+		out.Reset()
+		if fbErr := exe.Run(ctx, opts, "docker", "network", "connect", "--", NetworkName, NginxContainerName); fbErr != nil {
+			return errors.Join(errNginxOffNetwork, connectErr,
+				fmt.Errorf("connect nginx without aliases: %w: %s", fbErr, strings.TrimSpace(out.String())))
+		}
+		return connectErr
 	}
 	return nil
 }
@@ -1035,7 +1051,11 @@ func recreateNginx(ctx context.Context, exe *executor.Executor, stdin io.Reader,
 func DeleteNginx(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 	stackMu.Lock()
 	defer stackMu.Unlock()
-	if NginxExists(ctx, exe) {
+	present, err := containerPresent(ctx, exe, NginxContainerName)
+	if err != nil {
+		return err
+	}
+	if present {
 		if err := RemoveNginx(ctx, exe, stdout); err != nil {
 			return err
 		}

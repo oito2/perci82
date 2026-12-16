@@ -184,6 +184,8 @@ export function GetThemeOptions() {
 /**
  * QuitApp closes the application, like the tray's "Sair" — the last step
  * of an uninstall, once the command that removes the package was shown.
+ * Like every other way out, it is refused while an action holds the
+ * action lock.
  * @returns {$CancellablePromise<void>}
  */
 export function QuitApp() {

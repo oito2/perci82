@@ -51,7 +51,7 @@ Cada caixa de seleção mostra se o aplicativo está instalado: marque os que qu
 
 ![Flatpaks → Buscar no Flathub](../../img/system-flatpaks-search.png)
 
-Digite pelo menos 2 letras do nome do aplicativo e clique em **Buscar**: a tela lista até 50 aplicativos do Flathub, com o resumo e o ID. **Instalar** instala um deles; um aplicativo já instalado mostra **Instalado**. A busca lê o catálogo do Flathub que o Flatpak guarda no disco; a primeira busca que não encontra nada baixa o catálogo de novo e busca mais uma vez.
+Digite pelo menos 2 letras do nome do aplicativo e clique em **Buscar**: a tela lista até 50 aplicativos do Flathub, com o resumo e o ID. **Instalar** instala um deles; um aplicativo já instalado mostra **Instalado**. A busca lê o catálogo do Flathub que o Flatpak guarda no disco; uma busca que não encontra nada baixa o catálogo de novo (até que isso dê certo uma vez, esperando no máximo 2 minutos) e busca mais uma vez.
 
 ## Aplicativos instalados
 

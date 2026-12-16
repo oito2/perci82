@@ -145,7 +145,9 @@ function showUninstallDone() {
 }
 
 btnUninstallDoneCopy.addEventListener("click", function () { copyText(btnUninstallDoneCopy, uninstallDoneCmd.textContent); });
-document.getElementById("btn-uninstall-done-quit").addEventListener("click", function () { App.QuitApp(); });
+document.getElementById("btn-uninstall-done-quit").addEventListener("click", function () {
+  App.QuitApp().catch(function (err) { openError(err); });
+});
 
 // --- "Home :: Configurar" (self-config) ---------------------------------
 // Tema — "Definido pelo sistema" or one of the OITO2 presets; a click

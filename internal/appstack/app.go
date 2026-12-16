@@ -789,7 +789,11 @@ func DeleteApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, fo
 	if err := requireRegisteredApp(folder); err != nil {
 		return err
 	}
-	if AppExists(ctx, exe, folder) {
+	present, err := containerPresent(ctx, exe, folder)
+	if err != nil {
+		return err
+	}
+	if present {
 		if err := RemoveApp(ctx, exe, stdout, folder); err != nil {
 			return err
 		}

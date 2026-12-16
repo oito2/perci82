@@ -647,3 +647,20 @@ func TestSystemSelfUninstall_RunsAsAction(t *testing.T) {
 		t.Errorf("last event = %+v, want action-done with the error", last)
 	}
 }
+
+// QuitApp, like the other ways out, is refused while an action runs.
+func TestQuitApp_RefusedWhileActionRuns(t *testing.T) {
+	h := &homeCore{}
+	runMu.Lock()
+	err := h.QuitApp()
+	runMu.Unlock()
+	if !errors.Is(err, errActionRunning) {
+		t.Errorf("QuitApp during an action = %v, want errActionRunning", err)
+	}
+	if quitAllowed.Load() {
+		t.Error("a refused quit allowed quitting")
+	}
+	if err := h.QuitApp(); err != nil {
+		t.Errorf("idle QuitApp = %v", err)
+	}
+}

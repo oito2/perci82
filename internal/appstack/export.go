@@ -357,7 +357,7 @@ func PluginImportStates(e ExportedConfig) ([]PluginImportState, error) {
 	states := make([]PluginImportState, 0, len(e.MoodlePlugins))
 	for _, m := range e.MoodlePlugins {
 		state := PluginImportState{Mount: m}
-		state.Mounted, state.Reason = pluginImportCheck(&check, m)
+		state.Mounted, state.Reason = pluginImportCheck(&check, m, cfg.WorkspacePath)
 		states = append(states, state)
 	}
 	return states, nil
@@ -365,8 +365,9 @@ func PluginImportStates(e ExportedConfig) ([]PluginImportState, error) {
 
 // pluginImportCheck tells whether m can be mounted with cfg: mounted when
 // the same mount is already recorded, otherwise a reason it can't be
-// (empty when it can).
-func pluginImportCheck(cfg *config.Config, m config.MoodlePluginMount) (mounted bool, reason string) {
+// (empty when it can). localWorkspace is the workspace this machine had
+// before the import.
+func pluginImportCheck(cfg *config.Config, m config.MoodlePluginMount, localWorkspace string) (mounted bool, reason string) {
 	if local, ok := findPluginByKey(cfg.MoodlePlugins, PluginKey(m)); ok {
 		if local.DevPath == m.DevPath {
 			return true, ""
@@ -379,7 +380,7 @@ func pluginImportCheck(cfg *config.Config, m config.MoodlePluginMount) (mounted 
 	if info, err := os.Stat(m.DevPath); err != nil || !info.IsDir() {
 		return false, i18n.Tr("transfer.noDevFolder", i18n.Args{"path": m.DevPath})
 	}
-	if sensitiveDevPath(m.DevPath) {
+	if sensitiveDevPath(m.DevPath, localWorkspace) {
 		return false, i18n.Tr("transfer.sensitiveDevFolder", i18n.Args{"path": m.DevPath})
 	}
 	if _, err := PlanDevFolder(cfg, m.DevPath, m.App, targetOf(m)); err != nil {
@@ -389,28 +390,39 @@ func pluginImportCheck(cfg *config.Config, m config.MoodlePluginMount) (mounted 
 }
 
 // sensitiveDevPath reports whether a development folder named by an
-// import file, links resolved, is outside the home folder, the home folder
-// itself or inside one of its hidden folders (~/.ssh, ~/.config...): the
-// file, not the user, chose it, and the app's container could read and
-// change it. Such a folder can still be mounted by hand, through the file
-// picker.
-func sensitiveDevPath(path string) bool {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return true
-	}
-	if r, err := filepath.EvalSymlinks(home); err == nil {
-		home = r
-	}
+// import file, links resolved, lies outside both the home folder and
+// localWorkspace (the workspace the user had set on this machine before
+// the import; "" for none), is one of those folders itself, or is inside
+// a hidden folder of theirs (~/.ssh, ~/.config...) or the workspace's
+// localhost folder: the file, not the user, chose it, and the app's
+// container could read and change it. Such a folder can still be mounted
+// by hand, through the file picker.
+func sensitiveDevPath(path, localWorkspace string) bool {
 	if r, err := filepath.EvalSymlinks(path); err == nil {
 		path = r
 	}
-	rel, err := filepath.Rel(home, path)
-	if err != nil || rel == "." || !filepath.IsLocal(rel) {
-		return true
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = ""
 	}
-	first, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
-	return strings.HasPrefix(first, ".")
+	for _, root := range []string{home, localWorkspace} {
+		if root == "" {
+			continue
+		}
+		if r, err := filepath.EvalSymlinks(root); err == nil {
+			root = r
+		}
+		if !fsutil.Within(path, root) {
+			continue
+		}
+		rel, _ := filepath.Rel(root, path)
+		first, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
+		if strings.HasPrefix(first, ".") || (root != home && first == "localhost") {
+			return true
+		}
+		return false
+	}
+	return true
 }
 
 // ImportConfig applies the items of exported that sel names onto the local
@@ -454,6 +466,7 @@ func ImportConfig(ctx context.Context, exe *executor.Executor, stdin io.Reader, 
 	if err != nil {
 		return err
 	}
+	localWorkspace := cfg.WorkspacePath
 
 	merged := mergeApps(cfg.Docker.Apps, part.Docker.Apps)
 	hasDB := cfg.Docker.MariaDB.DBUser != "" || part.Docker.MariaDB.DBUser != ""
@@ -522,7 +535,7 @@ func ImportConfig(ctx context.Context, exe *executor.Executor, stdin io.Reader, 
 
 	// Plugin mounts come before the containers, so the containers recreated
 	// below already see them.
-	pluginApps, skipped := importPlugins(ctx, exe, stdout, part.MoodlePlugins)
+	pluginApps, skipped := importPlugins(ctx, exe, stdout, part.MoodlePlugins, localWorkspace)
 
 	if part.Docker.NginxCreated {
 		ui.Info(stdout, i18n.Tr("transfer.run.recreateNginx", nil))
@@ -601,8 +614,9 @@ func ImportConfig(ctx context.Context, exe *executor.Executor, stdin io.Reader, 
 // config, all in one privileged batch. Mounts already in place are left
 // alone; mounts that can't be made on this machine are skipped with a
 // warning. It returns the apps that got a new mount and how many mounts
-// were skipped. The caller holds stackMu.
-func importPlugins(ctx context.Context, exe *executor.Executor, stdout io.Writer, mounts []config.MoodlePluginMount) (apps map[string]bool, skipped int) {
+// were skipped. localWorkspace is the workspace this machine had before
+// the import. The caller holds stackMu.
+func importPlugins(ctx context.Context, exe *executor.Executor, stdout io.Writer, mounts []config.MoodlePluginMount, localWorkspace string) (apps map[string]bool, skipped int) {
 	if len(mounts) == 0 {
 		return nil, 0
 	}
@@ -614,7 +628,7 @@ func importPlugins(ctx context.Context, exe *executor.Executor, stdout io.Writer
 	var prepared []preparedMount
 	for _, m := range mounts {
 		key := PluginKey(m)
-		mounted, reason := pluginImportCheck(cfg, m)
+		mounted, reason := pluginImportCheck(cfg, m, localWorkspace)
 		if mounted {
 			ui.Info(stdout, i18n.Tr("transfer.run.alreadyMounted", i18n.Args{"name": mountLabel(m), "dest": key}))
 			continue

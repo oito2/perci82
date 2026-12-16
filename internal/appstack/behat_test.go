@@ -17,6 +17,7 @@ package appstack
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -219,7 +220,9 @@ func TestSyncNginxAliases(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			log := fakeAliasDocker(t, tc.aliases)
 			var buf bytes.Buffer
-			syncNginxAliases(t.Context(), executor.New(&buf, &buf), &buf, tc.apps)
+			if err := syncNginxAliases(t.Context(), executor.New(&buf, &buf), &buf, tc.apps); err != nil {
+				t.Fatalf("syncNginxAliases: %v", err)
+			}
 			data, _ := os.ReadFile(log)
 			calls := string(data)
 			if tc.reconnect == "" {
@@ -232,6 +235,51 @@ func TestSyncNginxAliases(t *testing.T) {
 			connect := strings.Index(calls, tc.reconnect)
 			if disconnect < 0 || connect < disconnect {
 				t.Errorf("want disconnect then %q, got:\n%s", tc.reconnect, calls)
+			}
+		})
+	}
+}
+
+// A failed reconnection with the new aliases puts Nginx back on the
+// network without them; when that fails too, the error says so.
+func TestReconnectNginx_ConnectFails(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		failAll  bool
+		offError bool
+	}{
+		{"fallback works", false, false},
+		{"fallback fails", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bin := t.TempDir()
+			log := filepath.Join(bin, "calls.log")
+			plain := "exit 0"
+			if tc.failAll {
+				plain = "echo 'daemon gone' >&2; exit 1"
+			}
+			script := `#!/bin/sh
+printf '%s\n' "$*" >> '` + log + `'
+case "$*" in
+*"connect --alias"*) echo 'alias conflict' >&2; exit 1 ;;
+"network connect -- "*) ` + plain + ` ;;
+esac
+`
+			if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(script), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+			var buf bytes.Buffer
+			err := reconnectNginx(t.Context(), executor.New(&buf, &buf), &buf, []string{"mdle-behat.test"})
+			if err == nil {
+				t.Fatal("reconnectNginx succeeded")
+			}
+			if got := errors.Is(err, errNginxOffNetwork); got != tc.offError {
+				t.Errorf("off network = %v, want %v (%v)", got, tc.offError, err)
+			}
+			data, _ := os.ReadFile(log)
+			if !strings.Contains(string(data), "network connect -- "+NetworkName+" "+NginxContainerName) {
+				t.Errorf("no reconnection without aliases:\n%s", data)
 			}
 		})
 	}

@@ -50,7 +50,7 @@ function openMessage(title, message, isError) {
   errorModalMessage.textContent = message;
   showDialog(errorModal);
 }
-function openError(message) { openMessage(t("oito2.infoDanger"), String(message), true); }
+function openError(message) { openMessage(t("oito2.infoDanger"), errorText(message), true); }
 
 // startExecution is the shared "begin a long-running action" sequence,
 // switching to the Execução tab — used by every runAction-based screen

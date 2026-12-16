@@ -280,7 +280,11 @@ func RecreateMariaDB(ctx context.Context, exe *executor.Executor, stdout io.Writ
 // user first. Any Container Aplicativo created with DBAccess=true keeps
 // its now-stale credentials until it is edited or recreated.
 func DeleteMariaDB(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	if MariaDBExists(ctx, exe) {
+	present, err := containerPresent(ctx, exe, MariaDBContainerName)
+	if err != nil {
+		return err
+	}
+	if present {
 		if err := RemoveMariaDB(ctx, exe, stdout); err != nil {
 			return err
 		}

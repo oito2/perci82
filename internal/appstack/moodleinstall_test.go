@@ -184,6 +184,37 @@ func TestInstallMoodle_Refused(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(AppHTMLDir(ws, "mdle"), "config.php")); err == nil {
 		t.Error("config.php written without a database")
 	}
+	// The database comes before the clone: its failure leaves the folder
+	// empty, so the installation can be retried.
+	if !MoodleFolderEmpty(mustLoad(t), "mdle") {
+		t.Error("a failed database left the folder full")
+	}
+	if err := InstallMoodle(context.Background(), exe, &bytes.Buffer{}, "mdle", "MOODLE_503_STABLE", ok); err != nil {
+		t.Errorf("retry after a failed database: %v", err)
+	}
+}
+
+// removeContents empties a folder and keeps it.
+func TestRemoveContents(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "a", "b.php"), "x", 0o644)
+	writeFile(t, filepath.Join(dir, ".git", "HEAD"), "x", 0o644)
+	if err := removeContents(dir); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 0 {
+		t.Errorf("entries = %v, %v", entries, err)
+	}
+}
+
+func mustLoad(t *testing.T) *config.Config {
+	t.Helper()
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
 }
 
 // Only an empty or missing project folder can take Moodle.

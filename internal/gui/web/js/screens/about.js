@@ -91,7 +91,7 @@ function renderAboutScreen() {
     });
     aboutCredits.innerHTML = "";
     (info.credits || []).forEach(function (c) { aboutCredits.appendChild(buildAboutCreditRow(c)); });
-  }).catch(function (err) { openError(String(err)); });
+  }).catch(function (err) { openError(errorText(err)); });
 }
 
 aboutLicense.addEventListener("click", function (ev) {

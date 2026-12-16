@@ -12,6 +12,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 System: Templates never uses the home folder itself as the templates folder, even when `xdg-user-dir` reports it with a trailing slash; unchecking a template there could delete a file of yours.
 - Perci82 Dev: removing a terminal's **Open in** entries deletes only the Nautilus and Nemo scripts Perci82 created. A script of yours with the same name is kept, instead of being replaced and later deleted, and one an earlier version saved as `.perci-bak` is put back.
 - Perci82 Dev: repository files never copy what a `.gitignore` link points to (such as a file in `~/.ssh`) into the repository, and **Remove** no longer deletes files outside the repository through a folder that is a link.
+- Perci82 System and Perci82 Dev: error messages no longer start with "RuntimeError:".
+- Perci82 Dev: Settings → Work Environment keeps its switches and folder buttons disabled while a change is saved, so quick clicks can't leave the tab showing something other than what was saved.
+- Perci82 Dev: removing a container while Docker doesn't answer keeps it registered, instead of dropping it from Perci82 Dev and leaving the container behind.
+- Perci82 Dev: when updating the Nginx network names of the Behat test sites fails, Nginx is put back on the Docker network without them, so the apps stay reachable; if that fails too, the action reports an error instead of a warning.
+- Perci82 Dev: **Install Moodle** creates the database before cloning, and empties the folder again when `config.php` can't be written, so a failed installation can be retried.
+- Perci82 Dev: Start, Stop, Restart and Remove show Docker's own message when they fail, such as "port is already allocated".
+- Perci82 System and Perci82 Dev: **Quit** at the end of an uninstall is refused while an action runs, like closing the window.
+- Perci82 Dev: importing Docker settings mounts development folders inside the workspace this machine already had, not only inside the home folder.
+- Perci82 System: the Flatpak search no longer waits forever for a catalog refresh, and a failed refresh is tried again on the next search.
 - Perci82 Dev: a file picked to be opened (an SSH key, an export to import) can no longer be written to; only paths picked in a save dialog are. A new repository's folder can no longer lead outside the account folder through a link.
 
 ## [System 1.6.0] - 2026-12-15

@@ -1127,3 +1127,56 @@ func TestAddMoodlePlugin_FailureKeepsRecordWhileMounted(t *testing.T) {
 		t.Errorf("records = %+v, want the record kept", recs)
 	}
 }
+
+// With the Docker daemon unreachable, removing a container keeps its
+// registration: it may still exist and start again with the daemon.
+func TestDelete_DockerUnreachableKeepsRegistration(t *testing.T) {
+	stackHome(t, lojaApp)
+	bin := t.TempDir()
+	script := "#!/bin/sh\necho 'Cannot connect to the Docker daemon' >&2\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	exe, _ := testExe()
+
+	err := DeleteApp(context.Background(), exe, &bytes.Buffer{}, "loja")
+	if err == nil || !strings.Contains(err.Error(), "Cannot connect") {
+		t.Fatalf("DeleteApp = %v, want the Docker error", err)
+	}
+	if cfg, _ := config.Load(); len(cfg.Docker.Apps) != 1 {
+		t.Errorf("the app was deregistered: %+v", cfg.Docker.Apps)
+	}
+	if err := DeleteMariaDB(context.Background(), exe, &bytes.Buffer{}); err == nil {
+		t.Error("DeleteMariaDB succeeded without Docker")
+	}
+}
+
+// An import file may name development folders inside the home folder or
+// inside the workspace already set on this machine, never a hidden folder,
+// the workspace's localhost folder or anything else.
+func TestSensitiveDevPath(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	ws := t.TempDir()
+	cases := []struct {
+		path      string
+		workspace string
+		want      bool
+	}{
+		{filepath.Join(home, "src", "plugin"), "", false},
+		{filepath.Join(home, ".ssh"), "", true},
+		{home, "", true},
+		{filepath.Join(ws, "repos", "plugin"), "", true},
+		{filepath.Join(ws, "repos", "plugin"), ws, false},
+		{filepath.Join(ws, ".config", "x"), ws, true},
+		{filepath.Join(ws, "localhost", "mdle"), ws, true},
+		{ws, ws, true},
+		{"/etc", ws, true},
+	}
+	for _, c := range cases {
+		if got := sensitiveDevPath(c.path, c.workspace); got != c.want {
+			t.Errorf("sensitiveDevPath(%s, %q) = %v, want %v", c.path, c.workspace, got, c.want)
+		}
+	}
+}

@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 
 	"github.com/oito2/perci82/internal/executor"
@@ -48,13 +49,20 @@ type Found struct {
 // maxResults caps the applications a search returns.
 const maxResults = 50
 
-// appstreamOnce refreshes the Flathub catalog at most once per run of the
-// application, the first time a search finds nothing.
-var appstreamOnce sync.Once
+// appstream guards the refresh of the Flathub catalog: done is true once a
+// refresh succeeded, after which it is not run again in this run of the
+// application. A failed refresh is tried again by the next search.
+var appstream struct {
+	sync.Mutex
+	done bool
+}
+
+// appstreamTimeout bounds one refresh of the Flathub catalog.
+const appstreamTimeout = 2 * time.Minute
 
 // Search looks query up in the Flathub catalog Flatpak keeps on disk and
-// returns at most 50 applications. The first search that finds nothing
-// refreshes the catalog and tries again. query must have 2 to 80
+// returns at most 50 applications. A search that finds nothing refreshes
+// the catalog, until one refresh succeeds, and tries again. query must have 2 to 80
 // characters and no line break.
 func Search(ctx context.Context, exe *executor.Executor, query string) ([]Found, error) {
 	query = strings.TrimSpace(query)
@@ -68,15 +76,28 @@ func Search(ctx context.Context, exe *executor.Executor, query string) ([]Found,
 	if err != nil || len(found) > 0 {
 		return found, err
 	}
-	refreshed := false
-	appstreamOnce.Do(func() {
-		_ = exe.Run(ctx, executor.Options{Env: []string{"TERM=dumb"}}, "flatpak", "update", "--appstream", "--noninteractive")
-		refreshed = true
-	})
-	if !refreshed {
+	if !refreshAppstream(ctx, exe) {
 		return found, nil
 	}
 	return search(ctx, exe, query)
+}
+
+// refreshAppstream refreshes the Flathub catalog, within appstreamTimeout,
+// unless a refresh already succeeded; it reports whether it ran one that
+// succeeded.
+func refreshAppstream(ctx context.Context, exe *executor.Executor) bool {
+	appstream.Lock()
+	defer appstream.Unlock()
+	if appstream.done {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(ctx, appstreamTimeout)
+	defer cancel()
+	if err := exe.Run(ctx, executor.Options{Env: []string{"TERM=dumb"}}, "flatpak", "update", "--appstream", "--noninteractive"); err != nil {
+		return false
+	}
+	appstream.done = true
+	return true
 }
 
 // search runs one `flatpak search` and keeps the Flathub applications.

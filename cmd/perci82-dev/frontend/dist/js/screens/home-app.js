@@ -139,16 +139,33 @@ function setFolderBadge(badge, on, exists) {
   badge.textContent = t(exists ? "settings.folder.exists" : "settings.folder.missing");
 }
 
+// scSaving is true while a setting of the tab is being saved; scState is
+// the state the tab shows.
+let scSaving = false;
+let scState = null;
+
+// applyScLocks disables every control of the tab while a setting is being
+// saved, and otherwise the ones the shown state locks: the workspace and
+// the localhost switch while a stack is registered.
+function applyScLocks() {
+  [btnScPickWorkspace, scLocalhostEnabled, scNotesEnabled, btnScPickNotes,
+    scBackupsEnabled, btnScPickBackups, btnScCreateStructure].forEach(function (el) {
+    el.disabled = scSaving;
+  });
+  if (scSaving || !scState) return;
+  btnScPickWorkspace.disabled = scState.locked;
+  scLocalhostEnabled.disabled = scState.locked && scState.localhostEnabled;
+}
+
 // renderScWorkspace fills the Ambiente de Trabalho tab from state.
 function renderScWorkspace(state) {
+  scState = state;
   const ws = state.workspace;
   scWsPath.textContent = ws.path || t("settings.workspace.default", { path: ws.suggested });
   setFolderBadge(scWsBadge, true, ws.exists);
-  btnScPickWorkspace.disabled = state.locked;
   scWsLocked.classList.toggle("hidden", !state.locked);
 
   scLocalhostEnabled.checked = state.localhostEnabled;
-  scLocalhostEnabled.disabled = state.locked && state.localhostEnabled;
   setFolderBadge(scLocalhostBadge, state.localhostEnabled, state.localhost.exists);
   scLocalhostPath.textContent = state.localhost.path;
 
@@ -167,21 +184,31 @@ function renderScWorkspace(state) {
     (notesOn && !state.notes.exists) ||
     (backupsOn && !state.backups.exists);
   btnScCreateStructure.classList.toggle("hidden", !missing);
+  applyScLocks();
 }
 
-// loadScWorkspace fetches the saved state and renders the tab.
+// loadScWorkspace fetches the saved state and renders the tab; only the
+// answer of the latest request is shown.
 function loadScWorkspace() {
-  return App.GetWorkspaceState().then(renderScWorkspace).catch(function (err) {
-    openError(String(err));
+  return App.GetWorkspaceState().then(latestOnly("sc-workspace", renderScWorkspace)).catch(function (err) {
+    openError(errorText(err));
   });
 }
 
 // saveScSetting runs a saving call, reports its failure with errKey and
-// renders the tab again from the saved state either way.
+// renders the tab again from the saved state either way. One call runs at
+// a time: the tab's controls stay disabled until it ends, and a call made
+// meanwhile is ignored.
 function saveScSetting(call, errKey) {
+  if (scSaving) return Promise.resolve();
+  scSaving = true;
+  applyScLocks();
   return call().catch(function (err) {
     openError(t(errKey, { error: err }));
-  }).then(loadScWorkspace);
+  }).then(function () {
+    scSaving = false;
+    return loadScWorkspace();
+  }).then(applyScLocks);
 }
 
 btnScPickWorkspace.addEventListener("click", function () {
@@ -225,9 +252,7 @@ btnScPickBackups.addEventListener("click", function () {
 });
 
 btnScCreateStructure.addEventListener("click", function () {
-  btnScCreateStructure.disabled = true;
-  saveScSetting(function () { return App.CreateWorkspaceStructure(); }, "settings.structure.createFailed")
-    .then(function () { btnScCreateStructure.disabled = false; });
+  saveScSetting(function () { return App.CreateWorkspaceStructure(); }, "settings.structure.createFailed");
 });
 
 // --- Normalizar permissões -------------------------------------------------
@@ -298,7 +323,7 @@ function openPermModal() {
   }).catch(function (err) {
     permStatus.textContent = "";
     permModal.close();
-    openError(String(err));
+    openError(errorText(err));
   });
 }
 

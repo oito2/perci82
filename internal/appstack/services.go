@@ -242,7 +242,11 @@ func DeleteService(ctx context.Context, exe *executor.Executor, stdout io.Writer
 	if _, err := sharedService(name); err != nil {
 		return err
 	}
-	if ServiceExists(ctx, exe, name) {
+	present, err := containerPresent(ctx, exe, name)
+	if err != nil {
+		return err
+	}
+	if present {
 		if err := removeContainer(ctx, exe, stdout, name, name+" container"); err != nil {
 			return err
 		}

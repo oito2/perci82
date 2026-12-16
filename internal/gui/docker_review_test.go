@@ -17,6 +17,7 @@ package gui
 
 import (
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -368,5 +369,23 @@ func TestImportSums(t *testing.T) {
 	}
 	if s.matches("/x/export.yaml", []byte("b")) {
 		t.Error("changed content matched")
+	}
+}
+
+// A quick container action that fails reports what docker printed, without
+// colour sequences; one that succeeds reports nothing.
+func TestQuickDocker_AddsOutputToError(t *testing.T) {
+	err := quickDocker(func(w io.Writer) error {
+		_, _ = io.WriteString(w, "\x1b[1mError\x1b[0m: port is already allocated\n")
+		return errors.New("start loja: docker: exit status 1")
+	})
+	if err == nil || !strings.Contains(err.Error(), "Error: port is already allocated") || strings.Contains(err.Error(), "\x1b") {
+		t.Errorf("err = %q", err)
+	}
+	if err := quickDocker(func(w io.Writer) error {
+		_, _ = io.WriteString(w, "started\n")
+		return nil
+	}); err != nil {
+		t.Errorf("err = %v", err)
 	}
 }

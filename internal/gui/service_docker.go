@@ -27,7 +27,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -467,21 +469,41 @@ func (s *DockerService) UpdateDockerContainer(req ContainerFormRequest) error {
 // go through the log-line/step/action-done event mechanism the rest of the
 // GUI uses.
 
-func (s *DockerService) StartDockerContainer(folder string) error {
+// ansiEscape matches the terminal colour sequences of the ui package.
+var ansiEscape = regexp.MustCompile("\x1b\\[[0-9;]*m")
+
+// quickDocker runs one quick container operation under the action lock,
+// with what it printed (docker's own messages, such as "port is already
+// allocated") added to its error so the modal shows the cause.
+func quickDocker(op func(w io.Writer) error) error {
 	return runExclusive(func() error {
-		return appstack.StartContainer(context.Background(), s.exe, io.Discard, folder)
+		var out strings.Builder
+		err := op(&out)
+		if err == nil {
+			return nil
+		}
+		if msg := strings.TrimSpace(ansiEscape.ReplaceAllString(out.String(), "")); msg != "" {
+			return fmt.Errorf("%w\n%s", err, msg)
+		}
+		return err
+	})
+}
+
+func (s *DockerService) StartDockerContainer(folder string) error {
+	return quickDocker(func(w io.Writer) error {
+		return appstack.StartContainer(context.Background(), s.exe, w, folder)
 	})
 }
 
 func (s *DockerService) StopDockerContainer(folder string) error {
-	return runExclusive(func() error {
-		return appstack.StopContainer(context.Background(), s.exe, io.Discard, folder)
+	return quickDocker(func(w io.Writer) error {
+		return appstack.StopContainer(context.Background(), s.exe, w, folder)
 	})
 }
 
 func (s *DockerService) RestartDockerContainer(folder string) error {
-	return runExclusive(func() error {
-		return appstack.RestartContainer(context.Background(), s.exe, io.Discard, folder)
+	return quickDocker(func(w io.Writer) error {
+		return appstack.RestartContainer(context.Background(), s.exe, w, folder)
 	})
 }
 
@@ -489,19 +511,19 @@ func (s *DockerService) RestartDockerContainer(folder string) error {
 // entry in config.yaml — appstack.Delete{Nginx,MariaDB,App}, called only
 // after the frontend's confirmation modal.
 func (s *DockerService) RemoveDockerContainer(kind, folder string) error {
-	return runExclusive(func() error {
+	return quickDocker(func(w io.Writer) error {
 		ctx := context.Background()
 		switch kind {
 		case kindNginx:
-			return appstack.DeleteNginx(ctx, s.exe, io.Discard)
+			return appstack.DeleteNginx(ctx, s.exe, w)
 		case kindMariaDB:
-			return appstack.DeleteMariaDB(ctx, s.exe, io.Discard)
+			return appstack.DeleteMariaDB(ctx, s.exe, w)
 		case kindSelenium:
-			return appstack.DeleteSelenium(ctx, s.exe, io.Discard)
+			return appstack.DeleteSelenium(ctx, s.exe, w)
 		case kindService:
-			return appstack.DeleteService(ctx, s.exe, io.Discard, folder)
+			return appstack.DeleteService(ctx, s.exe, w, folder)
 		case kindApp:
-			return appstack.DeleteApp(ctx, s.exe, io.Discard, folder)
+			return appstack.DeleteApp(ctx, s.exe, w, folder)
 		}
 		return fmt.Errorf("unknown type: %s", kind)
 	})

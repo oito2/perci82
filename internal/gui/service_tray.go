@@ -273,8 +273,8 @@ func (t *TrayService) trayMenu(locale string) []statusnotifier.MenuItem {
 	}
 }
 
-// quitAllowed is set once Perci is quitting on purpose (a finished
-// uninstall), so quitBlocked no longer refuses.
+// quitAllowed is set by QuitApp once it has checked that no action runs,
+// so the closing it starts is not refused again.
 var quitAllowed atomic.Bool
 
 // quitBlocked reports whether quitting must be refused because an action
