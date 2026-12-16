@@ -15,6 +15,17 @@ sudo apt install -y libgtk-4-1 libwebkitgtk-6.0-4
 sudo dnf install -y gtk4 webkitgtk6.0
 ```
 
+## "pkexec is not installed, so the password can't be asked"
+
+Actions that need your password ask it through pkexec (polkit), which the package installs with it. When it was removed, install it again:
+
+```bash
+# Debian/Ubuntu
+sudo apt install -y pkexec
+# Fedora
+sudo dnf install -y polkit
+```
+
 ## The installer says "This release has no WebKitGTK 6.0"
 
 The distribution release is older than the supported ones (Debian 13, Ubuntu 24.04, Linux Mint 22 or newer): it has no `libwebkitgtk-6.0-4`, which Perci82 Dev needs. Upgrade the distribution.

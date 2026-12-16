@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
+### Security
 
+- Perci82 Dev: Antigravity IDE no longer makes any file of the chosen archive setuid root. Google publishes no checksum to confirm the archive is genuine, so `chrome-sandbox` stays a plain file and the menu entry runs the IDE with `--no-sandbox`; **Update** removes the setuid permission an earlier version gave it.
+- Perci82 Dev: the Claude Code, Antigravity CLI, OpenCode, Zed, Kitty and Starship installers download the vendor's script in full before running it, so a download cut short never runs part of a script.
+
+### Fixed
+- Perci82 System and Perci82 Dev: the packages depend on pkexec (`pkexec` on apt, `polkit` on dnf), which asks for the password; when it is missing, actions that need the password say which package to install instead of failing with a bare error.
 - Perci82 Dev: Settings → Work Environment saves the backups folder and turning localhost on or off again, instead of failing with "Perci82 Dev does not write the setting". Uninstalling Perci82 Dev removes those two settings too, and the uninstall page lists them and `ai_context_groups` among the keys to delete by hand.
 - Perci82 System: Templates never uses the home folder itself as the templates folder, even when `xdg-user-dir` reports it with a trailing slash; unchecking a template there could delete a file of yours.
 - Perci82 Dev: removing a terminal's **Open in** entries deletes only the Nautilus and Nemo scripts Perci82 created. A script of yours with the same name is kept, instead of being replaced and later deleted, and one an earlier version saved as `.perci-bak` is put back.

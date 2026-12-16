@@ -218,6 +218,7 @@ func TestInstallKitty_DoesNotLaunchAndIsBounded(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("SHELL", "/bin/bash")
 	fakeBin(t, map[string]string{"curl": `echo "$*" >> "$HOME/curl.log"
+out=""; prev=""; for a; do [ "$prev" = -o ] && out="$a"; prev="$a"; done; [ -z "$out" ] || exec > "$out"
 printf 'printf "%%s" "$1" > "$HOME/installer-arg"\nmkdir -p "$HOME/.local/kitty.app/bin"\n'`})
 	if err := InstallOne(context.Background(), &executor.Executor{}, io.Discard, findTerminal(t, "Kitty"), distro.Debian); err != nil {
 		t.Fatal(err)

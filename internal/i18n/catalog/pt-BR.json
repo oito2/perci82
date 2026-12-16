@@ -433,6 +433,8 @@
 	"docker.unreachableKept": "O Docker não respondeu, então {name} não foi removido e continua registrado: {error}",
 	"docker.urlTaken": "a URL {url} já é usada pelo aplicativo {app}",
 	"exec.completedWithWarnings": "concluído com avisos: um ou mais itens falharam (veja a saída acima)",
+	"exec.noPkexec": "O pkexec não está instalado, então a senha não pode ser pedida. Instale-o (apt: pkexec · dnf: polkit) e tente de novo.",
+	"exec.noSudo": "O sudo não está instalado. Instale-o (pacote sudo) e tente de novo.",
 	"fonts.batchFailed": "Falha no lote de pacotes de fontes: {error}",
 	"fonts.cache": "Atualizando cache de fontes...",
 	"fonts.failed": "{count} fonte(s) com falha: {names}",

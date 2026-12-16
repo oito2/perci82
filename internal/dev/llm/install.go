@@ -48,10 +48,10 @@ func InstallOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, l
 }
 
 // runInstaller downloads the vendor install script at url with bounded
-// curl timeouts, runs it with bash and puts ~/.local/bin on PATH.
+// curl timeouts, runs it with bash once fully downloaded and puts
+// ~/.local/bin on PATH.
 func runInstaller(ctx context.Context, exe *executor.Executor, stdout io.Writer, opts executor.Options, url string) error {
-	script := `set -Eeuo pipefail; curl -fsSL ` + nettimeout.CurlShellFlags + ` ` + executor.ShellQuote(url) + ` | bash`
-	if err := exe.Run(ctx, opts, "bash", "-c", script); err != nil {
+	if err := nettimeout.RunInstallScript(ctx, exe, opts, "bash", url); err != nil {
 		return err
 	}
 	localbin.EnsureInPath(stdout)

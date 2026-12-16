@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -93,6 +94,26 @@ func enterPrivileged() (func(), error) {
 	return gate()
 }
 
+// elevatorMissing reports whether the privilege-escalation binary at path
+// is absent; a variable so tests can stand in for the file system.
+var elevatorMissing = func(path string) bool {
+	_, err := os.Stat(path)
+	return errors.Is(err, fs.ErrNotExist)
+}
+
+// enterPrivileged checks that the privilege-escalation binary e uses
+// exists, with a message that names the package to install when it does
+// not, then runs the privileged gate.
+func (e *Executor) enterPrivileged() (func(), error) {
+	if e.UsePolicyKit && elevatorMissing(pkexecPath) {
+		return nil, i18n.NewError("exec.noPkexec")
+	}
+	if !e.UsePolicyKit && elevatorMissing(sudoPath) {
+		return nil, i18n.NewError("exec.noSudo")
+	}
+	return enterPrivileged()
+}
+
 // New returns an Executor that writes to the provided writers by default.
 func New(stdout, stderr io.Writer) *Executor {
 	return &Executor{Stdout: stdout, Stderr: stderr}
@@ -128,7 +149,7 @@ func (e *Executor) Run(ctx context.Context, opts Options, name string, args ...s
 		return nil
 	}
 	if opts.RequiresSudo {
-		leave, err := enterPrivileged()
+		leave, err := e.enterPrivileged()
 		if err != nil {
 			return err
 		}
@@ -213,7 +234,7 @@ func (e *Executor) RunSudoSequence(ctx context.Context, opts Options, steps []Pr
 		_, _ = fmt.Fprintf(stdout, "[dry-run] %s %v\n", cmdName, cmdArgs)
 		return nil
 	}
-	leave, err := enterPrivileged()
+	leave, err := e.enterPrivileged()
 	if err != nil {
 		return err
 	}
@@ -316,7 +337,7 @@ func (e *Executor) Output(ctx context.Context, opts Options, name string, args .
 		return fmt.Sprintf("[dry-run] %s %v", cmdName, cmdArgs), nil
 	}
 	if opts.RequiresSudo {
-		leave, err := enterPrivileged()
+		leave, err := e.enterPrivileged()
 		if err != nil {
 			return "", err
 		}

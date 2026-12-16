@@ -110,13 +110,13 @@ func TestFindBinary_RejectsInvalidCharacters(t *testing.T) {
 
 // runInstallScript runs the real privileged installScript as the current
 // user, with a no-op chown first on PATH (the only step that needs root).
-func runInstallScript(t *testing.T, installDir, srcDir, sum string) error {
+func runInstallScript(t *testing.T, installDir, srcDir string) error {
 	t.Helper()
 	fakeBin := t.TempDir()
 	if err := os.WriteFile(filepath.Join(fakeBin, "chown"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("sh", "-c", installScript, "sh", installDir, srcDir, sum, sandboxPermWant)
+	cmd := exec.Command("sh", "-c", installScript, "sh", installDir, srcDir)
 	cmd.Env = append(os.Environ(), "PATH="+fakeBin+":"+os.Getenv("PATH"))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -145,25 +145,23 @@ func makeAppTree(t *testing.T, sandbox string) string {
 	return src
 }
 
-func TestInstallScript_SwapsInVerifiedTree(t *testing.T) {
-	if _, err := exec.LookPath("sha256sum"); err != nil {
-		t.Skip("sha256sum not available")
-	}
+// The tree is swapped in with no setuid bit anywhere: neither one the
+// archive brought nor one on chrome-sandbox.
+func TestInstallScript_SwapsInTreeWithoutSetuid(t *testing.T) {
 	installDir := filepath.Join(t.TempDir(), "antigravity")
 	src := makeAppTree(t, "sandbox-v2")
-	sum, err := fileSHA256(filepath.Join(src, "chrome-sandbox"))
-	if err != nil {
+	if err := os.Chmod(filepath.Join(src, "chrome-sandbox"), 0o755|os.ModeSetuid); err != nil {
 		t.Fatal(err)
 	}
-	if err := runInstallScript(t, installDir, src, sum); err != nil {
+	if err := runInstallScript(t, installDir, src); err != nil {
 		t.Fatalf("install script failed: %v", err)
 	}
 	info, err := os.Stat(filepath.Join(installDir, "chrome-sandbox"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Mode()&os.ModeSetuid == 0 {
-		t.Error("chrome-sandbox should be setuid after install")
+	if info.Mode()&(os.ModeSetuid|os.ModeSetgid) != 0 {
+		t.Error("chrome-sandbox must not be setuid after install")
 	}
 	helper, err := os.Stat(filepath.Join(installDir, "helper"))
 	if err != nil {
@@ -179,41 +177,6 @@ func TestInstallScript_SwapsInVerifiedTree(t *testing.T) {
 	}
 }
 
-// A chrome-sandbox changed after the checksum was taken (the window while
-// the password dialog is open) is refused and the previous install stays.
-func TestInstallScript_RefusesTamperedSandbox(t *testing.T) {
-	if _, err := exec.LookPath("sha256sum"); err != nil {
-		t.Skip("sha256sum not available")
-	}
-	installDir := filepath.Join(t.TempDir(), "antigravity")
-	if err := os.MkdirAll(installDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	marker := filepath.Join(installDir, "previous")
-	if err := os.WriteFile(marker, nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	src := makeAppTree(t, "genuine")
-	sum, err := fileSHA256(filepath.Join(src, "chrome-sandbox"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(src, "chrome-sandbox"), []byte("swapped"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := runInstallScript(t, installDir, src, sum); err == nil {
-		t.Fatal("tampered chrome-sandbox should be refused")
-	}
-	if _, err := os.Stat(marker); err != nil {
-		t.Errorf("previous install must be kept: %v", err)
-	}
-	if _, err := os.Stat(installDir + ".new"); !os.IsNotExist(err) {
-		t.Error("staging dir should be removed after a refused install")
-	}
-}
-
 // The menu entry points at the installed binary and carries no directive
 // beyond the fixed template.
 func TestWriteDesktopEntry(t *testing.T) {
@@ -226,7 +189,7 @@ func TestWriteDesktopEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(b)
-	if !strings.Contains(s, "Exec="+filepath.Join(installDir, "antigravity")+" %U\n") || !strings.HasPrefix(s, "[Desktop Entry]\n") {
+	if !strings.Contains(s, "Exec="+filepath.Join(installDir, "antigravity")+" --no-sandbox %U\n") || !strings.HasPrefix(s, "[Desktop Entry]\n") {
 		t.Errorf("unexpected entry:\n%s", s)
 	}
 	if strings.Count(s, "Exec=") != 1 {
@@ -295,30 +258,9 @@ func TestUninstall_DryRun(t *testing.T) {
 	}
 }
 
-// verifySandboxPerms accepts only the setuid mode.
-func TestVerifySandboxPerms(t *testing.T) {
-	if os.Geteuid() == 0 {
-		t.Skip("root")
-	}
-	f := filepath.Join(t.TempDir(), "chrome-sandbox")
-	if err := os.WriteFile(f, nil, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	exe := executor.New(nil, nil)
-	if err := verifySandboxPerms(context.Background(), exe, f); err == nil {
-		t.Error("0755 accepted")
-	}
-	if err := verifySandboxPerms(context.Background(), exe, f+"-missing"); err == nil {
-		t.Error("missing file accepted")
-	}
-}
-
 // The old install is restored when the final rename fails, and the stale
 // backup never disappears before the new tree is in place.
 func TestInstallScript_RestoresPreviousWhenSwapFails(t *testing.T) {
-	if _, err := exec.LookPath("sha256sum"); err != nil {
-		t.Skip("sha256sum not available")
-	}
 	root := t.TempDir()
 	installDir := filepath.Join(root, "antigravity")
 	if err := os.MkdirAll(installDir, 0o755); err != nil {
@@ -329,10 +271,6 @@ func TestInstallScript_RestoresPreviousWhenSwapFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := makeAppTree(t, "sandbox-v3")
-	sum, err := fileSHA256(filepath.Join(src, "chrome-sandbox"))
-	if err != nil {
-		t.Fatal(err)
-	}
 	realMv, err := exec.LookPath("mv")
 	if err != nil {
 		t.Skip("mv not available")
@@ -347,7 +285,7 @@ func TestInstallScript_RestoresPreviousWhenSwapFails(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("sh", "-c", installScript, "sh", installDir, src, sum, sandboxPermWant)
+	cmd := exec.Command("sh", "-c", installScript, "sh", installDir, src)
 	cmd.Env = append(os.Environ(), "PATH="+fakeBin+":"+os.Getenv("PATH"))
 	if out, err := cmd.CombinedOutput(); err == nil {
 		t.Fatalf("the failed swap must fail the script:\n%s", out)
@@ -362,75 +300,9 @@ func TestInstallScript_RestoresPreviousWhenSwapFails(t *testing.T) {
 	}
 }
 
-// A backup left by an earlier interrupted run survives until a new install
-// is complete, even when the new tree is refused.
-func TestInstallScript_KeepsStaleBackupOnRefusal(t *testing.T) {
-	if _, err := exec.LookPath("sha256sum"); err != nil {
-		t.Skip("sha256sum not available")
-	}
-	installDir := filepath.Join(t.TempDir(), "antigravity")
-	if err := os.MkdirAll(installDir+".old", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	src := makeAppTree(t, "genuine")
-	sum, _ := fileSHA256(filepath.Join(src, "chrome-sandbox"))
-	if err := os.WriteFile(filepath.Join(src, "chrome-sandbox"), []byte("swapped"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := runInstallScript(t, installDir, src, sum); err == nil {
-		t.Fatal("tampered chrome-sandbox should be refused")
-	}
-	if _, err := os.Stat(installDir + ".old"); err != nil {
-		t.Errorf("the backup must be kept: %v", err)
-	}
-}
-
-// A chrome-sandbox replaced by a link to another file (with the same
-// content, so the checksum still matches) is refused, and the link's
-// target never gets the setuid bit.
-func TestInstallScript_RefusesSandboxLink(t *testing.T) {
-	if _, err := exec.LookPath("sha256sum"); err != nil {
-		t.Skip("sha256sum not available")
-	}
-	installDir := filepath.Join(t.TempDir(), "antigravity")
-	src := makeAppTree(t, "genuine")
-	sum, err := fileSHA256(filepath.Join(src, "chrome-sandbox"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	target := filepath.Join(t.TempDir(), "system-binary")
-	if err := os.WriteFile(target, []byte("genuine"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	sandbox := filepath.Join(src, "chrome-sandbox")
-	if err := os.Remove(sandbox); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(target, sandbox); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := runInstallScript(t, installDir, src, sum); err == nil {
-		t.Fatal("a chrome-sandbox link should be refused")
-	}
-	info, err := os.Stat(target)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode()&(os.ModeSetuid|os.ModeSetgid) != 0 || info.Mode().Perm() != 0o755 {
-		t.Errorf("the link's target mode changed to %v", info.Mode())
-	}
-	if _, err := os.Stat(installDir); !os.IsNotExist(err) {
-		t.Error("nothing should be installed")
-	}
-}
-
 // An app folder replaced by a link (to a folder of setuid binaries) is
 // refused before anything is copied or changed.
 func TestInstallScript_RefusesSourceLink(t *testing.T) {
-	if _, err := exec.LookPath("sha256sum"); err != nil {
-		t.Skip("sha256sum not available")
-	}
 	installDir := filepath.Join(t.TempDir(), "antigravity")
 	elsewhere := t.TempDir()
 	victim := filepath.Join(elsewhere, "su-like")
@@ -445,7 +317,7 @@ func TestInstallScript_RefusesSourceLink(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := runInstallScript(t, installDir, src, strings.Repeat("0", 64)); err == nil {
+	if err := runInstallScript(t, installDir, src); err == nil {
 		t.Fatal("a source folder link should be refused")
 	}
 	info, err := os.Stat(victim)

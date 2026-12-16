@@ -15,6 +15,17 @@ sudo apt install -y libgtk-4-1 libwebkitgtk-6.0-4
 sudo dnf install -y gtk4 webkitgtk6.0
 ```
 
+## "O pkexec não está instalado, então a senha não pode ser pedida"
+
+As ações que precisam da sua senha a pedem pelo pkexec (polkit), que o pacote instala junto. Quando ele foi removido, instale-o de novo:
+
+```bash
+# Debian/Ubuntu
+sudo apt install -y pkexec
+# Fedora
+sudo dnf install -y polkit
+```
+
 ## O instalador diz "This release has no WebKitGTK 6.0"
 
 A versão da distribuição é mais antiga que as suportadas (Debian 13, Ubuntu 24.04, Linux Mint 22 ou mais recentes): ela não tem o `libwebkitgtk-6.0-4`, de que o Perci82 System precisa. Atualize a distribuição.

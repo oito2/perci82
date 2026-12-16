@@ -118,6 +118,6 @@ Installs from a `.tar.gz` you download yourself from https://developer.android.c
 Installs from the `.tar.gz` of Antigravity IDE (Standalone), downloaded from https://antigravity.google/download#antigravity-ide. Click **Choose file**, then **Install**, or **Update** for a newer archive; **Uninstall** doesn't need a file.
 
 - **Install** refuses when `/opt/antigravity` already exists: use **Update**.
-- The program goes to `/opt/antigravity`, owned by root (password). Its `chrome-sandbox` is SHA-256 checked after copying and gets the setuid permission (`4755`). An update replaces the previous version only once the new one is in place.
+- The program goes to `/opt/antigravity`, owned by root (password). No file of the archive keeps a setuid or setgid permission, `chrome-sandbox` included: Google publishes no checksum to confirm the archive is genuine, so the menu entry runs the IDE with `--no-sandbox`. **Update** also removes the setuid permission an earlier version gave `chrome-sandbox`. An update replaces the previous version only once the new one is in place.
 - Creates the menu entry `~/.local/share/applications/antigravity.desktop` and the icon `~/.local/share/icons/hicolor/512x512/apps/antigravity.png`.
 - **Uninstall** (password, after a confirmation) removes `/opt/antigravity`, the menu entry and the icon.

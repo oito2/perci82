@@ -10,7 +10,7 @@ Perci82 Dev is released for **Linux on amd64** only, as `.deb` and `.rpm` packag
 
 | OS | Status | Distributions | Runtime dependencies |
 |---|---|---|---|
-| Linux (amd64) | Supported | Debian 13+, Ubuntu 24.04+, Linux Mint 22+, LMDE 7+, Zorin OS 18+, Pop!_OS 24.04+ (`apt`) or Fedora 40+ (`dnf`) | `apt`: `libgtk-4-1 libwebkitgtk-6.0-4` · `dnf`: `gtk4 webkitgtk6.0` |
+| Linux (amd64) | Supported | Debian 13+, Ubuntu 24.04+, Linux Mint 22+, LMDE 7+, Zorin OS 18+, Pop!_OS 24.04+ (`apt`) or Fedora 40+ (`dnf`) | `apt`: `libgtk-4-1 libwebkitgtk-6.0-4 pkexec` · `dnf`: `gtk4 webkitgtk6.0 polkit` |
 | Windows | Not supported | — | — |
 | macOS | Not supported | — | — |
 

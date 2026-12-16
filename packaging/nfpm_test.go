@@ -74,10 +74,10 @@ func TestNFPMConfigs(t *testing.T) {
 			if c.License != "GPL-3.0-or-later" || c.Maintainer == "" || c.Homepage != "https://github.com/oito2/perci82" || c.Description == "" {
 				t.Errorf("metadata incomplete: %+v", c)
 			}
-			if got, want := c.Overrides["deb"].Depends, []string{"libgtk-4-1", "libwebkitgtk-6.0-4"}; !slices.Equal(got, want) {
+			if got, want := c.Overrides["deb"].Depends, []string{"libgtk-4-1", "libwebkitgtk-6.0-4", "pkexec | policykit-1"}; !slices.Equal(got, want) {
 				t.Errorf("deb depends = %v, want %v", got, want)
 			}
-			if got, want := c.Overrides["rpm"].Depends, []string{"gtk4", "webkitgtk6.0"}; !slices.Equal(got, want) {
+			if got, want := c.Overrides["rpm"].Depends, []string{"gtk4", "webkitgtk6.0", "polkit"}; !slices.Equal(got, want) {
 				t.Errorf("rpm depends = %v, want %v", got, want)
 			}
 

@@ -17,6 +17,7 @@ package executor
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -56,5 +57,27 @@ func TestPrivilegedGate(t *testing.T) {
 	}
 	if calls != 3 {
 		t.Errorf("gate called by an unprivileged command or a dry run (%d calls)", calls)
+	}
+}
+
+// A missing pkexec (or sudo) stops a privileged command before anything
+// runs, with a message naming what to install.
+func TestEnterPrivileged_MissingElevator(t *testing.T) {
+	orig := elevatorMissing
+	t.Cleanup(func() { elevatorMissing = orig })
+	elevatorMissing = func(path string) bool { return path == pkexecPath }
+
+	e := &Executor{UsePolicyKit: true}
+	if err := e.Run(t.Context(), Options{RequiresSudo: true}, "true"); err == nil || !strings.Contains(err.Error(), "pkexec") {
+		t.Errorf("Run with no pkexec = %v", err)
+	}
+	if _, err := e.Output(t.Context(), Options{RequiresSudo: true}, "true"); err == nil {
+		t.Error("Output ran with no pkexec")
+	}
+	if err := e.RunSudoSequence(t.Context(), Options{}, []PrivilegedStep{{Name: "true"}}); err == nil {
+		t.Error("RunSudoSequence ran with no pkexec")
+	}
+	if err := (&Executor{}).Run(t.Context(), Options{}, "true"); err != nil {
+		t.Errorf("an unprivileged command was refused: %v", err)
 	}
 }

@@ -33,12 +33,10 @@ func InstallOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, t
 
 	switch t.Cmd {
 	case "kitty":
-		// pipefail makes a failed download fail the whole command;
 		// launch=n keeps the installer from opening Kitty when it ends.
-		script := `set -Eeuo pipefail; curl -fsSL ` + nettimeout.CurlShellFlags + ` https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n`
 		netCtx, cancel := nettimeout.Context(ctx)
 		defer cancel()
-		if err := exe.Run(netCtx, opts, "bash", "-c", script); err != nil {
+		if err := nettimeout.RunInstallScript(netCtx, exe, opts, "sh", "https://sw.kovidgoyal.net/kitty/installer.sh", "launch=n"); err != nil {
 			return err
 		}
 		linkScript := `

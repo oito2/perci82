@@ -48,22 +48,21 @@ func InstallStarship(ctx context.Context, exe *executor.Executor, stdout io.Writ
 	if !slices.Contains(StarshipPresets, preset) {
 		return fmt.Errorf("unknown starship preset: %q", preset)
 	}
-	script := `
-set -Eeuo pipefail
-mkdir -p "$HOME/.local/bin"
-curl -fsSL ` + nettimeout.CurlShellFlags + ` https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"
-`
-	netCtx, cancel := nettimeout.Context(ctx)
-	defer cancel()
-	if err := exe.Run(netCtx, executor.Options{Stdout: stdout, Stderr: stdout}, "bash", "-c", script); err != nil {
-		return err
-	}
-	localbin.EnsureInPath(stdout)
-
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
 	}
+	binDir := filepath.Join(home, ".local", "bin")
+	if err := os.MkdirAll(binDir, 0o755); err != nil {
+		return err
+	}
+	netCtx, cancel := nettimeout.Context(ctx)
+	defer cancel()
+	if err := nettimeout.RunInstallScript(netCtx, exe, executor.Options{Stdout: stdout, Stderr: stdout},
+		"sh", "https://starship.rs/install.sh", "--yes", "--bin-dir", binDir); err != nil {
+		return err
+	}
+	localbin.EnsureInPath(stdout)
 
 	if _, statErr := os.Stat(filepath.Join(home, ".config", "starship.toml")); os.IsNotExist(statErr) {
 		starshipBin := filepath.Join(home, ".local", "bin", "starship")

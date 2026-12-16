@@ -24,10 +24,12 @@ overrides:
     depends:
       - libgtk-4-1
       - libwebkitgtk-6.0-4
+      - pkexec | policykit-1
   rpm:
     depends:
       - gtk4
       - webkitgtk6.0
+      - polkit
 
 contents:
   - src: ${PKG_BINARY}

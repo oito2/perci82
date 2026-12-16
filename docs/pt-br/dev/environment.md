@@ -118,6 +118,6 @@ Instala a partir de um `.tar.gz` que você mesmo baixa em https://developer.andr
 Instala a partir do `.tar.gz` do Antigravity IDE (Standalone), baixado em https://antigravity.google/download#antigravity-ide. Clique em **Selecionar arquivo** e depois em **Instalar**, ou em **Atualizar** para um pacote mais novo; **Desinstalar** não precisa de arquivo.
 
 - **Instalar** recusa quando `/opt/antigravity` já existe: use **Atualizar**.
-- O programa vai para `/opt/antigravity`, que pertence ao root (senha). O seu `chrome-sandbox` tem o SHA-256 conferido depois da cópia e recebe a permissão setuid (`4755`). Uma atualização só substitui a versão anterior depois que a nova está no lugar.
+- O programa vai para `/opt/antigravity`, que pertence ao root (senha). Nenhum arquivo do pacote mantém a permissão setuid ou setgid, nem o `chrome-sandbox`: o Google não publica checksum para confirmar que o pacote é autêntico, então o atalho do menu roda o IDE com `--no-sandbox`. **Atualizar** também remove a permissão setuid que uma versão anterior deu ao `chrome-sandbox`. Uma atualização só substitui a versão anterior depois que a nova está no lugar.
 - Cria o atalho de menu `~/.local/share/applications/antigravity.desktop` e o ícone `~/.local/share/icons/hicolor/512x512/apps/antigravity.png`.
 - **Desinstalar** (senha, depois de uma confirmação) remove `/opt/antigravity`, o atalho de menu e o ícone.

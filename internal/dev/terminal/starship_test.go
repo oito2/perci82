@@ -101,6 +101,7 @@ func fakeStarshipInstaller(t *testing.T) (curlLog string) {
 	t.Helper()
 	curlLog = filepath.Join(t.TempDir(), "curl.log")
 	fakeBin(t, map[string]string{"curl": `echo called >> "` + curlLog + `"
+out=""; prev=""; for a; do [ "$prev" = -o ] && out="$a"; prev="$a"; done; [ -z "$out" ] || exec > "$out"
 cat <<'SCRIPT'
 mkdir -p "$HOME/.local/bin"
 cat > "$HOME/.local/bin/starship" <<'BIN'

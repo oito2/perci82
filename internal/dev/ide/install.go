@@ -31,10 +31,9 @@ func InstallOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, e
 	opts := executor.Options{Stdout: stdout, Stderr: stdout}
 	switch e.Cmd {
 	case "zed":
-		script := `set -Eeuo pipefail; curl -fsSL ` + nettimeout.CurlShellFlags + ` https://zed.dev/install.sh | sh`
 		ctx, cancel := nettimeout.Context(ctx)
 		defer cancel()
-		if err := exe.Run(ctx, opts, "bash", "-c", script); err != nil {
+		if err := nettimeout.RunInstallScript(ctx, exe, opts, "sh", "https://zed.dev/install.sh"); err != nil {
 			return err
 		}
 		localbin.EnsureInPath(stdout)

@@ -433,6 +433,8 @@
 	"docker.unreachableKept": "Docker did not answer, so {name} was not removed and stays registered: {error}",
 	"docker.urlTaken": "the URL {url} is already used by the app {app}",
 	"exec.completedWithWarnings": "finished with warnings: one or more items failed (see the output above)",
+	"exec.noPkexec": "pkexec is not installed, so the password can't be asked. Install it (apt: pkexec · dnf: polkit) and try again.",
+	"exec.noSudo": "sudo is not installed. Install it (package sudo) and try again.",
 	"fonts.batchFailed": "The font package batch failed: {error}",
 	"fonts.cache": "Updating the font cache...",
 	"fonts.failed": "{count} font(s) failed: {names}",

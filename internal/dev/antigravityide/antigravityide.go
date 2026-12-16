@@ -16,12 +16,13 @@
 // Package antigravityide manages the Google Antigravity IDE. Install and
 // Update take a local .tar.gz path chosen by the user. Only the commands
 // that need root run with RequiresSudo; the rest run as the current user.
+// Nothing of the archive is made setuid: the vendor publishes no checksum
+// to confirm the archive is genuine, so the IDE runs with --no-sandbox
+// instead of a setuid root chrome-sandbox.
 package antigravityide
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -39,7 +40,6 @@ import (
 const (
 	installDir       = "/opt/antigravity"
 	defaultBinName   = "antigravity"
-	sandboxPermWant  = "4755"
 	iconExtractedRel = "icon.png"
 )
 
@@ -116,30 +116,18 @@ func doInstallOrUpdate(ctx context.Context, exe *executor.Executor, stdout io.Wr
 	if candidateDir == workdir {
 		return i18n.NewError("agide.noRoot")
 	}
-	sandboxSum, err := fileSHA256(filepath.Join(candidateDir, "chrome-sandbox"))
-	if err != nil {
-		return fmt.Errorf("chrome-sandbox not found in the tarball: %w", err)
-	}
 
-	// One privileged batch (one pkexec prompt) that never trusts the
-	// extracted tree past the password dialog: the tree is still writable by
-	// the user while the dialog is open, so root copies it into a root-owned
-	// staging dir, strips any setuid/setgid bit that came with the archive,
-	// re-verifies chrome-sandbox against the checksum taken above before
-	// making it setuid root, and only then swaps it in — keeping the previous
-	// install until the new one is fully in place.
-	sandbox := filepath.Join(installDir, "chrome-sandbox")
+	// One privileged batch (one pkexec prompt): root copies the extracted
+	// tree into a root-owned staging dir, strips every setuid/setgid bit
+	// that came with the archive, and only then swaps it in — keeping the
+	// previous install until the new one is fully in place.
 	steps := []executor.PrivilegedStep{{
 		Announce: i18n.Tr("agide.run.install", i18n.Args{"dir": installDir}),
 		Name:     "sh",
-		Args:     []string{"-c", installScript, "sh", installDir, candidateDir, sandboxSum, sandboxPermWant},
+		Args:     []string{"-c", installScript, "sh", installDir, candidateDir},
 	}}
 	if err := exe.RunSudoSequence(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, steps); err != nil {
 		return fmt.Errorf("install: %w", err)
-	}
-
-	if err := verifySandboxPerms(ctx, exe, sandbox); err != nil {
-		ui.Warning(stdout, err.Error())
 	}
 
 	if iconPath, err := extractIcon(workdir); err != nil {
@@ -161,15 +149,13 @@ func doInstallOrUpdate(ctx context.Context, exe *executor.Executor, stdout io.Wr
 }
 
 // installScript is doInstallOrUpdate's privileged batch. $1 = installDir,
-// $2 = extracted app dir (user-owned), $3 = expected chrome-sandbox SHA-256,
-// $4 = chrome-sandbox mode. Positional parameters keep every value out of
-// the script text. The tree is copied into a staging dir root creates
-// (0700), so a link put in place of $2 or of chrome-sandbox while the
-// password dialog is open can never make chown, chmod or sha256sum act on
-// a file outside it: $2 must be a directory, chrome-sandbox a regular file,
-// and chown never follows links. The previous install is kept as $1.old
-// until the new one is in place and is moved back when the final rename
-// fails.
+// $2 = extracted app dir (user-owned). Positional parameters keep every
+// value out of the script text. $2 must be a directory and not a link. The
+// tree is copied into a staging dir root creates (0700), owned by root
+// (chown never follows links), and loses every setuid and setgid bit, so
+// no file of the archive runs with more rights than the user's. The
+// previous install is kept as $1.old until the new one is in place and is
+// moved back when the final rename fails.
 const installScript = `set -e
 new="$1.new"; old="$1.old"
 rm -rf -- "$new"
@@ -178,11 +164,7 @@ mkdir -m 0700 -- "$new"
 cp -a --no-preserve=ownership -- "$2/." "$new/"
 chown -hR root:root -- "$new"
 chmod -R u-s,g-s -- "$new"
-sb="$new/chrome-sandbox"
-if [ ! -f "$sb" ] || [ -L "$sb" ]; then rm -rf -- "$new"; echo "chrome-sandbox is not a regular file." >&2; exit 1; fi
-printf '%s  %s\n' "$3" "$sb" | sha256sum -c --status - || { rm -rf -- "$new"; echo "chrome-sandbox changed after it was verified" >&2; exit 1; }
 chmod 0755 -- "$new"
-chmod "$4" -- "$sb"
 if [ -e "$1" ]; then rm -rf -- "$old"; mv -- "$1" "$old"; fi
 if ! mv -- "$new" "$1"; then
   rm -rf -- "$new"
@@ -191,27 +173,6 @@ if ! mv -- "$new" "$1"; then
   exit 1
 fi
 rm -rf -- "$old"`
-
-// fileSHA256 returns the hex SHA-256 of the regular file at path.
-func fileSHA256(path string) (string, error) {
-	info, err := os.Lstat(path)
-	if err != nil {
-		return "", err
-	}
-	if !info.Mode().IsRegular() {
-		return "", fmt.Errorf("%s is not a regular file", path)
-	}
-	f, err := os.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = f.Close() }()
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(h.Sum(nil)), nil
-}
 
 // findBinary finds files whose name starts with "antigravity"
 // (case-insensitive) up to 3 levels under workdir, excluding known
@@ -281,21 +242,6 @@ func findBinary(workdir string) (dir, name string, err error) {
 	return filepath.Dir(best), filepath.Base(best), nil
 }
 
-// verifySandboxPerms checks that chrome-sandbox has the setuid bit (4755,
-// applied by the RunSudoSequence batch in doInstallOrUpdate), without which
-// Electron's sandboxed renderer process refuses to start. Read-only, no
-// privilege needed.
-func verifySandboxPerms(ctx context.Context, exe *executor.Executor, sandbox string) error {
-	perms, err := exe.Output(ctx, executor.Options{}, "stat", "-c", "%a", sandbox)
-	if err != nil {
-		return fmt.Errorf("check the chrome-sandbox permissions: %w", err)
-	}
-	if strings.TrimSpace(perms) != sandboxPermWant {
-		return errors.New("failed to set the setuid permissions of chrome-sandbox")
-	}
-	return nil
-}
-
 // extractIcon copies icon.png out of the installed app's Electron
 // app.asar into workdir and returns its path.
 func extractIcon(workdir string) (string, error) {
@@ -328,12 +274,13 @@ func installIcon(stdout io.Writer, home, extractedIconPath string) {
 	ui.Info(stdout, i18n.Tr("agide.run.iconInstalled", i18n.Args{"path": dest}))
 }
 
-// writeDesktopEntry writes the application menu entry for binName.
+// writeDesktopEntry writes the application menu entry for binName. The
+// IDE runs with --no-sandbox: its chrome-sandbox is never made setuid.
 func writeDesktopEntry(home, binName string) error {
 	content := fmt.Sprintf(`[Desktop Entry]
 Name=Antigravity
 Comment=Google Antigravity IDE
-Exec=%s %%U
+Exec=%s --no-sandbox %%U
 Terminal=false
 Type=Application
 Icon=antigravity
