@@ -83,7 +83,9 @@ const docsBase = "Documentação de projeto"
 // Base standards other models complement.
 const (
 	goBase    = "Go"
+	rustBase  = "Rust"
 	tauriBase = "Rust + Tauri v2"
+	dartBase  = "Dart"
 	slimBase  = "PHP + Slim 4"
 )
 
@@ -101,9 +103,12 @@ var models = []Model{
 	{Name: "Go: Wails v3", Description: "aic.model.wails.desc", Instruction: "templates/instructions/WAILS.md", Requires: goBase,
 		AppliesTo: "Building a Wails v3 desktop app (services, bindings, frontend, packaging) — together with GO.md",
 		Paths:     []string{"**/*.go", "frontend/**"}},
-	{Name: tauriBase, Description: "aic.model.tauri.desc", Instruction: "templates/instructions/TAURI.md",
-		AppliesTo: "Building a Rust + Tauri v2 app (commands, capabilities, CSP, build, updater)",
-		Paths:     []string{"src-tauri/**", "**/*.rs"}},
+	{Name: rustBase, Description: "aic.model.rust.desc", Instruction: "templates/instructions/RUST.md",
+		AppliesTo: "Writing Rust code (CLI tools, libraries, services): Cargo, layout, errors, unsafe, tests, linting, dependencies, releases",
+		Paths:     []string{"**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "**/clippy.toml", "**/rustfmt.toml", "deny.toml"}},
+	{Name: tauriBase, Description: "aic.model.tauri.desc", Instruction: "templates/instructions/TAURI.md", Requires: rustBase,
+		AppliesTo: "Building a Rust + Tauri v2 app (commands, capabilities, CSP, build, updater) — together with RUST.md",
+		Paths:     []string{"src-tauri/**"}},
 	{Name: "Tauri: Vanilla TS + Vite", Description: "aic.model.tauri-vanilla.desc", Instruction: "templates/instructions/TAURI-VANILLA.md", Requires: tauriBase,
 		AppliesTo: "Frontend of a Tauri v2 app in vanilla TypeScript + Vite — together with TAURI.md",
 		Paths:     []string{"src/**/*.ts", "index.html", "vite.config.*"}},
@@ -131,8 +136,11 @@ var models = []Model{
 	{Name: phpPerciName, Description: "aic.model.php-perci82.desc", Instruction: "templates/instructions/PHP-PERCI82.md",
 		AppliesTo: "Running PHP code, its tools and tests, and reaching the database, in this project's Perci82 Dev Docker container",
 		Paths:     []string{"**/*.php", "composer.json"}},
-	{Name: "Dart + Flutter", Description: "aic.model.flutter.desc", Instruction: "templates/instructions/FLUTTER.md",
-		AppliesTo: "Building Dart/Flutter apps (architecture, state, testing, release)",
+	{Name: dartBase, Description: "aic.model.dart.desc", Instruction: "templates/instructions/DART.md",
+		AppliesTo: "Writing Dart code (CLI tools, packages, servers): SDK, layout, language, errors, async, tests, analysis, publishing",
+		Paths:     []string{"**/*.dart", "pubspec.yaml", "pubspec.lock", "analysis_options.yaml"}},
+	{Name: "Dart + Flutter", Description: "aic.model.flutter.desc", Instruction: "templates/instructions/FLUTTER.md", Requires: dartBase,
+		AppliesTo: "Building Flutter apps (architecture, widgets, state, testing, release) — together with DART.md",
 		Paths:     []string{"**/*.dart", "pubspec.yaml", "analysis_options.yaml"}},
 	{Name: "Godot 4 (GDScript)", Description: "aic.model.godot.desc", Instruction: "templates/instructions/GODOT.md",
 		AppliesTo: "Building games in Godot 4 with GDScript, targeting Android",
@@ -199,6 +207,8 @@ var presetLabelKeys = map[string]string{
 	"Aplicativo Go + Wails":      "aic.preset.wails",
 	"Plugin Moodle":              "aic.preset.moodle",
 	"Aplicativo Rust + Tauri v2": "aic.preset.tauri",
+	"Ferramenta Rust":            "aic.preset.rust",
+	"Ferramenta Dart":            "aic.preset.dart",
 	"Website":                    "aic.preset.website",
 	"Sistema PHP + Slim":         "aic.preset.slim",
 	"Jogo Godot (Android)":       "aic.preset.godot",
@@ -251,8 +261,10 @@ var presets = []Preset{
 	{Name: "Servidor MCP em Go", Models: []string{goBase, "Go: Servidor MCP", docsBase, "Documentação: Servidor MCP"}},
 	{Name: "Aplicativo Go + Wails", Models: []string{goBase, "Go: Wails v3", docsBase, "Documentação: Aplicação Desktop"}},
 	{Name: "Plugin Moodle", Models: []string{"Moodle", phpPerciName, "MySQL/MariaDB", docsBase, "Documentação: Plugin Moodle"}},
-	{Name: "Aplicativo Rust + Tauri v2", Models: []string{tauriBase, docsBase, "Documentação: Aplicação Desktop"},
+	{Name: "Aplicativo Rust + Tauri v2", Models: []string{rustBase, tauriBase, docsBase, "Documentação: Aplicação Desktop"},
 		Hint: "aic.preset.tauri.hint"},
+	{Name: "Ferramenta Rust", Models: []string{rustBase, docsBase}},
+	{Name: "Ferramenta Dart", Models: []string{dartBase, docsBase}},
 	{Name: "Website", Models: []string{"Website", docsBase, "Documentação: Aplicação Web"},
 		Hint: "aic.preset.website.hint"},
 	{Name: "Sistema PHP + Slim", Models: []string{slimBase, phpPerciName, "MySQL/MariaDB", docsBase, "Documentação: Aplicação Web"},

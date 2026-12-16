@@ -1,8 +1,8 @@
 # Rust + Tauri v2 Standard
 
-Base standard for applications built with **Tauri v2** and a Rust backend: desktop (Linux, Windows, macOS) and, where the project targets them, Android and iOS. Apply it to any task that touches `src-tauri/`, the Tauri configuration, capabilities, plugins, bundling or the app's release pipeline. The frontend complements (`TAURI-VANILLA.md`, `TAURI-SVELTEKIT.md`, `TAURI-REACT.md`) add rules for the webview side and are always used together with this file.
+Complement to `RUST.md` for applications built with **Tauri v2** and a Rust backend: desktop (Linux, Windows, macOS) and, where the project targets them, Android and iOS. Apply it to any task that touches `src-tauri/`, the Tauri configuration, capabilities, plugins, bundling or the app's release pipeline. Every rule in `RUST.md` still applies. The frontend complements (`TAURI-VANILLA.md`, `TAURI-SVELTEKIT.md`, `TAURI-REACT.md`) add rules for the webview side and are always used together with this file.
 
-Last verified: 2026-11-04
+Last verified: 2026-12-16
 
 Tauri v1 APIs, config keys (`tauri.allowlist`, `build.distDir`, `build.devPath`) and the `@tauri-apps/api/tauri` import path do not apply — never introduce them.
 
@@ -41,9 +41,8 @@ The official scaffold (`npm create tauri-app@latest`) produces this layout. Keep
 
 ## Rust Conventions
 
-- **Edition:** follow `Cargo.toml` (the current scaffold uses `edition = "2024"`). Do not downgrade it.
-- **Formatting:** `cargo fmt`, default settings.
-- **Lints:** `cargo clippy` must pass with `-D warnings`. Do not add `#[allow(...)]` to silence a lint without the user's approval.
+Edition, formatting, lints, error types, `unsafe`, tests and dependency audits follow `RUST.md`. In a Tauri app:
+
 - **Errors:** one error enum per crate/domain with `thiserror`, implementing `serde::Serialize` so commands can return it (see below). Never `Result<T, String>` as a long-term API.
 - **No panics in command paths:** no `unwrap()`, `expect()`, `panic!`, indexing that can go out of bounds, or `todo!()` inside commands, event handlers or anything they call. A panic is not turned into an error for the frontend, and with the scaffold's release profile (`panic = "abort"`) it terminates the app. `.expect(...)` on the final `Builder::run(...)` in `lib.rs` (startup) is acceptable.
 - **State:** register with `Builder::manage(...)`; read with `tauri::State<'_, T>`. Wrap mutable state in `std::sync::Mutex` (no `Arc` needed — Tauri already shares it). Use `tokio::sync::Mutex` only when the guard must be held across an `.await`.

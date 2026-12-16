@@ -106,7 +106,9 @@ func TestSuggestPreset(t *testing.T) {
 		"Aplicativo Go + Wails":      {"go.mod": "module x\nrequire github.com/wailsapp/wails/v3 v3.0.0\n"},
 		"Servidor MCP em Go":         {"go.mod": "module x\nrequire github.com/modelcontextprotocol/go-sdk v1.8.0\n"},
 		"Sistema PHP + Slim":         {"composer.json": `{"require":{"slim/slim":"^4.15"}}`},
-		"":                           {"go.mod": "module x\n", "README.md": "x"},
+		"Ferramenta Rust":            {"Cargo.toml": "[package]\nname = \"x\"\n"},
+		"Ferramenta Dart":            {"pubspec.yaml": "name: x\nenvironment:\n  sdk: ^3.10.0\n"},
+		"":                           {"go.mod": "module x\n", "README.md": "x", "pubspec.yaml": "name: x\ndependencies:\n  flutter:\n    sdk: flutter\nflutter:\n  uses-material-design: true\n"},
 	}
 	presetNames := map[string]bool{"": true}
 	for _, p := range presets {

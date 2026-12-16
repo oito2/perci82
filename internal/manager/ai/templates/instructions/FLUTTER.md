@@ -1,18 +1,16 @@
-# Dart + Flutter Development Standard
+# Flutter Development Standard
 
-Standard for Dart and Flutter applications and packages: structure, language rules, UI, state, testing and releases. Apply it whenever Dart code, `pubspec.yaml`, tests, lint configuration or platform build files are written or reviewed. The project's existing conventions (state-management library, UI kit, folder layout) apply first; this file fills the gaps.
+Complement to `DART.md` for Flutter applications and packages: structure, UI, state, testing and releases. Apply it whenever Flutter code, `pubspec.yaml`, widget tests or platform build files are written or reviewed. Every rule in `DART.md` (language, errors, async, analysis) still applies. The project's existing conventions (state-management library, UI kit, folder layout) apply first; this file fills the gaps.
 
-Last verified: 2026-11-04
+Last verified: 2026-12-16
 
 ---
 
 ## Toolchain & `pubspec.yaml`
 
-- Target **the current stable** Flutter channel and the Dart SDK bundled with it; check with `flutter --version` and the release notes at <https://docs.flutter.dev/release/release-notes>. Never assume a version number from memory.
-- `environment: sdk:` is the **minimum** Dart version the code needs (`sdk: ^3.x.0`). Raise it only when the code uses a newer language feature or API.
+- Target **the current stable** Flutter channel and the Dart SDK bundled with it; check with `flutter --version` and the release notes at <https://docs.flutter.dev/release/release-notes>. Never assume a version number from memory. SDK constraints, dependencies and `pubspec.lock` follow `DART.md`.
 - If the project pins Flutter (`.fvmrc`, CI matrix, `environment: flutter:`), use that version.
-- Dependencies use caret constraints (`^1.4.0`). Commit `pubspec.lock` for applications. Never commit `dependency_overrides` or `path:` dependencies that point outside the repository.
-- Lints: `flutter_lints` for apps and Flutter packages, `lints` for pure Dart packages, included from `analysis_options.yaml`. Do not disable a rule without the user's approval; prefer a targeted `// ignore: rule_name` with a reason.
+- Lints: `flutter_lints` (instead of `lints`) for apps and Flutter packages, included from `analysis_options.yaml`, with the stricter analyzer options of `DART.md`.
 
 ---
 
@@ -42,11 +40,10 @@ integration_test/          # end-to-end tests on a device
 
 ## Language Rules
 
-- **Null safety:** no `!` unless the invariant is local and obvious; prefer flow analysis, `?.`, `??` and early returns. Use `late` only when initialization is guaranteed before use.
-- **Types:** no `dynamic` except at untyped boundaries (decoded JSON), converted to typed models immediately. Avoid `Object?` casts scattered through code.
-- **Immutability:** `final` locals and fields by default; `const` constructors for value types and widgets; models are immutable with `copyWith`. Expose collections as unmodifiable views.
+The language rules of `DART.md` apply. In addition:
+
+- `const` constructors for widgets and value types, and `const` instances wherever the arguments allow it.
 - **Value equality:** implement `==`/`hashCode` (by hand, `equatable`, or code generation such as `freezed`) only where comparison is needed, consistently across the project.
-- Use Dart 3 features where they clarify: `sealed` classes with exhaustive `switch` for states and results, records for small multi-value returns, patterns for JSON destructuring.
 
 ---
 
@@ -72,7 +69,7 @@ integration_test/          # end-to-end tests on a device
 
 ## Async, Streams & Disposal
 
-- Every `Future` is awaited or explicitly handed off with `unawaited(...)` (enable the `unawaited_futures` lint).
+- The async rules of `DART.md` apply.
 - After an `await` inside a `State`, check `if (!mounted) return;` before using `context` or calling `setState` (for a `BuildContext` parameter: `context.mounted`).
 - Dispose what you create: `AnimationController`, `TextEditingController`, `ScrollController`, `FocusNode`, `StreamSubscription`, `Timer`, `ChangeNotifier`. Cancel subscriptions in `dispose`.
 - Prefer `StreamBuilder`/`FutureBuilder` only with a future/stream created outside `build` (e.g. in `initState`); creating it in `build` restarts the work on every rebuild.
@@ -82,8 +79,7 @@ integration_test/          # end-to-end tests on a device
 
 ## Error Handling
 
-- Throw typed exceptions from the data layer (`class NetworkException implements Exception`) and convert them to UI-facing states or `Result`-like types at the boundary; never let raw exceptions reach widgets.
-- Catch specific types (`on SocketException`); never swallow errors with an empty `catch`.
+- The error rules of `DART.md` apply. Convert data-layer exceptions to UI-facing states or `Result`-like types at the boundary; never let raw exceptions reach widgets.
 - Install global handlers in `main`: `FlutterError.onError` for framework errors and `PlatformDispatcher.instance.onError` for uncaught async errors, forwarding to the project's logging/crash reporting.
 - Show user-readable messages; keep stack traces, URLs with tokens and server internals in logs.
 - Never log secrets or personal data. Use `debugPrint`/a logger, not `print` (the `avoid_print` lint).
@@ -215,4 +211,4 @@ flutter test
 flutter test integration_test   # with a device or emulator available
 ```
 
-For pure Dart packages use `dart analyze` and `dart test`. When a device was not available for integration tests, say so in the report.
+When a device was not available for integration tests, say so in the report.

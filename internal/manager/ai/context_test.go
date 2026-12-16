@@ -636,3 +636,18 @@ func TestGenerateSharedFiles_NoRawPlaceholders(t *testing.T) {
 		})
 	}
 }
+
+// A project using Tauri or Flutter gets the Rust or Dart language standard
+// with it, as a project using Wails gets Go.
+func TestWithRequired_LanguageBases(t *testing.T) {
+	for complement, base := range map[string]string{
+		tauriBase:        rustBase,
+		"Dart + Flutter": dartBase,
+		"Go: Wails v3":   goBase,
+	} {
+		_, added := withRequired([]Model{modelByName(t, complement)})
+		if len(added) != 1 || added[0] != base {
+			t.Errorf("%s: added = %v, want [%s]", complement, added, base)
+		}
+	}
+}

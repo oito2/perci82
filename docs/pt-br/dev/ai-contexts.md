@@ -84,7 +84,9 @@ Um tipo de projeto marca um conjunto de padrões de uma vez; as caixas continuam
 | Servidor MCP em Go | Go, Go: Servidor MCP, Documentação de projeto, Documentação: Servidor MCP | O `go.mod` requer `github.com/modelcontextprotocol/go-sdk` |
 | Aplicativo Go + Wails | Go, Go: Wails v3, Documentação de projeto, Documentação: Aplicação Desktop | O `go.mod` requer `github.com/wailsapp/wails/v3` |
 | Plugin Moodle | Moodle, PHP Perci82, MySQL/MariaDB, Documentação de projeto, Documentação: Plugin Moodle | O `version.php` define `$plugin->component` |
-| Aplicativo Rust + Tauri v2 | Rust + Tauri v2, Documentação de projeto, Documentação: Aplicação Desktop | A pasta tem `src-tauri/` |
+| Aplicativo Rust + Tauri v2 | Rust, Rust + Tauri v2, Documentação de projeto, Documentação: Aplicação Desktop | A pasta tem `src-tauri/` |
+| Ferramenta Rust (CLI ou biblioteca) | Rust, Documentação de projeto | A pasta tem `Cargo.toml` |
+| Ferramenta Dart (CLI ou pacote) | Dart, Documentação de projeto | A pasta tem um `pubspec.yaml` sem Flutter |
 | Website | Website, Documentação de projeto, Documentação: Aplicação Web | — |
 | Sistema PHP + Slim | PHP + Slim 4, PHP Perci82, MySQL/MariaDB, Documentação de projeto, Documentação: Aplicação Web | O `composer.json` requer `slim/slim` |
 | Jogo Godot (Android) | Godot 4 (GDScript), Documentação de projeto, Documentação: Jogo | A pasta tem `project.godot` |
@@ -101,7 +103,8 @@ Um complemento aparece abaixo do padrão base; marcá-lo marca também a base, e
 | Go | `GO.md` | Código Go: estrutura, erros, concorrência, testes, lint e releases |
 | Go: Servidor MCP | `GO-MCP.md` | Servidor MCP com o SDK oficial em Go (complementa o Go) |
 | Go: Wails v3 | `WAILS.md` | Aplicativo desktop com Wails v3 (complementa o Go) |
-| Rust + Tauri v2 | `TAURI.md` | Aplicativo Rust + Tauri v2: comandos, permissões, CSP, build e atualizador |
+| Rust | `RUST.md` | Código Rust: Cargo, estrutura, erros, unsafe, testes, lints, dependências e releases |
+| Rust + Tauri v2 | `TAURI.md` | Aplicativo Rust + Tauri v2: comandos, permissões, CSP, build e atualizador (complementa Rust) |
 | Tauri: Vanilla TS + Vite | `TAURI-VANILLA.md` | Frontend em TypeScript puro com Vite (complementa o Tauri) |
 | Tauri: SvelteKit | `TAURI-SVELTEKIT.md` | Frontend em SvelteKit, estático (complementa o Tauri) |
 | Tauri: React + Vite | `TAURI-REACT.md` | Frontend em React + TypeScript com Vite (complementa o Tauri) |
@@ -111,7 +114,8 @@ Um complemento aparece abaixo do padrão base; marcá-lo marca também a base, e
 | Slim: Eloquent | `SLIM-ELOQUENT.md` | Acesso a dados com Eloquent (complementa o Slim) |
 | Moodle | `MOODLE.md` | Plugins Moodle: estrutura de arquivos, APIs e arquitetura |
 | PHP Perci82 | `PHP-PERCI82.md` | Como rodar PHP, as ferramentas, os testes e o banco no contêiner Docker do projeto (veja [abaixo](#php-perci82)) |
-| Dart + Flutter | `FLUTTER.md` | Apps Dart/Flutter: arquitetura, estado, testes e publicação |
+| Dart | `DART.md` | Código Dart: SDK, estrutura, linguagem, erros, async, testes, análise e publicação |
+| Dart + Flutter | `FLUTTER.md` | Apps Flutter: arquitetura, widgets, estado, testes e publicação (complementa Dart) |
 | Godot 4 (GDScript) | `GODOT.md` | Jogos em Godot 4 com GDScript, publicados no Android |
 | MySQL/MariaDB | `MYSQL-MARIADB.md` | Esquema, migrations, otimização de consultas e configuração |
 | TypeScript/Node | `TYPESCRIPT-NODE.md` | Backends, CLIs e bibliotecas em TypeScript e Node.js |

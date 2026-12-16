@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: AI Contexts has a **Rust** standard (`RUST.md`) and a **Dart** standard (`DART.md`) for code without a framework, and the project types **Rust tool (CLI or library)** and **Dart tool (CLI or package)**, suggested for a folder with `Cargo.toml` or with a `pubspec.yaml` that doesn't use Flutter.
+
+### Changed
+
+- Perci82 Dev: **Rust + Tauri v2** now complements **Rust** and **Dart + Flutter** complements **Dart**: the language rules moved to the new standards, and Apply adds them to projects that use Tauri or Flutter. Projects already using `TAURI.md` or `FLUTTER.md` show them as outdated until **Update**.
+
 ## [System 1.7.0] - 2026-12-16
 
 ### Changed

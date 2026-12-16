@@ -25,6 +25,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -72,6 +73,10 @@ func GuideStatus(dir string, model Model) string {
 	return StatusEdited
 }
 
+// flutterPubspec matches a pubspec.yaml that depends on the Flutter SDK or
+// has a top-level flutter section.
+var flutterPubspec = regexp.MustCompile(`(?m)^\s*sdk:\s*flutter\b|^flutter:`)
+
 // SuggestPreset names the project type (Presets) the files in dir point
 // to, or "" when none does.
 func SuggestPreset(dir string) string {
@@ -95,6 +100,10 @@ func SuggestPreset(dir string) string {
 		return "Aplicativo Go + Wails"
 	case strings.Contains(goMod, "github.com/modelcontextprotocol/go-sdk"):
 		return "Servidor MCP em Go"
+	case read("Cargo.toml") != "":
+		return "Ferramenta Rust"
+	case read("pubspec.yaml") != "" && !flutterPubspec.MatchString(read("pubspec.yaml")):
+		return "Ferramenta Dart"
 	case strings.Contains(read("composer.json"), `"slim/slim"`):
 		return "Sistema PHP + Slim"
 	}

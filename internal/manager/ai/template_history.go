@@ -28,6 +28,7 @@ var templateHistory = map[string][]string{
 	"FLUTTER.md": {
 		"27957fedca0f07352fd6d23b5c6b88329fb82a81e37a776e860b14206dcae19b",
 		"22ed33b90e9ad6f75adf6100f4f358f9b5b6fc061a80c7637e0db55ed7a8da26",
+		"5e162448f6197746f47f9d0f50317258513dd1753e9d0d81ff06b8bd3e9a7910",
 	},
 	"GO-MCP.md": {
 		"2a76e8e62b0a8bf88dbb9770f549500d56fed67b1502960e9e2319df4f5e7e72",
@@ -105,6 +106,7 @@ var templateHistory = map[string][]string{
 	},
 	"TAURI.md": {
 		"dbc73b6ee6086a89896f0525b642d402a7d8de2a9b7ec3f47c1a48e6b736e5c8",
+		"8392530b7c5cc17ec7e76af87d2f5c9770600996ca03c17ca5be66dd9d57fec9",
 	},
 	"WAILS.md": {
 		"bcdab4eb6f630cb3f24983ec67c9e757e50661011815dfd1c6c4d58a0366d11a",
