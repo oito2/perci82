@@ -114,7 +114,7 @@ Repositories whose `origin` belongs to another owner or host don't show; a colla
 | **Fix all URLs** | Only when a repository uses HTTPS: replaces each HTTPS `origin` of the account with the matching SSH URL, after checking the key reaches it |
 | **Clone pending** | Only when there are pending repositories (see below) |
 
-Each row also has **Check**, **Pull** and a **+** button that opens the repository's dialog. Long actions run in the **Run** tab.
+Each row also has **Check**, **Pull** and a **+** button that opens the repository's dialog. Long actions run in the **Run** tab. Checking and cloning can be stopped there with **Cancel**: a clone stopped halfway leaves no folder behind, and **Clone pending** keeps the repositories it had not cloned yet on the list.
 
 ### New Repository
 

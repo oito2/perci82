@@ -478,16 +478,17 @@ func (s *RepositoriesService) requireReady(ctx context.Context, acc config.GitAc
 }
 
 // VerifyGitAccountRepos fetches the listed repositories of account id —
-// all of them, or only the one at dir — on the Execução tab.
+// all of them, or only the one at dir — on the Execução tab. The action
+// can be cancelled.
 func (s *RepositoriesService) VerifyGitAccountRepos(id, dir string) error {
-	return s.runRepoAction(id, dir, gitaccount.Fetch)
+	return s.runRepoAction(id, dir, gitaccount.Fetch, true)
 }
 
 // PullGitAccountRepos brings the listed repositories of account id — all
 // of them, or only the one at dir — up to date, fast-forward only, on the
 // Execução tab.
 func (s *RepositoriesService) PullGitAccountRepos(id, dir string) error {
-	return s.runRepoAction(id, dir, gitaccount.Pull)
+	return s.runRepoAction(id, dir, gitaccount.Pull, false)
 }
 
 // repoAction is Fetch or Pull.
@@ -495,8 +496,8 @@ type repoAction func(ctx context.Context, exe *executor.Executor, stdout io.Writ
 
 // runRepoAction checks that account id can reach its server, then runs
 // action as a long-running action over the repositories SelectRepos
-// picks for dir.
-func (s *RepositoriesService) runRepoAction(id, dir string, action repoAction) error {
+// picks for dir; a cancellable one can be stopped with CancelAction.
+func (s *RepositoriesService) runRepoAction(id, dir string, action repoAction, cancellable bool) error {
 	ctx := context.Background()
 	acc, err := findGitAccount(id)
 	if err != nil {
@@ -505,7 +506,7 @@ func (s *RepositoriesService) runRepoAction(id, dir string, action repoAction) e
 	if err := s.requireReady(ctx, acc); err != nil {
 		return err
 	}
-	return s.runAction(func(stdout io.Writer) error {
+	run := func(ctx context.Context, stdout io.Writer) error {
 		repos, err := gitaccount.SelectRepos(ctx, s.exe, acc, dir)
 		if err != nil {
 			return err
@@ -514,7 +515,11 @@ func (s *RepositoriesService) runRepoAction(id, dir string, action repoAction) e
 			return i18n.NewError("git.noRepos")
 		}
 		return action(ctx, s.exe, stdout, acc, repos)
-	})
+	}
+	if cancellable {
+		return s.runCancellable(run)
+	}
+	return s.runAction(func(stdout io.Writer) error { return run(ctx, stdout) })
 }
 
 // ListGitAccountRepos lists the repositories under the folder of account
@@ -548,7 +553,7 @@ func (s *RepositoriesService) accountRepo(ctx context.Context, id, dir string) (
 // dir — or, with dir empty, of every listed repository that has one —
 // with its SSH URL, on the Execução tab.
 func (s *RepositoriesService) FixGitAccountRepoURLs(id, dir string) error {
-	return s.runRepoAction(id, dir, gitaccount.FixURLs)
+	return s.runRepoAction(id, dir, gitaccount.FixURLs, false)
 }
 
 // SetGitAccountRepoRemote adds origin, the SSH URL of name under the
@@ -664,7 +669,7 @@ func (s *RepositoriesService) CloneGitAccountRepo(id, source, rel string) error 
 	if err := s.requireReady(ctx, acc); err != nil {
 		return err
 	}
-	return s.runAction(func(stdout io.Writer) error {
+	return s.runCancellable(func(ctx context.Context, stdout io.Writer) error {
 		return gitaccount.Clone(ctx, s.exe, stdout, acc, url, dest)
 	})
 }
@@ -840,7 +845,7 @@ func (s *RepositoriesService) CloneGitAccountPending(id string) error {
 	if _, err := gitaccount.TestConnection(ctx, s.exe, acc); err != nil {
 		return fmt.Errorf("%s: %w", i18n.Tr("git.testFailed", nil), err)
 	}
-	return s.runAction(func(stdout io.Writer) error {
+	return s.runCancellable(func(ctx context.Context, stdout io.Writer) error {
 		return gitaccount.ClonePending(ctx, s.exe, stdout, acc)
 	})
 }

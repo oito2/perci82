@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,8 +102,9 @@ const cloneTimeout = 30 * time.Minute
 
 // Clone clones url into dest with acc's key, never prompting, with git's
 // progress on stdout. The account's includeIf rule gives the clone its
-// identity. A failed clone leaves no folder behind that it created (git
-// removes dest itself; Clone removes the parent folders it made).
+// identity. A failed or cancelled clone leaves no folder behind that it
+// created: dest, when it did not exist before, and the parent folders it
+// made.
 func Clone(ctx context.Context, exe *executor.Executor, stdout io.Writer, acc config.GitAccount, url, dest string) error {
 	env, err := netEnv(acc)
 	if err != nil {
@@ -110,6 +112,8 @@ func Clone(ctx context.Context, exe *executor.Executor, stdout io.Writer, acc co
 	}
 	parent := filepath.Dir(dest)
 	created := missingAncestors(parent)
+	_, statErr := os.Lstat(dest)
+	destIsNew := errors.Is(statErr, fs.ErrNotExist)
 	if err := os.MkdirAll(parent, 0o755); err != nil {
 		return fmt.Errorf("create %s: %w", parent, err)
 	}
@@ -119,6 +123,9 @@ func Clone(ctx context.Context, exe *executor.Executor, stdout io.Writer, acc co
 	ui.Info(stdout, i18n.Tr("git.run.cloning", i18n.Args{"url": url, "path": dest}))
 	opts := executor.Options{Env: env, Stdout: stdout, Stderr: stdout}
 	if err := exe.Run(ctx, opts, "git", "clone", "--progress", "--", url, dest); err != nil {
+		if destIsNew {
+			_ = os.RemoveAll(dest)
+		}
 		for _, dir := range created { // deepest first; only empty folders go
 			_ = os.Remove(dir)
 		}

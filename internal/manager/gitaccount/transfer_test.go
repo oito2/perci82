@@ -17,7 +17,10 @@ package gitaccount
 
 import (
 	"bytes"
+	"context"
 	"errors"
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -389,5 +392,28 @@ func TestPlanImport_RefusesWideFolders(t *testing.T) {
 	}
 	if plan := PlanImport(t.Context(), nil, sampleFile(filepath.Join(home, "repos")), nil, nil)[0]; plan.Reason != "" {
 		t.Errorf("a folder below home was refused: %s", plan.Reason)
+	}
+}
+
+// ClonePending with its context ended clones nothing, keeps every pending
+// repository and returns the context's error.
+func TestClonePending_Cancelled(t *testing.T) {
+	home := isolate(t)
+	acc := validAccount(t, home)
+	acc.Pending = []config.PendingRepo{
+		{Path: "labs/perci", URL: "git@github.com:oito2/perci.git"},
+		{Path: "labs/other", URL: "git@github.com:oito2/other.git"},
+	}
+	saveAccounts(t, acc)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := ClonePending(ctx, quietExecutor(), io.Discard, acc); !errors.Is(err, context.Canceled) {
+		t.Errorf("ClonePending = %v, want context.Canceled", err)
+	}
+	if p := loadAccounts(t)[0].Pending; len(p) != 2 {
+		t.Errorf("pending after a cancelled run: %+v", p)
+	}
+	if _, err := os.Lstat(filepath.Join(acc.Folder, "labs")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("a cancelled run created %s", filepath.Join(acc.Folder, "labs"))
 	}
 }

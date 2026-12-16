@@ -60,7 +60,7 @@ Actions that need administrator rights never run in both apps at once. Wait for 
 
 ## The window doesn't close
 
-The window stays open while an action runs. Follow it in the **Run** tab and close the window after it finishes.
+The window stays open while an action runs. Follow it in the **Run** tab and close the window after it finishes, or stop it with **Cancel** when the action shows that button.
 
 ## An action fails right after the password dialog
 

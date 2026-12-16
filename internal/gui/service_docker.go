@@ -558,7 +558,7 @@ func (s *DockerService) RecreateDockerContainer(kind, folder string) error {
 // MariaDB, Selenium, or an app together with every app sharing its Perci image (see
 // updateImages).
 func (s *DockerService) UpdateDockerContainerImage(kind, folder string) error {
-	return s.runAction(func(stdout io.Writer) error {
+	return s.runCancellable(func(ctx context.Context, stdout io.Writer) error {
 		var target appstack.ImageUpdateTarget
 		switch kind {
 		case kindNginx:
@@ -578,30 +578,33 @@ func (s *DockerService) UpdateDockerContainerImage(kind, folder string) error {
 		default:
 			return fmt.Errorf("unknown type: %s", kind)
 		}
-		return s.updateImages(stdout, target)
+		return s.updateImages(ctx, stdout, target)
 	})
 }
 
 // UpdateAllDockerImages updates the images of every registered container
 // (see updateImages).
 func (s *DockerService) UpdateAllDockerImages() error {
-	return s.runAction(func(stdout io.Writer) error {
+	return s.runCancellable(func(ctx context.Context, stdout io.Writer) error {
 		target, err := appstack.AllImagesTarget()
 		if err != nil {
 			return err
 		}
-		return s.updateImages(stdout, target)
+		return s.updateImages(ctx, stdout, target)
 	})
 }
 
 // updateImages pulls and rebuilds the images of target, then recreates the
 // containers whose image changed. Before MariaDB is recreated, all its
 // databases are dumped to appstack.MariaDBBackupDir; MariaDB must be
-// running for that, otherwise nothing is recreated.
-func (s *DockerService) updateImages(stdout io.Writer, target appstack.ImageUpdateTarget) error {
-	ctx := context.Background()
+// running for that, otherwise nothing is recreated. The pulls and builds
+// can be cancelled; from the backup on, the action can't.
+func (s *DockerService) updateImages(ctx context.Context, stdout io.Writer, target appstack.ImageUpdateTarget) error {
 	plan, err := appstack.PrepareImageUpdate(ctx, s.exe, stdout, target)
 	if err != nil {
+		return err
+	}
+	if err := s.commitAction(ctx); err != nil {
 		return err
 	}
 	if plan.Empty() {

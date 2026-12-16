@@ -124,6 +124,7 @@ new ResizeObserver(function () {
 
 const termTitle = document.getElementById("term-title");
 const termProgress = document.getElementById("term-progress");
+const btnCancelRun = document.getElementById("btn-cancel-run");
 const multiselectContainer = document.getElementById("multiselect-container");
 const multiselectIntro = document.getElementById("multiselect-intro");
 const multiselectItemsList = document.getElementById("multiselect-items");
@@ -167,8 +168,34 @@ function ownsRunEvent(data) {
 
 // The first action started after this window asked for one is its own:
 // the backend runs one action at a time and refuses the others.
+// A cancellable action shows the Cancelar button until it ends or reaches
+// a step that can't be interrupted ("action-cancellable").
 Events.On("action-start", function (ev) {
-  if (activeRun && activeRun.runId === null) activeRun.runId = ev.data.runId;
+  if (activeRun && activeRun.runId === null) {
+    activeRun.runId = ev.data.runId;
+    showCancelRun(!!ev.data.cancellable);
+  }
+});
+
+Events.On("action-cancellable", function (ev) {
+  if (!ownsRunEvent(ev.data)) return;
+  showCancelRun(!!ev.data.cancellable);
+});
+
+// showCancelRun shows (enabled) or hides the Cancelar button.
+function showCancelRun(show) {
+  btnCancelRun.classList.toggle("hidden", !show);
+  btnCancelRun.disabled = false;
+  btnCancelRun.textContent = t("term.cancel");
+}
+
+btnCancelRun.addEventListener("click", function () {
+  btnCancelRun.disabled = true;
+  btnCancelRun.textContent = t("term.cancelling");
+  App.CancelAction().catch(function (err) {
+    showCancelRun(false);
+    openError(errorText(err));
+  });
 });
 
 // Events.On delivers the payload inside ev.data.
@@ -233,9 +260,15 @@ function finishRun(result) {
   const run = activeRun;
   activeRun = null;
   running = false;
+  showCancelRun(false);
   term.writeln("");
-  term.writeln(result.ok ? t("term.doneLine") : t("term.failedLine", { error: result.error }));
-  termTitle.textContent = result.ok ? t("term.done") : t("term.failed");
+  if (result.cancelled) {
+    term.writeln(t("term.cancelledLine"));
+    termTitle.textContent = t("term.cancelled");
+  } else {
+    term.writeln(result.ok ? t("term.doneLine") : t("term.failedLine", { error: result.error }));
+    termTitle.textContent = result.ok ? t("term.done") : t("term.failed");
+  }
   if (result.ok) termProgress.value = termProgress.max;
   run.buttons.forEach(function (b) { b.disabled = false; });
   // A successful uninstall shows the command that removes the package,

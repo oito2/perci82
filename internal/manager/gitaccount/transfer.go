@@ -691,14 +691,21 @@ func DiscardPending(id, path string) error {
 
 // ClonePending clones every pending repository of acc into its folder, one
 // at a time, and removes from the pending list the ones cloned (or found
-// already cloned). It fails when any of them could not be cloned.
+// already cloned). It fails when any of them could not be cloned. When ctx
+// ends, it stops before the next repository, keeps the ones cloned so far
+// and returns ctx's error.
 func ClonePending(ctx context.Context, exe *executor.Executor, stdout io.Writer, acc config.GitAccount) error {
 	if len(acc.Pending) == 0 {
 		return i18n.NewError("git.noPending")
 	}
 	var done []string
 	failed := 0
+	var stopped error
 	for i, p := range acc.Pending {
+		if err := ctx.Err(); err != nil {
+			stopped = err
+			break
+		}
 		ui.Step(stdout, i+1, len(acc.Pending), p.Path)
 		dest := filepath.Join(acc.Folder, filepath.FromSlash(p.Path))
 		if _, err := os.Lstat(filepath.Join(dest, ".git")); err == nil && sameRepo(ctx, exe, dest, p.URL) {
@@ -717,6 +724,10 @@ func ClonePending(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 			err = Clone(ctx, exe, stdout, acc, canonicalRemote(acc, p.URL), dest)
 		}
 		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				stopped = ctxErr
+				break
+			}
 			ui.Err(stdout, "✗ "+p.Path+": "+err.Error())
 			failed++
 			continue
@@ -742,6 +753,9 @@ func ClonePending(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 		}); err != nil {
 			return fmt.Errorf("save config: %w", err)
 		}
+	}
+	if stopped != nil {
+		return stopped
 	}
 	if failed > 0 {
 		return errors.New(i18n.Tr("git.cloneFailed", i18n.Args{"count": failed}))

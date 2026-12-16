@@ -10,7 +10,7 @@ A primeira tela do Perci82 Dev: um resumo dos contêineres Docker, do diagnósti
 
 ## A janela
 
-As seções do Perci82 Dev são abas no alto da janela: **Visão Geral**, **Ambiente**, **Docker**, **Repositórios**, **Contextos de IA**, **Skills & MCPs**, **Configurações** e **Sobre**. Cada seção tem uma lista lateral com as telas dela; em **Repositórios**, as contas Git ficam agrupadas em **Contas**, um item por conta. As telas que executam ações têm as próprias abas e mais **Execução**, que mostra a ação em andamento: a barra de progresso e a saída dos comandos.
+As seções do Perci82 Dev são abas no alto da janela: **Visão Geral**, **Ambiente**, **Docker**, **Repositórios**, **Contextos de IA**, **Skills & MCPs**, **Configurações** e **Sobre**. Cada seção tem uma lista lateral com as telas dela; em **Repositórios**, as contas Git ficam agrupadas em **Contas**, um item por conta. As telas que executam ações têm as próprias abas e mais **Execução**, que mostra a ação em andamento: a barra de progresso e a saída dos comandos. As ações que só baixam podem ser interrompidas com **Cancelar**, ao lado do título: clonar e verificar repositórios, e os downloads e builds de **Atualizar imagem**. Uma ação que altera o sistema ou a configuração não pode ser cancelada.
 
 Só uma ação roda por vez, e a janela não fecha enquanto uma está rodando. Ações que precisam de permissão de administrador nunca rodam no Perci82 Dev e no Perci82 System ao mesmo tempo: enquanto um aplicativo executa uma delas, o outro recusa com uma mensagem que diz qual aplicativo está ocupado.
 

@@ -444,7 +444,10 @@
           <span data-i18n="shell.execution">Execução</span>
         </label>
         <div id="panel-terminal" class="tab-content o2-panel flex flex-col">
-          <div id="term-title" role="status" aria-live="polite" class="text-sm opacity-70 mb-2 flex-none"></div>
+          <div class="flex items-center gap-2 mb-2 flex-none">
+            <div id="term-title" role="status" aria-live="polite" class="text-sm opacity-70 flex-1"></div>
+            <button id="btn-cancel-run" type="button" class="btn btn-sm btn-ghost hidden" data-i18n="term.cancel">Cancel</button>
+          </div>
           <progress id="term-progress" class="progress w-full mb-3 flex-none" value="0" max="100"></progress>
           <div id="terminal" class="flex-1 min-h-0"></div>
         </div>

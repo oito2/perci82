@@ -25,6 +25,17 @@ import * as theme$0 from "../theme/models.js";
 import * as $models from "./models.js";
 
 /**
+ * CancelAction stops the running action when it can be cancelled (it
+ * was started as cancellable and has not reached a step that must not be
+ * interrupted). The action then ends with "action-done" reporting it was
+ * cancelled. It returns an error when no action can be cancelled.
+ * @returns {$CancellablePromise<void>}
+ */
+export function CancelAction() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevHomeService.CancelAction");
+}
+
+/**
  * CreateWorkspaceStructure creates the workspace folder and, inside the
  * structure that is on, the localhost subfolders and the notes and
  * backups folders that don't exist yet. Existing folders are left as

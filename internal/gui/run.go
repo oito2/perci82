@@ -120,6 +120,9 @@ func actionRunning() bool {
 // variable so tests never watch the machine's session bus.
 var watchSystemSettings = theme.WatchSystem
 
+// shutdownWait bounds how long the shutdown waits for the running action.
+const shutdownWait = 30 * time.Second
+
 // schemeReadTimeout bounds the startup read of the desktop's color scheme.
 const schemeReadTimeout = 2 * time.Second
 
@@ -197,6 +200,10 @@ func Run(p Profile, assets fs.FS, args []string, stdout, stderr io.Writer, servi
 			Handler: application.AssetFileServerFS(overlayFS{top: assets, bottom: web.FS()}),
 		},
 		Linux: application.LinuxOptions{ApplicationID: p.ID},
+		// The session ending or a signal stops the application without
+		// asking: the running action is cancelled when it can be, and the
+		// process waits a bounded time for the actions to end.
+		OnShutdown: shutdownActions,
 		// Only one process of each application runs per session: a second
 		// launch hands its arguments to the running instance over D-Bus and
 		// exits, so it never creates a second window or tray icon.

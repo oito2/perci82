@@ -120,7 +120,7 @@ Uma tabela com cada contêiner (os aplicativos aparecem como `<nome> (<tipo>)`),
 | **Restore** | MariaDB | Carrega um arquivo `.sql` (o MariaDB precisa estar rodando). **Como está no arquivo** sobrescreve os bancos que o arquivo contém; escolher um banco, existente ou **Novo banco…**, carrega nele o backup de um banco, criando-o se não existir, e não mexe nos outros bancos (ali um backup de todos os bancos é recusado) |
 | **Remover** | todos | Remove o contêiner e as configurações dele. As pastas de projeto, dados e banco ficam no disco. Num aplicativo, o comando e os comandos antigos dele são apagados e o roteamento do Nginx é atualizado. Quando o Docker não responde, nada é removido e o contêiner continua registrado |
 
-**Atualizar imagens**, acima da tabela, atualiza do mesmo jeito as imagens de todos os contêineres. Arquivos, bancos e pastas montadas são mantidos. Antes de o MariaDB ser recriado por uma atualização, um backup completo é salvo em `mariadb/auto` da pasta de Backups (sem ela, em `~/.perci/appstack/backups`); para isso o MariaDB precisa estar rodando, senão a atualização para.
+**Atualizar imagens**, acima da tabela, atualiza do mesmo jeito as imagens de todos os contêineres. Arquivos, bancos e pastas montadas são mantidos. Antes de o MariaDB ser recriado por uma atualização, um backup completo é salvo em `mariadb/auto` da pasta de Backups (sem ela, em `~/.perci/appstack/backups`); para isso o MariaDB precisa estar rodando, senão a atualização para. **Cancelar** interrompe uma atualização enquanto ela baixa e constrói as imagens, antes de mexer em qualquer contêiner; a partir do backup, ela não pode mais ser cancelada.
 
 ## O comando do app
 

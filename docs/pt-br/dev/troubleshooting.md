@@ -60,7 +60,7 @@ Ações que precisam de permissão de administrador nunca rodam nos dois aplicat
 
 ## A janela não fecha
 
-A janela fica aberta enquanto uma ação está rodando. Acompanhe-a na aba **Execução** e feche a janela depois que ela terminar.
+A janela fica aberta enquanto uma ação está rodando. Acompanhe-a na aba **Execução** e feche a janela depois que ela terminar, ou interrompa-a com **Cancelar** quando a ação mostrar esse botão.
 
 ## Uma ação falha logo depois da janela de senha
 

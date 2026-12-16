@@ -417,13 +417,15 @@ const (
 )
 
 // killGroupOnCancel makes an unprivileged command run in its own process
-// group and, when its context is canceled, kills the whole group (so
-// children of a shell pipeline stop too) and stops waiting for its output
-// pipes a few seconds later.
+// group and, when its context is canceled, sends SIGTERM to the whole
+// group (so children of a shell pipeline stop too, and programs such as
+// git remove their partial files and locks). A command still running a
+// few seconds later is killed, and its output pipes are no longer waited
+// for.
 func killGroupOnCancel(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
-		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
 	}
 	cmd.WaitDelay = 5 * time.Second
 }

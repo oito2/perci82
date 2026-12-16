@@ -97,6 +97,29 @@ test("run events of another window's action never land in this window's run", ()
   assert.equal(element("term-title").textContent, "Concluído.");
 });
 
+test("Cancelar: shown for a cancellable run, hidden when it can't be cancelled any more or ends", async () => {
+  const { ctx, element, emit, calls } = load({ CancelAction: () => Promise.resolve() });
+  const btn = element("btn-cancel-run");
+  let hidden = true;
+  btn.classList = { toggle(name, force) { if (name === "hidden") hidden = force; }, add() {}, remove() {}, contains() { return false; } };
+  ctx.startExecution("Clonar");
+  emit("action-start", { runId: 3, cancellable: true });
+  assert.equal(hidden, false);
+  click(btn);
+  await tick();
+  assert.ok(calls.some((c) => c.name === "CancelAction"));
+  assert.equal(btn.disabled, true, "a second click can't cancel again");
+  emit("action-cancellable", { runId: 3, cancellable: false });
+  assert.equal(hidden, true);
+  emit("action-done", { runId: 3, ok: false, cancelled: true, error: "Cancelada." });
+  assert.equal(element("term-title").textContent, "Cancelada.");
+  assert.equal(hidden, true);
+
+  ctx.startExecution("Atualizar");
+  emit("action-start", { runId: 4, cancellable: false });
+  assert.equal(hidden, true, "an action that can't be cancelled has no Cancelar");
+});
+
 test("beginRun: one run at a time, refusals and sync errors end the run", async () => {
   const { ctx, element } = load();
   let calls = 0;

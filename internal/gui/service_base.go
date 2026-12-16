@@ -50,6 +50,9 @@ type serviceBase struct {
 
 // emit sends a Wails event to every window.
 func (b *serviceBase) emit(name string, data any) {
+	if shuttingDown.Load() {
+		return
+	}
 	if b.emitFn != nil {
 		b.emitFn(name, data)
 		return
@@ -244,11 +247,12 @@ var runSeq, currentRun atomic.Uint64
 // for, and announces it with an "action-start" event, before any of its
 // output: every window receives the action's events, and the window that
 // started it follows only the ones with this number ("log-line", "step",
-// "action-done").
-func (b *serviceBase) startRun() uint64 {
+// "action-done"). cancellable tells the frontend whether the action can be
+// cancelled (CancelAction).
+func (b *serviceBase) startRun(cancellable bool) uint64 {
 	id := runSeq.Add(1)
 	currentRun.Store(id)
-	b.emit("action-start", map[string]any{"runId": id})
+	b.emit("action-start", map[string]any{"runId": id, "cancellable": cancellable})
 	return id
 }
 
@@ -414,17 +418,44 @@ func (b *serviceBase) runAction(fn func(stdout io.Writer) error) error {
 // error into the action's result (before runMu is released); after, when
 // set, runs once "action-done" was emitted.
 func (b *serviceBase) runActionThen(fn func(stdout io.Writer) error, result func(error) error, after func()) error {
+	return b.startAction(false, func(_ context.Context, w io.Writer) error { return fn(w) }, result, after)
+}
+
+// runCancellable is runAction for an action CancelAction may stop: fn
+// receives a context that CancelAction (and the application's shutdown)
+// cancels. Before a step that must not be interrupted, fn calls
+// commitAction, after which the action can no longer be cancelled. A
+// cancelled action ends with errActionCancelled.
+func (b *serviceBase) runCancellable(fn func(ctx context.Context, stdout io.Writer) error) error {
+	return b.startAction(true, fn, nil, nil)
+}
+
+// startAction is the body of runActionThen and runCancellable; fn's
+// context is cancellable only when cancellable is true.
+func (b *serviceBase) startAction(cancellable bool, fn func(ctx context.Context, stdout io.Writer) error, result func(error) error, after func()) error {
 	if !runMu.TryLock() {
 		return errActionRunning
 	}
-	id := b.startRun()
+	ctx, cancel := context.Background(), context.CancelFunc(func() {})
+	if cancellable {
+		ctx, cancel = context.WithCancel(ctx)
+	}
+	id := b.startRun(cancellable)
+	runCtl.set(id, cancellable, cancel)
+	runGoroutines.add()
 	go func() {
+		defer runGoroutines.done()
+		defer cancel()
 		err := func() error {
 			defer runMu.Unlock()
+			defer runCtl.set(0, false, nil)
 			beginAction()
 			defer endAction()
 			w := b.newEventWriter(id)
-			err := runRecovered(func() error { return fn(w) })
+			err := runRecovered(func() error { return fn(ctx, w) })
+			if err != nil && cancellable && errors.Is(ctx.Err(), context.Canceled) {
+				err = errActionCancelled
+			}
 			if result != nil {
 				err = result(err)
 			}
@@ -443,6 +474,143 @@ func (b *serviceBase) runActionThen(fn func(stdout io.Writer) error, result func
 		}
 	}()
 	return nil
+}
+
+// errActionCancelled is the result of an action CancelAction stopped.
+var errActionCancelled = i18n.NewError("action.cancelled")
+
+// errNotCancellable is returned by CancelAction when no action runs or
+// the running one can't be cancelled (any more).
+var errNotCancellable = i18n.NewError("action.notCancellable")
+
+// runGoroutines counts the goroutines of the actions (waitActions).
+var runGoroutines goroutineCount
+
+// goroutineCount counts running goroutines; idle is closed while none
+// runs. mu guards both.
+type goroutineCount struct {
+	mu   sync.Mutex
+	n    int
+	idle chan struct{}
+}
+
+func (c *goroutineCount) add() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.n == 0 {
+		c.idle = make(chan struct{})
+	}
+	c.n++
+}
+
+func (c *goroutineCount) done() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.n--
+	if c.n == 0 {
+		close(c.idle)
+	}
+}
+
+// wait returns a channel closed once no goroutine runs.
+func (c *goroutineCount) wait() <-chan struct{} {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.n == 0 {
+		closed := make(chan struct{})
+		close(closed)
+		return closed
+	}
+	return c.idle
+}
+
+// runCtl holds the running action's cancellation: id is its number and
+// cancel is set while it can still be cancelled. mu guards both.
+var runCtl runControl
+
+type runControl struct {
+	mu     sync.Mutex
+	id     uint64
+	cancel context.CancelFunc
+}
+
+// set records action id, cancellable through cancel when cancellable is
+// true.
+func (r *runControl) set(id uint64, cancellable bool, cancel context.CancelFunc) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.id = id
+	r.cancel = nil
+	if cancellable {
+		r.cancel = cancel
+	}
+}
+
+// cancelRunning cancels the running action when it can still be
+// cancelled, and reports whether it did.
+func (r *runControl) cancelRunning() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.cancel == nil {
+		return false
+	}
+	r.cancel()
+	r.cancel = nil
+	return true
+}
+
+// commitAction makes the running cancellable action non-cancellable from
+// now on, for a step that must not be interrupted, and tells the frontend
+// with "action-cancellable". It returns errActionCancelled when ctx was
+// cancelled already.
+func (b *serviceBase) commitAction(ctx context.Context) error {
+	runCtl.mu.Lock()
+	if ctx.Err() != nil {
+		runCtl.mu.Unlock()
+		return errActionCancelled
+	}
+	runCtl.cancel = nil
+	id := runCtl.id
+	runCtl.mu.Unlock()
+	b.emit("action-cancellable", map[string]any{"runId": id, "cancellable": false})
+	return nil
+}
+
+// cancelAction cancels the running action; errNotCancellable when there
+// is none or it can't be cancelled.
+func cancelAction() error {
+	if !runCtl.cancelRunning() {
+		return errNotCancellable
+	}
+	return nil
+}
+
+// shuttingDown is set once the application shuts down: from then on no
+// event is emitted, since the windows are closing and Wails delivers
+// events on the UI thread the shutdown holds.
+var shuttingDown atomic.Bool
+
+// shutdownActions stops emitting events, then cancels the running action
+// when it can be cancelled and waits up to shutdownWait for the actions to
+// end.
+func shutdownActions() {
+	shuttingDown.Store(true)
+	waitActions(shutdownWait)
+}
+
+// waitActions cancels the running action when it can be cancelled and
+// waits up to timeout for every action goroutine to end. It reports
+// whether they all ended.
+func waitActions(timeout time.Duration) bool {
+	runCtl.cancelRunning()
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	select {
+	case <-runGoroutines.wait():
+		return true
+	case <-timer.C:
+		return false
+	}
 }
 
 // runExclusive runs fn synchronously while holding the action lock (runMu)
@@ -476,8 +644,9 @@ func (b *serviceBase) emitDone(id uint64, err error) {
 		msg = err.Error()
 	}
 	b.emit("action-done", map[string]interface{}{
-		"runId": id,
-		"ok":    err == nil,
-		"error": msg,
+		"runId":     id,
+		"ok":        err == nil,
+		"cancelled": errors.Is(err, errActionCancelled),
+		"error":     msg,
 	})
 }

@@ -6,12 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: **Cancel** in the **Run** tab stops the actions that only download: checking and cloning repositories (**Clone pending** keeps the ones not cloned yet) and the pulls and builds of **Update image** and **Update images**, before any container is touched. A clone stopped halfway leaves no folder behind.
+
 ### Security
 
 - Perci82 Dev: Antigravity IDE no longer makes any file of the chosen archive setuid root. Google publishes no checksum to confirm the archive is genuine, so `chrome-sandbox` stays a plain file and the menu entry runs the IDE with `--no-sandbox`; **Update** removes the setuid permission an earlier version gave it.
 - Perci82 Dev: the Claude Code, Antigravity CLI, OpenCode, Zed, Kitty and Starship installers download the vendor's script in full before running it, so a download cut short never runs part of a script.
 
 ### Fixed
+- Perci82 System and Perci82 Dev: when the session ends or the app is stopped from outside while an action runs, the app waits for the action (up to 30 seconds), cancelling it first when it can be cancelled.
 - Perci82 System and Perci82 Dev: the packages depend on pkexec (`pkexec` on apt, `polkit` on dnf), which asks for the password; when it is missing, actions that need the password say which package to install instead of failing with a bare error.
 - Perci82 Dev: Settings → Work Environment saves the backups folder and turning localhost on or off again, instead of failing with "Perci82 Dev does not write the setting". Uninstalling Perci82 Dev removes those two settings too, and the uninstall page lists them and `ai_context_groups` among the keys to delete by hand.
 - Perci82 System: Templates never uses the home folder itself as the templates folder, even when `xdg-user-dir` reports it with a trailing slash; unchecking a template there could delete a file of yours.

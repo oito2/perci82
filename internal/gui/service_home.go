@@ -320,6 +320,14 @@ func (h *homeCore) QuitApp() error {
 	return nil
 }
 
+// CancelAction stops the running action when it can be cancelled (it
+// was started as cancellable and has not reached a step that must not be
+// interrupted). The action then ends with "action-done" reporting it was
+// cancelled. It returns an error when no action can be cancelled.
+func (h *homeCore) CancelAction() error {
+	return cancelAction()
+}
+
 // GetSelfUpdateInfo reports the running and newest published versions of
 // Perci82 System (tags system-v*).
 func (h *SystemHomeService) GetSelfUpdateInfo() SelfUpdateInfo {

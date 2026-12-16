@@ -114,7 +114,7 @@ Repositórios cujo `origin` é de outro dono ou de outro host não aparecem; uma
 | **Ajustar todas as URLs** | Só quando algum repositório usa HTTPS: troca cada `origin` HTTPS da conta pela URL SSH equivalente, depois de confirmar que a chave alcança o repositório |
 | **Clonar pendentes** | Só quando há repositórios pendentes (veja abaixo) |
 
-Cada linha também tem **Verificar**, **Baixar** e um botão **+** que abre o diálogo do repositório. Ações longas rodam na aba **Execução**.
+Cada linha também tem **Verificar**, **Baixar** e um botão **+** que abre o diálogo do repositório. Ações longas rodam na aba **Execução**. Verificar e clonar podem ser interrompidos ali com **Cancelar**: um clone interrompido no meio não deixa pasta para trás, e **Clonar pendentes** mantém na lista os repositórios que ainda não tinha clonado.
 
 ### Novo Repositório
 

@@ -17,8 +17,12 @@ package gitaccount
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -26,6 +30,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/oito2/perci82/internal/config"
 )
@@ -310,5 +315,41 @@ func TestListRemoteRepos_Truncated(t *testing.T) {
 	repos, truncated, err := ListRemoteRepos(t.Context(), srv.URL, acc, "")
 	if err != nil || !truncated || len(repos) != MaxRemoteRepos {
 		t.Errorf("got %d repos, truncated %v, err %v; want %d, true", len(repos), truncated, err, MaxRemoteRepos)
+	}
+}
+
+// A clone stopped by its context leaves neither the partial clone nor the
+// parent folders it made.
+func TestClone_CancelledLeavesNoFolder(t *testing.T) {
+	home := isolate(t)
+	acc := validAccount(t, home)
+	fakeBin(t, map[string]string{"git": `for a; do last=$a; done
+mkdir -p "$last" && echo x > "$last/partial"
+exec sleep 30`})
+	ctx, cancel := context.WithTimeout(t.Context(), 300*time.Millisecond)
+	defer cancel()
+	dest := filepath.Join(acc.Folder, "labs", "perci")
+	if err := Clone(ctx, quietExecutor(), io.Discard, acc, "git@github.com:oito2/perci.git", dest); err == nil {
+		t.Fatal("a cancelled clone must fail")
+	}
+	if _, err := os.Lstat(filepath.Join(acc.Folder, "labs")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("the cancelled clone left %s behind (%v)", filepath.Join(acc.Folder, "labs"), err)
+	}
+}
+
+// A failed clone into a folder that already existed keeps the folder.
+func TestClone_FailureKeepsExistingFolder(t *testing.T) {
+	home := isolate(t)
+	acc := validAccount(t, home)
+	fakeBin(t, map[string]string{"git": `exit 1`})
+	dest := filepath.Join(acc.Folder, "empty")
+	if err := os.MkdirAll(dest, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := Clone(t.Context(), quietExecutor(), io.Discard, acc, "git@github.com:oito2/perci.git", dest); err == nil {
+		t.Fatal("the fake clone must fail")
+	}
+	if _, err := os.Stat(dest); err != nil {
+		t.Errorf("the existing folder was removed: %v", err)
 	}
 }

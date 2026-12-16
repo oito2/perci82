@@ -120,7 +120,7 @@ A table with each container (apps show as `<name> (<type>)`), its status and its
 | **Restore** | MariaDB | Loads a `.sql` file (MariaDB must be running). **As it is in the file** overwrites the databases the file holds; choosing a database, existing or **New database…**, loads a one-database backup into it, creating it when missing, and leaves the other databases alone (a backup of all databases is refused there) |
 | **Remove** | all | Removes the container and its settings. Project, data and database folders stay on disk. For an app, its command and old commands are deleted and Nginx's routing is updated. When Docker doesn't answer, nothing is removed and the container stays registered |
 
-**Update images**, above the table, updates the images of every container the same way. Files, databases and mounted folders are kept. Before MariaDB is recreated by an update, a full backup is saved in `mariadb/auto` of the Backups folder (without one, in `~/.perci/appstack/backups`); MariaDB must be running for that, or the update stops.
+**Update images**, above the table, updates the images of every container the same way. Files, databases and mounted folders are kept. Before MariaDB is recreated by an update, a full backup is saved in `mariadb/auto` of the Backups folder (without one, in `~/.perci/appstack/backups`); MariaDB must be running for that, or the update stops. **Cancel** stops an update while it pulls and builds, before any container is touched; from the backup on, it can't be cancelled.
 
 ## The app's command
 

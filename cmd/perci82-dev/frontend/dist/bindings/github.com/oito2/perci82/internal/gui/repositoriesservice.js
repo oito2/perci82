@@ -411,7 +411,8 @@ export function UnlockGitAccountKey(id, passphrase) {
 
 /**
  * VerifyGitAccountRepos fetches the listed repositories of account id —
- * all of them, or only the one at dir — on the Execução tab.
+ * all of them, or only the one at dir — on the Execução tab. The action
+ * can be cancelled.
  * @param {string} id
  * @param {string} dir
  * @returns {$CancellablePromise<void>}
