@@ -42,7 +42,9 @@ export function GetTrayEnabled() {
 /**
  * SetTrayEnabled turns the system tray icon on/off (Home ::
  * Configurações) — applies instantly, no restart needed: the icon is
- * created and removed at runtime. Turning it on creates the icon before
+ * created and removed at runtime. Turning it on is refused when the panel
+ * shows no status notifier icons (GNOME without an AppIndicator
+ * extension). Turning it on creates the icon before
  * saving the setting, and removes the icon again when saving fails, so
  * the setting is never on without an icon. Always reloads the config
  * before writing — don't overwrite fields another process changed while

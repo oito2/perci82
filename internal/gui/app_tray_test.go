@@ -32,6 +32,7 @@ import (
 	"github.com/oito2/perci82/internal/appstack"
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
+	"github.com/oito2/perci82/internal/i18n"
 	managerai "github.com/oito2/perci82/internal/manager/ai"
 	"github.com/oito2/perci82/internal/manager/gitaccount"
 	"github.com/oito2/perci82/internal/selfupdate"
@@ -239,8 +240,8 @@ func TestQuitBlocked_AllowedWhenQuitting(t *testing.T) {
 	}
 }
 
-// Closing the main window: hides into the tray when it's enabled; cancels
-// while an action runs; quits when idle with the tray off.
+// Closing the main window: hides into the tray when its icon is on a panel
+// that shows it; cancels while an action runs; quits when idle otherwise.
 func TestMainCloseDecision(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	tray, rec := newTestTray()
@@ -259,11 +260,46 @@ func TestMainCloseDecision(t *testing.T) {
 		t.Errorf("events = %v, want [quit-blocked]", got)
 	}
 
-	if err := config.Update(func(c *config.Config) error { c.TrayEnabled = true; return nil }); err != nil {
-		t.Fatal(err)
+	tray.tray = &fakeTrayIcon{noHost: true}
+	if cancel, hide := tray.mainCloseDecision(); cancel || hide {
+		t.Errorf("icon without a panel: cancel=%v hide=%v, want both false", cancel, hide)
 	}
+	tray.tray = &fakeTrayIcon{}
 	if cancel, hide := tray.mainCloseDecision(); !cancel || !hide {
 		t.Errorf("tray on: cancel=%v hide=%v, want both true", cancel, hide)
+	}
+}
+
+// Turning the tray on where no panel shows its icon is refused: the icon
+// is removed and the setting stays off.
+func TestSetTrayEnabled_RefusedWithoutHost(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	icon := &fakeTrayIcon{noHost: true}
+	fakeTrayStart(t, icon, nil)
+	tray, _ := newTestTray()
+	err := tray.SetTrayEnabled(true)
+	if err == nil || err.Error() != i18n.Tr("tray.noHost", nil) {
+		t.Fatalf("SetTrayEnabled(true) = %v, want tray.noHost", err)
+	}
+	if !icon.closed || tray.tray != nil {
+		t.Error("the icon was kept")
+	}
+	if tray.GetTrayEnabled() {
+		t.Error("the setting was turned on")
+	}
+}
+
+// The tray keeps the language setLanguage gave it instead of reading the
+// config again.
+func TestTrayLocale_KeptBySetLanguage(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	tray, _ := newTestTray()
+	tray.setLanguage("en")
+	if err := config.Update(func(c *config.Config) error { c.Language = "pt-BR"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got := tray.currentLocale(); got != "en" {
+		t.Errorf("currentLocale() = %q, want en", got)
 	}
 }
 
@@ -290,8 +326,11 @@ func TestSetTrayEnabled_Off(t *testing.T) {
 	}
 }
 
-// fakeTrayIcon records whether it was closed.
-type fakeTrayIcon struct{ closed bool }
+// fakeTrayIcon records whether it was closed; noHost makes it report no
+// panel showing it.
+type fakeTrayIcon struct{ closed, noHost bool }
+
+func (f *fakeTrayIcon) HostRegistered() bool { return !f.noHost }
 
 func (f *fakeTrayIcon) SetPixmap(statusnotifier.Pixmap)   {}
 func (f *fakeTrayIcon) SetMenu([]statusnotifier.MenuItem) {}

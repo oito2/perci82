@@ -102,6 +102,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Perci82 System and Perci82 Dev: turning the tray on is refused, with the reason, when the desktop panel shows no tray icons (GNOME without the AppIndicator extension), and closing the window then quits instead of hiding it where it can't be reached.
 - Perci82 Dev: the Dolphin "Open in" entry quotes its command the way desktop entries require, so Dolphin runs it.
 - Perci82 Dev: a repository whose git commands hang no longer holds up the repository list.
 - Perci82 Dev: the PHP version list of a Moodle app stays usable when no version matches.

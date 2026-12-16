@@ -517,7 +517,7 @@ func uninstallGH(ctx context.Context, exe *executor.Executor, stdout io.Writer, 
 	_ = stdout
 	switch family {
 	case distro.Debian:
-		if err := CheckRemoval(ctx, exe, family, "gh"); err != nil {
+		if err := checkRemoval(ctx, exe, family, "gh"); err != nil {
 			return err
 		}
 		script := `set -Eeuo pipefail

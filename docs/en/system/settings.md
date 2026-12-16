@@ -34,7 +34,7 @@ Perci82 System keeps its theme apart from Perci82 Dev's.
 - it checks for updates 2 minutes after starting and then every 6 hours, and shows a desktop notification when there are new ones. The same updates are announced once;
 - the icon's menu has **Open Application**, **Check for updates** (which always answers, with a notification) and **Quit**.
 
-The icon needs StatusNotifierItem support: it works on KDE, XFCE, Cinnamon, Budgie and COSMIC; on GNOME, only with the AppIndicator extension. Perci82 Dev has its own tray setting.
+The icon needs StatusNotifierItem support: it works on KDE, XFCE, Cinnamon, Budgie and COSMIC; on GNOME, only with the AppIndicator extension. Without such support the setting doesn't turn on and says why, and closing the window quits the app instead of hiding it. Perci82 Dev has its own tray setting.
 
 ## Flatpak
 

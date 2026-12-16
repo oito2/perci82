@@ -179,6 +179,7 @@ func TestSystemTraySetting(t *testing.T) {
 	if !tray.GetTrayEnabled() || cfg.TrayEnabled {
 		t.Errorf("System tray = %v, Dev tray = %v", tray.GetTrayEnabled(), cfg.TrayEnabled)
 	}
+	tray.tray = &fakeTrayIcon{}
 	if cancel, hide := tray.mainCloseDecision(); !cancel || !hide {
 		t.Errorf("tray on: cancel=%v hide=%v", cancel, hide)
 	}

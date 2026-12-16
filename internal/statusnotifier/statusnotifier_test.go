@@ -278,3 +278,45 @@ func TestStart_NameAlreadyOwned(t *testing.T) {
 		t.Fatal("Start succeeded with its bus name owned elsewhere")
 	}
 }
+
+// fakeWatcherProps answers the watcher's IsStatusNotifierHostRegistered
+// property.
+type fakeWatcherProps struct{ host bool }
+
+func (p fakeWatcherProps) Get(iface, prop string) (dbus.Variant, *dbus.Error) {
+	if iface != watcherName || prop != "IsStatusNotifierHostRegistered" {
+		return dbus.Variant{}, dbus.MakeFailedError(fmt.Errorf("unknown property %s.%s", iface, prop))
+	}
+	return dbus.MakeVariant(p.host), nil
+}
+
+// HostRegistered is false with no watcher and otherwise reports the
+// watcher's IsStatusNotifierHostRegistered.
+func TestHostRegistered(t *testing.T) {
+	startBus(t)
+	it, err := Start(Options{ID: "test.tray", Title: "Test", IconName: "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = it.Close() }()
+	if it.HostRegistered() {
+		t.Error("HostRegistered() = true with no watcher")
+	}
+
+	for _, host := range []bool{false, true} {
+		conn, err := dbus.ConnectSessionBus()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := conn.Export(fakeWatcherProps{host: host}, watcherPath, "org.freedesktop.DBus.Properties"); err != nil {
+			t.Fatal(err)
+		}
+		if reply, err := conn.RequestName(watcherName, dbus.NameFlagDoNotQueue); err != nil || reply != dbus.RequestNameReplyPrimaryOwner {
+			t.Fatalf("claim the watcher name: %v, %v", reply, err)
+		}
+		if got := it.HostRegistered(); got != host {
+			t.Errorf("HostRegistered() = %v, want %v", got, host)
+		}
+		_ = conn.Close()
+	}
+}

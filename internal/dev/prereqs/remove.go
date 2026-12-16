@@ -27,11 +27,14 @@ import (
 	"github.com/oito2/perci82/internal/i18n"
 )
 
+// checkRemoval is CheckRemoval (a variable so tests choose the answer).
+var checkRemoval = CheckRemoval
+
 // RemovePackages removes pkgs with the package manager of family, but only
 // when the removal takes nothing else with it (see CheckRemoval). The
 // removal itself runs as one privileged command.
 func RemovePackages(ctx context.Context, exe *executor.Executor, opts executor.Options, family string, pkgs ...string) error {
-	if err := CheckRemoval(ctx, exe, family, pkgs...); err != nil {
+	if err := checkRemoval(ctx, exe, family, pkgs...); err != nil {
 		return err
 	}
 	switch family {

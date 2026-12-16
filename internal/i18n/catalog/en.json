@@ -1131,6 +1131,7 @@
 	"transfer.workspaceMismatch": "the workspace doesn't match the exported one",
 	"tray.checkUpdates": "Check for updates",
 	"tray.containers": "Containers",
+	"tray.noHost": "The desktop panel doesn't show tray icons. On GNOME, install and enable the AppIndicator extension, then turn the tray on again.",
 	"tray.open": "Open Application",
 	"tray.quit": "Quit",
 	"tray.upToDate": "The system is up to date.",

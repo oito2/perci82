@@ -1131,6 +1131,7 @@
 	"transfer.workspaceMismatch": "o workspace não corresponde ao da exportação",
 	"tray.checkUpdates": "Verificar atualizações",
 	"tray.containers": "Contêineres",
+	"tray.noHost": "O painel da área de trabalho não mostra ícones de bandeja. No GNOME, instale e ative a extensão AppIndicator e ligue a bandeja de novo.",
 	"tray.open": "Abrir Aplicativo",
 	"tray.quit": "Sair",
 	"tray.upToDate": "O sistema está atualizado.",

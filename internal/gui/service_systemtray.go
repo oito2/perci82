@@ -121,7 +121,7 @@ func (t *TrayService) notifyPending(ctx context.Context, always bool) {
 	notifiedKey = key
 	notifiedMu.Unlock()
 
-	locale := trayLocale(t.app)
+	locale := t.currentLocale()
 	title, body := i18n.T(locale, "tray.updatesTitle", nil), ""
 	switch {
 	case r.Total() > 0 && (always || !seen):

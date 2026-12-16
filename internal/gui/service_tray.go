@@ -17,6 +17,7 @@ package gui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -62,12 +63,16 @@ type TrayService struct {
 	// stopWatch stops Perci82 System's watch for updates; nil while it
 	// doesn't run. Guarded by windowMu.
 	stopWatch context.CancelFunc
+	// locale is the tray's language, read from the config on first use and
+	// then kept by setLanguage; "" until then. Guarded by windowMu.
+	locale string
 }
 
 // trayIcon is the part of a statusnotifier.Item the tray service uses.
 type trayIcon interface {
 	SetPixmap(p statusnotifier.Pixmap)
 	SetMenu(items []statusnotifier.MenuItem)
+	HostRegistered() bool
 	Close() error
 }
 
@@ -117,7 +122,9 @@ func (t *TrayService) GetTrayEnabled() bool {
 
 // SetTrayEnabled turns the system tray icon on/off (Home ::
 // Configurações) — applies instantly, no restart needed: the icon is
-// created and removed at runtime. Turning it on creates the icon before
+// created and removed at runtime. Turning it on is refused when the panel
+// shows no status notifier icons (GNOME without an AppIndicator
+// extension). Turning it on creates the icon before
 // saving the setting, and removes the icon again when saving fails, so
 // the setting is never on without an icon. Always reloads the config
 // before writing — don't overwrite fields another process changed while
@@ -126,6 +133,10 @@ func (t *TrayService) SetTrayEnabled(enabled bool) error {
 	if enabled {
 		if err := t.ensureTray(); err != nil {
 			return err
+		}
+		if !t.trayShown() {
+			t.destroyTray()
+			return errors.New(i18n.Tr("tray.noHost", nil))
 		}
 	}
 	if err := config.Update(func(cfg *config.Config) error {
@@ -165,7 +176,7 @@ func (t *TrayService) ensureTray() error {
 		Title:      appOrDev(t.app).DisplayName(),
 		IconName:   t.trayIconName,
 		OnActivate: func() { application.InvokeAsync(t.FocusMainWindow) },
-		Menu:       t.trayMenu(trayLocale(t.app)),
+		Menu:       t.trayMenu(t.localeLocked()),
 	}
 	if p, ok := t.fallbackPixmap(); ok {
 		opts.Pixmap = &p
@@ -234,12 +245,37 @@ func trayLocale(app config.App) string {
 	return i18n.Resolve(cfg.Language)
 }
 
-// setLanguage rebuilds the tray menu in locale while the tray icon
-// exists; without one it does nothing.
+// currentLocale returns the tray's language.
+func (t *TrayService) currentLocale() string {
+	t.windowMu.Lock()
+	defer t.windowMu.Unlock()
+	return t.localeLocked()
+}
+
+// localeLocked returns the tray's language, reading it from the config the
+// first time. The caller holds windowMu.
+func (t *TrayService) localeLocked() string {
+	if t.locale == "" {
+		t.locale = trayLocale(t.app)
+	}
+	return t.locale
+}
+
+// trayShown reports whether the tray icon exists and a panel shows it.
+func (t *TrayService) trayShown() bool {
+	t.windowMu.Lock()
+	icon := t.tray
+	t.windowMu.Unlock()
+	return icon != nil && icon.HostRegistered()
+}
+
+// setLanguage keeps locale as the tray's language and rebuilds the tray
+// menu in it while the tray icon exists.
 func (t *TrayService) setLanguage(locale string) {
 	t.windowMu.Lock()
 	defer t.windowMu.Unlock()
 
+	t.locale = locale
 	if t.tray == nil {
 		return
 	}
@@ -316,11 +352,12 @@ func (t *TrayService) quitBlocked() bool {
 }
 
 // mainCloseDecision decides what closing the main window does: with the
-// tray enabled it cancels the close and hides the window; otherwise it
+// tray icon on a panel that shows it, it cancels the close and hides the
+// window; otherwise it
 // cancels the close only while an action is running (quitBlocked), and lets
 // the application quit when idle.
 func (t *TrayService) mainCloseDecision() (cancel, hide bool) {
-	if cfg, err := config.Load(); err == nil && trayEnabled(cfg, t.app) {
+	if t.trayShown() {
 		return true, true
 	}
 	if t.quitBlocked() {

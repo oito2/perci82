@@ -82,6 +82,11 @@ func TestInstallUninstall_EveryItemAtMostOnePrompt(t *testing.T) {
 	}))
 	defer srv.Close()
 	withGitHub(t, srv.URL)
+	// The DryRun executor runs no package-manager simulation; the removal
+	// check itself is covered with a fake dnf and apt-get in remove_test.go.
+	origCheck := checkRemoval
+	checkRemoval = func(context.Context, *executor.Executor, string, ...string) error { return nil }
+	t.Cleanup(func() { checkRemoval = origCheck })
 
 	for _, family := range []string{distro.Debian, distro.Fedora} {
 		for _, p := range Catalogue {
@@ -106,18 +111,15 @@ func TestInstallUninstall_EveryItemAtMostOnePrompt(t *testing.T) {
 					if err == nil || !strings.Contains(err.Error(), "integrity") {
 						t.Errorf("%s %s: err = %v, want the integrity gate", family, op, err)
 					}
-				case family == distro.Fedora && op == "uninstall" && removalPackagesFor(t.Context(), nil, p.ID, family) != nil:
-					// The DryRun executor prints no dnf plan, so the removal
-					// stops at its simulation, before root (the removal
-					// itself is covered with a fake dnf in remove_test.go).
-					if err == nil || strings.Contains(buf.String(), "pkexec") {
-						t.Errorf("%s %s %s: err = %v, want a refusal before root:\n%s", family, p.ID, op, err, buf.String())
-					}
 				case err != nil:
 					t.Errorf("%s %s %s: %v", family, p.ID, op, err)
 				}
-				if n := strings.Count(buf.String(), "pkexec"); n > 1 {
+				n := strings.Count(buf.String(), "pkexec")
+				if n > 1 {
 					t.Errorf("%s %s %s: %d password prompts:\n%s", family, p.ID, op, n, buf.String())
+				}
+				if op == "uninstall" && family == distro.Fedora && removalPackagesFor(t.Context(), nil, p.ID, family) != nil && n != 1 {
+					t.Errorf("%s %s %s: the removal didn't reach its root step:\n%s", family, p.ID, op, buf.String())
 				}
 			}
 		}

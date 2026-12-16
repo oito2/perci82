@@ -319,6 +319,23 @@ func (it *Item) SetPixmap(p Pixmap) {
 	_ = it.conn.Emit(itemPath, itemIface+".NewIcon")
 }
 
+// HostRegistered reports whether a panel shows status notifier icons: a
+// StatusNotifierWatcher owns its name and says a host registered with it.
+// No watcher, a failed query or one that outlasts registerTimeout reads as
+// false.
+func (it *Item) HostRegistered() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), registerTimeout)
+	defer cancel()
+	var v dbus.Variant
+	err := it.conn.Object(watcherName, watcherPath).CallWithContext(ctx,
+		"org.freedesktop.DBus.Properties.Get", 0, watcherName, "IsStatusNotifierHostRegistered").Store(&v)
+	if err != nil {
+		return false
+	}
+	registered, _ := v.Value().(bool)
+	return registered
+}
+
 // Close removes the icon from the panel by closing the bus connection.
 // Further calls do nothing.
 func (it *Item) Close() error {

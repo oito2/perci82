@@ -36,7 +36,7 @@ O Perci82 Dev guarda o tema separado do tema do Perci82 System.
 - fechar a janela principal a esconde na bandeja em vez de encerrar o aplicativo; use **Sair** no menu do ícone para encerrar de vez;
 - o Perci82 Dev abre oculto na bandeja junto com a sessão gráfica, pelo `~/.config/autostart/io.github.oito2.perci82.dev.desktop` (removido quando a bandeja é desligada).
 
-O ícone precisa de um ambiente gráfico com suporte a StatusNotifierItem: KDE, XFCE e COSMIC o mostram nativamente; o GNOME só o mostra com a extensão "AppIndicator and KStatusNotifierItem Support". O menu da bandeja está descrito na [Visão Geral](overview.md#bandeja-do-sistema).
+O ícone precisa de um ambiente gráfico com suporte a StatusNotifierItem: KDE, XFCE e COSMIC o mostram nativamente; o GNOME só o mostra com a extensão "AppIndicator and KStatusNotifierItem Support". Sem esse suporte, a opção não liga e diz o motivo, e fechar a janela encerra o app em vez de escondê-lo. O menu da bandeja está descrito na [Visão Geral](overview.md#bandeja-do-sistema).
 
 ## Ambiente de Trabalho
 

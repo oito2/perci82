@@ -34,7 +34,7 @@ O Perci82 System guarda o tema separado do tema do Perci82 Dev.
 - ele verifica as atualizações 2 minutos depois de iniciar e depois a cada 6 horas, e mostra uma notificação do ambiente gráfico quando há novas. As mesmas atualizações são avisadas uma vez só;
 - o menu do ícone tem **Abrir Aplicativo**, **Verificar atualizações** (que sempre responde, com uma notificação) e **Sair**.
 
-O ícone requer suporte a StatusNotifierItem: funciona em KDE, XFCE, Cinnamon, Budgie e COSMIC; no GNOME, só com a extensão AppIndicator. O Perci82 Dev tem a própria configuração de bandeja.
+O ícone requer suporte a StatusNotifierItem: funciona em KDE, XFCE, Cinnamon, Budgie e COSMIC; no GNOME, só com a extensão AppIndicator. Sem esse suporte, a opção não liga e diz o motivo, e fechar a janela encerra o app em vez de escondê-lo. O Perci82 Dev tem a própria configuração de bandeja.
 
 ## Flatpak
 

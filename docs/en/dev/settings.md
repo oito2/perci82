@@ -36,7 +36,7 @@ Perci82 Dev keeps its theme apart from Perci82 System's.
 - closing the main window hides it in the tray instead of quitting; use **Quit** in the icon's menu to quit for good;
 - Perci82 Dev starts hidden in the tray with the graphical session, through `~/.config/autostart/io.github.oito2.perci82.dev.desktop` (removed when the tray is turned off).
 
-The icon needs a desktop with StatusNotifierItem support: KDE, XFCE and COSMIC show it natively; GNOME shows it only with the "AppIndicator and KStatusNotifierItem Support" extension. The tray menu is described in [Overview](overview.md#system-tray).
+The icon needs a desktop with StatusNotifierItem support: KDE, XFCE and COSMIC show it natively; GNOME shows it only with the "AppIndicator and KStatusNotifierItem Support" extension. Without such support the setting doesn't turn on and says why, and closing the window quits the app instead of hiding it. The tray menu is described in [Overview](overview.md#system-tray).
 
 ## Work Environment
 
