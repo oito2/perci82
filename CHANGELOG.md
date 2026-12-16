@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [System 1.7.0] - 2026-12-16
+
+### Changed
+
+- Perci82 System: the Overview re-reads its cards at most once a minute, and again after any action ends.
+- Perci82 System: the release binaries are built without symbol tables, so the packages are smaller.
+- Perci82 System: the interface-load and checksum error messages are in English.
+- Perci82 System: on Ubuntu with a desktop other than GNOME (Kubuntu, Xubuntu, Lubuntu…), the post-install no longer installs GNOME Tweaks or GNOME Software's Flatpak plugin; actions already applied there still count.
+
+### Security
+
+- Perci82 System: the update check no longer uses the GitHub CLI's token or `GH_TOKEN`/`GITHUB_TOKEN`; only an optional `PERCI82_GITHUB_TOKEN` is read.
+- Perci82 System: the package repository site verifies each package's build attestation before signing it.
+- Perci82 System: the windows' Content Security Policy forbids form submission (`form-action 'none'`).
+- Perci82 System: the environment entries of commands run with the password are validated and passed after `env --`, and every program run with the password is named by its absolute path in a root-owned folder.
+- Perci82 System: Cleanup never follows a `~/.cache/thumbnails` that is a symbolic link.
+- Perci82 System: font installs copy only regular `.ttf` files from the archive, never a symbolic link.
+
+### Fixed
+
+- Perci82 System: turning the tray on is refused, with the reason, when the desktop panel shows no tray icons (GNOME without the AppIndicator extension), and closing the window then quits instead of hiding it where it can't be reached.
+- Perci82 System: Fedora updates whose package name dnf wraps onto its own line are counted.
+- Perci82 System: while an install or removal runs, the Flathub search buttons stay disabled after the installed list refreshes.
+- Perci82 System: the tray icon reports an error instead of staying invisible when its D-Bus name is already taken.
+- Perci82 System: when the session ends or the app is stopped from outside while an action runs, the app waits for the action (up to 30 seconds), cancelling it first when it can be cancelled.
+- Perci82 System: the packages depend on pkexec (`pkexec` on apt, `polkit` on dnf), which asks for the password; when it is missing, actions that need the password say which package to install instead of failing with a bare error.
+- Perci82 System: Templates never uses the home folder itself as the templates folder, even when `xdg-user-dir` reports it with a trailing slash; unchecking a template there could delete a file of yours.
+- Perci82 System: error messages no longer start with "RuntimeError:".
+- Perci82 System: **Quit** at the end of an uninstall is refused while an action runs, like closing the window.
+- Perci82 System: the Flatpak search no longer waits forever for a catalog refresh, and a failed refresh is tried again on the next search.
+- Perci82 System: turning the tray icon on when the setting can't be saved removes the icon again, and an icon that can't be shown is no longer saved as on.
+- Perci82 System: a file name typed in a save dialog without `.yaml` no longer replaces an existing `<name>.yaml` without asking.
+- Perci82 System: the buttons of a table opened while an action runs start disabled.
+- Perci82 System: a theme or a Flatpak scope that can't be saved goes back to the previous choice.
+- Perci82 System: a mandatory step of a password-protected batch that fails with status 97 is reported as a failure, not as "completed with warnings".
+- Perci82 System: the configuration file is synced to disk after it is renamed into place.
+- Perci82 System: removing a Flatpak installed in both the system and the user scope removes it from both.
+- Perci82 System: removing a Flatpak that isn't installed, installing a font with no package for the distribution, and a failed NTFS install on Fedora are reported as failures instead of success.
+- Perci82 System: when the font cache refresh fails, the fonts that failed are still reported.
+- Perci82 System: on a btrfs root, the swapfile is created in its own `/swap` subvolume (`/swap/swapfile`), so Timeshift snapshots and the update's **Snapshot** option keep working.
+- Perci82 System: repeated clicks on the tray's **Check for updates** no longer queue up checks and notifications.
+- Perci82 System: the pending-updates count refreshes after a cleanup and after applying the Flatpak catalogue.
+- Perci82 System: a continuation line in a DEB822 apt source no longer counts as a field when checking which repositories are enabled.
+
+## [Dev 1.10.0] - 2026-12-16
+
 ### Added
 
 - Perci82 Dev: **Cancel** in the **Run** tab stops the actions that only download: checking and cloning repositories (**Clone pending** keeps the ones not cloned yet) and the pulls and builds of **Update image** and **Update images**, before any container is touched. A clone stopped halfway leaves no folder behind.
@@ -13,11 +59,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Perci82 Dev: the repository list looks for repositories up to 6 folder levels below the account's folder.
-- Perci82 System and Perci82 Dev: the Overview re-reads its cards at most once a minute, and again after any action ends.
+- Perci82 Dev: the Overview re-reads its cards at most once a minute, and again after any action ends.
 - Perci82 Dev: **Start**, **Stop** and **Restart** refresh the container list once.
-- Perci82 System and Perci82 Dev: the release binaries are built without symbol tables, so the packages are smaller.
-- Perci82 System and Perci82 Dev: the interface-load and checksum error messages are in English.
-- Perci82 System: on Ubuntu with a desktop other than GNOME (Kubuntu, Xubuntu, Lubuntu…), the post-install no longer installs GNOME Tweaks or GNOME Software's Flatpak plugin; actions already applied there still count.
+- Perci82 Dev: the release binaries are built without symbol tables, so the packages are smaller.
+- Perci82 Dev: the interface-load and checksum error messages are in English.
 - Perci82 Dev: Diagnostics counts orphan folders without computing their size, and moving an orphan folder to the trash no longer walks every orphan folder.
 - Perci82 Dev: Dart + Flutter adds the `flutter/agent-plugins` marketplace to Claude Code at the same pinned commit as Codex (needs Claude Code 2.1.324 or later).
 
@@ -26,12 +71,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: importing AI contexts refuses a folder outside both the home folder and the workspace until you choose it with **Change folder**.
 - Perci82 Dev: Antigravity IDE no longer makes any file of the chosen archive setuid root. Google publishes no checksum to confirm the archive is genuine, so `chrome-sandbox` stays a plain file and the menu entry runs the IDE with `--no-sandbox`; **Update** removes the setuid permission an earlier version gave it.
 - Perci82 Dev: the Claude Code, Antigravity CLI, OpenCode, Zed, Kitty and Starship installers download the vendor's script in full before running it, so a download cut short never runs part of a script.
-- Perci82 System and Perci82 Dev: the update check no longer uses the GitHub CLI's token or `GH_TOKEN`/`GITHUB_TOKEN`; only an optional `PERCI82_GITHUB_TOKEN` is read.
-- Perci82 System and Perci82 Dev: the package repository site verifies each package's build attestation before signing it.
-- Perci82 System and Perci82 Dev: the windows' Content Security Policy forbids form submission (`form-action 'none'`).
-- Perci82 System and Perci82 Dev: the environment entries of commands run with the password are validated and passed after `env --`, and every program run with the password is named by its absolute path in a root-owned folder.
-- Perci82 System: Cleanup never follows a `~/.cache/thumbnails` that is a symbolic link.
-- Perci82 System: font installs copy only regular `.ttf` files from the archive, never a symbolic link.
+- Perci82 Dev: the update check no longer uses the GitHub CLI's token or `GH_TOKEN`/`GITHUB_TOKEN`; only an optional `PERCI82_GITHUB_TOKEN` is read.
+- Perci82 Dev: the package repository site verifies each package's build attestation before signing it.
+- Perci82 Dev: the windows' Content Security Policy forbids form submission (`form-action 'none'`).
+- Perci82 Dev: the environment entries of commands run with the password are validated and passed after `env --`, and every program run with the password is named by its absolute path in a root-owned folder.
 - Perci82 Dev: the Git accounts and AI contexts imports refuse a file that changed after the preview, like the Docker import.
 - Perci82 Dev: reading the state of an account's repositories no longer runs a repository's `core.fsmonitor` command, and takes no optional git locks.
 - Perci82 Dev: registering an MCP server with Claude Code fails when `~/.claude.json` can't be read, instead of skipping the check for an entry Perci82 Dev did not create.
@@ -39,39 +82,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: an MCP release binary that is a symlink is never treated as Perci82 Dev's own, so it is never replaced or removed.
 
 ### Fixed
-- Perci82 System and Perci82 Dev: when the session ends or the app is stopped from outside while an action runs, the app waits for the action (up to 30 seconds), cancelling it first when it can be cancelled.
-- Perci82 System and Perci82 Dev: the packages depend on pkexec (`pkexec` on apt, `polkit` on dnf), which asks for the password; when it is missing, actions that need the password say which package to install instead of failing with a bare error.
+
+- Perci82 Dev: turning the tray on is refused, with the reason, when the desktop panel shows no tray icons (GNOME without the AppIndicator extension), and closing the window then quits instead of hiding it where it can't be reached.
+- Perci82 Dev: the Dolphin "Open in" entry quotes its command the way desktop entries require, so Dolphin runs it.
+- Perci82 Dev: a repository whose git commands hang no longer holds up the repository list.
+- Perci82 Dev: the PHP version list of a Moodle app stays usable when no version matches.
+- Perci82 Dev: the tray icon reports an error instead of staying invisible when its D-Bus name is already taken.
+- Perci82 Dev: when the session ends or the app is stopped from outside while an action runs, the app waits for the action (up to 30 seconds), cancelling it first when it can be cancelled.
+- Perci82 Dev: the packages depend on pkexec (`pkexec` on apt, `polkit` on dnf), which asks for the password; when it is missing, actions that need the password say which package to install instead of failing with a bare error.
 - Perci82 Dev: Settings → Work Environment saves the backups folder and turning localhost on or off again, instead of failing with "Perci82 Dev does not write the setting". Uninstalling Perci82 Dev removes those two settings too, and the uninstall page lists them and `ai_context_groups` among the keys to delete by hand.
-- Perci82 System: Templates never uses the home folder itself as the templates folder, even when `xdg-user-dir` reports it with a trailing slash; unchecking a template there could delete a file of yours.
 - Perci82 Dev: removing a terminal's **Open in** entries deletes only the Nautilus and Nemo scripts Perci82 created. A script of yours with the same name is kept, instead of being replaced and later deleted, and one an earlier version saved as `.perci-bak` is put back.
 - Perci82 Dev: repository files never copy what a `.gitignore` link points to (such as a file in `~/.ssh`) into the repository, and **Remove** no longer deletes files outside the repository through a folder that is a link.
-- Perci82 System and Perci82 Dev: error messages no longer start with "RuntimeError:".
+- Perci82 Dev: error messages no longer start with "RuntimeError:".
 - Perci82 Dev: Settings → Work Environment keeps its switches and folder buttons disabled while a change is saved, so quick clicks can't leave the tab showing something other than what was saved.
 - Perci82 Dev: removing a container while Docker doesn't answer keeps it registered, instead of dropping it from Perci82 Dev and leaving the container behind.
 - Perci82 Dev: when updating the Nginx network names of the Behat test sites fails, Nginx is put back on the Docker network without them, so the apps stay reachable; if that fails too, the action reports an error instead of a warning.
 - Perci82 Dev: **Install Moodle** creates the database before cloning, and empties the folder again when `config.php` can't be written, so a failed installation can be retried.
 - Perci82 Dev: Start, Stop, Restart and Remove show Docker's own message when they fail, such as "port is already allocated".
-- Perci82 System and Perci82 Dev: **Quit** at the end of an uninstall is refused while an action runs, like closing the window.
+- Perci82 Dev: **Quit** at the end of an uninstall is refused while an action runs, like closing the window.
 - Perci82 Dev: importing Docker settings mounts development folders inside the workspace this machine already had, not only inside the home folder.
-- Perci82 System: the Flatpak search no longer waits forever for a catalog refresh, and a failed refresh is tried again on the next search.
 - Perci82 Dev: a file picked to be opened (an SSH key, an export to import) can no longer be written to; only paths picked in a save dialog are. A new repository's folder can no longer lead outside the account folder through a link.
-- Perci82 System and Perci82 Dev: turning the tray icon on when the setting can't be saved removes the icon again, and an icon that can't be shown is no longer saved as on.
-- Perci82 System and Perci82 Dev: a file name typed in a save dialog without `.yaml` no longer replaces an existing `<name>.yaml` without asking.
+- Perci82 Dev: turning the tray icon on when the setting can't be saved removes the icon again, and an icon that can't be shown is no longer saved as on.
+- Perci82 Dev: a file name typed in a save dialog without `.yaml` no longer replaces an existing `<name>.yaml` without asking.
 - Perci82 Dev: moving an orphan folder to the trash waits for the running action, so it can't trash the folders of an app being created.
 - Perci82 Dev: **Normalize permissions** gives up after the same scan time limit as the folder list.
 - Perci82 Dev: choosing a container kind before the Create Container form has loaded no longer shows an unexpected error, and a late MariaDB password no longer clears the form.
 - Perci82 Dev: the Git account passphrase and token are cleared on **Cancel**, on leaving the form and after a failed save.
-- Perci82 System and Perci82 Dev: the buttons of a table opened while an action runs start disabled.
-- Perci82 System and Perci82 Dev: a theme, or in Perci82 System a Flatpak scope, that can't be saved goes back to the previous choice.
-- Perci82 System and Perci82 Dev: a mandatory step of a password-protected batch that fails with status 97 is reported as a failure, not as "completed with warnings".
-- Perci82 System and Perci82 Dev: the configuration file is synced to disk after it is renamed into place.
-- Perci82 System: removing a Flatpak installed in both the system and the user scope removes it from both.
-- Perci82 System: removing a Flatpak that isn't installed, installing a font with no package for the distribution, and a failed NTFS install on Fedora are reported as failures instead of success.
-- Perci82 System: when the font cache refresh fails, the fonts that failed are still reported.
-- Perci82 System: on a btrfs root, the swapfile is created in its own `/swap` subvolume (`/swap/swapfile`), so Timeshift snapshots and the update's **Snapshot** option keep working.
-- Perci82 System: repeated clicks on the tray's **Check for updates** no longer queue up checks and notifications.
-- Perci82 System: the pending-updates count refreshes after a cleanup and after applying the Flatpak catalogue.
-- Perci82 System: a continuation line in a DEB822 apt source no longer counts as a field when checking which repositories are enabled.
+- Perci82 Dev: the buttons of a table opened while an action runs start disabled.
+- Perci82 Dev: a theme that can't be saved goes back to the previous choice.
+- Perci82 Dev: a mandatory step of a password-protected batch that fails with status 97 is reported as a failure, not as "completed with warnings".
+- Perci82 Dev: the configuration file is synced to disk after it is renamed into place.
 - Perci82 Dev: cancelling a repository check reports the cancellation instead of "timed out" for each repository.
 - Perci82 Dev: restoring a backup into one database also refuses files that switch or create databases with `CREATE SCHEMA`, `connect`, `\u` or a `USE` after a comment, and the client skips statements meant for another database.
 - Perci82 Dev: the systemd unit of a mounted development folder escapes `%` in its description.
@@ -87,7 +127,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: removing Go, Rust or Flutter takes the PATH line out of `~/.bashrc`, `~/.zshrc` and fish's `config.fish`, even if the shell changed since the install.
 - Perci82 Dev: Starship warns when it can't update a shell startup file.
 - Perci82 Dev: the Docker package check (`apt-cache`) stops when the action is cancelled.
-
 ## [System 1.6.0] - 2026-12-15
 
 ### Changed
@@ -102,13 +141,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Perci82 System and Perci82 Dev: turning the tray on is refused, with the reason, when the desktop panel shows no tray icons (GNOME without the AppIndicator extension), and closing the window then quits instead of hiding it where it can't be reached.
-- Perci82 Dev: the Dolphin "Open in" entry quotes its command the way desktop entries require, so Dolphin runs it.
-- Perci82 Dev: a repository whose git commands hang no longer holds up the repository list.
-- Perci82 Dev: the PHP version list of a Moodle app stays usable when no version matches.
-- Perci82 System: Fedora updates whose package name dnf wraps onto its own line are counted.
-- Perci82 System: while an install or removal runs, the Flathub search buttons stay disabled after the installed list refreshes.
-- Perci82 System and Perci82 Dev: the tray icon reports an error instead of staying invisible when its D-Bus name is already taken.
 - Perci82 Dev: the scrollbar of a screen that scrolls no longer covers the right edge of its content.
 
 ## [System 1.5.0] - 2026-12-15
@@ -479,7 +511,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.9.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.10.0...HEAD
+[System 1.7.0]: https://github.com/oito2/perci82/releases/tag/system-v1.7.0
+[Dev 1.10.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.10.0
 [System 1.6.0]: https://github.com/oito2/perci82/releases/tag/system-v1.6.0
 [Dev 1.9.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.9.0
 [System 1.5.0]: https://github.com/oito2/perci82/releases/tag/system-v1.5.0
