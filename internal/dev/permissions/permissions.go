@@ -135,7 +135,7 @@ func walk(ctx context.Context, root string, skip []string, apply bool) (Result, 
 		info, err := d.Info()
 		if err != nil {
 			res.Failed++
-			return nil
+			return nil //nolint:nilerr // counted as failed, the walk goes on
 		}
 		if info.Mode().Perm()&writeBits == 0 {
 			return nil
@@ -147,7 +147,7 @@ func walk(ctx context.Context, root string, skip []string, apply bool) (Result, 
 		if apply {
 			if err := dropWriteBits(path, uid); err != nil {
 				res.Failed++
-				return nil
+				return nil //nolint:nilerr // counted as failed, the walk goes on
 			}
 		}
 		res.Changed++

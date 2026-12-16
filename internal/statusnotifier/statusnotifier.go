@@ -71,7 +71,7 @@ func PixmapFromPNG(data []byte) (Pixmap, error) {
 	for i := 0; i < len(rgba.Pix); i += 4 {
 		out = append(out, rgba.Pix[i+3], rgba.Pix[i], rgba.Pix[i+1], rgba.Pix[i+2])
 	}
-	return Pixmap{Width: int32(b.Dx()), Height: int32(b.Dy()), Data: out}, nil
+	return Pixmap{Width: int32(b.Dx()), Height: int32(b.Dy()), Data: out}, nil //nolint:gosec // tray icons are a few hundred pixels wide
 }
 
 // MenuItem is one entry of the tray menu: a clickable label, or a

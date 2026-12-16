@@ -239,7 +239,7 @@ func TestNodeInstallScript_PinnedAndBounded(t *testing.T) {
 	if strings.Contains(nodeInstallScript, "/HEAD/") {
 		t.Error("nvm installer is not pinned")
 	}
-	if out, err := exec.Command("bash", "-n", "-c", nodeInstallScript).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "bash", "-n", "-c", nodeInstallScript).CombinedOutput(); err != nil {
 		t.Fatalf("bash -n: %v\n%s", err, out)
 	}
 }

@@ -550,7 +550,7 @@ func TestWrapper_TranslatesPathsWithGlobCharacters(t *testing.T) {
 	script := filepath.Join(dir, "php-x")
 	writeFile(t, script, buildAppWrapperScript("c", "php", host, "/var/www/html", ""), 0o755)
 
-	cmd := exec.Command(script, host+"/index.php", "plain")
+	cmd := exec.CommandContext(t.Context(), script, host+"/index.php", "plain")
 	cmd.Env = []string{"PATH=" + dir + ":/usr/bin:/bin"}
 	out, err := cmd.Output()
 	if err != nil {
@@ -778,7 +778,7 @@ func TestGuardedRemoveScript(t *testing.T) {
 			rc = "0"
 		}
 		stubBin(t, map[string]string{"mountpoint": "exit " + rc})
-		err := exec.Command("sh", "-c", guardedRemoveScript, "sh", "x.mount", unitFile, "/dest").Run()
+		err := exec.CommandContext(t.Context(), "sh", "-c", guardedRemoveScript, "sh", "x.mount", unitFile, "/dest").Run()
 		_, statErr := os.Stat(unitFile)
 		if mounted && (err == nil || statErr != nil) {
 			t.Errorf("mounted: err=%v statErr=%v, want a failure and the unit kept", err, statErr)
@@ -798,7 +798,7 @@ func TestEnableOrRollbackScript(t *testing.T) {
 		"systemctl":  `printf '%s\n' "$*" >> '` + log + `'; [ "$1" = enable ] && exit 1; exit 0`,
 		"mountpoint": "exit 1",
 	})
-	if err := exec.Command("sh", "-c", enableOrRollbackScript, "sh", "x.mount", unitFile, "/dest").Run(); err == nil {
+	if err := exec.CommandContext(t.Context(), "sh", "-c", enableOrRollbackScript, "sh", "x.mount", unitFile, "/dest").Run(); err == nil {
 		t.Error("a failed enable must fail the batch")
 	}
 	if _, err := os.Stat(unitFile); !os.IsNotExist(err) {

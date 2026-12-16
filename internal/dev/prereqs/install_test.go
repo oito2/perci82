@@ -166,7 +166,7 @@ func TestUpdateNode(t *testing.T) {
 	if out := buf.String(); strings.Contains(out, "pkexec") || !strings.Contains(out, "--reinstall-packages-from") {
 		t.Errorf("node update:\n%s", out)
 	}
-	if out, err := exec.Command("bash", "-n", "-c", nodeUpdateScript).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "bash", "-n", "-c", nodeUpdateScript).CombinedOutput(); err != nil {
 		t.Fatalf("nodeUpdateScript: %v\n%s", err, out)
 	}
 }

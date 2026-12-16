@@ -183,7 +183,7 @@ func writeJSONGrants(path string, edits []listEdit, stdout io.Writer) error {
 		}
 		if err != nil {
 			ui.Warning(stdout, i18n.Tr("notes.run.settingsBad", i18n.Args{"path": path, "error": err.Error()}))
-			return nil
+			return nil //nolint:nilerr // the user's file is kept as is and the problem reported as a warning
 		}
 	}
 	changed := false
@@ -191,7 +191,7 @@ func writeJSONGrants(path string, edits []listEdit, stdout io.Writer) error {
 		c, err := applyListEdit(doc, e)
 		if err != nil {
 			ui.Warning(stdout, i18n.Tr("notes.run.settingsBad", i18n.Args{"path": path, "error": err.Error()}))
-			return nil
+			return nil //nolint:nilerr // the user's file is kept as is and the problem reported as a warning
 		}
 		changed = changed || c
 	}

@@ -153,7 +153,7 @@ func TestInstallFromSignedRepo(t *testing.T) {
 				}
 			}
 			if _, err := exec.LookPath("bash"); err == nil {
-				cmd := exec.Command("bash", "-n")
+				cmd := exec.CommandContext(t.Context(), "bash", "-n")
 				cmd.Stdin = strings.NewReader(s)
 				if b, err := cmd.CombinedOutput(); err != nil {
 					t.Errorf("bash -n: %v\n%s", err, b)
@@ -222,7 +222,7 @@ func runDebianScriptWith(t *testing.T, name, existingSource string) (aptLog, lis
 	r.KeyringPath = filepath.Join(root, "x.gpg")
 	listPath = filepath.Join(srcDir, "x.list")
 	r.AptListPath = listPath
-	cmd := exec.Command("bash", "-c", debianSignedRepoScript(r, srcDir))
+	cmd := exec.CommandContext(t.Context(), "bash", "-c", debianSignedRepoScript(r, srcDir))
 	cmd.Env = []string{"PATH=" + bin + ":/usr/bin:/bin"}
 	out, err := cmd.CombinedOutput()
 	if err != nil {

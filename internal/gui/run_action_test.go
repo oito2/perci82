@@ -111,7 +111,7 @@ func TestRunRecovered_TurnsPanicIntoError(t *testing.T) {
 		t.Fatalf("runRecovered = %v, want an error mentioning the panic", err)
 	}
 	want := errors.New("plain")
-	if got := runRecovered(func() error { return want }); got != want {
+	if got := runRecovered(func() error { return want }); !errors.Is(got, want) {
 		t.Errorf("runRecovered should pass errors through, got %v", got)
 	}
 }

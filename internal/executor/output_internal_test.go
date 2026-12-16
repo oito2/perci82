@@ -77,7 +77,7 @@ func TestBuildSudoSequenceScript_SoftReportExitStatus(t *testing.T) {
 	}
 	for _, tc := range cases {
 		_ = os.Remove(marker)
-		err := exec.Command("sh", "-c", buildSudoSequenceScript(tc.steps)).Run()
+		err := exec.CommandContext(t.Context(), "sh", "-c", buildSudoSequenceScript(tc.steps)).Run()
 		got := 0
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {

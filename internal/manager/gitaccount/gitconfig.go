@@ -122,7 +122,7 @@ func WriteGitconfig(ctx context.Context, exe *executor.Executor, acc config.GitA
 			return fmt.Errorf("git config %s: %w", kv[0], err)
 		}
 	}
-	if err := os.Chmod(tmpName, 0o644); err != nil {
+	if err := os.Chmod(tmpName, 0o644); err != nil { //nolint:gosec // ~/.gitconfig holds no secret and git reads it with the usual 0644
 		_ = os.Remove(tmpName)
 		return err
 	}

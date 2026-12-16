@@ -177,7 +177,7 @@ func readPortalKey(ctx context.Context, conn *dbus.Conn, key string) any {
 func readGsettings(ctx context.Context, schema, key string) string {
 	ctx, cancel := context.WithTimeout(ctx, gsettingsTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "gsettings", "get", schema, key).Output()
+	out, err := exec.CommandContext(ctx, "gsettings", "get", schema, key).Output() //nolint:gosec // fixed program; schema and key are constants of this package
 	if err != nil {
 		return ""
 	}

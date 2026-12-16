@@ -1,9 +1,19 @@
 version: "2"
 
-# Only errcheck is tuned here; the default "standard" linter group
-# (errcheck, govet, staticcheck, unused) is used as is, with no explicit
-# `enable:` list.
 linters:
+  # standard = errcheck, govet, ineffassign, staticcheck, unused
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - sloglint
+    - unconvert
+    - usetesting
   settings:
     errcheck:
       # fmt.Fprint/Fprintf/Fprintln failures against a terminal writer are
@@ -15,3 +25,39 @@ linters:
         - fmt.Fprint
         - fmt.Fprintf
         - fmt.Fprintln
+    gosec:
+      excludes:
+        - G104 # unchecked errors are errcheck's job
+        # A desktop tool reads and writes the files of its user: paths come
+        # from the user's own config and dialogs, and the folders a path
+        # must stay inside are checked with internal/fsutil's helpers.
+        - G304 # file inclusion via a variable
+        - G703 # path traversal via taint analysis
+        # GO.md's permission table: regular data 0644, folders 0755, and
+        # 0600/0700 only for what holds secrets.
+        - G301 # directory created with more than 0750
+        - G306 # file written with more than 0600
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    misspell:
+      # Portuguese words of the pt-BR interface strings and identifiers.
+      ignore-rules:
+        - calcular
+        - clientes
+        - comando
+        - compromisso
+        - contextos
+        - operacional
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

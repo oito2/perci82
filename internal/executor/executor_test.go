@@ -346,7 +346,7 @@ func TestShellQuote_SurvivesRealShell(t *testing.T) {
 	dir := t.TempDir()
 	canary := filepath.Join(dir, "canary")
 	payload := "$(touch " + canary + ") `touch " + canary + "` ; touch " + canary + " && touch " + canary + " | touch " + canary
-	out, err := exec.Command("sh", "-c", "printf '%s' "+executor.ShellQuote(payload)).Output()
+	out, err := exec.CommandContext(t.Context(), "sh", "-c", "printf '%s' "+executor.ShellQuote(payload)).Output()
 	if err != nil {
 		t.Fatalf("sh -c failed: %v", err)
 	}

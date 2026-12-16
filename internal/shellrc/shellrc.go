@@ -123,7 +123,7 @@ func AppendIfMissing(path, comment, entry string) (appended bool, err error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return false, err
 	}
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644) //nolint:gosec // a shell startup file holds no secret and keeps the usual 0644
 	if err != nil {
 		return false, err
 	}

@@ -42,7 +42,7 @@ func ensureDir() (string, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", fmt.Errorf("create config dir: %w", err)
 	}
-	if err := os.Chmod(dir, 0o700); err != nil {
+	if err := os.Chmod(dir, 0o700); err != nil { //nolint:gosec // a directory needs the execute bit; 0700 keeps it private
 		return "", fmt.Errorf("chmod config dir: %w", err)
 	}
 	return dir, nil

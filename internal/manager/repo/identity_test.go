@@ -53,7 +53,7 @@ func gitConfig(t *testing.T, dir string, args ...string) string {
 	if dir != "" {
 		full = append([]string{"-C", dir}, full...)
 	}
-	out, err := exec.Command("git", full...).Output()
+	out, err := exec.CommandContext(t.Context(), "git", full...).Output()
 	if err != nil {
 		return ""
 	}
@@ -136,7 +136,7 @@ func TestClone_IntoFolderWithIdentity(t *testing.T) {
 		{"init", "-q", "-b", "main", src},
 		{"-C", src, "-c", "user.name=x", "-c", "user.email=x@x", "commit", "-q", "--allow-empty", "-m", "init"},
 	} {
-		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+		if out, err := exec.CommandContext(t.Context(), "git", args...).CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
 		}
 	}
@@ -181,7 +181,7 @@ func TestResolveCredHelper(t *testing.T) {
 // A credential.helper that is already configured is never replaced.
 func TestConfigureGlobal_KeepsAnExistingCredentialHelper(t *testing.T) {
 	gitHome(t)
-	if out, err := exec.Command("git", "config", "--global", "credential.helper", "manager").CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "git", "config", "--global", "credential.helper", "manager").CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	var out bytes.Buffer
@@ -200,11 +200,11 @@ func TestConfigureGlobal_KeepsAnExistingCredentialHelper(t *testing.T) {
 // repository: none is added on top of it.
 func TestApplyLocalIdentityAt_KeepsTheGlobalCredentialHelper(t *testing.T) {
 	gitHome(t)
-	if out, err := exec.Command("git", "config", "--global", "credential.helper", "manager").CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "git", "config", "--global", "credential.helper", "manager").CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	dir := t.TempDir()
-	if out, err := exec.Command("git", "init", "-q", dir).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "git", "init", "-q", dir).CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	if err := ApplyLocalIdentityAt(context.Background(), &executor.Executor{}, io.Discard, "Dev", "dev@example.com", dir); err != nil {

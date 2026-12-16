@@ -39,7 +39,7 @@ func runAppCommand(t *testing.T, app config.AppContainer, workspace, dir string,
 	writeFile(t, filepath.Join(bin, "docker"), "#!/bin/sh\nprintf '%s\\n' \"$@\"\n", 0o755)
 	script := filepath.Join(bin, app.Folder)
 	writeFile(t, script, buildAppCommandScript(appCommandSpecFor(app, workspace)), 0o755)
-	cmd := exec.Command(script, args...)
+	cmd := exec.CommandContext(t.Context(), script, args...)
 	cmd.Dir = dir
 	cmd.Env = []string{"PATH=" + bin + ":/usr/bin:/bin", "PWD=" + dir}
 	var out, errOut bytes.Buffer

@@ -310,7 +310,7 @@ func writeOpenCodeConfigFor(dir, entry string, g grants, stdout io.Writer) error
 	permChanged, err := setOpenCodePermissions(doc, openCodePermissions(g))
 	if err != nil {
 		ui.Warning(stdout, i18n.Tr("aic.run.opencodeBad", i18n.Args{"error": err.Error()}))
-		return nil
+		return nil //nolint:nilerr // the user's file is kept as is and the problem reported as a warning
 	}
 	path := filepath.Join(dir, openCodeConfig)
 	switch {

@@ -156,7 +156,7 @@ func (e *Executor) Run(ctx context.Context, opts Options, name string, args ...s
 		defer leave()
 	}
 
-	cmd := exec.CommandContext(ctx, cmdName, cmdArgs...)
+	cmd := exec.CommandContext(ctx, cmdName, cmdArgs...) //nolint:gosec // the single point that runs commands: arguments are passed as a list, privileged ones by absolute path
 	cmd.Stdin = opts.Stdin
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
@@ -240,7 +240,7 @@ func (e *Executor) RunSudoSequence(ctx context.Context, opts Options, steps []Pr
 	}
 	defer leave()
 
-	cmd := exec.CommandContext(ctx, cmdName, cmdArgs...)
+	cmd := exec.CommandContext(ctx, cmdName, cmdArgs...) //nolint:gosec // the single point that runs commands: arguments are passed as a list, privileged ones by absolute path
 	cmd.Stdin = opts.Stdin
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
@@ -344,7 +344,7 @@ func (e *Executor) Output(ctx context.Context, opts Options, name string, args .
 		defer leave()
 	}
 
-	cmd := exec.CommandContext(ctx, cmdName, cmdArgs...)
+	cmd := exec.CommandContext(ctx, cmdName, cmdArgs...) //nolint:gosec // the single point that runs commands: arguments are passed as a list, privileged ones by absolute path
 	cmd.Stdin = opts.Stdin
 	cmd.Stderr = stderr
 	cmd.Dir = opts.Dir

@@ -30,7 +30,7 @@ import (
 // envAskpassCounter names the counter file; the secret is in the file
 // "secret" next to it, so it never sits in an environment that child
 // processes inherit.
-const envAskpassCounter = "PERCI_ASKPASS_COUNTER"
+const envAskpassCounter = "PERCI_ASKPASS_COUNTER" //nolint:gosec // the name of an environment variable, not a credential
 
 // Askpass is the program OpenSSH tools run, through SSH_ASKPASS, to read a
 // passphrase: perci's own executable, which answers when IsAskpassCall

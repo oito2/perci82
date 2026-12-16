@@ -207,7 +207,7 @@ func runPrepare(t *testing.T, install, old map[string]string) (instDir, oldDir s
 	if err != nil {
 		t.Skip("no current user")
 	}
-	if out, err := exec.Command("sh", "-c", prepareScript, "sh", instDir, oldDir, u.Username).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "sh", "-c", prepareScript, "sh", instDir, oldDir, u.Username).CombinedOutput(); err != nil {
 		t.Fatalf("prepareScript: %v\n%s", err, out)
 	}
 	return instDir, oldDir

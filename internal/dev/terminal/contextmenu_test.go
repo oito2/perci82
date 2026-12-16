@@ -116,7 +116,7 @@ func TestContextMenuScriptsAreValidBash(t *testing.T) {
 	}
 	for _, term := range Catalogue {
 		for _, s := range []string{nautilusScript(term), nemoScript(term)} {
-			cmd := exec.Command("bash", "-n")
+			cmd := exec.CommandContext(t.Context(), "bash", "-n")
 			cmd.Stdin = strings.NewReader(s)
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Errorf("%s: bash -n failed: %v\n%s", term.Name, err, out)

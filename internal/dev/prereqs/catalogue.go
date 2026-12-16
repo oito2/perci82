@@ -474,7 +474,7 @@ var requireRelease = distro.RequireSupportedRelease
 var aptHasPackage = func(name string) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	return exec.CommandContext(ctx, "apt-cache", "show", name).Run() == nil
+	return exec.CommandContext(ctx, "apt-cache", "show", name).Run() == nil //nolint:gosec // fixed program; name is a package name passed as one argument
 }
 
 // aptShell renders an unattended apt-get command line for a bash script.

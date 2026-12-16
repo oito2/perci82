@@ -123,7 +123,7 @@ export function GetPostinstallStatus() {
 
 /**
  * GetTemplatesInfo lists the file-template catalogue (internal/system/
- * templates) with its current presence state in templates.Dir(), so each
+ * templates) with its current presence state in templates.Dir, so each
  * checkbox starts checked when the template already exists there — same
  * pattern as GetFontsInfo.
  * @returns {$CancellablePromise<$models.MultiSelectItemInfo[]>}

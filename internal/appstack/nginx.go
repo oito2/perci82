@@ -893,7 +893,7 @@ func validateNginxConfStandalone(ctx context.Context, exe *executor.Executor, co
 	if err := tmp.Close(); err != nil {
 		return fmt.Errorf("write %s: %w", tmp.Name(), err)
 	}
-	if err := os.Chmod(tmp.Name(), 0o644); err != nil {
+	if err := os.Chmod(tmp.Name(), 0o644); err != nil { //nolint:gosec // the Nginx container reads this file as another user
 		return err
 	}
 	if err := mountableError(tmp.Name(), certsDir); err != nil {

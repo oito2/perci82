@@ -130,10 +130,10 @@ func snapshot(root string) map[string][]byte {
 	for _, d := range previewDirs {
 		_ = filepath.WalkDir(filepath.Join(root, d), func(path string, e fs.DirEntry, err error) error {
 			if err != nil || e.IsDir() {
-				return nil
+				return nil //nolint:nilerr // an unreadable entry is skipped, the walk goes on
 			}
 			if rel, err := filepath.Rel(root, path); err == nil {
-				if data, err := os.ReadFile(path); err == nil {
+				if data, err := os.ReadFile(path); err == nil { //nolint:gosec // read only, to compare with what a generation writes; links are followed on purpose
 					files[rel] = data
 				}
 			}

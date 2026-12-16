@@ -318,10 +318,10 @@ func (l *LinuxService) RunFonts(selectedNames []string) error {
 }
 
 // templatesChecklist builds templates.Catalogue's checklistCatalog, once
-// templates.Dir() resolves — it returns an error instead of the catalog
+// templates.Dir resolves — it returns an error instead of the catalog
 // when that fails.
 func (l *LinuxService) templatesChecklist() (checklistCatalog[templates.Template], error) {
-	dir, err := templates.Dir()
+	dir, err := templates.Dir(context.Background())
 	if err != nil {
 		return checklistCatalog[templates.Template]{}, err
 	}
@@ -339,7 +339,7 @@ func (l *LinuxService) templatesChecklist() (checklistCatalog[templates.Template
 }
 
 // GetTemplatesInfo lists the file-template catalogue (internal/system/
-// templates) with its current presence state in templates.Dir(), so each
+// templates) with its current presence state in templates.Dir, so each
 // checkbox starts checked when the template already exists there — same
 // pattern as GetFontsInfo.
 func (l *LinuxService) GetTemplatesInfo() []MultiSelectItemInfo {

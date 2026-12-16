@@ -31,7 +31,7 @@ func TestDirNeverReturnsBareHome(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 
-	dir, err := templates.Dir()
+	dir, err := templates.Dir(t.Context())
 	if err != nil {
 		t.Fatalf("Dir: %v", err)
 	}
@@ -49,7 +49,7 @@ func TestDirPrefersModelos(t *testing.T) {
 		t.Fatalf("Mkdir: %v", err)
 	}
 
-	dir, err := templates.Dir()
+	dir, err := templates.Dir(t.Context())
 	if err != nil {
 		t.Fatalf("Dir: %v", err)
 	}
@@ -220,17 +220,17 @@ func TestDir_UsesXDGThenFallbacks(t *testing.T) {
 	t.Setenv("PATH", bin)
 
 	write("echo " + filepath.Join(home, "Vorlagen"))
-	if dir, _ := templates.Dir(); dir != filepath.Join(home, "Vorlagen") {
+	if dir, _ := templates.Dir(t.Context()); dir != filepath.Join(home, "Vorlagen") {
 		t.Errorf("Dir() = %q, want the xdg directory", dir)
 	}
 	write("echo " + home)
-	if dir, _ := templates.Dir(); dir != filepath.Join(home, "Templates") {
+	if dir, _ := templates.Dir(t.Context()); dir != filepath.Join(home, "Templates") {
 		t.Errorf("Dir() = %q, want ~/Templates", dir)
 	}
 	if err := os.Mkdir(filepath.Join(home, "Modelos"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if dir, _ := templates.Dir(); dir != filepath.Join(home, "Modelos") {
+	if dir, _ := templates.Dir(t.Context()); dir != filepath.Join(home, "Modelos") {
 		t.Errorf("Dir() = %q, want ~/Modelos", dir)
 	}
 }

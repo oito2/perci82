@@ -53,7 +53,7 @@ func (d Disk) FreePercent() int {
 	if d.Total == 0 {
 		return 0
 	}
-	return int(d.Free * 100 / d.Total)
+	return int(d.Free * 100 / d.Total) //nolint:gosec // Free <= Total, so the result is 0 to 100
 }
 
 // Memory holds the totals of /proc/meminfo, in bytes.

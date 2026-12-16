@@ -290,7 +290,7 @@ func writeClaudeSettings(dir string, rules []string, stdout io.Writer) error {
 	merged, changed, err := mergeDenyRules(existing, rules, managed)
 	if err != nil {
 		ui.Warning(stdout, i18n.Tr("aic.run.claudeSettingsBad", i18n.Args{"path": path, "error": err.Error()}))
-		return nil
+		return nil //nolint:nilerr // the user's file is kept as is and the problem reported as a warning
 	}
 	if !changed {
 		if len(rules) > 0 {

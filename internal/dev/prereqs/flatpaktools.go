@@ -83,7 +83,7 @@ func flatpakToolsInstalled() bool {
 // flatpakToolsRepo.
 func isFlatpakToolsClone(ctx context.Context, exe *executor.Executor, dir string) bool {
 	out, err := exe.Output(ctx, executor.Options{}, "git", "-C", dir, "remote", "get-url", "origin")
-	return err == nil && strings.TrimSpace(string(out)) == flatpakToolsRepo
+	return err == nil && strings.TrimSpace(out) == flatpakToolsRepo
 }
 
 // installFlatpakTools installs the distro packages, clones (or updates)
@@ -148,7 +148,7 @@ func uninstallFlatpakTools(ctx context.Context, exe *executor.Executor, stdout i
 		}
 	}
 	if _, err := os.Stat(dir); err != nil {
-		return nil
+		return nil //nolint:nilerr // no clone left: nothing more to remove
 	}
 	if !exe.DryRun && !isFlatpakToolsClone(ctx, exe, dir) {
 		return errors.New(i18n.Tr("prereq.toolsNotCloneKept", i18n.Args{"dir": dir, "repo": flatpakToolsRepo}))

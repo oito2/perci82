@@ -243,7 +243,7 @@ func runInstallScript(t *testing.T, tarball []byte, sum string) (installDir stri
 	if err := os.WriteFile(src, tarball, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command("sh", "-c", installScript, "sh", installDir, src, sum).CombinedOutput()
+	out, err := exec.CommandContext(t.Context(), "sh", "-c", installScript, "sh", installDir, src, sum).CombinedOutput()
 	if err != nil {
 		t.Logf("script output: %s", out)
 	}

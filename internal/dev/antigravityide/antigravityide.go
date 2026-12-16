@@ -183,11 +183,11 @@ func findBinary(workdir string) (dir, name string, err error) {
 	var candidates []string
 	walkErr := filepath.WalkDir(workdir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil // best-effort: unreadable entries are skipped
+			return nil //nolint:nilerr // best-effort: an unreadable entry is skipped, the walk goes on
 		}
 		rel, relErr := filepath.Rel(workdir, path)
 		if relErr != nil {
-			return nil
+			return nil //nolint:nilerr // an unreadable entry is skipped, the walk goes on
 		}
 		depth := strings.Count(rel, string(filepath.Separator))
 		if d.IsDir() {

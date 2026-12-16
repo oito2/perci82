@@ -116,7 +116,7 @@ func runInstallScript(t *testing.T, installDir, srcDir string) error {
 	if err := os.WriteFile(filepath.Join(fakeBin, "chown"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("sh", "-c", installScript, "sh", installDir, srcDir)
+	cmd := exec.CommandContext(t.Context(), "sh", "-c", installScript, "sh", installDir, srcDir)
 	cmd.Env = append(os.Environ(), "PATH="+fakeBin+":"+os.Getenv("PATH"))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -285,7 +285,7 @@ func TestInstallScript_RestoresPreviousWhenSwapFails(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("sh", "-c", installScript, "sh", installDir, src)
+	cmd := exec.CommandContext(t.Context(), "sh", "-c", installScript, "sh", installDir, src)
 	cmd.Env = append(os.Environ(), "PATH="+fakeBin+":"+os.Getenv("PATH"))
 	if out, err := cmd.CombinedOutput(); err == nil {
 		t.Fatalf("the failed swap must fail the script:\n%s", out)

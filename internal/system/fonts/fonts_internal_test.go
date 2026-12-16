@@ -152,7 +152,7 @@ func runDownload(t *testing.T, f Font) (string, error) {
 	}
 	home := t.TempDir()
 	script, env := downloadScript(f)
-	cmd := exec.Command("bash", "-c", script)
+	cmd := exec.CommandContext(t.Context(), "bash", "-c", script)
 	cmd.Env = append(os.Environ(), append(env, "HOME="+home)...)
 	out, err := cmd.CombinedOutput()
 	return home, fmtErr(out, err)

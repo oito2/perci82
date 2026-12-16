@@ -192,7 +192,7 @@ func writeSourceRecord(from, targetDir string) error {
 func headCommit(dir string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "git", "-C", dir, "rev-parse", "HEAD").Output()
+	out, err := exec.CommandContext(ctx, "git", "-C", dir, "rev-parse", "HEAD").Output() //nolint:gosec // fixed program; dir is passed as one argument
 	if err != nil {
 		return ""
 	}

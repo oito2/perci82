@@ -244,7 +244,7 @@ type ContextStatus struct {
 func ContextState(rec config.AIContext) (ContextStatus, error) {
 	info, err := os.Stat(rec.Path)
 	if err != nil || !info.IsDir() {
-		return ContextStatus{State: StatusPending}, nil
+		return ContextStatus{State: StatusPending}, nil //nolint:nilerr // a missing folder is the pending state, not a failure
 	}
 	active, _ := withRequired(ModelsNamed(rec.Models))
 	active, _ = applicable(rec.Path, active)

@@ -18,7 +18,7 @@ package flutter
 import (
 	"bytes"
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // Google publishes only SHA-1 checksums for the Android cmdline-tools
 	"encoding/xml"
 	"fmt"
 	"io"
@@ -201,7 +201,7 @@ func EnsureAndroidCmdlineTools(ctx context.Context, exe *executor.Executor, stdo
 	if err != nil {
 		return fmt.Errorf("get the Android SDK checksum: %w", err)
 	}
-	if err := fsutil.VerifyFile(zipPath, sha1.New(), checksum); err != nil {
+	if err := fsutil.VerifyFile(zipPath, sha1.New(), checksum); err != nil { //nolint:gosec // Google publishes only SHA-1 checksums for the Android cmdline-tools
 		return fmt.Errorf("cmdline-tools integrity check failed: %w", err)
 	}
 
@@ -404,7 +404,7 @@ func EnsureChromeWrapper(ctx context.Context, exe *executor.Executor, stdout io.
 	}
 
 	if _, err := exe.Output(ctx, executor.Options{}, "flatpak", "info", chromeFlatpakID); err != nil {
-		return nil
+		return nil //nolint:nilerr // no Chrome Flatpak: there is nothing to wrap
 	}
 
 	if err := os.MkdirAll(filepath.Dir(wrapperPath), 0o755); err != nil {

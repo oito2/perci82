@@ -286,7 +286,7 @@ func installRelease(ctx context.Context, stdout io.Writer, rel binaryRelease, pa
 		return BinaryInfo{}, fmt.Errorf("verify %s: %w", rel.asset, err)
 	}
 	ui.Success(stdout, i18n.Tr("mcp.binary.verified", nil))
-	if err := os.Chmod(tmpPath, 0o755); err != nil {
+	if err := os.Chmod(tmpPath, 0o755); err != nil { //nolint:gosec // an installed program must be executable
 		return BinaryInfo{}, err
 	}
 	if err := os.Rename(tmpPath, path); err != nil {

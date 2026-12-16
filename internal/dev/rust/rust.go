@@ -123,7 +123,7 @@ func Install(ctx context.Context, exe *executor.Executor, stdout io.Writer) erro
 		if err := fsutil.VerifyFile(tmpPath, sha256.New(), checksum); err != nil {
 			return fmt.Errorf("rustup-init integrity check failed: %w", err)
 		}
-		if err := os.Chmod(tmpPath, 0o700); err != nil {
+		if err := os.Chmod(tmpPath, 0o700); err != nil { //nolint:gosec // the downloaded installer must be executable, by its owner only
 			return err
 		}
 	}

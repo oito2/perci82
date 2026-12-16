@@ -99,7 +99,7 @@ func TestMountUnitName_MatchesSystemdEscape(t *testing.T) {
 			t.Errorf("mountUnitName(%q) = %q, want %q", p, got, w)
 		}
 		if _, err := exec.LookPath("systemd-escape"); err == nil {
-			out, err := exec.Command("systemd-escape", "--path", "--suffix=mount", p).Output()
+			out, err := exec.CommandContext(t.Context(), "systemd-escape", "--path", "--suffix=mount", p).Output()
 			if err != nil {
 				t.Fatal(err)
 			}

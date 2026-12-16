@@ -98,7 +98,7 @@ func TestPrivilegedInstallSteps_VerifyStepRealShell(t *testing.T) {
 			t.Fatal(err)
 		}
 		verify := steps[1]
-		return exec.Command(verify.Name, verify.Args...).Run()
+		return exec.CommandContext(t.Context(), verify.Name, verify.Args...).Run()
 	}
 
 	if err := run(good); err != nil {
@@ -130,7 +130,7 @@ func TestPrivilegedInstallSteps_FinalizeCleansStagedOnFailure(t *testing.T) {
 			t.Fatal(err)
 		}
 		fin := steps[2]
-		return exec.Command(fin.Name, fin.Args...).Run()
+		return exec.CommandContext(t.Context(), fin.Name, fin.Args...).Run()
 	}
 
 	if err := run(filepath.Join(dir, "x")); err != nil {

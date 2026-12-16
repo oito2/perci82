@@ -17,6 +17,7 @@ package templates
 
 import (
 	"archive/zip"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -65,13 +66,13 @@ var Catalogue = []Template{
 // (its fallback to $HOME itself, when user-dirs.dirs isn't configured, is
 // rejected), else ~/Modelos when it exists, else ~/Templates. The directory
 // may not exist yet; Apply creates it when it has templates to write.
-func Dir() (string, error) {
+func Dir(ctx context.Context) (string, error) {
 	home, herr := os.UserHomeDir()
 	if herr != nil {
 		return "", herr
 	}
 
-	out, err := exec.Command("xdg-user-dir", "TEMPLATES").Output()
+	out, err := exec.CommandContext(ctx, "xdg-user-dir", "TEMPLATES").Output()
 	if err == nil {
 		if dir, ok := reportedDir(home, string(out)); ok {
 			return dir, nil
@@ -199,7 +200,7 @@ type zipEntry struct {
 // the meantime), and entries are written in name order, so the same
 // template always produces the same archive.
 func createZip(dest string, storedFirst *zipEntry, entries map[string]string) error {
-	f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) //nolint:gosec // an empty template the user's other programs open
 	if err != nil {
 		return err
 	}

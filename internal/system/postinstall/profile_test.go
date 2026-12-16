@@ -132,7 +132,7 @@ func TestProfiles_HaveLabelAndID(t *testing.T) {
 }
 
 func TestSwapfileScript_Syntax(t *testing.T) {
-	if out, err := exec.Command("bash", "-n", "-c", swapfileScript).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "bash", "-n", "-c", swapfileScript).CombinedOutput(); err != nil {
 		t.Fatalf("swapfileScript has a syntax error: %v\n%s", err, out)
 	}
 }
@@ -340,7 +340,7 @@ func runSwapScript(t *testing.T, prepare func(dir, swap, fstab string)) (out, ca
 	for _, key := range swapfileMessages {
 		args = append(args, i18n.Tr(key, nil))
 	}
-	cmd := exec.Command("bash", args...)
+	cmd := exec.CommandContext(t.Context(), "bash", args...)
 	cmd.Env = append(os.Environ(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	b, err := cmd.CombinedOutput()
 	data, _ := os.ReadFile(log)

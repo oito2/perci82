@@ -287,7 +287,7 @@ func createdByPerci(slug, command string, args []string) bool {
 		return false
 	}
 	for i, w := range want {
-		if !argMatches(w, args[i]) {
+		if !argMatches(w, args[i]) { //nolint:gosec // len(args) == len(want) is checked above
 			return false
 		}
 	}
