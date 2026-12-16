@@ -236,5 +236,6 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
+      attestations: read
       pages: write
       id-token: write
