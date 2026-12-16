@@ -20,7 +20,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"strings"
 
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/distro"
@@ -29,54 +28,45 @@ import (
 	"github.com/oito2/perci82/internal/ui"
 )
 
-// installedByScope returns app IDs installed in a specific Flatpak scope.
-func installedByScope(ctx context.Context, exe *executor.Executor, scope string) map[string]bool {
-	out, err := exe.Output(ctx, executor.Options{}, "flatpak", "list", scope, "--app", "--columns=application")
+// flatpakScopes are the Flatpak installations, the system one first.
+var flatpakScopes = []string{"--system", "--user"}
+
+// List returns the applications installed in the Flatpak installation
+// scope ("--system" or "--user"), once each, leaving out the lines without
+// a valid Flatpak ID; an application without a name is named by its ID.
+func List(ctx context.Context, exe *executor.Executor, scope string) ([]Installed, error) {
+	out, err := exe.Output(ctx, executor.Options{}, "flatpak", "list", scope, "--app", "--columns=application,name")
 	if err != nil {
-		return map[string]bool{}
+		return nil, fmt.Errorf("flatpak list %s: %w", scope, err)
 	}
-	return parseFlatpakIDs(out)
+	return parseInstalled(out, nil), nil
 }
 
-// parseFlatpakIDs parses `flatpak list --columns=application`'s output (one
-// app ID per line) into a set.
-func parseFlatpakIDs(out string) map[string]bool {
-	result := make(map[string]bool)
-	for _, line := range strings.Split(out, "\n") {
-		if id := strings.TrimSpace(line); id != "" {
-			result[id] = true
+// installedScopes maps the ID of every installed Flatpak application to
+// the scope flags it is installed in, "--system" first. A scope that can't
+// be listed is left out.
+func installedScopes(ctx context.Context, exe *executor.Executor) map[string][]string {
+	result := make(map[string][]string)
+	for _, scope := range flatpakScopes {
+		list, err := List(ctx, exe, scope)
+		if err != nil {
+			continue
 		}
-	}
-	return result
-}
-
-// listAll returns a map from app ID to its scope flag ("--system" or "--user"),
-// querying both scopes in a single pass. System takes precedence over user.
-func listAll(ctx context.Context, exe *executor.Executor) map[string]string {
-	result := make(map[string]string)
-	for id := range installedByScope(ctx, exe, "--user") {
-		result[id] = "--user"
-	}
-	for id := range installedByScope(ctx, exe, "--system") {
-		result[id] = "--system"
+		for _, a := range list {
+			result[a.ID] = append(result[a.ID], scope)
+		}
 	}
 	return result
 }
 
 // InstalledIDs returns all Flatpak app IDs installed in either system or user scope.
 func InstalledIDs(ctx context.Context, exe *executor.Executor) map[string]bool {
-	all := listAll(ctx, exe)
+	all := installedScopes(ctx, exe)
 	out := make(map[string]bool, len(all))
 	for id := range all {
 		out[id] = true
 	}
 	return out
-}
-
-// InstalledScopeMap returns a map from app ID to its scope flag ("--system" or "--user").
-// When an app is installed in both scopes, "--system" takes precedence.
-func InstalledScopeMap(ctx context.Context, exe *executor.Executor) map[string]string {
-	return listAll(ctx, exe)
 }
 
 // flathubRepoURL is Flathub's official .flatpakrepo.

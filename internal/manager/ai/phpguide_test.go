@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"path/filepath"
 	"slices"
@@ -67,7 +68,7 @@ var defaultIsAppCommand = isAppCommand
 func TestPHPGuide_WrittenFromTheApp(t *testing.T) {
 	project, dev := phpGuideSetup(t)
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Moodle", phpPerciName}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Moodle", phpPerciName}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	guide := readFile(t, filepath.Join(project, ".instructions", "PHP-PERCI82.md"))
@@ -120,7 +121,7 @@ func TestPHPGuide_WrittenFromTheApp(t *testing.T) {
 	}
 
 	// Without the standard the grants go, the user's own stay.
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Moodle"}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Moodle"}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(project, ".codex", "rules", "perci.rules")); !os.IsNotExist(err) {
@@ -148,7 +149,7 @@ func TestPHPGuide_NoAppNoGuide(t *testing.T) {
 	if err := os.MkdirAll(other, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	changes, err := Preview(other, ModelsNamed([]string{phpPerciName}), []string{AgentClaude})
+	changes, err := Preview(context.Background(), testExe, other, ModelsNamed([]string{phpPerciName}), []string{AgentClaude})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +157,7 @@ func TestPHPGuide_NoAppNoGuide(t *testing.T) {
 		t.Errorf("the preview doesn't say the guide is skipped: %+v", changes)
 	}
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(other, ModelsNamed([]string{phpPerciName}), []string{AgentClaude}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, other, ModelsNamed([]string{phpPerciName}), []string{AgentClaude}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(other, ".instructions", "PHP-PERCI82.md")); !os.IsNotExist(err) {
@@ -177,30 +178,30 @@ func TestPHPGuide_NoAppNoGuide(t *testing.T) {
 func TestPHPGuide_RuleRemovedWithoutTheApp(t *testing.T) {
 	project, _ := phpGuideSetup(t)
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Moodle", phpPerciName}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Moodle", phpPerciName}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	rule := filepath.Join(project, ".claude", "rules", "perci", "PHP-PERCI82.md")
 	if _, err := os.Stat(rule); err != nil {
 		t.Fatalf("the Claude Code rule is missing: %v", err)
 	}
-	if _, err := PreviewRemove(project); err != nil {
+	if _, err := PreviewRemove(context.Background(), testExe, project); err != nil {
 		t.Errorf("PreviewRemove: %v", err)
 	}
-	if _, err := Preview(project, ModelsNamed([]string{"Moodle"}), AgentIDs()); err != nil {
+	if _, err := Preview(context.Background(), testExe, project, ModelsNamed([]string{"Moodle"}), AgentIDs()); err != nil {
 		t.Errorf("Preview without the standard: %v", err)
 	}
 
 	if err := config.Update(func(c *config.Config) error { c.Docker.Apps = nil; return nil }); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Moodle"}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Moodle"}), AgentIDs(), true, &out); err != nil {
 		t.Fatalf("update after the app was removed: %v", err)
 	}
 	if _, err := os.Stat(rule); !os.IsNotExist(err) {
 		t.Error("the PHP Perci82 rule survived the update")
 	}
-	if err := RemoveContext(project, &out); err != nil {
+	if err := RemoveContext(context.Background(), testExe, project, &out); err != nil {
 		t.Errorf("remove after the app was removed: %v", err)
 	}
 }
@@ -265,7 +266,7 @@ func TestPHPGuide_OutdatedWhenSeleniumChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Moodle", phpPerciName}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Moodle", phpPerciName}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	rec := config.AIContext{Name: "M", Path: project, Models: []string{"Moodle", phpPerciName}, Agents: AgentIDs()}

@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -62,7 +63,7 @@ func jsonOf(t *testing.T, path string) map[string]any {
 func TestNotes_GenerateWiresEveryAgent(t *testing.T) {
 	project, notes := notesSetup(t, true)
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Go"}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if !isNotesFolder(notes) {
@@ -118,7 +119,7 @@ func TestNotes_GenerateWiresEveryAgent(t *testing.T) {
 	perms["allow"] = append(perms["allow"].([]any), "Bash(make *)")
 	data, _ := json.Marshal(doc)
 	write(t, settings, string(data))
-	if err := GenerateSharedFiles(project, ModelsNamed([]string{"Go"}), AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	perms = jsonOf(t, settings)["permissions"].(map[string]any)
@@ -148,7 +149,7 @@ func TestNotes_MoveTheProjectRules(t *testing.T) {
 	own := tpl + "\n- Use tabs.\n"
 	write(t, legacy, own)
 
-	changes, err := Preview(project, nil, []string{AgentCodex})
+	changes, err := Preview(context.Background(), testExe, project, nil, []string{AgentCodex})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -163,7 +164,7 @@ func TestNotes_MoveTheProjectRules(t *testing.T) {
 	}
 
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(project, nil, []string{AgentCodex}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, nil, []string{AgentCodex}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if readFile(t, filepath.Join(notes, "PROJECT.md")) != own {
@@ -179,7 +180,7 @@ func TestNotes_MoveTheProjectRules(t *testing.T) {
 	// A second project rules file joins an existing notes PROJECT.md under
 	// a heading; an untouched template is just removed.
 	write(t, legacy, tpl+"\n- Short functions.\n")
-	if err := GenerateSharedFiles(project, nil, []string{AgentCodex}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, nil, []string{AgentCodex}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	got := readFile(t, filepath.Join(notes, "PROJECT.md"))
@@ -187,7 +188,7 @@ func TestNotes_MoveTheProjectRules(t *testing.T) {
 		t.Errorf("notes PROJECT.md after a second move:\n%s", got)
 	}
 	write(t, legacy, tpl)
-	if err := GenerateSharedFiles(project, nil, []string{AgentCodex}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, nil, []string{AgentCodex}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(legacy); !os.IsNotExist(err) {
@@ -201,7 +202,7 @@ func TestNotes_MoveTheProjectRules(t *testing.T) {
 func TestNotes_NoSettingKeepsTheProjectRules(t *testing.T) {
 	project, notes := notesSetup(t, false)
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(project, nil, []string{AgentClaude}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, project, nil, []string{AgentClaude}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(project, ".instructions", "PROJECT.md")); err != nil {
@@ -260,7 +261,7 @@ func TestNotesDir_SameFolderNameElsewhere(t *testing.T) {
 	}
 	for _, p := range []string{first, second} {
 		var out bytes.Buffer
-		if err := GenerateSharedFiles(p, ModelsNamed([]string{"Linux Bash"}), []string{AgentClaude}, true, &out); err != nil {
+		if err := GenerateSharedFiles(context.Background(), testExe, p, ModelsNamed([]string{"Linux Bash"}), []string{AgentClaude}, true, &out); err != nil {
 			t.Fatal(err)
 		}
 		if err := RecordContext(filepath.Base(filepath.Dir(p)), p, []string{"Linux Bash"}, []string{AgentClaude}); err != nil {

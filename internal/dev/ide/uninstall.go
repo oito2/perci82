@@ -43,23 +43,30 @@ func UninstallOne(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 // installing it added (the apt list and keyring, or the dnf .repo file),
 // in one privileged batch (one password prompt).
 func removeWithRepo(ctx context.Context, exe *executor.Executor, stdout io.Writer, family string, repo distro.SignedRepo) error {
+	steps, err := removeWithRepoSteps(family, repo)
+	if err != nil {
+		return err
+	}
 	if err := prereqs.CheckRemoval(ctx, exe, family, repo.PkgName); err != nil {
 		return err
 	}
-	var steps []executor.PrivilegedStep
+	return exe.RunSudoSequence(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, steps)
+}
+
+// removeWithRepoSteps returns the privileged batch of removeWithRepo on
+// family: remove repo's package, then its repository files.
+func removeWithRepoSteps(family string, repo distro.SignedRepo) ([]executor.PrivilegedStep, error) {
 	switch family {
 	case distro.Debian:
-		steps = []executor.PrivilegedStep{
+		return []executor.PrivilegedStep{
 			{Name: "apt-get", Env: distro.AptEnv, Args: distro.AptArgs("purge", "-y", "--", repo.PkgName)},
 			{Name: "rm", Args: []string{"-f", "--", repo.AptListPath, repo.KeyringPath}},
-		}
+		}, nil
 	case distro.Fedora:
-		steps = []executor.PrivilegedStep{
+		return []executor.PrivilegedStep{
 			{Name: "dnf", Args: []string{"remove", "-y", "--no-autoremove", "--", repo.PkgName}},
 			{Name: "rm", Args: []string{"-f", "--", repo.DnfRepoPath}},
-		}
-	default:
-		return fmt.Errorf("unsupported distro family for package removal: %s", family)
+		}, nil
 	}
-	return exe.RunSudoSequence(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, steps)
+	return nil, fmt.Errorf("unsupported distro family for package removal: %s", family)
 }

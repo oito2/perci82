@@ -33,7 +33,7 @@ The CLI's telemetry is turned off (`DISABLE_TELEMETRY=1`). In the Local scope th
 |---|---|
 | **Install** | Installs the skill. When the run for every agent fails, each agent is tried on its own |
 | **Update** | Installs it again at the pinned commit |
-| **Remove** | Removes it from the four agents. For an entry that installs a whole repository, only the skills installed from that repository are removed |
+| **Remove** | Removes it from the four agents, only when it was installed from the entry's repository: a skill of the same name from another repository is kept, with a warning. For an entry that installs a whole repository, only the skills installed from that repository are removed |
 
 Badges next to the name:
 
@@ -113,7 +113,7 @@ A row shows **partial: …** when an agent that applies to the scope is missing,
 
 | MCP | Needs | Parameter |
 |---|---|---|
-| Dart + Flutter | The `dart-flutter` plugin from the `flutter/agent-plugins` marketplace, for Claude Code and Codex; Antigravity has it natively | — |
+| Dart + Flutter | The `dart-flutter` plugin from the `flutter/agent-plugins` marketplace, added at a commit Perci82 Dev pins, for Claude Code (2.1.324 or later) and Codex; Antigravity has it natively | — |
 | Filesystem MCP (@modelcontextprotocol/server-filesystem) | `npx` (`@modelcontextprotocol/server-filesystem@1.0.0`) | **Allowed folder** |
 | Context7 | `npx` (`@upstash/context7-mcp@4.4.1`); queries are sent to context7.com | — |
 | Go: gopls MCP | `gopls` on the `PATH` (`go install golang.org/x/tools/gopls@v0.23.0`) | — |

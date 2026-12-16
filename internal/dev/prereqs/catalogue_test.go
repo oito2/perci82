@@ -17,7 +17,11 @@ package prereqs
 
 import (
 	"bytes"
+	"context"
 	"errors"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/oito2/perci82/internal/distro"
@@ -99,11 +103,13 @@ func TestDockerPkgs(t *testing.T) {
 		{"debian, without docker-compose-v2", distro.Debian, false, []string{"docker.io", "docker-compose", "docker-buildx"}},
 		{"unknown family falls back to debian packages", "arch", true, []string{"docker.io", "docker-compose-v2", "docker-buildx"}},
 	}
-	defer func(orig func(string) bool) { aptHasPackage = orig }(aptHasPackage)
+	defer func(orig func(context.Context, *executor.Executor, string) bool) { aptHasPackage = orig }(aptHasPackage)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			aptHasPackage = func(name string) bool { return tt.hasV2 && name == "docker-compose-v2" }
-			got := dockerPkgs(tt.family)
+			aptHasPackage = func(_ context.Context, _ *executor.Executor, name string) bool {
+				return tt.hasV2 && name == "docker-compose-v2"
+			}
+			got := dockerPkgs(t.Context(), nil, tt.family)
 			if len(got) != len(tt.want) {
 				t.Fatalf("dockerPkgs(%q) = %v, want %v", tt.family, got, tt.want)
 			}
@@ -116,9 +122,38 @@ func TestDockerPkgs(t *testing.T) {
 	}
 }
 
+// aptCacheHas asks `apt-cache show -- name` through the executor and stops
+// when the action's context is cancelled.
+func TestAptCacheHas(t *testing.T) {
+	bin := t.TempDir()
+	log := filepath.Join(bin, "calls.log")
+	script := "#!/bin/sh\nprintf '%s\\n' \"$*\" >> '" + log + "'\n[ \"$3\" = docker-compose-v2 ]\n"
+	if err := os.WriteFile(filepath.Join(bin, "apt-cache"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	exe := executor.New(nil, nil)
+
+	if !aptCacheHas(t.Context(), exe, "docker-compose-v2") {
+		t.Error("a known package was reported missing")
+	}
+	if aptCacheHas(t.Context(), exe, "nope") {
+		t.Error("an unknown package was reported present")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if aptCacheHas(ctx, exe, "docker-compose-v2") {
+		t.Error("a cancelled action still asked apt")
+	}
+	data, _ := os.ReadFile(log)
+	if got := strings.Split(strings.TrimSpace(string(data)), "\n"); len(got) != 2 || got[0] != "show -- docker-compose-v2" {
+		t.Errorf("apt-cache calls = %q", got)
+	}
+}
+
 // The package's tests never ask the real apt which packages exist.
 func init() {
-	aptHasPackage = func(name string) bool { return name == "docker-compose-v2" }
+	aptHasPackage = func(_ context.Context, _ *executor.Executor, name string) bool { return name == "docker-compose-v2" }
 }
 
 // Installs and updates are refused on a release older than the package

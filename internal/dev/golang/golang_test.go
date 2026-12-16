@@ -108,6 +108,19 @@ func TestLatestRelease_Errors(t *testing.T) {
 			t.Error("expected an error")
 		}
 	})
+	t.Run("HTTP error status", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_ = json.NewEncoder(w).Encode([]goRelease{{Version: "go1.98.2", Stable: true, Files: []goFile{archiveFile("x")}}})
+		}))
+		defer srv.Close()
+		old := goVersionAPI
+		goVersionAPI = srv.URL
+		defer func() { goVersionAPI = old }()
+		if _, _, err := LatestRelease(context.Background()); err == nil || !strings.Contains(err.Error(), "status 503") {
+			t.Errorf("err = %v, want the HTTP status", err)
+		}
+	})
 	t.Run("invalid JSON", func(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			_, _ = io.WriteString(w, "<html>")

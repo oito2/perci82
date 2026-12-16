@@ -84,11 +84,11 @@ func isPartial(recorded, expected []string) bool {
 // GetAgentSkillsRows lists the whole catalog with its installed state for
 // the given scope (global, or local at folder).
 func (t *DevToolsService) GetAgentSkillsRows(global bool, folder string) ([]AgentSkillRow, error) {
-	if err := requireKnownFolderUnlessGlobal(global, folder); err != nil {
-		return nil, err
-	}
 	cfg, err := config.Load()
 	if err != nil {
+		return nil, err
+	}
+	if err := requireKnownFolderUnlessGlobalIn(cfg, global, folder); err != nil {
 		return nil, err
 	}
 	rows := make([]AgentSkillRow, 0, len(agentskills.Catalogue))

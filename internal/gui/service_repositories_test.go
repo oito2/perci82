@@ -563,3 +563,46 @@ func TestGitAccounts_Transfer(t *testing.T) {
 		t.Errorf("CloneGitAccountPending without pending repositories = %v", err)
 	}
 }
+
+// An import reads the file the preview read: a file never previewed, or
+// changed after the preview, is refused.
+func TestLoadRepoImport_RequiresPreviewedContent(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	path := filepath.Join(t.TempDir(), "repos.yaml")
+	f := gitaccount.TransferFile{Version: 1, Accounts: []gitaccount.TransferAccount{{
+		Name: "OITO2", Provider: gitaccount.ProviderGitHub, Host: "github.com", Username: "oito2",
+		GitName: "Oito Dois", GitEmail: "oito2@example.com", Folder: "/home/u/repos/oito2",
+	}}}
+	if err := gitaccount.WriteTransfer(path, f); err != nil {
+		t.Fatal(err)
+	}
+	approved, _ := approvePath(path, nil)
+	changed := i18n.Tr("transfer.fileChanged", nil)
+
+	if _, err := loadRepoImport(approved, nil, false); err == nil || err.Error() != changed {
+		t.Errorf("import without a preview = %v", err)
+	}
+	if _, err := loadRepoImport(approved, nil, true); err != nil {
+		t.Fatalf("preview: %v", err)
+	}
+	if _, err := loadRepoImport(approved, nil, false); err != nil {
+		t.Errorf("import of the previewed file: %v", err)
+	}
+	appendLine(t, path, "# changed")
+	if _, err := loadRepoImport(approved, nil, false); err == nil || err.Error() != changed {
+		t.Errorf("import of a changed file = %v", err)
+	}
+}
+
+// appendLine appends line to the file at path.
+func appendLine(t *testing.T, path, line string) {
+	t.Helper()
+	fh, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = fh.Close() }()
+	if _, err := fh.WriteString(line + "\n"); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -37,10 +37,8 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 		func(t Terminal) error { return InstallOne(ctx, exe, stdout, t, family) },
 		func(t Terminal) error { return UninstallOne(ctx, exe, stdout, t, family) },
 	)
-	if !exe.DryRun {
-		// Kitty lands in ~/.local/bin: refresh PATH so InstalledMap sees it.
-		localbin.RefreshPath(ctx, exe)
-		SyncContextMenuEntries(InstalledMap(ctx, exe), stdout)
-	}
+	// Kitty lands in ~/.local/bin: refresh PATH so InstalledMap sees it.
+	localbin.RefreshPath(ctx, exe)
+	SyncContextMenuEntries(InstalledMap(ctx, exe), stdout)
 	return err
 }

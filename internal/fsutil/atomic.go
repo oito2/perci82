@@ -26,7 +26,8 @@ import (
 // WriteFileAtomic writes data to path through a temp file in the same
 // directory that is chmod'ed to mode, synced and renamed over path — so
 // readers never see a partial file, a power loss can't leave it truncated,
-// and the final mode is always mode (os.WriteFile only applies it when it
+// the parent directory is synced after the rename so the new name reaches
+// the disk too, and the final mode is always mode (os.WriteFile only applies it when it
 // creates the file: overwriting an existing 0644 file would keep it 0644).
 func WriteFileAtomic(path string, data []byte, mode os.FileMode) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".tmp-*")
@@ -54,7 +55,20 @@ func WriteFileAtomic(path string, data []byte, mode os.FileMode) error {
 	if err := os.Rename(tmpPath, path); err != nil {
 		return fmt.Errorf("rename: %w", err)
 	}
+	syncDir(filepath.Dir(path))
 	return nil
+}
+
+// syncDir flushes dir's entries to disk; a directory that cannot be opened
+// or synced is left as is, since the file itself is already written. A
+// variable so tests can observe it.
+var syncDir = func(dir string) {
+	d, err := os.Open(dir)
+	if err != nil {
+		return
+	}
+	_ = d.Sync()
+	_ = d.Close()
 }
 
 // WriteGenerated writes a generated file: through a symlink at path (the

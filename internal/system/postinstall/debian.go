@@ -67,7 +67,7 @@ func enableUbuntuComponents(ctx context.Context, exe *executor.Executor, stdout 
 func actEnableUbuntuComponents() Action {
 	return Action{ID: "enable-repos", Label: "pi.enableRepos",
 		Description: "pi.enableRepos.desc",
-		Applied:     (*Probe).ubuntuComponentsEnabled,
+		Applied:     func(_ context.Context, p *Probe) bool { return p.ubuntuComponentsEnabled() },
 		Run:         enableUbuntuComponents}
 }
 
@@ -103,7 +103,7 @@ func actBackportsBudgie(dependsOn string) Action {
 	return Action{ID: "backports-budgie", Label: "pi.backportsBudgie",
 		Description: "pi.backportsBudgie.desc", Args: i18n.Args{"ppa": backportsBudgiePPA},
 		DependsOn: dependsOn,
-		Applied:   func(*Probe) bool { return aptSourceEnabled(backportsBudgieURI) },
+		Applied:   func(context.Context, *Probe) bool { return aptSourceEnabled(backportsBudgieURI) },
 		Run:       applyBackportsBudgie}
 }
 
@@ -123,7 +123,7 @@ func applyBackportsBudgie(ctx context.Context, exe *executor.Executor, stdout io
 // fonts license first, for lists that include (or pull in) it.
 func actAptInstall(id, label, description, dependsOn string, acceptMSFontsEULA bool, pkgs ...string) Action {
 	return Action{ID: id, Label: label, Description: description, DependsOn: dependsOn,
-		Applied: func(p *Probe) bool { return p.debInstalled(pkgs...) },
+		Applied: func(ctx context.Context, p *Probe) bool { return p.debInstalled(ctx, pkgs...) },
 		Run: func(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 			if acceptMSFontsEULA {
 				return acceptEulaAndAptInstall(ctx, exe, stdout, pkgs...)
@@ -135,23 +135,21 @@ func actAptInstall(id, label, description, dependsOn string, acceptMSFontsEULA b
 func actSysctl() Action {
 	return Action{ID: "apply-sysctl", Label: "pi.sysctl",
 		Description: "pi.sysctl.desc",
-		Applied:     (*Probe).sysctlConfigured,
+		Applied:     func(_ context.Context, p *Probe) bool { return p.sysctlConfigured() },
 		Run:         configureSysctl}
 }
 
 func actSwap() Action {
 	return Action{ID: "setup-swap", Label: "pi.swap",
 		Description: "pi.swap.desc",
-		Applied:     (*Probe).swapActive,
-		Run: func(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-			return setupSwapfile(ctx, exe, stdout)
-		}}
+		Applied:     func(ctx context.Context, p *Probe) bool { return p.swapActive(ctx) },
+		Run:         setupSwapfile}
 }
 
 func actTRIM() Action {
 	return Action{ID: "enable-trim", Label: "pi.trim",
 		Description: "pi.trim.desc",
-		Applied:     (*Probe).trimEnabled,
+		Applied:     func(ctx context.Context, p *Probe) bool { return p.trimEnabled(ctx) },
 		Run: func(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 			return step(ctx, exe, stdout, i18n.Tr("pi.run.trim", nil), "systemctl", "enable", "--now", "fstrim.timer")
 		}}
@@ -161,7 +159,7 @@ func actAptVAAPIIntel(dependsOn string) Action {
 	return Action{ID: "vaapi-intel", Label: "pi.vaapiIntel",
 		Description: "pi.vaapiIntel.desc",
 		DependsOn:   dependsOn,
-		Applied:     func(p *Probe) bool { return p.debInstalled("intel-media-va-driver") },
+		Applied:     func(ctx context.Context, p *Probe) bool { return p.debInstalled(ctx, "intel-media-va-driver") },
 		Run: func(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 			ui.Info(stdout, i18n.Tr("pi.run.vaapiIntel", nil))
 			return aptInstall(ctx, exe, stdout, "intel-media-va-driver")
@@ -175,7 +173,7 @@ func actAptVAAPIAMD(dependsOn string) Action {
 	return Action{ID: "vaapi-amd", Label: "pi.vaapiAMD",
 		Description: "pi.vaapiAMD.desc",
 		DependsOn:   dependsOn,
-		Applied:     func(p *Probe) bool { return p.debInstalled("mesa-va-drivers") },
+		Applied:     func(ctx context.Context, p *Probe) bool { return p.debInstalled(ctx, "mesa-va-drivers") },
 		Run: func(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 			ui.Info(stdout, i18n.Tr("pi.run.vaapiAMD", nil))
 			return aptInstall(ctx, exe, stdout, "mesa-va-drivers")
@@ -198,7 +196,7 @@ func actFlatpakEssentials(label, description string) Action {
 // actFlatpakApps ensures Flatpak + Flathub and installs appIDs.
 func actFlatpakApps(label, description string, appIDs ...string) Action {
 	return Action{ID: "setup-flatpak", Label: label, Description: description,
-		Applied: func(p *Probe) bool { return p.flatpakAppsInstalled(appIDs...) },
+		Applied: func(ctx context.Context, p *Probe) bool { return p.flatpakAppsInstalled(ctx, appIDs...) },
 		Run: func(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 			return flatpakSetupAndInstall(ctx, exe, stdout, appIDs...)
 		}}

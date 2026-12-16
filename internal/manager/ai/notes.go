@@ -24,6 +24,7 @@ package ai
 // load its PROJECT.md and let the agent read and write the folder.
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -35,6 +36,7 @@ import (
 	"time"
 
 	"github.com/oito2/perci82/internal/config"
+	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/ui"
@@ -215,7 +217,7 @@ func moveNotes(from, to string, stdout io.Writer) error {
 // folder that holds the notes; an unregistered project only gets its
 // files generated for notesDir (SetContextNotes records it once the
 // project is registered).
-func RegenerateWithNotes(dir string, active []Model, agentIDs []string, backup bool, notesDir, group string, stdout io.Writer) error {
+func RegenerateWithNotes(ctx context.Context, exe *executor.Executor, dir string, active []Model, agentIDs []string, backup bool, notesDir, group string, stdout io.Writer) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -237,7 +239,7 @@ func RegenerateWithNotes(dir string, active []Model, agentIDs []string, backup b
 	} else if !errors.Is(err, ErrContextNotFound) {
 		return err
 	}
-	return generate(dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup, notesDir: notesDir, group: groupNamed(cfg, group), setNotes: true}, stdout)
+	return generate(ctx, exe, dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup, notesDir: notesDir, group: groupNamed(cfg, group), setNotes: true}, stdout)
 }
 
 // SetContextNotes records notesDir (CheckNotesFolder) as the notes folder

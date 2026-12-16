@@ -25,49 +25,6 @@ import (
 	"github.com/oito2/perci82/internal/executor"
 )
 
-func TestParseFlatpakIDs(t *testing.T) {
-	cases := []struct {
-		name string
-		out  string
-		want map[string]bool
-	}{
-		{"empty output", "", map[string]bool{}},
-		{
-			"single id",
-			"org.gnome.Calculator",
-			map[string]bool{"org.gnome.Calculator": true},
-		},
-		{
-			"multiple ids",
-			"org.gnome.Calculator\norg.gnome.Loupe\ncom.spotify.Client",
-			map[string]bool{"org.gnome.Calculator": true, "org.gnome.Loupe": true, "com.spotify.Client": true},
-		},
-		{
-			"blank lines are ignored",
-			"org.gnome.Calculator\n\n\norg.gnome.Loupe\n",
-			map[string]bool{"org.gnome.Calculator": true, "org.gnome.Loupe": true},
-		},
-		{
-			"surrounding whitespace is trimmed",
-			"  org.gnome.Calculator  \n",
-			map[string]bool{"org.gnome.Calculator": true},
-		},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			got := parseFlatpakIDs(tc.out)
-			if len(got) != len(tc.want) {
-				t.Fatalf("parseFlatpakIDs(%q) = %v, want %v", tc.out, got, tc.want)
-			}
-			for id := range tc.want {
-				if !got[id] {
-					t.Errorf("parseFlatpakIDs(%q) missing %q", tc.out, id)
-				}
-			}
-		})
-	}
-}
-
 // With flatpak already installed, EnsureFlatpak still adds the Flathub
 // remote.
 func TestEnsureFlatpak_AddsRemoteWhenFlatpakAlreadyInstalled(t *testing.T) {
@@ -152,5 +109,23 @@ func TestFlatpakSetupSteps_DebianUsesSharedAptOptions(t *testing.T) {
 	args := strings.Join(steps[0].Args, " ")
 	if !strings.Contains(args, "--force-confold") || strings.Join(steps[0].Env, " ") != strings.Join(distro.AptEnv, " ") {
 		t.Errorf("apt step does not use the shared options: %v %v", steps[0].Env, steps[0].Args)
+	}
+}
+
+// An app installed in both scopes is removed from both: the system copy in
+// the privileged batch, the user copy as an unprivileged job.
+func TestUninstallPlan_EveryScope(t *testing.T) {
+	app := App{Name: "Loupe", FlatID: "org.gnome.Loupe"}
+	priv, jobs := uninstallPlan(app, []string{"--system", "--user"})
+	if len(priv) != 1 || !strings.Contains(strings.Join(priv[0].Args, " "), "uninstall --noninteractive --system -y org.gnome.Loupe") {
+		t.Errorf("privileged steps = %+v", priv)
+	}
+	if len(jobs) != 1 || jobs[0].scope != "--user" || !jobs[0].remove || jobs[0].app.FlatID != app.FlatID {
+		t.Errorf("user jobs = %+v", jobs)
+	}
+
+	priv, jobs = uninstallPlan(app, []string{"--user"})
+	if len(priv) != 0 || len(jobs) != 1 {
+		t.Errorf("user scope only: privileged %+v, jobs %+v", priv, jobs)
 	}
 }

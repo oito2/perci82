@@ -33,9 +33,10 @@
   style-src needs 'unsafe-inline': @tailwindcss/browser injects the
   generated CSS as a <style> element at runtime (and this file has its own
   <style> block and style="" attributes). img-src/font-src allow data:
-  URIs (daisyUI's CSS embeds its SVG masks that way).
+  URIs (daisyUI's CSS embeds its SVG masks that way). form-action 'none':
+  no form submits anywhere (forms are handled in JS).
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <link rel="stylesheet" href="./vendor/daisyui/daisyui.css" />
 <!--
   oito2.css holds the OITO2 color schemes, selected by the data-oito2-scheme

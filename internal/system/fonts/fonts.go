@@ -138,11 +138,12 @@ type urlFontJob struct {
 }
 
 // Apply installs fonts listed in toInstall and removes those in toRemove,
-// emitting one ui.Step per font processed.
+// emitting one ui.Step per font processed. A packaged font without a
+// package on this distribution family counts as failed.
 func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInstall, toRemove []string) error {
 	installSet := sets.Of(toInstall)
 	removeSet := sets.Of(toRemove)
-	family := distro.Detect()
+	family := detectFamily()
 
 	total := len(toInstall) + len(toRemove)
 	step := 0
@@ -155,6 +156,11 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 	var privSteps []executor.PrivilegedStep
 	var urlJobs []urlFontJob
 
+	// Failures stay inline warnings (one font doesn't stop the others), but
+	// are counted so Apply reports them instead of plain success.
+	var failedMu sync.Mutex
+	var failed []string
+
 	for _, f := range Catalogue {
 		switch {
 		case installSet[f.Name]:
@@ -163,6 +169,8 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 			if f.packaged() {
 				if s, ok := pkgFontStep(stdout, f, family, false); ok {
 					privSteps = append(privSteps, s)
+				} else {
+					failed = append(failed, f.Name)
 				}
 				continue
 			}
@@ -173,17 +181,14 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 			if f.packaged() {
 				if s, ok := pkgFontStep(stdout, f, family, true); ok {
 					privSteps = append(privSteps, s)
+				} else {
+					failed = append(failed, f.Name)
 				}
 				continue
 			}
 			urlJobs = append(urlJobs, urlFontJob{font: f, remove: true})
 		}
 	}
-
-	// Failures stay inline warnings (one font doesn't stop the others), but
-	// are counted so Apply reports them instead of plain success.
-	var failedMu sync.Mutex
-	var failed []string
 
 	if len(urlJobs) > 0 {
 		syncOut := executor.NewSyncWriter(stdout)
@@ -218,14 +223,16 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 	}
 
 	ui.Info(stdout, i18n.Tr("fonts.cache", nil))
-	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "fc-cache", "-f"); err != nil {
-		return err
-	}
+	cacheErr := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "fc-cache", "-f")
+	var failedErr error
 	if len(failed) > 0 {
-		return errors.New(i18n.Tr("fonts.failed", i18n.Args{"count": len(failed), "names": strings.Join(failed, ", ")}))
+		failedErr = errors.New(i18n.Tr("fonts.failed", i18n.Args{"count": len(failed), "names": strings.Join(failed, ", ")}))
 	}
-	return batchErr
+	return errors.Join(failedErr, batchErr, cacheErr)
 }
+
+// detectFamily returns the distribution family; replaced in tests.
+var detectFamily = distro.Detect
 
 // pkgFontStep builds the RunSudoSequence step installing (or removing) the
 // package that provides f on family; ok is false — after a warning — when
@@ -320,7 +327,8 @@ func requireTool(tool string) string {
 // installFromURL downloads and installs a font from a .zip or .tar.xz URL,
 // verifying it against f.ChecksumsURL (or f.ChecksumSHA256, when the release
 // has no separate checksums file) first when one is set, and copies the
-// .ttf files into the font's own folder; an archive with no .ttf fails. The URL and
+// .ttf regular files (never a symbolic link) into the font's own folder;
+// an archive with no .ttf file fails. The URL and
 // archive name reach the script through Env, never interpolated into the
 // script text, so their content is never parsed by bash.
 func installFromURL(ctx context.Context, exe *executor.Executor, stdout io.Writer, f Font) error {
@@ -376,14 +384,14 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL --connect-timeout 10 --max-time 600 "$PERCI_URL" -o "$TMP/$PERCI_ARCHIVE"
 %s%s
-count=$(find "$TMP" -maxdepth 3 -name "*.ttf" | wc -l)
+count=$(find "$TMP" -maxdepth 3 -type f -name "*.ttf" | wc -l)
 if [ "$count" -eq 0 ]; then
 	echo "no .ttf font found in $PERCI_ARCHIVE" >&2
 	exit 1
 fi
 dest="%s/perci/$PERCI_FONT_DIR"
 mkdir -p -- "$dest"
-find "$TMP" -maxdepth 3 -name "*.ttf" -exec cp -- {} "$dest/" \;
+find "$TMP" -maxdepth 3 -type f -name "*.ttf" -exec cp -P -- {} "$dest/" \;
 `, checksumCmd, extractCmd, fontDir)
 	return script, env
 }

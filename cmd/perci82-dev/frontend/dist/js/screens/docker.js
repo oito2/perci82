@@ -43,19 +43,27 @@ function renderDcFields() {
   wireFolderURLAutofill("dc");
 }
 
+// dcKindChanged shows the fields of the chosen kind. Before the catalog
+// has loaded it does nothing: the catalog's load calls it again. A
+// generated MariaDB password that arrives after the kind changed again is
+// dropped, so it never rebuilds the form under what the user typed.
 function dcKindChanged() {
+  if (!__dcCatalog) return;
   dcAppTypeWrap.classList.toggle("hidden", dcKind.value !== "__app__");
   if (dcKind.value === "mariadb") {
-    App.GenMariaDBPassword().then(function (pass) {
+    App.GenMariaDBPassword().then(latestOnly("dc-genpass", function (pass) {
       __dcCatalog.__genPass = pass;
-      renderDcFields();
-    });
+      if (dcKind.value === "mariadb") renderDcFields();
+    }));
   } else {
+    invalidate("dc-genpass");
     renderDcFields();
   }
 }
 dcKind.addEventListener("change", dcKindChanged);
-dcAppType.addEventListener("change", renderDcFields);
+dcAppType.addEventListener("change", function () {
+  if (__dcCatalog) renderDcFields();
+});
 
 // renderMkcertAlert shows the warning at the top of the screen while the
 // Nginx container, whose creation runs "mkcert -install" for the first
@@ -291,11 +299,10 @@ function buildDockerRow(row) {
   function setRowLoading() {
     tdStatus.innerHTML = '<span class="loading loading-spinner loading-sm"></span>';
   }
+  // refreshRowStatus re-reads the table once, keeping the rows on screen
+  // until the new ones arrive.
   function refreshRowStatus() {
-    App.GetContainerRows().then(function (fresh) {
-      const updated = (fresh || []).find(function (r) { return r.folder === row.folder; });
-      tdStatus.innerHTML = updated ? statusBadgeHTML(updated.status, updated.dockerError) : statusBadgeHTML("");
-    });
+    renderDockerListScreen(true);
   }
   // A quick action runs one at a time, on any row: the backend refuses a
   // second one while the first runs.
@@ -303,6 +310,7 @@ function buildDockerRow(row) {
     btn.addEventListener("click", function () {
       if (running || dockerQuickActionBusy) return;
       dockerQuickActionBusy = true;
+      invalidateDashboardStats();
       setRowLoading();
       fn().then(refreshRowStatus).catch(function (err) {
         refreshRowStatus();
@@ -531,10 +539,14 @@ btnDockerlistUpdateAll.addEventListener("click", function () {
     });
 });
 
-function renderDockerListScreen() {
-  dockerlistRows.innerHTML = "";
+// renderDockerListScreen reads the containers and rebuilds the table; with
+// keepRows true the current rows stay until the new ones arrive (the
+// screen dispatch passes the menu item, which keeps nothing).
+function renderDockerListScreen(keepRows) {
+  if (keepRows !== true) dockerlistRows.innerHTML = "";
   App.GetContainerRows().then(latestOnly("dockerlist", function (rows) {
     rows = rows || [];
+    dockerlistRows.innerHTML = "";
     dockerlistEmpty.classList.toggle("hidden", rows.length > 0);
     dockerlistToolbar.classList.toggle("hidden", rows.length === 0);
     rows.forEach(function (row) { dockerlistRows.appendChild(buildDockerRow(row)); });

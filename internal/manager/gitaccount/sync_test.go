@@ -17,14 +17,17 @@ package gitaccount
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/oito2/perci82/internal/config"
+	"github.com/oito2/perci82/internal/i18n"
 )
 
 // syncFixture builds, under home, a bare "remote" with one commit and
@@ -188,5 +191,28 @@ func TestSelectRepos(t *testing.T) {
 	}
 	if !slices.ContainsFunc(all, func(st RepoState) bool { return st.Dir == a }) {
 		t.Errorf("a missing from %+v", all)
+	}
+}
+
+// TestGitNet_CancelIsNotTimeout checks that a command stopped because the
+// caller's context ended returns that context's error, and that git.timeout
+// is reported only when netTimeout expires.
+func TestGitNet_CancelIsNotTimeout(t *testing.T) {
+	fakeBin(t, map[string]string{"git": "sleep 5"})
+	dir := t.TempDir()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(100*time.Millisecond, cancel)
+	err := gitNet(ctx, quietExecutor(), nil, dir, "fetch")
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("cancelled: got %v, want context.Canceled", err)
+	}
+
+	old := netTimeout
+	netTimeout = 100 * time.Millisecond
+	t.Cleanup(func() { netTimeout = old })
+	err = gitNet(context.Background(), quietExecutor(), nil, dir, "fetch")
+	if err == nil || err.Error() != i18n.Tr("git.timeout", nil) {
+		t.Errorf("timed out: got %v, want git.timeout", err)
 	}
 }

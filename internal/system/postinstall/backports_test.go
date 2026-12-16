@@ -76,7 +76,7 @@ func TestBackportsBudgie_OneBatch(t *testing.T) {
 	if n := strings.Count(out, "pkexec"); n != 1 {
 		t.Fatalf("%d password prompts, want 1:\n%s", n, out)
 	}
-	add := strings.Index(out, "'add-apt-repository' '-y' '-n' 'ppa:ubuntubudgie/backports-budgie'")
+	add := strings.Index(out, "/add-apt-repository' '-y' '-n' 'ppa:ubuntubudgie/backports-budgie'")
 	update := strings.Index(out, "'update'")
 	upgrade := strings.Index(out, "'full-upgrade' '-y'")
 	if add < 0 || update < add || upgrade < update {

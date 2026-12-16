@@ -24,9 +24,9 @@ import (
 	"strings"
 
 	"github.com/oito2/perci82/internal/dev/localbin"
+	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
-	"github.com/oito2/perci82/internal/shellrc"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -114,22 +114,15 @@ func removeOpenCodeLeftovers(ctx context.Context, exe *executor.Executor, stdout
 	if zdot == "" {
 		zdot = home
 	}
-	candidates := shellrc.Dedup([]string{
+	candidates := []string{
 		filepath.Join(home, ".bashrc"), filepath.Join(home, ".bash_profile"), filepath.Join(home, ".profile"),
 		filepath.Join(xdg, "bash", ".bashrc"), filepath.Join(xdg, "bash", ".bash_profile"),
 		filepath.Join(zdot, ".zshrc"), filepath.Join(zdot, ".zshenv"),
 		filepath.Join(xdg, "zsh", ".zshrc"), filepath.Join(xdg, "zsh", ".zshenv"),
 		filepath.Join(home, ".config", "fish", "config.fish"),
-	})
-	for _, entry := range []string{"export PATH=" + binDir + ":$PATH", "fish_add_path " + binDir} {
-		for _, res := range shellrc.RemoveEntry(candidates, "# opencode", entry) {
-			if res.Err != nil {
-				ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": res.Path, "error": res.Err.Error()}))
-				continue
-			}
-			ui.Info(stdout, i18n.Tr("llm.run.opencodePathRemoved", i18n.Args{"path": res.Path}))
-		}
 	}
+	rcpath.Remove(stdout, candidates, "# opencode",
+		[]string{"export PATH=" + binDir + ":$PATH", "fish_add_path " + binDir}, "llm.run.opencodePathRemoved")
 	return nil
 }
 

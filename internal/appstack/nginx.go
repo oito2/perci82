@@ -1049,22 +1049,7 @@ func recreateNginx(ctx context.Context, exe *executor.Executor, stdin io.Reader,
 // cfg.Docker.NginxCreated. The caller is responsible for confirming with
 // the user first.
 func DeleteNginx(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	stackMu.Lock()
-	defer stackMu.Unlock()
-	present, err := containerPresent(ctx, exe, NginxContainerName)
-	if err != nil {
-		return err
-	}
-	if present {
-		if err := RemoveNginx(ctx, exe, stdout); err != nil {
-			return err
-		}
-	}
-	if err := config.Update(func(cfg *config.Config) error {
+	return deleteInfra(ctx, exe, stdout, NginxContainerName, "nginx container", func(cfg *config.Config) {
 		cfg.Docker.NginxCreated = false
-		return nil
-	}); err != nil {
-		return fmt.Errorf("%s: %w", i18n.Tr("docker.removedNotSaved", i18n.Args{"name": "nginx"}), err)
-	}
-	return nil
+	})
 }

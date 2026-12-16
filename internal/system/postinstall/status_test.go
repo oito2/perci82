@@ -38,7 +38,7 @@ func fakePath(t *testing.T, scripts map[string]string) {
 }
 
 func newTestProbe() *Probe {
-	return NewProbe(context.Background(), executor.New(nil, nil))
+	return NewProbe(executor.New(nil, nil))
 }
 
 // Installed packages and the names they provide count; packages in any
@@ -70,10 +70,11 @@ func TestProbe_DebInstalledCachesTheList(t *testing.T) {
 		"dpkg-query": "echo x >> '" + counter + "'\nprintf 'ii |git|\\nii |curl|\\n'",
 	})
 	p := newTestProbe()
-	if !p.debInstalled("git", "curl") {
+	ctx := t.Context()
+	if !p.debInstalled(ctx, "git", "curl") {
 		t.Error("git and curl are installed")
 	}
-	if p.debInstalled("git", "jq") {
+	if p.debInstalled(ctx, "git", "jq") {
 		t.Error("jq is not installed")
 	}
 	data, err := os.ReadFile(counter)
@@ -92,16 +93,17 @@ func TestProbe_SystemChecks(t *testing.T) {
 		"rpm":       `for a in "$@"; do [ "$a" = missing ] && exit 1; done; exit 0`,
 	})
 	p := newTestProbe()
-	if !p.swapActive() {
+	ctx := t.Context()
+	if !p.swapActive(ctx) {
 		t.Error("swap is active")
 	}
-	if !p.trimEnabled() {
+	if !p.trimEnabled(ctx) {
 		t.Error("fstrim.timer is enabled")
 	}
-	if !p.rpmInstalled("ffmpeg", "unrar") {
+	if !p.rpmInstalled(ctx, "ffmpeg", "unrar") {
 		t.Error("ffmpeg and unrar are installed")
 	}
-	if p.rpmInstalled("ffmpeg", "missing") {
+	if p.rpmInstalled(ctx, "ffmpeg", "missing") {
 		t.Error("a missing package makes rpmInstalled false")
 	}
 
@@ -109,10 +111,10 @@ func TestProbe_SystemChecks(t *testing.T) {
 		"swapon":    "exit 0",
 		"systemctl": "echo disabled; exit 1",
 	})
-	if p.swapActive() {
+	if p.swapActive(ctx) {
 		t.Error("no swap is listed")
 	}
-	if p.trimEnabled() {
+	if p.trimEnabled(ctx) {
 		t.Error("fstrim.timer is disabled")
 	}
 }
@@ -120,21 +122,22 @@ func TestProbe_SystemChecks(t *testing.T) {
 // Flatpak counts only with the Flathub remote and every app installed.
 func TestProbe_FlatpakAppsInstalled(t *testing.T) {
 	fakePath(t, map[string]string{
-		"flatpak": `case "$1" in remotes) echo flathub;; list) echo org.videolan.VLC;; esac`,
+		"flatpak": `case "$1" in remotes) echo flathub;; list) [ "$2" = --user ] && echo org.videolan.VLC;; esac`,
 	})
 	p := newTestProbe()
-	if !p.flatpakAppsInstalled("org.videolan.VLC") {
+	ctx := t.Context()
+	if !p.flatpakAppsInstalled(ctx, "org.videolan.VLC") {
 		t.Error("VLC is installed from Flathub")
 	}
-	if p.flatpakAppsInstalled("org.videolan.VLC", "net.codelogistics.webapps") {
+	if p.flatpakAppsInstalled(ctx, "org.videolan.VLC", "net.codelogistics.webapps") {
 		t.Error("the web-app manager is not installed")
 	}
-	fakePath(t, map[string]string{"flatpak": `case "$1" in remotes) echo fedora;; list) echo org.videolan.VLC;; esac`})
-	if p.flatpakAppsInstalled("org.videolan.VLC") {
+	fakePath(t, map[string]string{"flatpak": `case "$1" in remotes) echo fedora;; list) [ "$2" = --user ] && echo org.videolan.VLC;; esac`})
+	if p.flatpakAppsInstalled(ctx, "org.videolan.VLC") {
 		t.Error("without the Flathub remote the action isn't applied")
 	}
 	fakePath(t, nil)
-	if p.flatpakAppsInstalled("org.videolan.VLC") {
+	if p.flatpakAppsInstalled(ctx, "org.videolan.VLC") {
 		t.Error("without flatpak the action isn't applied")
 	}
 }
@@ -142,12 +145,12 @@ func TestProbe_FlatpakAppsInstalled(t *testing.T) {
 // Detected actions follow their Applied func; the others follow the record.
 func TestProfile_Status(t *testing.T) {
 	profile := Profile{ID: "test", Actions: []Action{
-		{ID: "detected-yes", Applied: func(*Probe) bool { return true }},
-		{ID: "detected-no", Applied: func(*Probe) bool { return false }},
+		{ID: "detected-yes", Applied: func(context.Context, *Probe) bool { return true }},
+		{ID: "detected-no", Applied: func(context.Context, *Probe) bool { return false }},
 		{ID: "recorded"},
 		{ID: "not-recorded"},
 	}}
-	got := profile.Status(newTestProbe(), []string{"recorded", "detected-no"})
+	got := profile.Status(context.Background(), newTestProbe(), []string{"recorded", "detected-no"})
 	want := map[string]bool{"detected-yes": true, "detected-no": false, "recorded": true, "not-recorded": false}
 	for id, w := range want {
 		if got[id] != w {
@@ -168,22 +171,24 @@ func TestProfiles_UndetectableActions(t *testing.T) {
 	}
 }
 
-// The Flatpak check lists the installed apps once for the whole Probe.
+// The Flatpak check lists the installed apps once per scope for the whole
+// Probe.
 func TestProbe_FlatpakListRunsOnce(t *testing.T) {
 	counter := filepath.Join(t.TempDir(), "calls")
 	fakePath(t, map[string]string{
-		"flatpak": `case "$1" in remotes) echo flathub;; list) echo x >> '` + counter + `'; printf 'org.a\norg.b\n';; esac`,
+		"flatpak": `case "$1" in remotes) echo flathub;; list) echo x >> '` + counter + `'; [ "$2" = --system ] && printf 'org.x.a\norg.x.b\n';; esac`,
 	})
 	p := newTestProbe()
-	if !p.flatpakAppsInstalled("org.a") || !p.flatpakAppsInstalled("org.a", "org.b") || p.flatpakAppsInstalled("org.c") {
+	ctx := t.Context()
+	if !p.flatpakAppsInstalled(ctx, "org.x.a") || !p.flatpakAppsInstalled(ctx, "org.x.a", "org.x.b") || p.flatpakAppsInstalled(ctx, "org.x.c") {
 		t.Error("unexpected flatpak result")
 	}
 	data, err := os.ReadFile(counter)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := len(data) / 2; n != 1 {
-		t.Errorf("flatpak list ran %d times, want 1", n)
+	if n := len(data) / 2; n != 2 {
+		t.Errorf("flatpak list ran %d times, want 2 (one per scope)", n)
 	}
 }
 
@@ -244,5 +249,37 @@ func TestPendingPlan(t *testing.T) {
 	}
 	if want := []string{"update-index", "upgrade-system"}; !slices.Equal(ids, want) {
 		t.Errorf("PendingPlan = %v, want %v", ids, want)
+	}
+}
+
+// A continuation line holding a ":" (an embedded key) never becomes a
+// field of its own, in both DEB822 readers.
+func TestParseDeb822Stanzas_SkipsContinuationAndComments(t *testing.T) {
+	text := "Types: deb\nURIs: http://x\nSuites: noble\nComponents: main\nSigned-By:\n -----BEGIN PGP PUBLIC KEY BLOCK-----\n Components: fake\n URIs: http://fake\n\tEnabled: no\n .\n# Components: commented\n\n" +
+		"# Types: deb\n# URIs: http://commented\n"
+	stanzas := parseDeb822Stanzas(text)
+	if len(stanzas) != 1 {
+		t.Fatalf("stanzas = %v, want 1", stanzas)
+	}
+	got := map[string]bool{}
+	parseDeb822Components(text, got)
+	if !got["main"] || got["fake"] || got["commented"] || len(got) != 1 {
+		t.Errorf("components = %v, want only main", got)
+	}
+	if uris := deb822URIs(text); !slices.Equal(uris, []string{"http://x"}) {
+		t.Errorf("URIs = %v, want [http://x]", uris)
+	}
+}
+
+// A profile counts the actions recorded under its earlier IDs too.
+func TestProfile_RecordedIncludesPreviousIDs(t *testing.T) {
+	p := Profile{ID: "ubuntu-other-2404", PreviousIDs: []string{"ubuntu-2404"}}
+	got := p.Recorded(map[string][]string{
+		"ubuntu-other-2404": {"a"},
+		"ubuntu-2404":       {"b"},
+		"mint-cinnamon":     {"c"},
+	})
+	if !slices.Equal(got, []string{"a", "b"}) {
+		t.Errorf("Recorded = %v, want [a b]", got)
 	}
 }

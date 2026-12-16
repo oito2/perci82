@@ -248,6 +248,32 @@ func TestStackContainerGuards(t *testing.T) {
 	}
 }
 
+// Deleting an app removes its php.ini override folder and no other app's.
+func TestDeleteApp_RemovesPHPConf(t *testing.T) {
+	stackHome(t, lojaApp)
+	fakeStack(t, stackOpts{status: "running"})
+	exe, _ := testExe()
+	mine, _ := PHPConfDir("loja")
+	other, _ := PHPConfDir("outra")
+	for _, dir := range []string{mine, other} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "zz-perci.ini"), []byte("memory_limit=1G\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := DeleteApp(context.Background(), exe, &bytes.Buffer{}, "loja"); err != nil {
+		t.Fatalf("DeleteApp: %v", err)
+	}
+	if _, err := os.Stat(mine); !os.IsNotExist(err) {
+		t.Errorf("php.ini override folder kept: %v", err)
+	}
+	if _, err := os.Stat(other); err != nil {
+		t.Errorf("another app's override folder removed: %v", err)
+	}
+}
+
 func TestDeleteApp_RefusesNonApps(t *testing.T) {
 	stackHome(t, lojaApp)
 	log := fakeStack(t, stackOpts{status: "running"})
@@ -689,6 +715,10 @@ func TestMountUnit_EscapesPercentAndRefusesBackslash(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Errorf("unit lacks %q:\n%s", want, got)
 		}
+	}
+	got = mountUnitContent(MoodlePluginPlan{App: "site", RelPath: "src/100%x", DevPath: "/w/dev", Dest: "/w/html/site/src/100%x"})
+	if want := "Description=perci: site/src/100%%x in site\n"; !strings.Contains(got, want) {
+		t.Errorf("unit lacks %q:\n%s", want, got)
 	}
 
 	_, dev := pluginStack(t, map[string]string{"local": "local"})

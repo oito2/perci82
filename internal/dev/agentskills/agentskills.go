@@ -211,23 +211,24 @@ func Install(ctx context.Context, exe *executor.Executor, stdout io.Writer, sk S
 // Remove runs `npx skills remove` for sk, with the same target agents and
 // scope as Install.
 //
-// An entry with Arg "*" is removed by the names of the skills that came
-// from its repository (installedFromRepo), never with `--skill '*'`, which
-// would remove every installed skill in the scope.
+// Only skills that came from sk's repository (installedFromRepo) are
+// removed: a skill of the same name installed from elsewhere is kept with a
+// warning. An entry with Arg "*" is removed by the names of its
+// repository's skills, never with `--skill '*'`, which would remove every
+// installed skill in the scope.
 func Remove(ctx context.Context, exe *executor.Executor, stdout io.Writer, sk Skill, global bool, folder string) error {
 	ctx, cancel := nettimeout.Context(ctx)
 	defer cancel()
-	names := []string{sk.Arg}
-	if sk.Arg == "*" {
-		var err error
-		names, err = installedFromRepo(ctx, exe, sk.Repo, global, folder)
-		if err != nil {
-			return fmt.Errorf("list the skills installed from %s: %w", sk.Repo, err)
-		}
-		if len(names) == 0 {
-			ui.Warning(stdout, i18n.Tr("skill.noneFromRepo", i18n.Args{"repo": sk.Repo}))
-			return nil
-		}
+	names, err := installedFromRepo(ctx, exe, sk.Repo, global, folder)
+	if err != nil {
+		return fmt.Errorf("list the skills installed from %s: %w", sk.Repo, err)
+	}
+	if sk.Arg != "*" {
+		names = slices.DeleteFunc(names, func(n string) bool { return n != sk.Arg })
+	}
+	if len(names) == 0 {
+		ui.Warning(stdout, i18n.Tr("skill.noneFromRepo", i18n.Args{"repo": sk.Repo}))
+		return nil
 	}
 	args := []string{"-y", skillsCLI, "remove"}
 	for _, n := range names {

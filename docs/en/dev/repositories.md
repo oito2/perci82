@@ -184,7 +184,7 @@ In the **Import** tab, **Choose file** reads an export file and lists what it wo
 - **already set up — merges with …** — same user on the same server: the account keeps its data and only gains the repositories.
 - Repositories already pending or already cloned are marked; one whose folder holds something else is skipped, with the reason.
 
-**Import** adds the checked repositories as pending on each account's screen; nothing is cloned yet.
+**Import** adds the checked repositories as pending on each account's screen; nothing is cloned yet. The file must be the one the tab listed: when it changed since you chose it, the import is refused and you choose it again.
 
 ## What is stored where
 

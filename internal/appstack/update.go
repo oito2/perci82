@@ -229,6 +229,8 @@ func pullImage(ctx context.Context, exe *executor.Executor, stdout io.Writer, re
 
 // imageID returns the local image ID of ref, or "" when it is absent.
 func imageID(ctx context.Context, exe *executor.Executor, ref string) string {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	out, err := exe.Output(ctx, executor.Options{}, "docker", "image", "inspect", "-f", "{{.Id}}", "--", ref)
 	if err != nil {
 		return ""

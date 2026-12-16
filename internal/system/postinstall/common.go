@@ -56,18 +56,12 @@ func dnfInstall(ctx context.Context, exe *executor.Executor, stdout io.Writer, p
 	return exe.Run(ctx, executor.Options{RequiresSudo: true, Stdout: stdout, Stderr: stdout}, "dnf", args...)
 }
 
-// ensureFlatpakReady installs flatpak if needed and ensures the Flathub
-// remote, via apps.EnsureFlatpak.
-func ensureFlatpakReady(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	return apps.EnsureFlatpak(ctx, exe, stdout)
-}
-
 // flatpakSetupAndInstall makes sure flatpak and Flathub are there and
 // installs appIDs. For the system scope the setup and the install run as
 // ONE privileged batch (a single password prompt).
 func flatpakSetupAndInstall(ctx context.Context, exe *executor.Executor, stdout io.Writer, appIDs ...string) error {
 	if config.FlatpakFlag() != "--system" {
-		if err := ensureFlatpakReady(ctx, exe, stdout); err != nil {
+		if err := apps.EnsureFlatpak(ctx, exe, stdout); err != nil {
 			return err
 		}
 		return flatpakInstall(ctx, exe, stdout, appIDs...)
@@ -194,32 +188,50 @@ func parseListComponents(text string, out map[string]bool) {
 	}
 }
 
+// deb822Stanza is one stanza of a DEB822 sources file, its field names
+// lowercased.
+type deb822Stanza map[string]string
+
+// parseDeb822Stanzas splits a DEB822 sources file into its stanzas,
+// reading only "Field: value" lines: comment lines ("#") and continuation
+// lines (starting with a space or a tab) are skipped.
+func parseDeb822Stanzas(text string) []deb822Stanza {
+	var stanzas []deb822Stanza
+	for _, block := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n\n") {
+		stanza := deb822Stanza{}
+		for _, line := range strings.Split(block, "\n") {
+			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t") {
+				continue
+			}
+			key, value, ok := strings.Cut(line, ":")
+			if !ok {
+				continue
+			}
+			stanza[strings.ToLower(strings.TrimSpace(key))] = strings.TrimSpace(value)
+		}
+		if len(stanza) > 0 {
+			stanzas = append(stanzas, stanza)
+		}
+	}
+	return stanzas
+}
+
+// enabledDeb reports whether the stanza is an enabled source whose Types
+// include "deb".
+func (s deb822Stanza) enabledDeb() bool {
+	switch strings.ToLower(s["enabled"]) {
+	case "no", "false", "0":
+		return false
+	}
+	return slices.Contains(strings.Fields(s["types"]), "deb")
+}
+
 // parseDeb822Components adds to out the components of every enabled
 // stanza of a DEB822 sources file whose Types include "deb".
 func parseDeb822Components(text string, out map[string]bool) {
-	for _, stanza := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n\n") {
-		var types, comps []string
-		enabled := true
-		for _, line := range strings.Split(stanza, "\n") {
-			key, value, ok := strings.Cut(line, ":")
-			if !ok || strings.HasPrefix(line, "#") {
-				continue
-			}
-			value = strings.TrimSpace(value)
-			switch strings.ToLower(strings.TrimSpace(key)) {
-			case "types":
-				types = strings.Fields(value)
-			case "components":
-				comps = strings.Fields(value)
-			case "enabled":
-				switch strings.ToLower(value) {
-				case "no", "false", "0":
-					enabled = false
-				}
-			}
-		}
-		if enabled && slices.Contains(types, "deb") {
-			for _, c := range comps {
+	for _, s := range parseDeb822Stanzas(text) {
+		if s.enabledDeb() {
+			for _, c := range strings.Fields(s["components"]) {
 				out[c] = true
 			}
 		}
@@ -278,29 +290,9 @@ func listURIs(text string) []string {
 // sources file.
 func deb822URIs(text string) []string {
 	var uris []string
-	for _, stanza := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n\n") {
-		var types, stanzaURIs []string
-		enabled := true
-		for _, line := range strings.Split(stanza, "\n") {
-			key, value, ok := strings.Cut(line, ":")
-			if !ok || strings.HasPrefix(line, "#") || strings.HasPrefix(line, " ") {
-				continue
-			}
-			value = strings.TrimSpace(value)
-			switch strings.ToLower(strings.TrimSpace(key)) {
-			case "types":
-				types = strings.Fields(value)
-			case "uris":
-				stanzaURIs = strings.Fields(value)
-			case "enabled":
-				switch strings.ToLower(value) {
-				case "no", "false", "0":
-					enabled = false
-				}
-			}
-		}
-		if enabled && slices.Contains(types, "deb") {
-			uris = append(uris, stanzaURIs...)
+	for _, s := range parseDeb822Stanzas(text) {
+		if s.enabledDeb() {
+			uris = append(uris, strings.Fields(s["uris"])...)
 		}
 	}
 	return uris
@@ -325,11 +317,13 @@ func stripNewline(s string) string {
 	return s
 }
 
-// setupSwapfile creates a 4 GB swapfile at /swapfile and persists it in
-// /etc/fstab, unless the system already has any active swap. On btrfs the
-// file is made with `btrfs filesystem mkswapfile`. A failure at any point
-// removes the file again (and deactivates it), so a later run is not fooled
-// into "already exists", and is returned as an error.
+// setupSwapfile creates a 4 GB swapfile and persists it in /etc/fstab,
+// unless the system already has any active swap. It is /swapfile, except
+// on a btrfs root, where it is /swap/swapfile inside /swap, a btrfs
+// subvolume of its own (created when missing, made with `btrfs filesystem
+// mkswapfile`), so snapshots of the root subvolume keep working. A failure
+// at any point removes the file again (and deactivates it), so a later run
+// is not fooled into "already exists", and is returned as an error.
 func setupSwapfile(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 	ui.Info(stdout, i18n.Tr("pi.run.swap", nil))
 	args := []string{"-c", swapfileScript, "bash"}
@@ -340,7 +334,7 @@ func setupSwapfile(ctx context.Context, exe *executor.Executor, stdout io.Writer
 }
 
 // swapfileMessages are the message keys swapfileScript prints, passed to
-// it translated as its positional parameters $1..$10, in this order.
+// it translated as its positional parameters $1..$11, in this order.
 var swapfileMessages = []string{
 	"pi.swap.symlink",
 	"pi.swap.active",
@@ -352,13 +346,22 @@ var swapfileMessages = []string{
 	"pi.swap.swaponFailed",
 	"pi.swap.fstabFailed",
 	"pi.swap.done",
+	"pi.swap.notSubvolume",
 }
 
 // swapfileScript is setupSwapfile's privileged part — one password prompt.
 // The fstab entry is matched only as an uncommented first field; when it
 // cannot be written the swap is deactivated and the file removed.
 const swapfileScript = `set -Eeuo pipefail
-if [ -L /swapfile ]; then
+root_swapfile=/swapfile
+swapdir=/swap
+btrfs=false
+swapfile="$root_swapfile"
+if [ "$(findmnt -no FSTYPE / 2>/dev/null || true)" = btrfs ]; then
+  btrfs=true
+  swapfile="$swapdir/swapfile"
+fi
+if [ -L "$swapfile" ] || { $btrfs && [ -L "$swapdir" ]; }; then
   echo "$1" >&2
   exit 1
 fi
@@ -366,19 +369,25 @@ if [ -n "$(swapon --noheadings --show=NAME 2>/dev/null)" ]; then
   echo "$2"
   exit 0
 fi
-if [ -e /swapfile ]; then
+if [ -e "$swapfile" ]; then
   echo "$3" >&2
   exit 1
 fi
-if [ "$(findmnt -no FSTYPE / 2>/dev/null || true)" = btrfs ]; then
-  btrfs filesystem mkswapfile --size 4g /swapfile || { echo "$4" >&2; rm -f -- /swapfile; exit 1; }
+if $btrfs; then
+  if [ ! -e "$swapdir" ]; then
+    btrfs subvolume create "$swapdir" || { echo "$4" >&2; exit 1; }
+  elif ! btrfs subvolume show "$swapdir" >/dev/null 2>&1; then
+    echo "${11}" >&2
+    exit 1
+  fi
+  btrfs filesystem mkswapfile --size 4g "$swapfile" || { echo "$4" >&2; rm -f -- "$swapfile"; exit 1; }
 else
-  fallocate -l 4G /swapfile || { echo "$5" >&2; rm -f -- /swapfile; exit 1; }
-  chmod 600 /swapfile || { echo "$6" >&2; rm -f -- /swapfile; exit 1; }
-  mkswap /swapfile || { echo "$7" >&2; rm -f -- /swapfile; exit 1; }
+  fallocate -l 4G "$swapfile" || { echo "$5" >&2; rm -f -- "$swapfile"; exit 1; }
+  chmod 600 "$swapfile" || { echo "$6" >&2; rm -f -- "$swapfile"; exit 1; }
+  mkswap "$swapfile" || { echo "$7" >&2; rm -f -- "$swapfile"; exit 1; }
 fi
-swapon /swapfile || { echo "$8" >&2; rm -f -- /swapfile; exit 1; }
-grep -qE '^[[:space:]]*/swapfile[[:space:]]' /etc/fstab || printf '/swapfile none swap sw 0 0\n' >> /etc/fstab \
-  || { echo "$9" >&2; swapoff /swapfile || true; rm -f -- /swapfile; exit 1; }
+swapon "$swapfile" || { echo "$8" >&2; rm -f -- "$swapfile"; exit 1; }
+grep -qE "^[[:space:]]*$swapfile[[:space:]]" /etc/fstab || printf '%s none swap sw 0 0\n' "$swapfile" >> /etc/fstab \
+  || { echo "$9" >&2; swapoff "$swapfile" || true; rm -f -- "$swapfile"; exit 1; }
 echo "${10}"
 `

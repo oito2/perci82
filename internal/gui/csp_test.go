@@ -46,7 +46,7 @@ func readIndexHTML(t *testing.T, dist string) string {
 }
 
 // The CSP allows scripts only from the app's own origin — no inline code,
-// no 'unsafe-inline'.
+// no 'unsafe-inline' — and no form submission.
 func TestCSP_NoInlineScripts(t *testing.T) {
 	for _, dist := range appDists {
 		t.Run(dist, func(t *testing.T) { checkCSP(t, readIndexHTML(t, dist)) })
@@ -58,14 +58,23 @@ func checkCSP(t *testing.T, html string) {
 	if m == nil {
 		t.Fatal("index.html has no Content-Security-Policy <meta>")
 	}
-	scriptSrcDirective := ""
+	scriptSrcDirective, formAction := "", ""
 	for _, d := range strings.Split(m[1], ";") {
-		if d = strings.TrimSpace(d); strings.HasPrefix(d, "script-src ") {
+		d = strings.TrimSpace(d)
+		switch {
+		case strings.HasPrefix(d, "script-src "):
 			scriptSrcDirective = d
+		case strings.HasPrefix(d, "form-action "):
+			formAction = d
 		}
 	}
 	if scriptSrcDirective != "script-src 'self'" {
 		t.Errorf("script-src must be exactly 'self', got %q", scriptSrcDirective)
+	}
+	// form-action does not fall back to default-src: without it a form
+	// could navigate the webview away.
+	if formAction != "form-action 'none'" {
+		t.Errorf("form-action must be 'none', got %q", formAction)
 	}
 	for _, s := range scriptTag.FindAllStringSubmatch(html, -1) {
 		if !strings.Contains(s[1], "src=") && strings.TrimSpace(s[2]) != "" {

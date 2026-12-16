@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"os"
 	"path/filepath"
@@ -123,7 +124,7 @@ func TestGenerateSharedFiles_CreatesExpectedFiles(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	active := []Model{models[0]} // Go
-	if err := GenerateSharedFiles("", active, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", active, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -148,7 +149,7 @@ func TestGenerateSharedFiles_ClaudeIsStubOnly(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	active := []Model{models[0]} // Linux Bash
-	if err := GenerateSharedFiles("", active, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", active, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -171,7 +172,7 @@ func TestGenerateSharedFiles_ContainsInstructionReference(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	active := []Model{models[0]} // Linux Bash — instruction: templates/instructions/BASH.md
-	if err := GenerateSharedFiles("", active, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", active, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -188,7 +189,7 @@ func TestGenerateSharedFiles_MultipleModels(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	active := []Model{modelNamed(t, "Linux Bash"), modelNamed(t, "Moodle")}
-	if err := GenerateSharedFiles("", active, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", active, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -207,7 +208,7 @@ func TestGenerateSharedFiles_MultipleModels(t *testing.T) {
 func TestGenerateSharedFiles_EmptySelection(t *testing.T) {
 	t.Chdir(t.TempDir())
 
-	if err := GenerateSharedFiles("", nil, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", nil, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -224,7 +225,7 @@ func TestGenerateSharedFiles_WritesInstructionFiles(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	active := []Model{modelNamed(t, "Linux Bash"), modelNamed(t, "Moodle")}
-	if err := GenerateSharedFiles("", active, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", active, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -246,7 +247,7 @@ func TestGenerateSharedFiles_RemovesStaleInstructionForDeselectedModel(t *testin
 	// First run with both active — both instruction files get created.
 	moodle := modelNamed(t, "Moodle")
 	both := []Model{models[0], moodle} // Linux Bash + Moodle
-	if err := GenerateSharedFiles("", both, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", both, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles (both): %v", err)
 	}
 	bashDest := filepath.Join(".instructions", filepath.Base(models[0].Instruction))
@@ -260,7 +261,7 @@ func TestGenerateSharedFiles_RemovesStaleInstructionForDeselectedModel(t *testin
 
 	// Second run deselecting Moodle — only Linux Bash stays active.
 	onlyBash := []Model{models[0]}
-	if err := GenerateSharedFiles("", onlyBash, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", onlyBash, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles (only bash): %v", err)
 	}
 
@@ -290,7 +291,7 @@ func TestGenerateSharedFiles_MoodleVarsSubstituted(t *testing.T) {
 
 	// interactive=false: detectMoodleVars should still be tried first; only the
 	// "not found" fallback differs between interactive and non-interactive.
-	if err := GenerateSharedFiles("", []Model{moodle}, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", []Model{moodle}, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -317,7 +318,7 @@ func TestGenerateSharedFiles_MoodleVarsMissing_NonInteractive(t *testing.T) {
 	}
 
 	var out strings.Builder
-	if err := GenerateSharedFiles("", []Model{moodle}, AgentIDs(), false, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", []Model{moodle}, AgentIDs(), false, &out); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -417,7 +418,7 @@ func TestGenerateSharedFiles_ComplementPullsInBase(t *testing.T) {
 
 	var out bytes.Buffer
 	active := []Model{modelByName(t, "Documentação: Plugin Moodle")}
-	if err := GenerateSharedFiles("", active, AgentIDs(), false, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", active, AgentIDs(), false, &out); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 
@@ -466,7 +467,7 @@ func TestLegacyInstruction_DetectedAndMigratedOnOverwrite(t *testing.T) {
 		t.Errorf("legacy file should survive a non-overwrite run: %v", err)
 	}
 
-	if err := GenerateSharedFiles("", []Model{base}, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", []Model{base}, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 	if _, err := os.Stat(current); err != nil {
@@ -488,7 +489,7 @@ func TestLegacyInstruction_RemovedWhenModelDeselected(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := GenerateSharedFiles("", nil, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", nil, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 	if _, err := os.Stat(legacy); !os.IsNotExist(err) {
@@ -500,7 +501,7 @@ func TestGenerateSharedFiles_StandardsIndexIsAgentAgnostic(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	bash := modelByName(t, "Linux Bash")
-	if err := GenerateSharedFiles("", []Model{bash}, AgentIDs(), false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, "", []Model{bash}, AgentIDs(), false, io.Discard); err != nil {
 		t.Fatalf("GenerateSharedFiles: %v", err)
 	}
 	data, err := os.ReadFile("AGENTS.md")
@@ -540,7 +541,7 @@ func TestGenerateSharedFiles_DeselectKeepsEditedInstruction(t *testing.T) {
 	}{{"pristine is removed", false, false}, {"edited is kept", true, true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Chdir(t.TempDir())
-			if err := GenerateSharedFiles("", []Model{bash}, AgentIDs(), true, io.Discard); err != nil {
+			if err := GenerateSharedFiles(context.Background(), testExe, "", []Model{bash}, AgentIDs(), true, io.Discard); err != nil {
 				t.Fatal(err)
 			}
 			if tc.edit {
@@ -549,7 +550,7 @@ func TestGenerateSharedFiles_DeselectKeepsEditedInstruction(t *testing.T) {
 				}
 			}
 			var out strings.Builder
-			if err := GenerateSharedFiles("", nil, AgentIDs(), true, &out); err != nil {
+			if err := GenerateSharedFiles(context.Background(), testExe, "", nil, AgentIDs(), true, &out); err != nil {
 				t.Fatal(err)
 			}
 			_, err := os.Stat(path)
@@ -620,7 +621,7 @@ func TestGenerateSharedFiles_NoRawPlaceholders(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if err := GenerateSharedFiles(dir, models, AgentIDs(), true, io.Discard); err != nil {
+		if err := GenerateSharedFiles(context.Background(), testExe, dir, models, AgentIDs(), true, io.Discard); err != nil {
 			t.Fatal(err)
 		}
 		_ = filepath.WalkDir(dir, func(path string, e os.DirEntry, err error) error {

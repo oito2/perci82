@@ -240,11 +240,11 @@ var pluginComponentPattern = regexp.MustCompile(`^[a-z][a-z0-9]*_[a-z][a-z0-9_]*
 // trusted to be well-formed.
 func validateExported(e ExportedConfig) error {
 	if e.WorkspacePath != "" && !filepath.IsAbs(e.WorkspacePath) {
-		return fmt.Errorf("workspace_path must be an absolute path: %q", e.WorkspacePath)
+		return errors.New(i18n.Tr("transfer.badWorkspace", i18n.Args{"path": e.WorkspacePath}))
 	}
 	if u := e.Docker.MariaDB.DBUser; u != "" {
 		if !ValidDBIdentifier.MatchString(u) {
-			return fmt.Errorf("invalid database user: %q", u)
+			return i18n.NewError("docker.badDBUser")
 		}
 		if err := validateDBPassword(e.Docker.MariaDB.DBPass); err != nil {
 			return err
@@ -252,27 +252,24 @@ func validateExported(e ExportedConfig) error {
 	}
 	for _, p := range []string{e.Docker.MariaDB.DBRootPass, e.Docker.MariaDB.DataPass} {
 		if strings.ContainsAny(p, "\r\n") {
-			return errors.New("invalid database password: it can't contain a line break")
+			return i18n.NewError("transfer.dbPassLineBreak")
 		}
 	}
 	if u := e.Docker.MariaDB.DataUser; u != "" && !ValidDBIdentifier.MatchString(u) {
-		return fmt.Errorf("invalid database user: %q", u)
+		return i18n.NewError("docker.badDBUser")
 	}
 	for _, name := range e.Docker.Services {
 		if _, ok := FindSharedService(name); !ok {
-			return fmt.Errorf("unknown shared service: %q", name)
+			return errors.New(i18n.Tr("transfer.unknownService", i18n.Args{"name": name}))
 		}
 	}
 	folders := map[string]bool{}
 	for _, app := range e.Docker.Apps {
 		if err := ValidateApp(app); err != nil {
-			return fmt.Errorf("app %q: %w", app.Folder, err)
-		}
-		if strings.ContainsAny(app.DevCommand+app.WorkerCommand, "\r\n") {
-			return fmt.Errorf("app %q: the commands can't contain a line break", app.Folder)
+			return fmt.Errorf("%s: %w", i18n.Tr("transfer.appLabel", i18n.Args{"app": app.Folder}), err)
 		}
 		if folders[app.Folder] {
-			return fmt.Errorf("app %q appears more than once", app.Folder)
+			return errors.New(i18n.Tr("transfer.appTwice", i18n.Args{"app": app.Folder}))
 		}
 		folders[app.Folder] = true
 		if err := checkURLUnique(app, e.Docker.Apps); err != nil {
@@ -284,15 +281,15 @@ func validateExported(e ExportedConfig) error {
 		key := PluginKey(m)
 		switch {
 		case !ValidAppFolder.MatchString(m.App):
-			return fmt.Errorf("mounted folder %q: invalid app", key)
+			return errors.New(i18n.Tr("transfer.mountBadApp", i18n.Args{"name": key}))
 		case m.Component != "" && !pluginComponentPattern.MatchString(m.Component):
-			return fmt.Errorf("mounted folder %q: invalid component %q", key, m.Component)
+			return errors.New(i18n.Tr("transfer.mountBadComponent", i18n.Args{"name": key, "component": m.Component}))
 		case !filepath.IsLocal(m.RelPath):
-			return fmt.Errorf("mounted folder %q: destination outside the app", key)
+			return errors.New(i18n.Tr("transfer.mountOutside", i18n.Args{"name": key}))
 		case !filepath.IsAbs(m.DevPath):
-			return fmt.Errorf("mounted folder %q: the development folder must be an absolute path", key)
+			return errors.New(i18n.Tr("transfer.mountDevRelative", i18n.Args{"name": key}))
 		case keys[key]:
-			return fmt.Errorf("mounted folder %q appears more than once", key)
+			return errors.New(i18n.Tr("transfer.mountTwice", i18n.Args{"name": key}))
 		}
 		keys[key] = true
 	}

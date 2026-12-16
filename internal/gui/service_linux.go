@@ -136,10 +136,10 @@ func (l *LinuxService) postinstallStatus(profile *postinstall.Profile) map[strin
 	var recorded []string
 	if cfg, err := config.Load(); err == nil {
 		if id := postinstallMachineID(); id != "" && cfg.PostinstallMachineID == id {
-			recorded = cfg.PostinstallApplied[profile.ID]
+			recorded = profile.Recorded(cfg.PostinstallApplied)
 		}
 	}
-	return profile.Status(postinstall.NewProbe(context.Background(), l.exe), recorded)
+	return profile.Status(context.Background(), postinstall.NewProbe(l.exe), recorded)
 }
 
 // GetPostinstallStatus returns, per action ID of the detected profile,
@@ -260,7 +260,7 @@ func recordPostinstall(profile *postinstall.Profile, act postinstall.Action) err
 			cfg.PostinstallApplied = nil
 			cfg.PostinstallMachineID = machineID
 		}
-		if slices.Contains(cfg.PostinstallApplied[profile.ID], act.ID) {
+		if slices.Contains(profile.Recorded(cfg.PostinstallApplied), act.ID) {
 			return nil
 		}
 		if cfg.PostinstallApplied == nil {
@@ -362,7 +362,8 @@ func (l *LinuxService) RunTemplates(selectedFilenames []string) error {
 	return runChecklist(&l.serviceBase, c, selectedFilenames)
 }
 
-// flatpakAppsChecklist builds apps.Catalogue's checklistCatalog.
+// flatpakAppsChecklist builds apps.Catalogue's checklistCatalog; applying
+// it drops the cached check of pending updates.
 func (l *LinuxService) flatpakAppsChecklist() checklistCatalog[apps.App] {
 	return checklistCatalog[apps.App]{
 		items:   apps.Catalogue,
@@ -372,6 +373,7 @@ func (l *LinuxService) flatpakAppsChecklist() checklistCatalog[apps.App] {
 			return apps.InstalledIDs(context.Background(), l.exe)
 		},
 		apply: func(stdout io.Writer, toInstall, toRemove []string) error {
+			defer forgetPending()
 			return apps.Apply(context.Background(), l.exe, stdout, toInstall, toRemove)
 		},
 	}
@@ -387,7 +389,8 @@ func (l *LinuxService) GetFlatpakAppsInfo() []MultiSelectItemInfo {
 // RunFlatpakApps installs newly checked apps and uninstalls newly unchecked
 // ones — same diff (internal/sets.Diff) RunFonts/RunTemplates use.
 // Recalculates the installed state on the spot, same reasoning as every
-// other multi-select screen.
+// other multi-select screen. The cached check of pending updates is dropped
+// afterwards.
 func (l *LinuxService) RunFlatpakApps(selectedFlatIDs []string) error {
 	return runChecklist(&l.serviceBase, l.flatpakAppsChecklist(), selectedFlatIDs)
 }

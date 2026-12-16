@@ -23,13 +23,13 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/ui"
 )
@@ -66,25 +66,53 @@ func denyRules(ignoreFile string) []string {
 // (e.g. a frontend committed under build/).
 var sourceAmbiguous = []string{"build/", "out/", "env/", ".next/"}
 
+// trackedTimeout bounds the listing of the files git tracks.
+const trackedTimeout = 10 * time.Second
+
 // gitTrackedFiles lists the files git tracks in dir, as slash-separated
-// paths relative to the repository root. It returns nil when git is
-// missing, dir is not inside a repository, or the listing fails.
-func gitTrackedFiles(ctx context.Context, dir string) []string {
-	gitPath, err := exec.LookPath("git")
-	if err != nil {
-		return nil
+// paths relative to the repository root. It returns nil without an error
+// when git is missing or dir is not inside a work tree, and an error when
+// the listing fails or takes longer than trackedTimeout. git runs with its
+// fsmonitor hook off and without optional locks.
+func gitTrackedFiles(ctx context.Context, exe *executor.Executor, dir string) ([]string, error) {
+	if !exe.CommandAvailable(ctx, "git") {
+		return nil, nil
 	}
-	cmd := exec.CommandContext(ctx, gitPath, "-C", dir, "ls-files", "-z") //nolint:gosec // fixed argument list, dir is the project folder
-	cmd.WaitDelay = 5 * time.Second
-	out, err := cmd.Output()
+	ctx, cancel := context.WithTimeout(ctx, trackedTimeout)
+	defer cancel()
+	git := func(args ...string) (string, error) {
+		return exe.Output(ctx, executor.Options{}, "git",
+			append([]string{"-c", "core.fsmonitor=false", "--no-optional-locks", "-C", dir}, args...)...)
+	}
+	if _, err := git("rev-parse", "--is-inside-work-tree"); err != nil {
+		if ctx.Err() != nil {
+			return nil, fmt.Errorf("git rev-parse: %w", ctx.Err())
+		}
+		return nil, nil
+	}
+	out, err := git("ls-files", "-z")
 	if err != nil {
-		return nil
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		}
+		return nil, fmt.Errorf("git ls-files: %w", err)
 	}
 	var files []string
-	for f := range strings.SplitSeq(string(out), "\x00") {
+	for f := range strings.SplitSeq(out, "\x00") {
 		if f != "" {
 			files = append(files, f)
 		}
+	}
+	return files, nil
+}
+
+// trackedFiles is gitTrackedFiles for a run on the project at dir: a
+// failed listing is reported on stdout and gives nil, which keeps every
+// sourceAmbiguous pattern.
+func trackedFiles(ctx context.Context, exe *executor.Executor, dir string, stdout io.Writer) []string {
+	files, err := gitTrackedFiles(ctx, exe, dir)
+	if err != nil {
+		ui.Warning(stdout, i18n.Tr("aic.run.trackedFailed", i18n.Args{"error": err.Error()}))
 	}
 	return files
 }
@@ -132,16 +160,15 @@ func withoutTrackedSource(ignoreFile string, tracked []string) string {
 }
 
 // ignorePatterns is the canonical list of files kept out of the agents'
-// context for the project at dir: templates/ignore/patterns, without the
-// sourceAmbiguous patterns that cover files git tracks there.
-func ignorePatterns(dir string) (string, error) {
+// context for a project whose git-tracked files are tracked:
+// templates/ignore/patterns, without the sourceAmbiguous patterns that
+// cover any of them.
+func ignorePatterns(tracked []string) (string, error) {
 	tpl, err := readTpl("templates/ignore/patterns")
 	if err != nil {
 		return "", err
 	}
-	ctx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
-	defer cancel()
-	return withoutTrackedSource(tpl, gitTrackedFiles(ctx, dir)), nil
+	return withoutTrackedSource(tpl, tracked), nil
 }
 
 // legacyIgnoreFiles are the .aiexclude files earlier versions wrote.
@@ -152,12 +179,10 @@ var legacyIgnoreFiles = []string{"templates/legacy/aiexclude-1.0", "templates/le
 var legacyPatterns = []string{"templates/legacy/patterns-1.2"}
 
 // legacyPatternFiles returns the .aiexclude and .geminiignore files the
-// earlier pattern lists (legacyPatterns) produced for the project at dir,
-// so the ones still as Perci wrote them are recognized.
-func legacyPatternFiles(dir string) (aiexcludes, geminiignores []string, err error) {
-	ctx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
-	defer cancel()
-	tracked := gitTrackedFiles(ctx, dir)
+// earlier pattern lists (legacyPatterns) produced for a project whose
+// git-tracked files are tracked, so the ones still as Perci wrote them are
+// recognized.
+func legacyPatternFiles(tracked []string) (aiexcludes, geminiignores []string, err error) {
 	for _, path := range legacyPatterns {
 		old, err := readTpl(path)
 		if err != nil {

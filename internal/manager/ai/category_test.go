@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"path/filepath"
 	"slices"
@@ -111,7 +112,7 @@ func TestTransfer_Category(t *testing.T) {
 	fx.file.Contexts[0].Category = "Clientes"
 	fx.file.Contexts[1].Category = "Novos"
 	picks := []ImportPick{{Source: fx.file.Contexts[0].Name, Name: "Um"}, {Source: fx.file.Contexts[1].Name, Name: "Dois"}}
-	if err := Import(&bytes.Buffer{}, fx.file, picks, fx.ws, true); err != nil {
+	if err := Import(context.Background(), testExe, &bytes.Buffer{}, fx.file, picks, fx.ws, true); err != nil {
 		t.Fatal(err)
 	}
 	all, _ := Contexts()
@@ -139,14 +140,14 @@ func TestRegenerateSharedFiles_BackupOnlyWhenAsked(t *testing.T) {
 	isolateHome(t)
 	for _, backup := range []bool{false, true} {
 		dir := t.TempDir()
-		if err := RegenerateSharedFiles(dir, ModelsNamed([]string{"Linux Bash"}), []string{AgentCodex}, backup, &bytes.Buffer{}); err != nil {
+		if err := RegenerateSharedFiles(context.Background(), testExe, dir, ModelsNamed([]string{"Linux Bash"}), []string{AgentCodex}, backup, &bytes.Buffer{}); err != nil {
 			t.Fatal(err)
 		}
 		agents := filepath.Join(dir, "AGENTS.md")
 		if err := os.WriteFile(agents, []byte("edited by hand\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := RegenerateSharedFiles(dir, ModelsNamed([]string{"Linux Bash"}), []string{AgentCodex}, backup, &bytes.Buffer{}); err != nil {
+		if err := RegenerateSharedFiles(context.Background(), testExe, dir, ModelsNamed([]string{"Linux Bash"}), []string{AgentCodex}, backup, &bytes.Buffer{}); err != nil {
 			t.Fatal(err)
 		}
 		if data, _ := os.ReadFile(agents); string(data) == "edited by hand\n" {

@@ -16,7 +16,7 @@
 package ai
 
 import (
-	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -25,12 +25,11 @@ import (
 	"slices"
 	"strings"
 
-	"gopkg.in/yaml.v3"
-
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
+	"github.com/oito2/perci82/internal/manager/transferfile"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -132,27 +131,25 @@ func WriteTransfer(path string, f TransferFile) error {
 	if len(f.Contexts) == 0 {
 		return ErrNothingToExport
 	}
-	data, err := yaml.Marshal(f)
-	if err != nil {
-		return fmt.Errorf("generate yaml: %w", err)
-	}
-	if err := fsutil.WriteFileAtomic(path, data, 0o600); err != nil {
-		return fmt.Errorf("write %s: %w", path, err)
-	}
-	return nil
+	return transferfile.Write(path, f)
 }
 
-// LoadTransfer reads and validates the export file at path. Unknown keys
-// are refused, so a file of another kind is not mistaken for one.
+// LoadTransfer reads and validates the export file at path
+// (ParseTransfer).
 func LoadTransfer(path string) (TransferFile, error) {
-	data, err := os.ReadFile(path)
+	data, err := transferfile.Read(path)
 	if err != nil {
-		return TransferFile{}, fmt.Errorf("read %s: %w", path, err)
+		return TransferFile{}, err
 	}
+	return ParseTransfer(path, data)
+}
+
+// ParseTransfer parses and validates data, the content of the export file
+// at path (named in the errors). Unknown keys are refused, so a file of
+// another kind is not mistaken for one.
+func ParseTransfer(path string, data []byte) (TransferFile, error) {
 	var f TransferFile
-	dec := yaml.NewDecoder(bytes.NewReader(data))
-	dec.KnownFields(true)
-	if err := dec.Decode(&f); err != nil || f.Kind != TransferKind {
+	if err := transferfile.Decode(data, &f); err != nil || f.Kind != TransferKind {
 		return TransferFile{}, errors.New(i18n.Tr("aic.notTransferFile", i18n.Args{"path": path}))
 	}
 	if err := f.Validate(); err != nil {
@@ -167,11 +164,8 @@ func LoadTransfer(path string) (TransferFile, error) {
 // Standards and agents this version does not know are not an error here
 // (PlanImport reports them).
 func (f TransferFile) Validate() error {
-	switch {
-	case f.Version == 0:
-		return i18n.NewError("git.noVersion")
-	case f.Version > TransferVersion:
-		return errors.New(i18n.Tr("git.newerVersion", i18n.Args{"version": f.Version, "supported": TransferVersion}))
+	if err := transferfile.CheckVersion(f.Version, TransferVersion); err != nil {
+		return err
 	}
 	var seen []config.AIContext
 	for _, t := range f.Contexts {
@@ -562,7 +556,7 @@ func CheckImport(f TransferFile, picks []ImportPick, contexts []config.AIContext
 
 // PreviewImport tells, for each pick, the files Import would change in its
 // folder; a pending folder has no change.
-func PreviewImport(f TransferFile, picks []ImportPick, contexts []config.AIContext, workspace string) ([]ImportContext, [][]Change, error) {
+func PreviewImport(ctx context.Context, exe *executor.Executor, f TransferFile, picks []ImportPick, contexts []config.AIContext, workspace string) ([]ImportContext, [][]Change, error) {
 	steps, err := planPicks(f, picks, contexts, workspace)
 	if err != nil {
 		return nil, nil, err
@@ -578,11 +572,11 @@ func PreviewImport(f TransferFile, picks []ImportPick, contexts []config.AIConte
 			ms := modelsIn(f.fileModels(), s.plan.Models)
 			switch {
 			case s.plan.Group != "" && groupNamed(cfg, s.plan.Group) != nil:
-				changes[i], err = PreviewWithNotes(s.plan.Path, ms, s.plan.Agents, s.plan.Notes, s.plan.Group)
+				changes[i], err = PreviewWithNotes(ctx, exe, s.plan.Path, ms, s.plan.Agents, s.plan.Notes, s.plan.Group)
 			case s.plan.Group == "" && s.notes != "" && s.plan.Notes != "" && !s.plan.NotesDefault:
-				changes[i], err = PreviewWithNotes(s.plan.Path, ms, s.plan.Agents, s.plan.Notes, "")
+				changes[i], err = PreviewWithNotes(ctx, exe, s.plan.Path, ms, s.plan.Agents, s.plan.Notes, "")
 			default:
-				changes[i], err = Preview(s.plan.Path, ms, s.plan.Agents)
+				changes[i], err = Preview(ctx, exe, s.plan.Path, ms, s.plan.Agents)
 			}
 			if err != nil {
 				return nil, nil, fmt.Errorf("%s: %w", s.name, err)
@@ -599,7 +593,7 @@ func PreviewImport(f TransferFile, picks []ImportPick, contexts []config.AIConte
 // picked (planPicks refuses them). Picks are checked before anything is
 // written; a folder that then fails is reported and the next one still
 // runs, the import ending with executor.ErrCompletedWithWarnings.
-func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace string, backup bool) error {
+func Import(ctx context.Context, exe *executor.Executor, stdout io.Writer, f TransferFile, picks []ImportPick, workspace string, backup bool) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -627,9 +621,9 @@ func Import(stdout io.Writer, f TransferFile, picks []ImportPick, workspace stri
 		if s.plan.State == ImportApply {
 			var err error
 			if notesDir != "" {
-				err = RegenerateWithNotes(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, notesDir, group, stdout)
+				err = RegenerateWithNotes(ctx, exe, s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, notesDir, group, stdout)
 			} else {
-				err = RegenerateSharedFiles(s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, stdout)
+				err = RegenerateSharedFiles(ctx, exe, s.plan.Path, ModelsNamed(s.plan.Models), s.plan.Agents, backup, stdout)
 			}
 			if err != nil {
 				ui.Err(stdout, s.plan.Path+": "+err.Error())

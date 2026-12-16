@@ -33,7 +33,7 @@ A telemetria da CLI fica desligada (`DISABLE_TELEMETRY=1`). No escopo Local, o c
 |---|---|
 | **Instalar** | Instala a skill. Quando a execução para todos os agentes falha, cada agente é tentado separadamente |
 | **Atualizar** | Instala de novo no commit fixado |
-| **Remover** | Remove dos quatro agentes. Num item que instala um repositório inteiro, só as skills instaladas a partir desse repositório são removidas |
+| **Remover** | Remove dos quatro agentes, só quando ela foi instalada a partir do repositório do item: uma skill de mesmo nome vinda de outro repositório é mantida, com um aviso. Num item que instala um repositório inteiro, só as skills instaladas a partir desse repositório são removidas |
 
 Selos ao lado do nome:
 
@@ -113,7 +113,7 @@ Uma linha mostra **parcial: …** quando falta um agente que se aplica ao escopo
 
 | MCP | Precisa de | Parâmetro |
 |---|---|---|
-| Dart + Flutter | O plugin `dart-flutter` do marketplace `flutter/agent-plugins`, para Claude Code e Codex; o Antigravity já o tem nativamente | — |
+| Dart + Flutter | O plugin `dart-flutter` do marketplace `flutter/agent-plugins`, adicionado num commit fixado pelo Perci82 Dev, para Claude Code (2.1.324 ou mais recente) e Codex; o Antigravity já o tem nativamente | — |
 | Filesystem MCP (@modelcontextprotocol/server-filesystem) | `npx` (`@modelcontextprotocol/server-filesystem@1.0.0`) | **Pasta permitida** |
 | Context7 | `npx` (`@upstash/context7-mcp@4.4.1`); as consultas são enviadas para context7.com | — |
 | Go: gopls MCP | `gopls` no `PATH` (`go install golang.org/x/tools/gopls@v0.23.0`) | — |

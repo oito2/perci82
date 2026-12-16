@@ -23,16 +23,25 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
 )
+
+// queryTimeout bounds each read-only Docker or systemd query, so a daemon
+// that stopped answering does not block the caller. It is a var so a test
+// can shorten it.
+var queryTimeout = 15 * time.Second
 
 // ContainerStatus returns a Container Aplicativo/Nginx/MariaDB's current
 // Docker status (docker inspect's .State.Status: "running", "exited",
 // "created", "paused", "restarting", "dead"), or "" if no container by
 // that name exists (e.g. it was removed outside perci with `docker rm`).
 func ContainerStatus(ctx context.Context, exe *executor.Executor, name string) string {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	out, err := exe.Output(ctx, executor.Options{}, "docker", "inspect", "-f", "{{.State.Status}}", "--", name)
 	if err != nil {
 		return ""
@@ -50,7 +59,9 @@ func containerPresent(ctx context.Context, exe *executor.Executor, name string) 
 		return true, nil
 	}
 	var stderr bytes.Buffer
-	if _, err := exe.Output(ctx, executor.Options{Stderr: &stderr}, "docker", "version", "--format", "{{.Server.Version}}"); err != nil {
+	qctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	if _, err := exe.Output(qctx, executor.Options{Stderr: &stderr}, "docker", "version", "--format", "{{.Server.Version}}"); err != nil {
 		return false, errors.New(i18n.Tr("docker.unreachableKept", i18n.Args{"name": name, "error": dockerErrText(err, stderr.String())}))
 	}
 	return false, nil
@@ -77,6 +88,8 @@ func ContainerStatuses(ctx context.Context, exe *executor.Executor, names []stri
 	if len(names) == 0 {
 		return result, nil
 	}
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 
 	var stderr bytes.Buffer
 	out, err := exe.Output(ctx, executor.Options{Stderr: &stderr}, "docker", "ps", "-a", "--no-trunc", "--format", "{{.Names}}\t{{.State}}")
@@ -122,33 +135,53 @@ func removeContainer(ctx context.Context, exe *executor.Executor, stdout io.Writ
 
 // StartContainer, StopContainer and RestartContainer work identically for
 // Nginx, MariaDB and any registered Container Aplicativo: plain `docker
-// start/stop/restart` by name. Any other container name is refused.
+// start/stop/restart` by name (containerAction). Any other container name
+// is refused.
 func StartContainer(ctx context.Context, exe *executor.Executor, stdout io.Writer, name string) error {
-	if err := requireStackContainer(name); err != nil {
-		return err
-	}
-	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "docker", "start", "--", name); err != nil {
-		return fmt.Errorf("start %s: %w", name, err)
-	}
-	return nil
+	return containerAction(ctx, exe, stdout, "start", name)
 }
 
 func StopContainer(ctx context.Context, exe *executor.Executor, stdout io.Writer, name string) error {
+	return containerAction(ctx, exe, stdout, "stop", name)
+}
+
+func RestartContainer(ctx context.Context, exe *executor.Executor, stdout io.Writer, name string) error {
+	return containerAction(ctx, exe, stdout, "restart", name)
+}
+
+// containerAction runs `docker <verb> -- name` for a container of the
+// stack, refusing any other name.
+func containerAction(ctx context.Context, exe *executor.Executor, stdout io.Writer, verb, name string) error {
 	if err := requireStackContainer(name); err != nil {
 		return err
 	}
-	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "docker", "stop", "--", name); err != nil {
-		return fmt.Errorf("stop %s: %w", name, err)
+	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "docker", verb, "--", name); err != nil {
+		return fmt.Errorf("%s %s: %w", verb, name, err)
 	}
 	return nil
 }
 
-func RestartContainer(ctx context.Context, exe *executor.Executor, stdout io.Writer, name string) error {
-	if err := requireStackContainer(name); err != nil {
+// deleteInfra removes the infrastructure container name, when it exists,
+// and then applies clear to config.yaml, holding stackMu. With Docker
+// unreachable nothing is removed or saved (containerPresent). label names
+// the container in a removal error.
+func deleteInfra(ctx context.Context, exe *executor.Executor, stdout io.Writer, name, label string, clear func(*config.Config)) error {
+	stackMu.Lock()
+	defer stackMu.Unlock()
+	present, err := containerPresent(ctx, exe, name)
+	if err != nil {
 		return err
 	}
-	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "docker", "restart", "--", name); err != nil {
-		return fmt.Errorf("restart %s: %w", name, err)
+	if present {
+		if err := removeContainer(ctx, exe, stdout, name, label); err != nil {
+			return err
+		}
+	}
+	if err := config.Update(func(cfg *config.Config) error {
+		clear(cfg)
+		return nil
+	}); err != nil {
+		return fmt.Errorf("%s: %w", i18n.Tr("docker.removedNotSaved", i18n.Args{"name": name}), err)
 	}
 	return nil
 }

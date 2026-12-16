@@ -260,38 +260,38 @@ func TestRequireKnownFolder(t *testing.T) {
 func TestRequireMCPParam(t *testing.T) {
 	isolateActions(t)
 	dir := t.TempDir()
-	if err := requireMCPParam("filesystem", true, "", dir); err == nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "filesystem", true, "", dir); err == nil {
 		t.Fatal("an unpicked directory must be refused")
 	}
-	if err := requireMCPParam("sqlite", true, "", filepath.Join(dir, "db.sqlite")); err == nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "sqlite", true, "", filepath.Join(dir, "db.sqlite")); err == nil {
 		t.Fatal("an unpicked file must be refused")
 	}
-	if err := requireMCPParam("dart-flutter", true, "", "anything"); err != nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "dart-flutter", true, "", "anything"); err != nil {
 		t.Errorf("a server without a parameter: %v", err)
 	}
-	if err := requireMCPParam("filesystem", true, "", ""); err != nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "filesystem", true, "", ""); err != nil {
 		t.Errorf("an empty parameter is the install's own error: %v", err)
 	}
 
 	other, _ := approvePathFor(purposeWorkspace, t.TempDir(), nil)
-	if err := requireMCPParam("filesystem", true, "", other); err == nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "filesystem", true, "", other); err == nil {
 		t.Error("a folder picked as the workspace must not become the Filesystem folder")
 	}
 	picked, _ := approvePathFor(purposeMCPParam, t.TempDir(), nil)
-	if err := requireMCPParam("filesystem", true, "", picked); err != nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "filesystem", true, "", picked); err != nil {
 		t.Errorf("picked: %v", err)
 	}
 
 	if err := recordMCPServerInstall("filesystem", true, "", dir, nil, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := requireMCPParam("filesystem", true, "", dir); err != nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "filesystem", true, "", dir); err != nil {
 		t.Errorf("the recorded parameter must pass: %v", err)
 	}
-	if err := requireMCPParam("filesystem", false, t.TempDir(), dir); err == nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "filesystem", false, t.TempDir(), dir); err == nil {
 		t.Error("the record of another scope must not authorize the parameter")
 	}
-	if err := requireMCPParam("sqlite", true, "", dir); err == nil {
+	if err := requireMCPParamIn(loadConfigOrEmpty(), "sqlite", true, "", dir); err == nil {
 		t.Error("the record of another server must not authorize the parameter")
 	}
 
@@ -425,5 +425,19 @@ func TestSetProjectNotesPath_OnlyAFolderPickedForIt(t *testing.T) {
 	notes, _ := approvePathFor(purposeNotes, t.TempDir(), nil)
 	if err := h.SetProjectNotesPath(notes); err != nil {
 		t.Errorf("the notes folder picked for it: %v", err)
+	}
+}
+
+// requireKnownFolderIn accepts a folder registered in the config it is
+// given, without reading config.yaml.
+func TestRequireKnownFolderIn_UsesTheGivenConfig(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	dir := t.TempDir()
+	if err := requireKnownFolderIn(&config.Config{}, dir); err == nil {
+		t.Fatal("an unregistered folder was accepted")
+	}
+	cfg := &config.Config{AIContexts: []config.AIContext{{Name: "x", Path: filepath.Clean(dir)}}}
+	if err := requireKnownFolderIn(cfg, dir); err != nil {
+		t.Errorf("a folder registered in the given config was refused: %v", err)
 	}
 }

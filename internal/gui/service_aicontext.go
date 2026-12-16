@@ -23,6 +23,7 @@ package gui
 // DetectAgents do the actual work.
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -177,9 +178,9 @@ func (t *DevToolsService) PreviewAIContext(folder string, selectedNames, agentID
 	}
 	var changes []managerai.Change
 	if set {
-		changes, err = managerai.PreviewWithNotes(folder, selectedModels(selectedNames), agentIDs, notes, group)
+		changes, err = managerai.PreviewWithNotes(context.Background(), t.exe, folder, selectedModels(selectedNames), agentIDs, notes, group)
 	} else {
-		changes, err = managerai.Preview(folder, selectedModels(selectedNames), agentIDs)
+		changes, err = managerai.Preview(context.Background(), t.exe, folder, selectedModels(selectedNames), agentIDs)
 	}
 	if err != nil {
 		return nil, err
@@ -281,9 +282,9 @@ func (t *DevToolsService) ApplyAIContext(folder, name, category string, selected
 	return t.runAction(func(stdout io.Writer) error {
 		var err error
 		if setNotes {
-			err = managerai.RegenerateWithNotes(folder, selectedModels(selectedNames), agentIDs, backup, notes, group, stdout)
+			err = managerai.RegenerateWithNotes(context.Background(), t.exe, folder, selectedModels(selectedNames), agentIDs, backup, notes, group, stdout)
 		} else {
-			err = managerai.RegenerateSharedFiles(folder, selectedModels(selectedNames), agentIDs, backup, stdout)
+			err = managerai.RegenerateSharedFiles(context.Background(), t.exe, folder, selectedModels(selectedNames), agentIDs, backup, stdout)
 		}
 		if err != nil {
 			return err
@@ -377,11 +378,11 @@ type AIContextRecord struct {
 // GetAIContextRecord returns the record of folder, or what its files hold
 // when it is not registered.
 func (t *DevToolsService) GetAIContextRecord(folder string) (AIContextRecord, error) {
-	if err := requireKnownFolder(folder); err != nil {
-		return AIContextRecord{}, err
-	}
 	cfg, err := config.Load()
 	if err != nil {
+		return AIContextRecord{}, err
+	}
+	if err := requireKnownFolderIn(cfg, folder); err != nil {
 		return AIContextRecord{}, err
 	}
 	notes := managerai.NotesDir(folder)
@@ -572,7 +573,7 @@ func (t *DevToolsService) PreviewAIContextUpdate(paths []string) ([]AIContextFol
 			out[i].Pending = true
 			continue
 		}
-		changes, err := managerai.Preview(rec.Path, managerai.ModelsNamed(rec.Models), rec.Agents)
+		changes, err := managerai.Preview(context.Background(), t.exe, rec.Path, managerai.ModelsNamed(rec.Models), rec.Agents)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", rec.Name, err)
 		}
@@ -601,7 +602,7 @@ func (t *DevToolsService) UpdateAIContexts(paths []string, backup bool) error {
 				failed = true
 				continue
 			}
-			if err := managerai.RegenerateSharedFiles(rec.Path, managerai.ModelsNamed(rec.Models), rec.Agents, backup, stdout); err != nil {
+			if err := managerai.RegenerateSharedFiles(context.Background(), t.exe, rec.Path, managerai.ModelsNamed(rec.Models), rec.Agents, backup, stdout); err != nil {
 				ui.Err(stdout, rec.Path+": "+err.Error())
 				failed = true
 			}
@@ -624,7 +625,7 @@ func (t *DevToolsService) PreviewAIContextRemove(path string) ([]AIContextChange
 	if !folderExists(rec.Path) {
 		return []AIContextChange{}, nil
 	}
-	changes, err := managerai.PreviewRemove(rec.Path)
+	changes, err := managerai.PreviewRemove(context.Background(), t.exe, rec.Path)
 	if err != nil {
 		return nil, err
 	}
@@ -642,7 +643,7 @@ func (t *DevToolsService) RemoveAIContext(path string) error {
 	}
 	return t.runAction(func(stdout io.Writer) error {
 		if folderExists(rec.Path) {
-			if err := managerai.RemoveContext(rec.Path, stdout); err != nil {
+			if err := managerai.RemoveContext(context.Background(), t.exe, rec.Path, stdout); err != nil {
 				return err
 			}
 		} else {
@@ -705,10 +706,15 @@ func (t *DevToolsService) PickAIContextImportPath() (string, error) {
 		PromptForSingleSelection())
 }
 
+// previewedAIImports holds the SHA-256 of each AI contexts export file as
+// PreviewAIContextImport read it.
+var previewedAIImports = importSums{sums: map[string][32]byte{}}
+
 // loadAIContextImport reads the export file at path (only a path chosen in
 // PickAIContextImportPath) and checks that every replacement folder in
-// paths came from the folder picker.
-func loadAIContextImport(path string, paths []string) (managerai.TransferFile, error) {
+// paths came from the folder picker. A preview records the file's
+// content; otherwise the file must still be the one previewed.
+func loadAIContextImport(path string, paths []string, preview bool) (managerai.TransferFile, error) {
 	if err := requireApprovedPath(path); err != nil {
 		return managerai.TransferFile{}, err
 	}
@@ -717,7 +723,23 @@ func loadAIContextImport(path string, paths []string) (managerai.TransferFile, e
 			return managerai.TransferFile{}, errors.New(i18n.Tr("aic.pickFolder", i18n.Args{"path": p}))
 		}
 	}
-	return managerai.LoadTransfer(path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return managerai.TransferFile{}, fmt.Errorf("read %s: %w", path, err)
+	}
+	// The folders the user confirmed are the previewed ones: a file
+	// changed since then is refused.
+	if !preview && !previewedAIImports.matches(path, data) {
+		return managerai.TransferFile{}, i18n.NewError("transfer.fileChanged")
+	}
+	file, err := managerai.ParseTransfer(path, data)
+	if err != nil {
+		return managerai.TransferFile{}, err
+	}
+	if preview {
+		previewedAIImports.remember(path, data)
+	}
+	return file, nil
 }
 
 // pickPaths returns the replacement folders of picks.
@@ -748,7 +770,7 @@ func (t *DevToolsService) PreviewAIContextImport(path string, paths map[string]s
 	for _, p := range paths {
 		replacements = append(replacements, p)
 	}
-	file, err := loadAIContextImport(path, replacements)
+	file, err := loadAIContextImport(path, replacements, true)
 	if err != nil {
 		return AIContextImportPreview{}, err
 	}
@@ -775,7 +797,7 @@ func (t *DevToolsService) PreviewAIContextImport(path string, paths map[string]s
 // at path, the files ImportAIContexts would change in its folder (none
 // for a pending folder), without changing anything.
 func (t *DevToolsService) PreviewAIContextImportChanges(path string, picks []managerai.ImportPick) ([]AIContextFolderChanges, error) {
-	file, err := loadAIContextImport(path, pickPaths(picks))
+	file, err := loadAIContextImport(path, pickPaths(picks), false)
 	if err != nil {
 		return nil, err
 	}
@@ -787,7 +809,7 @@ func (t *DevToolsService) PreviewAIContextImportChanges(path string, picks []man
 	if err != nil {
 		return nil, err
 	}
-	plans, changes, err := managerai.PreviewImport(file, picks, cfg.AIContexts, ws)
+	plans, changes, err := managerai.PreviewImport(context.Background(), t.exe, file, picks, cfg.AIContexts, ws)
 	if err != nil {
 		return nil, err
 	}
@@ -804,7 +826,7 @@ func (t *DevToolsService) PreviewAIContextImportChanges(path string, picks []man
 // picks are checked before the action starts. A replaced file that differs
 // is saved as <file>.perci-bak only with backup.
 func (t *DevToolsService) ImportAIContexts(path string, picks []managerai.ImportPick, backup bool) error {
-	file, err := loadAIContextImport(path, pickPaths(picks))
+	file, err := loadAIContextImport(path, pickPaths(picks), false)
 	if err != nil {
 		return err
 	}
@@ -820,7 +842,7 @@ func (t *DevToolsService) ImportAIContexts(path string, picks []managerai.Import
 		return err
 	}
 	return t.runAction(func(stdout io.Writer) error {
-		return managerai.Import(stdout, file, picks, ws, backup)
+		return managerai.Import(context.Background(), t.exe, stdout, file, picks, ws, backup)
 	})
 }
 

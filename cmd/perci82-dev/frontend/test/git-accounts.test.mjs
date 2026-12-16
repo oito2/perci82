@@ -89,6 +89,49 @@ test("Configurar Conta: saving reloads the menu and shows the account's details"
   assert.equal(element("btn-ga-test").disabled, false);
 });
 
+// fillSecrets types a passphrase (twice) and a token into the form.
+function fillSecrets(element) {
+  element("ga-pass").value = "frase";
+  element("ga-pass2").value = "frase";
+  element("ga-token").value = "ghp_secret";
+}
+
+const secrets = (element) => [element("ga-pass").value, element("ga-pass2").value, element("ga-token").value];
+
+test("Configurar Conta: Cancelar empties the passphrase and the token", () => {
+  for (const v of [null, account]) {
+    const { ctx, element } = load();
+    ctx.gaShowForm(v);
+    fillSecrets(element);
+    click(element("btn-ga-cancel"));
+    assert.deepEqual(secrets(element), ["", "", ""], v ? "editing" : "new");
+  }
+});
+
+test("Configurar Conta: leaving the form for the list or the details empties the secrets", () => {
+  const { ctx, element } = load();
+  ctx.gaShowForm(account);
+  fillSecrets(element);
+  ctx.gaShowList();
+  assert.deepEqual(secrets(element), ["", "", ""]);
+  fillSecrets(element);
+  ctx.gaShowDetail("oito2");
+  assert.deepEqual(secrets(element), ["", "", ""]);
+});
+
+test("Configurar Conta: a failed save empties the passphrase and the token", async () => {
+  const { ctx, element } = load({ SaveGitAccount: () => Promise.reject(new Error("keyring locked")) });
+  await tick();
+  ctx.gaShowForm(null);
+  fillSecrets(element);
+  element("btn-ga-save").disabled = false;
+  click(element("btn-ga-save"));
+  await tick();
+  await tick();
+  assert.deepEqual(secrets(element), ["", "", ""]);
+  assert.match(element("error-modal-message").textContent, /keyring locked/);
+});
+
 test("Configurar Conta: a locked key or an untrusted server disables the connection test", () => {
   const { ctx, element } = load();
   ctx.gaShowDetail("oito2", { ...account, keyState: "locked" });

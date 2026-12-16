@@ -20,8 +20,10 @@ import (
 	"context"
 	"crypto/sha1" //nolint:gosec // Google publishes only SHA-1 checksums for the Android cmdline-tools
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -33,6 +35,7 @@ import (
 
 	"github.com/oito2/perci82/internal/dev/localbin"
 	"github.com/oito2/perci82/internal/dev/nettimeout"
+	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/distro"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
@@ -68,32 +71,18 @@ func IsInstalled(flutterBin string) bool {
 	return err == nil && !info.IsDir()
 }
 
-// Uninstall removes the Flutter checkout and its PATH entry in ~/.bashrc.
-// Leaves the Android SDK and the Chrome wrapper in place. The checkout is
-// removed through exe, so DryRun leaves it untouched.
+// Uninstall removes the Flutter checkout and its PATH entry from the shell
+// rc files.
+// Leaves the Android SDK and the Chrome wrapper in place.
 func Uninstall(ctx context.Context, exe *executor.Executor, stdout io.Writer, home, flutterDir string) error {
 	ui.Info(stdout, i18n.Tr("sdk.run.flutterRemoving", nil))
 	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "rm", "-rf", "--", flutterDir); err != nil {
 		ui.Err(stdout, i18n.Tr("sdk.run.flutterRemoveFailed", i18n.Args{"error": err.Error()}))
 		return err
 	}
-	RemovePathFromBashrc(stdout, home, pathEntry, "# Flutter")
+	rcpath.RemovePath(stdout, home, "# Flutter", pathEntry)
 	ui.Success(stdout, i18n.Tr("sdk.run.flutterRemoved", nil))
 	return nil
-}
-
-// RemovePathFromBashrc removes the comment and export lines added for
-// entry by an append to the shell rc file. Checks both
-// ~/.bashrc and the current shell's RC file.
-func RemovePathFromBashrc(stdout io.Writer, home, entry, comment string) {
-	candidates := shellrc.Dedup([]string{filepath.Join(home, ".bashrc"), shellrc.File(home)})
-	for _, res := range shellrc.RemoveEntry(candidates, comment, entry) {
-		if res.Err != nil {
-			ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": res.Path, "error": res.Err.Error()}))
-			continue
-		}
-		ui.Info(stdout, i18n.Tr("dev.pathRemoved", i18n.Args{"path": res.Path}))
-	}
 }
 
 // InstallPrereqs installs the native libraries Flutter needs to run on Linux
@@ -210,9 +199,8 @@ func EnsureAndroidCmdlineTools(ctx context.Context, exe *executor.Executor, stdo
 		return fmt.Errorf("extract cmdline-tools: %w", err)
 	}
 
-	_ = os.RemoveAll(latestDir)
-	if err := os.Rename(filepath.Join(tmp, "cmdline-tools"), latestDir); err != nil {
-		return fmt.Errorf("move cmdline-tools: %w", err)
+	if err := swapInDir(filepath.Join(tmp, "cmdline-tools"), latestDir); err != nil {
+		return err
 	}
 
 	EnsureAndroidEnvInBashrc(stdout, home)
@@ -236,6 +224,25 @@ func EnsureAndroidCmdlineTools(ctx context.Context, exe *executor.Executor, stdo
 	}
 
 	ui.Success(stdout, i18n.Tr("sdk.run.cmdlineToolsInstalled", i18n.Args{"path": androidHome}))
+	return nil
+}
+
+// swapInDir moves staged to dst. A previous dst is set aside as dst+".old"
+// first and restored when the move fails; it is removed once staged is in
+// place.
+func swapInDir(staged, dst string) error {
+	backup := dst + ".old"
+	if err := os.RemoveAll(backup); err != nil {
+		return fmt.Errorf("remove %s: %w", backup, err)
+	}
+	if err := os.Rename(dst, backup); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("set the previous cmdline-tools aside: %w", err)
+	}
+	if err := os.Rename(staged, dst); err != nil {
+		_ = os.Rename(backup, dst)
+		return fmt.Errorf("move cmdline-tools: %w", err)
+	}
+	_ = os.RemoveAll(backup)
 	return nil
 }
 
@@ -462,9 +469,6 @@ func CloneFlutter(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 		_ = os.RemoveAll(partial)
 		return fmt.Errorf("git clone: %w", err)
 	}
-	if exe.DryRun {
-		return nil
-	}
 	if err := os.Rename(partial, flutterDir); err != nil {
 		_ = os.RemoveAll(partial)
 		return fmt.Errorf("move the clone into %s: %w", flutterDir, err)
@@ -472,15 +476,8 @@ func CloneFlutter(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 	return nil
 }
 
-// EnsurePathInBashrc adds flutter/bin to PATH.
+// EnsurePathInBashrc adds flutter/bin to PATH in the current shell's rc
+// file.
 func EnsurePathInBashrc(stdout io.Writer, home string) {
-	rc := shellrc.File(home)
-	appended, err := shellrc.AppendIfMissing(rc, "# Flutter", pathEntry)
-	if err != nil {
-		ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": rc, "error": err.Error()}))
-		return
-	}
-	if appended {
-		ui.Info(stdout, i18n.Tr("dev.pathUpdated", i18n.Args{"path": rc}))
-	}
+	rcpath.EnsurePath(stdout, home, "# Flutter", pathEntry)
 }

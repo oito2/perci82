@@ -779,21 +779,39 @@ func (s *RepositoriesService) PickGitRepoImportPath() (string, error) {
 		PromptForSingleSelection())
 }
 
+// previewedRepoImports holds the SHA-256 of each repositories export file
+// as PreviewGitRepoImport read it.
+var previewedRepoImports = importSums{sums: map[string][32]byte{}}
+
 // loadRepoImport reads the export file at path (only a path chosen in
 // PickGitRepoImportPath) and checks folders, the account folders that
-// replace the file's: each one must come from the folder picker.
-func loadRepoImport(path string, folders map[string]string) (gitaccount.TransferFile, error) {
+// replace the file's: each one must come from the folder picker. A
+// preview records the file's content; otherwise the file must still be
+// the one previewed.
+func loadRepoImport(path string, folders map[string]string, preview bool) (gitaccount.TransferFile, error) {
 	if err := requireApprovedPath(path); err != nil {
-		return gitaccount.TransferFile{}, err
-	}
-	file, err := gitaccount.LoadTransfer(path)
-	if err != nil {
 		return gitaccount.TransferFile{}, err
 	}
 	for name, folder := range folders {
 		if err := requireApprovedPath(folder); err != nil {
 			return gitaccount.TransferFile{}, errors.New(i18n.Tr("git.pickFolderOf", i18n.Args{"name": name}))
 		}
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return gitaccount.TransferFile{}, fmt.Errorf("read %s: %w", path, err)
+	}
+	// The accounts and repositories the user confirmed are the previewed
+	// ones: a file changed since then is refused.
+	if !preview && !previewedRepoImports.matches(path, data) {
+		return gitaccount.TransferFile{}, i18n.NewError("transfer.fileChanged")
+	}
+	file, err := gitaccount.ParseTransfer(path, data)
+	if err != nil {
+		return gitaccount.TransferFile{}, err
+	}
+	if preview {
+		previewedRepoImports.remember(path, data)
 	}
 	return file, nil
 }
@@ -803,7 +821,7 @@ func loadRepoImport(path string, folders map[string]string) (gitaccount.Transfer
 // the folders of new accounts — without applying anything: the Importar
 // checklist.
 func (s *RepositoriesService) PreviewGitRepoImport(ctx context.Context, path string, folders map[string]string) ([]gitaccount.ImportAccount, error) {
-	file, err := loadRepoImport(path, folders)
+	file, err := loadRepoImport(path, folders, true)
 	if err != nil {
 		return nil, err
 	}
@@ -820,7 +838,7 @@ func (s *RepositoriesService) PreviewGitRepoImport(ctx context.Context, path str
 // repositories become pending on each account's screen.
 func (s *RepositoriesService) ImportGitRepos(path string, picks []gitaccount.TransferPick, folders map[string]string) error {
 	return s.runAction(func(stdout io.Writer) error {
-		file, err := loadRepoImport(path, folders)
+		file, err := loadRepoImport(path, folders, false)
 		if err != nil {
 			return err
 		}

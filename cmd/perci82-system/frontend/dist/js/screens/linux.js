@@ -56,7 +56,9 @@ function buildPostinstallRow(act, applied, labels) {
     btn.disabled = true;
   } else {
     btn.textContent = t("postinstall.apply");
-    btn.disabled = blocked;
+    // A row built during a run starts disabled; the screen re-renders when
+    // the run ends.
+    btn.disabled = blocked || running;
     if (blocked) {
       const hint = document.createElement("p");
       hint.className = "text-sm text-warning";
@@ -70,7 +72,7 @@ function buildPostinstallRow(act, applied, labels) {
 
   li.appendChild(textWrap);
   li.appendChild(btn);
-  return { li: li, button: btn, enabled: !btn.disabled };
+  return { li: li, button: btn, enabled: !applied[act.id] && !blocked };
 }
 
 function renderPostinstallScreen() {

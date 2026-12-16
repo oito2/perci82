@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -29,6 +30,7 @@ import (
 	"strings"
 
 	"github.com/oito2/perci82/internal/config"
+	"github.com/oito2/perci82/internal/executor"
 )
 
 // States of a standard in a project (GuideStatus).
@@ -150,8 +152,8 @@ func snapshot(root string) map[string][]byte {
 // taken from dir. Links are copied as their content, so nothing they point
 // to is written; a CLAUDE.md or GEMINI.md linked to AGENTS.md is left out
 // of the result (it changes with AGENTS.md).
-func Preview(dir string, active []Model, agentIDs []string) ([]Change, error) {
-	return preview(dir, active, agentIDs, writeOpts{overwrite: true, backup: true})
+func Preview(ctx context.Context, exe *executor.Executor, dir string, active []Model, agentIDs []string) ([]Change, error) {
+	return preview(ctx, exe, dir, active, agentIDs, writeOpts{overwrite: true, backup: true})
 }
 
 // PreviewWithNotes tells what RegenerateWithNotes(dir, active, agentIDs,
@@ -159,7 +161,7 @@ func Preview(dir string, active []Model, agentIDs []string) ([]Change, error) {
 // project whose notes folder moves, a "move" change ("<from> → <to>") and
 // the notes changes as they will be after the move, or a "keep" change
 // naming its current notes folder when notesDir already holds something.
-func PreviewWithNotes(dir string, active []Model, agentIDs []string, notesDir, group string) ([]Change, error) {
+func PreviewWithNotes(ctx context.Context, exe *executor.Executor, dir string, active []Model, agentIDs []string, notesDir, group string) ([]Change, error) {
 	cfg, err := config.Load()
 	if err != nil {
 		return nil, err
@@ -170,17 +172,17 @@ func PreviewWithNotes(dir string, active []Model, agentIDs []string, notesDir, g
 	if _, err := CheckNotesFolder(cfg, dir, notesDir, group); err != nil {
 		return nil, err
 	}
-	return preview(dir, active, agentIDs, writeOpts{overwrite: true, backup: true, notesDir: filepath.Clean(notesDir), group: groupNamed(cfg, group), setNotes: true})
+	return preview(ctx, exe, dir, active, agentIDs, writeOpts{overwrite: true, backup: true, notesDir: filepath.Clean(notesDir), group: groupNamed(cfg, group), setNotes: true})
 }
 
 // preview is Preview and PreviewWithNotes: o.setNotes says whether
 // o.notesDir replaces the recorded notes folder.
-func preview(dir string, active []Model, agentIDs []string, o writeOpts) ([]Change, error) {
+func preview(ctx context.Context, exe *executor.Executor, dir string, active []Model, agentIDs []string, o writeOpts) ([]Change, error) {
 	if _, err := agentSet(agentIDs); err != nil {
 		return nil, err
 	}
 	changes, err := previewRun(dir, func(tmp string) error {
-		return generate(tmp, dir, active, agentIDs, o, io.Discard)
+		return generate(ctx, exe, tmp, dir, active, agentIDs, o, io.Discard)
 	})
 	if err != nil {
 		return nil, err

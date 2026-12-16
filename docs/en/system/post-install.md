@@ -14,7 +14,7 @@ The screen shows the items of the profile that matches the machine (`/etc/os-rel
 
 | Profile | Matches |
 |---|---|
-| Ubuntu 24.04 / Ubuntu 26.04 | Ubuntu 24.04 or 26.04 with any desktop but Budgie |
+| Ubuntu 24.04 / Ubuntu 26.04 | Ubuntu 24.04 or 26.04 with any desktop but Budgie; only GNOME gets GNOME Tweaks and GNOME Software's Flatpak plugin |
 | Ubuntu Budgie 24.04 / Ubuntu Budgie 26.04 | Ubuntu 24.04 or 26.04 with Budgie |
 | Linux Mint Cinnamon / Linux Mint XFCE | Linux Mint 22 or later with Cinnamon or XFCE |
 | ZorinOS 18.1 / ZorinOS 18.1 Lite | Zorin OS 18 or later with GNOME (Core) or XFCE (Lite) |
@@ -40,7 +40,7 @@ Items are listed in order. Some require another one first: they show **Requires:
 | Install unrar | From RPM Fusion nonfree | Fedora |
 | Install NTFS support | `ntfs-3g` | Fedora |
 | Apply kernel tweaks | Lowers swappiness and raises the inotify watch limit (`/etc/sysctl.d/99-perci.conf`) | All |
-| Set up a swapfile | Creates and enables a 4 GB `/swapfile` when there is no active swap | Ubuntu, Ubuntu Budgie, Mint, Zorin |
+| Set up a swapfile | Creates and enables a 4 GB `/swapfile` when there is no active swap; on a btrfs root, `/swap/swapfile` inside `/swap`, a subvolume of its own, so Timeshift snapshots keep working | Ubuntu, Ubuntu Budgie, Mint, Zorin |
 | Enable TRIM for SSDs | Enables `fstrim.timer` | All |
 | Intel video driver (VA-API) / AMD video driver (VA-API) | Hardware video acceleration — apply only the one for your GPU | All |
 | Set up Flatpak / Install essential Flatpaks | Installs Flatpak, adds Flathub and installs VLC and a web app manager (only the web app manager on Ubuntu Budgie 26.04) | Ubuntu, Ubuntu Budgie, Mint, Pop!_OS |

@@ -113,20 +113,7 @@ func RecreateSelenium(ctx context.Context, exe *executor.Executor, stdout io.Wri
 // cfg.Docker.SeleniumCreated. The caller is responsible for confirming with
 // the user first.
 func DeleteSelenium(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	present, err := containerPresent(ctx, exe, SeleniumContainerName)
-	if err != nil {
-		return err
-	}
-	if present {
-		if err := RemoveSelenium(ctx, exe, stdout); err != nil {
-			return err
-		}
-	}
-	if err := config.Update(func(cfg *config.Config) error {
+	return deleteInfra(ctx, exe, stdout, SeleniumContainerName, "selenium container", func(cfg *config.Config) {
 		cfg.Docker.SeleniumCreated = false
-		return nil
-	}); err != nil {
-		return fmt.Errorf("%s: %w", i18n.Tr("docker.removedNotSaved", i18n.Args{"name": SeleniumContainerName}), err)
-	}
-	return nil
+	})
 }

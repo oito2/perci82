@@ -317,3 +317,27 @@ func TestUninstall_RemoveConfigKeepsWhatOthersNeed(t *testing.T) {
 		})
 	}
 }
+
+// Only PERCI82_GITHUB_TOKEN supplies a token: the GitHub CLI's variables
+// and its login are never read.
+func TestGithubToken_OnlyTheDedicatedVariable(t *testing.T) {
+	bin := t.TempDir()
+	marker := filepath.Join(bin, "gh-ran")
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte("#!/bin/sh\ntouch '"+marker+"'\necho gh-secret\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("GH_TOKEN", "gh-env")
+	t.Setenv("GITHUB_TOKEN", "github-env")
+	t.Setenv("PERCI82_GITHUB_TOKEN", "")
+	if got := githubToken(t.Context()); got != "" {
+		t.Errorf("githubToken = %q, want empty", got)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Error("gh was run")
+	}
+	t.Setenv("PERCI82_GITHUB_TOKEN", " own \n")
+	if got := githubToken(t.Context()); got != "own" {
+		t.Errorf("githubToken = %q, want %q", got, "own")
+	}
+}

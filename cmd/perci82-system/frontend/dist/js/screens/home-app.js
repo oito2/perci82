@@ -40,9 +40,16 @@ wireUninstall({
 });
 
 // Escopo de instalação Flatpak — applies right away, like Tema,
-// with no "Salvar" button at all.
+// with no "Salvar" button at all; the select goes back when the call
+// fails. flatpakScopeSaved is the scope last read or saved.
+let flatpakScopeSaved = "system";
 scFlatpak.addEventListener("change", function () {
-  App.SetFlatpakScope(scFlatpak.value).catch(function (err) {
+  const chosen = scFlatpak.value;
+  const previous = flatpakScopeSaved;
+  App.SetFlatpakScope(chosen).then(function () {
+    flatpakScopeSaved = chosen;
+  }).catch(function (err) {
+    if (scFlatpak.value === chosen) scFlatpak.value = previous;
     openError(t("settings.flatpakScopeSaveFailed", { error: err }));
   });
 });
@@ -65,6 +72,7 @@ function renderAppSelfConfig() {
     scTrayEnabled.checked = !!enabled;
   });
   App.GetFlatpakScope().then(function (scope) {
-    scFlatpak.value = scope === "user" ? "user" : "system";
+    flatpakScopeSaved = scope === "user" ? "user" : "system";
+    scFlatpak.value = flatpakScopeSaved;
   });
 }

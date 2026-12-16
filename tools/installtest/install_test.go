@@ -206,6 +206,46 @@ func TestRepositoryFilesMatchTheSite(t *testing.T) {
 	}
 }
 
+// The apt source and dnf repository files the installer writes are the
+// ones scripts/build-pages.sh publishes on the site, byte for byte.
+func TestRepositoryFilesEqualThePublishedOnes(t *testing.T) {
+	site, err := os.ReadFile(filepath.Join(repoRoot, "scripts", "build-pages.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	vars := map[string]string{"SITE_URL": "https://oito2.github.io/perci82"}
+	for _, name := range []string{"APT_KEYRING", "RPM_KEY"} {
+		m := regexp.MustCompile(`(?m)^readonly ` + name + `="([^"$]*)"$`).FindSubmatch(site)
+		if m == nil {
+			t.Fatalf("build-pages.sh defines no plain %s", name)
+		}
+		vars[name] = string(m[1])
+	}
+	// published returns the here-document build-pages.sh writes to
+	// $out/<name>, with its variables expanded.
+	published := func(name string) string {
+		m := regexp.MustCompile(`(?s)cat >"\$out/` + regexp.QuoteMeta(name) + `" <<EOF\n(.*?\n)EOF\n`).FindSubmatch(site)
+		if m == nil {
+			t.Fatalf("build-pages.sh writes no %s here-document", name)
+		}
+		return os.Expand(string(m[1]), func(v string) string {
+			val, ok := vars[v]
+			if !ok {
+				t.Errorf("%s uses an unexpected variable $%s", name, v)
+			}
+			return val
+		})
+	}
+	for _, tc := range []struct{ file, fn string }{
+		{"perci82.sources", "apt_sources_content"},
+		{"perci82.repo", "dnf_repo_content"},
+	} {
+		if got, want := mustBash(t, t.TempDir(), tc.fn), published(tc.file); got != want {
+			t.Errorf("%s differs from the site's %s:\ninstall.sh:\n%s\nbuild-pages.sh:\n%s", tc.fn, tc.file, got, want)
+		}
+	}
+}
+
 // The old Perci is found by its binary, its alias only when it is a
 // symlink, its menu entry, icons and tray autostart entry.
 func TestLegacyPerciPaths(t *testing.T) {

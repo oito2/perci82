@@ -29,6 +29,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -39,14 +40,18 @@ import (
 	"github.com/oito2/perci82/internal/ui"
 )
 
-const installDir = "/opt/android-studio"
+// installDir is where Android Studio is installed; a variable so tests can
+// point it at a temporary folder.
+var installDir = "/opt/android-studio"
 
 // prepareScript is the privileged part of Install ($1 install dir, $2 backup
-// dir, $3 user). A previous install replaces the backup only when it is
-// complete (it has bin/studio.sh) or there is no backup yet; a partial
-// directory left by a failed extraction is discarded and the backup of the
-// last good install is kept.
+// dir, $3 user). An empty backup dir, left by the previous install's
+// unprivileged cleanup, is removed first. A previous install replaces the
+// backup only when it is complete (it has bin/studio.sh) or there is no
+// backup yet; a partial directory left by a failed extraction is discarded
+// and the backup of the last good install is kept.
 const prepareScript = `set -e
+[ -d "$2" ] && rmdir -- "$2" 2>/dev/null || true
 if [ -e "$1" ]; then
   if [ -x "$1/bin/studio.sh" ] || [ ! -e "$2" ]; then rm -rf -- "$2"; mv -- "$1" "$2"; else rm -rf -- "$1"; fi
 fi
@@ -112,13 +117,7 @@ func Install(ctx context.Context, exe *executor.Executor, stdout io.Writer, tarb
 		return fmt.Errorf("extract: %w", err)
 	}
 
-	// The previous install is owned by the user, so removing it needs no
-	// second password prompt. Skipped in DryRun.
-	if exe.DryRun {
-		ui.Info(stdout, "[dry-run] remove "+oldDir)
-	} else if err := os.RemoveAll(oldDir); err != nil {
-		ui.Warning(stdout, i18n.Tr("studio.run.oldRemoveFailed", i18n.Args{"dir": oldDir, "error": err.Error()}))
-	}
+	emptyOldDir(stdout, oldDir)
 
 	studioSh := filepath.Join(installDir, "bin", "studio.sh")
 	ui.Info(stdout, i18n.Tr("studio.run.wizard", nil))
@@ -135,10 +134,30 @@ func Install(ctx context.Context, exe *executor.Executor, stdout io.Writer, tarb
 	return nil
 }
 
+// emptyOldDir removes the contents of oldDir, the previous install, which
+// belong to the user, so no second password prompt is needed. oldDir itself
+// sits in root-owned /opt and is left for the next privileged prepare step
+// (prepareScript) to remove. A missing oldDir is fine.
+func emptyOldDir(stdout io.Writer, oldDir string) {
+	entries, err := os.ReadDir(oldDir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return
+	}
+	if err != nil {
+		ui.Warning(stdout, i18n.Tr("studio.run.oldRemoveFailed", i18n.Args{"dir": oldDir, "error": err.Error()}))
+		return
+	}
+	for _, e := range entries {
+		if err := os.RemoveAll(filepath.Join(oldDir, e.Name())); err != nil {
+			ui.Warning(stdout, i18n.Tr("studio.run.oldRemoveFailed", i18n.Args{"dir": oldDir, "error": err.Error()}))
+			return
+		}
+	}
+}
+
 // validateTarballEntries lists tarballPath's contents and rejects it unless
 // every entry is a relative path under android-studio/ with no ".."
-// segment. The archive is read in-process (archive/tar), read-only, so it
-// also runs under DryRun.
+// segment. The archive is read in-process (archive/tar), read-only.
 func validateTarballEntries(tarballPath string) error {
 	f, err := os.Open(tarballPath)
 	if err != nil {

@@ -631,7 +631,11 @@ func installGeneric(ctx context.Context, exe *executor.Executor, stdout io.Write
 // claudeAdd registers the server with Claude Code. An entry of the same
 // name Perci did not create is refused, so it is never replaced.
 func claudeAdd(ctx context.Context, exe *executor.Executor, opts executor.Options, slug, name string, global bool, folder string, args []string) error {
-	if c, a, found, err := claudeEntry(name, global, folder); err == nil && found && !createdByPerci(slug, c, a) {
+	c, a, found, err := claudeEntry(name, global, folder)
+	if err != nil {
+		return fmt.Errorf("check the existing registration: %w", err)
+	}
+	if found && !createdByPerci(slug, c, a) {
 		return errNotCreatedByPerci
 	}
 	return exe.Run(ctx, opts, "claude", args...)
@@ -695,10 +699,16 @@ const (
 	// dartFlutterPluginRef is PLUGIN@MARKETPLACE for both CLIs.
 	dartFlutterPluginRef   = "dart-flutter@dart-flutter"
 	dartFlutterMarketplace = "flutter/agent-plugins"
-	// dartFlutterCodexMarket is the marketplace repository at a fixed
-	// commit, in the owner/repo@ref form `codex plugin marketplace add`
-	// takes.
-	dartFlutterCodexMarket = "flutter/agent-plugins@0ef3972f93e2baa4156ba1cbb1e515cd53079c68"
+	// dartFlutterMarketCommit is the commit of dartFlutterMarketplace both
+	// CLIs add the marketplace at.
+	dartFlutterMarketCommit = "0ef3972f93e2baa4156ba1cbb1e515cd53079c68"
+	// dartFlutterClaudeMarket is the marketplace at dartFlutterMarketCommit
+	// in the owner/repo#ref form `claude plugin marketplace add` takes; a
+	// full commit SHA as ref needs Claude Code 2.1.324 or later.
+	dartFlutterClaudeMarket = dartFlutterMarketplace + "#" + dartFlutterMarketCommit
+	// dartFlutterCodexMarket is the marketplace at dartFlutterMarketCommit
+	// in the owner/repo@ref form `codex plugin marketplace add` takes.
+	dartFlutterCodexMarket = dartFlutterMarketplace + "@" + dartFlutterMarketCommit
 )
 
 // installDartFlutter fails only when neither Claude Code nor Codex took
@@ -710,7 +720,7 @@ func installDartFlutter(ctx context.Context, exe *executor.Executor, stdout io.W
 	ctx, cancel := nettimeout.Context(ctx)
 	defer cancel()
 	opts := scopedOptions(stdout, global, folder)
-	if err := exe.Run(ctx, opts, "claude", "plugin", "marketplace", "add", dartFlutterMarketplace); err != nil {
+	if err := exe.Run(ctx, opts, "claude", "plugin", "marketplace", "add", dartFlutterClaudeMarket); err != nil {
 		ui.Warning(stdout, "Claude Code: "+i18n.Tr("mcp.marketplaceFailed", i18n.Args{"error": err.Error()}))
 	}
 	res.done(AgentClaude, "Claude Code", i18n.Tr("mcp.pluginInstalled", nil), exe.Run(ctx, opts, "claude", "plugin", "install", dartFlutterPluginRef, "--scope", claudeScope(global), "-y"))

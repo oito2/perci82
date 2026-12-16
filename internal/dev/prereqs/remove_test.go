@@ -188,7 +188,7 @@ func TestUninstallFor_CascadeRefusedOnDebian(t *testing.T) {
 // command stays for the system's certificate handling.
 func TestRemovalPackagesFor_OpenSSLKeepsTheCommand(t *testing.T) {
 	for _, family := range []string{distro.Debian, distro.Fedora} {
-		if got := removalPackagesFor("openssl", family); slices.Contains(got, "openssl") || len(got) != 1 {
+		if got := removalPackagesFor(t.Context(), nil, "openssl", family); slices.Contains(got, "openssl") || len(got) != 1 {
 			t.Errorf("%s removal = %v", family, got)
 		}
 	}
@@ -206,18 +206,18 @@ func TestUninstallGH_DebianChecksCascade(t *testing.T) {
 // libsecret-1-0 on Debian, libsecret on Fedora (GNOME Shell, gvfs and
 // KWallet depend on it); Fedora also handles the Git credential helper.
 func TestRemovalPackagesFor_Libsecret(t *testing.T) {
-	if got := removalPackagesFor("libsecret", distro.Debian); slices.Contains(got, "libsecret-1-0") || !slices.Contains(got, "libsecret-tools") {
+	if got := removalPackagesFor(t.Context(), nil, "libsecret", distro.Debian); slices.Contains(got, "libsecret-1-0") || !slices.Contains(got, "libsecret-tools") {
 		t.Errorf("debian removal = %v", got)
 	}
-	if got := packagesFor("libsecret", distro.Debian); !slices.Contains(got, "libsecret-1-0") {
+	if got := packagesFor(t.Context(), nil, "libsecret", distro.Debian); !slices.Contains(got, "libsecret-1-0") {
 		t.Errorf("debian install = %v", got)
 	}
-	for _, got := range [][]string{packagesFor("libsecret", distro.Fedora), removalPackagesFor("libsecret", distro.Fedora)} {
+	for _, got := range [][]string{packagesFor(t.Context(), nil, "libsecret", distro.Fedora), removalPackagesFor(t.Context(), nil, "libsecret", distro.Fedora)} {
 		if !slices.Contains(got, "git-credential-libsecret") {
 			t.Errorf("fedora = %v", got)
 		}
 	}
-	if got := removalPackagesFor("libsecret", distro.Fedora); slices.Contains(got, "libsecret") {
+	if got := removalPackagesFor(t.Context(), nil, "libsecret", distro.Fedora); slices.Contains(got, "libsecret") {
 		t.Errorf("fedora removal takes the runtime: %v", got)
 	}
 }

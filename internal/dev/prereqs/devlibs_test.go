@@ -38,10 +38,10 @@ func TestPackagesFor_DevLibraries(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.id, func(t *testing.T) {
-			if got := packagesFor(tt.id, distro.Debian); !slices.Equal(got, tt.debian) {
+			if got := packagesFor(t.Context(), nil, tt.id, distro.Debian); !slices.Equal(got, tt.debian) {
 				t.Errorf("debian = %v, want %v", got, tt.debian)
 			}
-			if got := packagesFor(tt.id, distro.Fedora); !slices.Equal(got, tt.fedora) {
+			if got := packagesFor(t.Context(), nil, tt.id, distro.Fedora); !slices.Equal(got, tt.fedora) {
 				t.Errorf("fedora = %v, want %v", got, tt.fedora)
 			}
 		})

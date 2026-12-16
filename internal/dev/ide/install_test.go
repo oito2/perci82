@@ -21,6 +21,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -140,7 +141,15 @@ func TestIDEs_EveryActionAtMostOnePrompt(t *testing.T) {
 			} {
 				var buf bytes.Buffer
 				exe := &executor.Executor{DryRun: true, UsePolicyKit: true, Stdout: &buf, Stderr: &buf}
-				if err := run(exe, &buf); err != nil {
+				err := run(exe, &buf)
+				switch {
+				case family == distro.Fedora && name == "uninstall" && e.Cmd != "zed":
+					// The DryRun executor prints no dnf plan, so the removal
+					// stops at its simulation, before root.
+					if err == nil || strings.Contains(buf.String(), "pkexec") {
+						t.Errorf("%s %s %s: err = %v, want a refusal before root:\n%s", family, e.Cmd, name, err, buf.String())
+					}
+				case err != nil:
 					t.Errorf("%s %s %s: %v", family, e.Cmd, name, err)
 				}
 				if n := strings.Count(buf.String(), "pkexec"); n > 1 {
@@ -163,28 +172,28 @@ func TestIDEs_EveryActionAtMostOnePrompt(t *testing.T) {
 // Uninstalling VS Code or VSCodium also removes the repository files their
 // install added, in the same privileged batch.
 func TestUninstall_RemovesTheRepository(t *testing.T) {
-	for _, tc := range []struct {
-		family string
-		repo   distro.SignedRepo
-		files  []string
-	}{
-		{distro.Debian, vscodeRepo, []string{vscodeRepo.AptListPath, vscodeRepo.KeyringPath}},
-		{distro.Fedora, vscodiumRepo, []string{vscodiumRepo.DnfRepoPath}},
-	} {
-		var buf bytes.Buffer
-		exe := &executor.Executor{DryRun: true, UsePolicyKit: true, Stdout: &buf, Stderr: &buf}
-		if err := removeWithRepo(context.Background(), exe, &buf, tc.family, tc.repo); err != nil {
-			t.Fatalf("%s: %v", tc.family, err)
+	var buf bytes.Buffer
+	exe := &executor.Executor{DryRun: true, UsePolicyKit: true, Stdout: &buf, Stderr: &buf}
+	if err := removeWithRepo(context.Background(), exe, &buf, distro.Debian, vscodeRepo); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	for _, f := range []string{vscodeRepo.AptListPath, vscodeRepo.KeyringPath} {
+		if !strings.Contains(out, f) {
+			t.Errorf("%s is not removed:\n%s", f, out)
 		}
-		out := buf.String()
-		for _, f := range tc.files {
-			if !strings.Contains(out, f) {
-				t.Errorf("%s: %s is not removed:\n%s", tc.family, f, out)
-			}
-		}
-		if n := strings.Count(out, "pkexec"); n != 1 {
-			t.Errorf("%s: %d prompts, want 1", tc.family, n)
-		}
+	}
+	if n := strings.Count(out, "pkexec"); n != 1 {
+		t.Errorf("%d prompts, want 1", n)
+	}
+
+	steps, err := removeWithRepoSteps(distro.Fedora, vscodiumRepo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(steps) != 2 || steps[0].Name != "dnf" || !slices.Contains(steps[0].Args, vscodiumRepo.PkgName) ||
+		steps[1].Name != "rm" || !slices.Contains(steps[1].Args, vscodiumRepo.DnfRepoPath) {
+		t.Errorf("fedora batch = %+v", steps)
 	}
 }
 

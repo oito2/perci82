@@ -115,7 +115,7 @@ func TestCatalogue(t *testing.T) {
 
 // A retired entry can still be removed, but no install or update runs.
 func TestRetired_OnlyRemoval(t *testing.T) {
-	logPath := fakeNPX(t, "[]", 0)
+	logPath := fakeNPX(t, `[{"name": "php-specialist", "source": "pixel-process-ug/superkit-agents"}]`, 0)
 	sk := mustSkill(t, "php-specialist")
 	if !sk.Retired {
 		t.Fatal("php-specialist should be retired")
@@ -133,7 +133,7 @@ func TestRetired_OnlyRemoval(t *testing.T) {
 	if err := Remove(context.Background(), exe, io.Discard, sk, true, ""); err != nil {
 		t.Fatal(err)
 	}
-	if got := calls(t, logPath); len(got) != 1 || !strings.Contains(got[0], " remove --skill php-specialist ") {
+	if got := calls(t, logPath); len(got) != 2 || !strings.Contains(got[1], " remove --skill php-specialist ") {
 		t.Errorf("remove calls = %q", got)
 	}
 }
@@ -224,15 +224,32 @@ func TestAgentLabels(t *testing.T) {
 }
 
 func TestRemove_NamedSkill(t *testing.T) {
-	logPath := fakeNPX(t, "[]", 0)
+	logPath := fakeNPX(t, `[{"name": "code-review", "source": "mattpocock/skills"}, {"name": "other", "source": "mattpocock/skills"}]`, 0)
 	folder := t.TempDir()
 	if err := Remove(context.Background(), &executor.Executor{}, io.Discard, mustSkill(t, "code-review"), false, folder); err != nil {
 		t.Fatal(err)
 	}
 	got := calls(t, logPath)
 	want := folder + "|-y " + skillsCLI + " remove --skill code-review " + agentArgs + " --yes"
-	if len(got) != 1 || got[0] != want {
-		t.Errorf("calls = %q, want [%q]", got, want)
+	if len(got) != 2 || got[0] != folder+"|-y "+skillsCLI+" list --json" || got[1] != want {
+		t.Errorf("calls = %q, want the listing then [%q]", got, want)
+	}
+}
+
+// A skill of the same name installed from another repository is kept.
+func TestRemove_NamedSkillFromAnotherRepoIsKept(t *testing.T) {
+	logPath := fakeNPX(t, `[{"name": "code-review", "source": "someone/else"}]`, 0)
+	var out bytes.Buffer
+	if err := Remove(context.Background(), &executor.Executor{}, &out, mustSkill(t, "code-review"), true, ""); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range calls(t, logPath) {
+		if strings.Contains(c, " remove ") {
+			t.Errorf("a foreign skill was removed: %q", c)
+		}
+	}
+	if !strings.Contains(out.String(), "nada a remover") {
+		t.Errorf("expected a warning, got %q", out.String())
 	}
 }
 

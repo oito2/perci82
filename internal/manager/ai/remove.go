@@ -16,10 +16,12 @@
 package ai
 
 import (
+	"context"
 	"io"
 	"os"
 	"path/filepath"
 
+	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/ui"
 )
@@ -31,22 +33,22 @@ import (
 // Claude Code rules and read rules, Gemini ignore files, the OpenCode
 // project rules entry). Edited files and .instructions/PROJECT.md stay,
 // with a warning for each edited file. Progress goes to stdout.
-func RemoveContext(dir string, stdout io.Writer) error {
-	return removeContext(dir, dir, stdout)
+func RemoveContext(ctx context.Context, exe *executor.Executor, dir string, stdout io.Writer) error {
+	return removeContext(ctx, exe, dir, dir, stdout)
 }
 
 // PreviewRemove tells what RemoveContext(dir, …) would change in dir,
 // without touching it.
-func PreviewRemove(dir string) ([]Change, error) {
+func PreviewRemove(ctx context.Context, exe *executor.Executor, dir string) ([]Change, error) {
 	return previewRun(dir, func(tmp string) error {
-		return removeContext(tmp, dir, io.Discard)
+		return removeContext(ctx, exe, tmp, dir, io.Discard)
 	})
 }
 
 // removeContext is RemoveContext working in dir while taking the list of
 // files git tracks from gitDir (the project itself when dir is a preview
 // copy of it).
-func removeContext(dir, gitDir string, stdout io.Writer) error {
+func removeContext(ctx context.Context, exe *executor.Executor, dir, gitDir string, stdout io.Writer) error {
 	agentsPath := filepath.Join(dir, "AGENTS.md")
 	if info, err := os.Lstat(agentsPath); err == nil {
 		data, err := os.ReadFile(agentsPath)
@@ -75,7 +77,7 @@ func removeContext(dir, gitDir string, stdout io.Writer) error {
 		}
 	}
 
-	if err := writeAgentFiles(dir, gitDir, map[string]bool{}, nil, nil, grants{}, writeOpts{overwrite: true, backup: true}, stdout); err != nil {
+	if err := writeAgentFiles(dir, gitDir, trackedFiles(ctx, exe, gitDir, stdout), map[string]bool{}, nil, nil, grants{}, writeOpts{overwrite: true, backup: true}, stdout); err != nil {
 		return err
 	}
 	// Only an empty folder goes; PROJECT.md keeps it.

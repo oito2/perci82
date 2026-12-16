@@ -80,4 +80,4 @@ As notificações vêm do servidor de notificações do ambiente gráfico. Confi
 
 ## "Não foi possível verificar atualizações"
 
-A Visão Geral lê a versão mais recente no site do repositório de pacotes e, quando não consegue, na API do GitHub, que limita quantas vezes um mesmo endereço pode consultar (60 vezes por hora sem login; mais com o GitHub CLI logado). Confira a conexão de rede e clique em **Verificar** de novo.
+A Visão Geral lê a versão mais recente no site do repositório de pacotes e, quando não consegue, na API do GitHub, que limita quantas vezes um mesmo endereço pode consultar (60 vezes por hora sem token; mais quando a variável de ambiente `PERCI82_GITHUB_TOKEN` traz um token do GitHub, que não precisa de nenhuma permissão). Confira a conexão de rede e clique em **Verificar** de novo.

@@ -219,6 +219,8 @@ func CronStates(ctx context.Context, exe *executor.Executor, folders []string) m
 	for _, f := range folders {
 		args = append(args, cronUnit(f)+".service", cronUnit(f)+".timer")
 	}
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	text, err := exe.Output(ctx, executor.Options{}, "systemctl", args...)
 	if err != nil {
 		return out

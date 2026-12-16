@@ -181,9 +181,18 @@ function renderGitAccountsScreen() {
   else gaShowList();
 }
 
+// gaClearSecrets empties the form's passphrase and token inputs, so no
+// secret stays in the page once the form is left or its save failed.
+function gaClearSecrets() {
+  gaPass.value = "";
+  gaPass2.value = "";
+  gaToken.value = "";
+}
+
 // --- list view ----------------------------------------------------------
 
 function gaShowList() {
+  gaClearSecrets();
   gaDetail = null;
   gaShowView(gaListView);
   App.ListGitAccounts().then(latestOnly("ga-list", function (accounts) {
@@ -263,9 +272,7 @@ function gaShowForm(v) {
   gaUsername.value = v ? v.username : "";
   gaGitName.value = v ? v.gitName : "";
   gaGitEmail.value = v ? v.gitEmail : "";
-  gaPass.value = "";
-  gaPass2.value = "";
-  gaToken.value = "";
+  gaClearSecrets();
   gaClearToken.checked = false;
   gaClearTokenWrap.classList.toggle("hidden", !(v && v.hasToken));
   gaToken.placeholder = v && v.hasToken ? t("ga.tokenNew") : t("ga.tokenOptional");
@@ -365,12 +372,10 @@ btnGaSave.addEventListener("click", function () {
   }
   btnGaSave.disabled = true;
   App.SaveGitAccount(form.input).then(function (v) {
-    gaPass.value = "";
-    gaPass2.value = "";
-    gaToken.value = "";
     loadMenu();
     gaShowDetail(v.id, v);
   }).catch(function (err) {
+    gaClearSecrets();
     openError(t("ga.saveFailed", { error: errorText(err) }));
   }).finally(function () {
     btnGaSave.disabled = false;
@@ -387,6 +392,7 @@ btnGaCancel.addEventListener("click", function () {
 // gaShowDetail shows account id's details: v when the caller already has
 // them, fetched otherwise.
 function gaShowDetail(id, v) {
+  gaClearSecrets();
   gaDetail = { id: id };
   gaShowView(gaDetailView);
   gaTestResult.classList.add("hidden");

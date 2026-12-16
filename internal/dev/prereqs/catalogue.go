@@ -23,7 +23,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -33,11 +32,11 @@ import (
 
 	"github.com/oito2/perci82/internal/dev/localbin"
 	"github.com/oito2/perci82/internal/dev/nettimeout"
+	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/distro"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
-	"github.com/oito2/perci82/internal/shellrc"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -275,7 +274,7 @@ func installFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p
 	case "flatpak-builder-tools":
 		return installFlatpakTools(ctx, exe, stdout, family)
 	}
-	if pkgs := packagesFor(p.ID, family); pkgs != nil {
+	if pkgs := packagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return distro.InstallPkgs(ctx, exe, stdout, family, pkgs...)
 	}
 	return fmt.Errorf("no installer for %s", p.Name)
@@ -301,7 +300,7 @@ func uninstallFor(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 	case "flatpak-builder-tools":
 		return uninstallFlatpakTools(ctx, exe, stdout)
 	}
-	if pkgs := removalPackagesFor(p.ID, family); pkgs != nil {
+	if pkgs := removalPackagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return RemovePackages(ctx, exe, opts, family, pkgs...)
 	}
 	return fmt.Errorf("no uninstaller for %s", p.Name)
@@ -330,7 +329,7 @@ func updateFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p 
 	case "flatpak-builder-tools":
 		return installFlatpakTools(ctx, exe, stdout, family)
 	}
-	if pkgs := packagesFor(p.ID, family); pkgs != nil {
+	if pkgs := packagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return upgradePkgs(ctx, exe, stdout, family, pkgs...)
 	}
 	return fmt.Errorf("no updater for %s", p.Name)
@@ -338,8 +337,9 @@ func updateFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p 
 
 // packagesFor returns the distro packages of item id on family, or nil for
 // the items not made of distro packages (Wails3 CLI, Node.js,
-// AppImageTool, Flatpak Builder Tools).
-func packagesFor(id, family string) []string {
+// AppImageTool, Flatpak Builder Tools). exe asks apt which Docker Compose
+// package exists.
+func packagesFor(ctx context.Context, exe *executor.Executor, id, family string) []string {
 	fedora := family == distro.Fedora
 	pick := func(debian, fedoraPkg string) []string {
 		if fedora {
@@ -381,7 +381,7 @@ func packagesFor(id, family string) []string {
 	case "mkcert":
 		return mkcertPkgs(family)
 	case "docker":
-		return dockerPkgs(family)
+		return dockerPkgs(ctx, exe, family)
 	}
 	return nil
 }
@@ -390,8 +390,8 @@ func packagesFor(id, family string) []string {
 // packagesFor without what other software on the system depends on — the
 // libsecret runtime library and the openssl command, which the system's
 // certificate handling needs.
-func removalPackagesFor(id, family string) []string {
-	pkgs := packagesFor(id, family)
+func removalPackagesFor(ctx context.Context, exe *executor.Executor, id, family string) []string {
+	pkgs := packagesFor(ctx, exe, id, family)
 	switch id {
 	case "libsecret":
 		// The runtime library stays: the desktop (GNOME Shell, gvfs, KWallet,
@@ -450,14 +450,14 @@ func mkcertPkgs(family string) []string {
 // Buildx packages for family. Compose v2 is docker-compose-v2 on Ubuntu and
 // its derivatives and docker-compose on Debian, where docker-compose-v2
 // does not exist.
-func dockerPkgs(family string) []string {
+func dockerPkgs(ctx context.Context, exe *executor.Executor, family string) []string {
 	switch family {
 	case distro.Fedora:
 		// Fedora's own packages, not Docker Inc.'s repository names.
 		return []string{"moby-engine", "docker-compose", "docker-buildx"}
 	default:
 		compose := "docker-compose"
-		if aptHasPackage("docker-compose-v2") {
+		if aptHasPackage(ctx, exe, "docker-compose-v2") {
 			compose = "docker-compose-v2"
 		}
 		return []string{"docker.io", compose, "docker-buildx"}
@@ -471,10 +471,15 @@ var requireRelease = distro.RequireSupportedRelease
 
 // aptHasPackage reports whether apt knows a package named name (a
 // variable so tests choose the answer).
-var aptHasPackage = func(name string) bool {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+var aptHasPackage = aptCacheHas
+
+// aptCacheHas runs `apt-cache show -- name` through exe, bounded by ctx and
+// 30 seconds, and reports whether it succeeded.
+func aptCacheHas(ctx context.Context, exe *executor.Executor, name string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	return exec.CommandContext(ctx, "apt-cache", "show", name).Run() == nil //nolint:gosec // fixed program; name is a package name passed as one argument
+	_, err := exe.Output(ctx, executor.Options{}, "apt-cache", "show", "--", name)
+	return err == nil
 }
 
 // aptShell renders an unattended apt-get command line for a bash script.
@@ -540,10 +545,10 @@ func installDocker(ctx context.Context, exe *executor.Executor, stdout io.Writer
 	case distro.Debian:
 		steps = []executor.PrivilegedStep{
 			{Name: "apt-get", Env: distro.AptEnv, Args: distro.AptArgs("update", "-q")},
-			{Name: "apt-get", Env: distro.AptEnv, Args: distro.AptArgs(append([]string{"install", "-y", "--"}, dockerPkgs(family)...)...)},
+			{Name: "apt-get", Env: distro.AptEnv, Args: distro.AptArgs(append([]string{"install", "-y", "--"}, dockerPkgs(ctx, exe, family)...)...)},
 		}
 	case distro.Fedora:
-		steps = []executor.PrivilegedStep{{Name: "dnf", Args: append([]string{"install", "-y", "--"}, dockerPkgs(family)...)}}
+		steps = []executor.PrivilegedStep{{Name: "dnf", Args: append([]string{"install", "-y", "--"}, dockerPkgs(ctx, exe, family)...)}}
 	default:
 		return fmt.Errorf("unsupported distro family for Docker: %s", family)
 	}
@@ -651,19 +656,9 @@ func uninstallNode(stdout io.Writer) error {
 	if err := os.RemoveAll(filepath.Join(home, ".nvm")); err != nil {
 		return fmt.Errorf("remove ~/.nvm: %w", err)
 	}
-	candidates := shellrc.Dedup([]string{
-		filepath.Join(home, ".bashrc"), filepath.Join(home, ".bash_profile"), filepath.Join(home, ".profile"),
-		filepath.Join(home, ".zshrc"), shellrc.File(home),
-	})
-	for _, line := range nvmRCLines {
-		for _, res := range shellrc.RemoveEntry(candidates, "", line) {
-			if res.Err != nil {
-				ui.Warning(stdout, i18n.Tr("prereq.run.rcFailed", i18n.Args{"path": res.Path, "error": res.Err.Error()}))
-				continue
-			}
-			ui.Info(stdout, i18n.Tr("prereq.run.nvmLineRemoved", i18n.Args{"path": res.Path}))
-		}
-	}
+	rcpath.Remove(stdout, append([]string{
+		filepath.Join(home, ".bash_profile"), filepath.Join(home, ".profile"),
+	}, rcpath.Files(home)...), "", nvmRCLines, "prereq.run.nvmLineRemoved")
 	ui.Success(stdout, i18n.Tr("prereq.run.nodeRemoved", nil))
 	return nil
 }
@@ -716,11 +711,20 @@ var (
 	githubDownloadBase = "https://github.com"
 )
 
-func appImageToolArch() string {
-	if runtime.GOARCH == "arm64" {
-		return "aarch64"
+// goarch is the architecture appimagetool is downloaded for; a variable so
+// tests can set it.
+var goarch = runtime.GOARCH
+
+// appImageToolArch returns the architecture name of the appimagetool
+// release asset for goarch; only amd64 and arm64 are published.
+func appImageToolArch() (string, error) {
+	switch goarch {
+	case "amd64":
+		return "x86_64", nil
+	case "arm64":
+		return "aarch64", nil
 	}
-	return "x86_64"
+	return "", fmt.Errorf("no appimagetool for this architecture: %s", goarch)
 }
 
 // appImageToolChecksum fetches the SHA-256 digest that the GitHub API
@@ -770,7 +774,11 @@ func appImageToolChecksum(ctx context.Context, assetName string) (string, error)
 // staged copy, re-verifies the checksum on it and renames it into
 // /usr/local/bin as root:root 0755.
 func installAppImageTool(ctx context.Context, exe *executor.Executor, stdout io.Writer, opts executor.Options) error {
-	assetName := "appimagetool-" + appImageToolArch() + ".AppImage"
+	arch, err := appImageToolArch()
+	if err != nil {
+		return err
+	}
+	assetName := "appimagetool-" + arch + ".AppImage"
 	toolURL := githubDownloadBase + "/AppImage/appimagetool/releases/download/" + appImageToolVersion + "/" + assetName
 
 	ui.Info(stdout, i18n.Tr("prereq.run.appimageChecksum", i18n.Args{"version": appImageToolVersion}))

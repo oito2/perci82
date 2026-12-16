@@ -111,3 +111,27 @@ func TestWriteThroughLink(t *testing.T) {
 		t.Error("WriteThroughLink must not leave a backup")
 	}
 }
+
+// After the rename, the parent directory is synced, once the new file is
+// in place under its final name.
+func TestWriteFileAtomic_SyncsTheParentDirectory(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.yaml")
+	var synced []string
+	orig := syncDir
+	syncDir = func(d string) {
+		if data, err := os.ReadFile(path); err != nil || string(data) != "new" {
+			t.Errorf("directory synced before the rename (content %q, err %v)", data, err)
+		}
+		synced = append(synced, d)
+		orig(d)
+	}
+	t.Cleanup(func() { syncDir = orig })
+
+	if err := WriteFileAtomic(path, []byte("new"), 0o600); err != nil {
+		t.Fatalf("WriteFileAtomic: %v", err)
+	}
+	if len(synced) != 1 || synced[0] != dir {
+		t.Errorf("synced = %q, want [%s]", synced, dir)
+	}
+}

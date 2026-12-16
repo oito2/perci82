@@ -32,7 +32,14 @@ import (
 // (the folder of a local SKILL or MCP record, or of a registered AI
 // context). A folder that is neither is refused, so nothing running in the
 // webview can point an action at $HOME or any other directory it names.
+// The records are read from config.yaml; an unreadable config has none.
 func requireKnownFolder(p string) error {
+	return requireKnownFolderIn(loadConfigOrEmpty(), p)
+}
+
+// requireKnownFolderIn is requireKnownFolder with the records read from
+// cfg, a config already loaded.
+func requireKnownFolderIn(cfg *config.Config, p string) error {
 	if err := requireFolder(p); err != nil {
 		return err
 	}
@@ -40,24 +47,32 @@ func requireKnownFolder(p string) error {
 		return nil
 	}
 	clean := filepath.Clean(p)
-	if cfg, err := config.Load(); err == nil {
-		for _, r := range cfg.AgentSkills {
-			if !r.Global && filepath.Clean(r.Folder) == clean {
-				return nil
-			}
+	for _, r := range cfg.AgentSkills {
+		if !r.Global && filepath.Clean(r.Folder) == clean {
+			return nil
 		}
-		for _, r := range cfg.MCPServers {
-			if !r.Global && filepath.Clean(r.Folder) == clean {
-				return nil
-			}
+	}
+	for _, r := range cfg.MCPServers {
+		if !r.Global && filepath.Clean(r.Folder) == clean {
+			return nil
 		}
-		for _, r := range cfg.AIContexts {
-			if r.Path == clean {
-				return nil
-			}
+	}
+	for _, r := range cfg.AIContexts {
+		if r.Path == clean {
+			return nil
 		}
 	}
 	return errors.New(i18n.Tr("path.notPicked", i18n.Args{"path": p}))
+}
+
+// loadConfigOrEmpty returns config.yaml, or an empty config when it cannot
+// be read.
+func loadConfigOrEmpty() *config.Config {
+	cfg, err := config.Load()
+	if err != nil {
+		return &config.Config{}
+	}
+	return cfg
 }
 
 // requireKnownFolderUnlessGlobal is requireKnownFolder for actions with a
@@ -69,20 +84,27 @@ func requireKnownFolderUnlessGlobal(global bool, p string) error {
 	return requireKnownFolder(p)
 }
 
+// requireKnownFolderUnlessGlobalIn is requireKnownFolderUnlessGlobal with
+// the records read from cfg, a config already loaded.
+func requireKnownFolderUnlessGlobalIn(cfg *config.Config, global bool, p string) error {
+	if global {
+		return nil
+	}
+	return requireKnownFolderIn(cfg, p)
+}
+
 // requireMCPParam accepts the extra parameter of an MCP server (the folder
 // Filesystem may read, the SQLite file) only when it was picked in a native
 // dialog this session or is the value already recorded for (slug, global,
-// folder). An empty parameter passes: the install refuses it with its own
-// message.
-func requireMCPParam(slug string, global bool, folder, param string) error {
+// folder) in cfg, a config already loaded. An empty parameter passes: the
+// install refuses it with its own message.
+func requireMCPParamIn(cfg *config.Config, slug string, global bool, folder, param string) error {
 	sv, ok := mcpservers.BySlug(slug)
 	if !ok || sv.Param == mcpservers.ParamNone || param == "" || requireApprovedPathFor(purposeMCPParam, param) == nil {
 		return nil
 	}
-	if cfg, err := config.Load(); err == nil {
-		if i := findMCPServerInstall(cfg.MCPServers, slug, global, folder); i >= 0 && cfg.MCPServers[i].Param == param {
-			return nil
-		}
+	if i := findMCPServerInstall(cfg.MCPServers, slug, global, folder); i >= 0 && cfg.MCPServers[i].Param == param {
+		return nil
 	}
 	return errors.New(i18n.Tr("path.notPicked", i18n.Args{"path": param}))
 }

@@ -288,3 +288,61 @@ func TestCatalogue_DownloadedFontsAreIsolatedAndPinned(t *testing.T) {
 		}
 	}
 }
+
+// A packaged font without a package on this family fails Apply, and a
+// failed fc-cache doesn't hide that failure.
+func TestApply_ReportsEveryFailure(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	SetFamily(t, "arch")
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "fc-cache"), []byte("#!/bin/sh\nexit 3\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	var buf bytes.Buffer
+
+	err := Apply(context.Background(), executor.New(&buf, &buf), &buf, []string{"Carlito"}, nil)
+	if err == nil || !strings.Contains(err.Error(), "Carlito") || !strings.Contains(err.Error(), "fc-cache") {
+		t.Errorf("err = %v, want both the Carlito and the fc-cache failures\n%s", err, buf.String())
+	}
+}
+
+// A symbolic link named *.ttf in the archive is never copied, nor what it
+// points to.
+func TestDownloadScript_SkipsSymlinks(t *testing.T) {
+	secret := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(secret, []byte("secret"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var zbuf bytes.Buffer
+	zw := zip.NewWriter(&zbuf)
+	w, err := zw.Create("Test-Regular.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = w.Write([]byte("ttf"))
+	hdr := &zip.FileHeader{Name: "Evil.ttf", Method: zip.Store}
+	hdr.SetMode(os.ModeSymlink | 0o777)
+	if w, err = zw.CreateHeader(hdr); err != nil {
+		t.Fatal(err)
+	}
+	_, _ = w.Write([]byte(secret))
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	archive := zbuf.Bytes()
+	srv := fontServer(t, map[string][]byte{"Test.zip": archive})
+	sum := sha256.Sum256(archive)
+
+	home, err := runDownload(t, Font{Name: "T", Dir: "test-font", URL: srv.URL + "/Test.zip", ChecksumSHA256: hex.EncodeToString(sum[:])})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(home, ".local", "share", "fonts", "perci", "test-font")
+	if _, err := os.Stat(filepath.Join(dest, "Test-Regular.ttf")); err != nil {
+		t.Errorf("regular font not installed: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(dest, "Evil.ttf")); !os.IsNotExist(err) {
+		t.Errorf("a symbolic link was copied: %v", err)
+	}
+}

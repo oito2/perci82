@@ -45,19 +45,20 @@ var ubuntuPackages = []string{
 	"gnome-software-plugin-flatpak",
 }
 
-// ubuntuActions is the checklist for both Ubuntu 24.04 and 26.04, which
-// share the same apt commands; each version has its own Profile. Built
-// from the shared Debian-family blocks.
-func ubuntuActions() []Action {
+// ubuntuActions is the checklist for Ubuntu 24.04 and 26.04, which share
+// the same apt commands; each version and desktop has its own Profile.
+// essentialsDescription and pkgs are the essential-packages step's
+// description and packages. Built from the shared Debian-family blocks.
+func ubuntuActions(essentialsDescription string, pkgs []string) []Action {
 	return []Action{
 		actEnableUbuntuComponents(),
 		actUpdateIndex("enable-repos"),
 		actAptUpgrade("update-index"),
-		// ubuntuPackages includes ubuntu-restricted-extras (codecs), which
-		// pulls in the Microsoft fonts — hence the EULA.
+		// The package lists include ubuntu-restricted-extras (codecs),
+		// which pulls in the Microsoft fonts — hence the EULA.
 		actAptInstall("install-essentials", "pi.essentialsCodecs",
-			"pi.ubuntuEssentials.desc",
-			"update-index", true, ubuntuPackages...),
+			essentialsDescription,
+			"update-index", true, pkgs...),
 		actSysctl(),
 		actSwap(),
 		actTRIM(),
@@ -68,18 +69,24 @@ func ubuntuActions() []Action {
 	}
 }
 
-var ubuntu2404Profile = Profile{ID: "ubuntu-2404", Label: "Ubuntu 24.04", Actions: ubuntuActions()}
-var ubuntu2604Profile = Profile{ID: "ubuntu-2604", Label: "Ubuntu 26.04", Actions: ubuntuActions()}
+// The GNOME profiles install ubuntuPackages; the other-desktop profiles
+// install ubuntuNonGnomePackages.
+var (
+	ubuntu2404Profile      = Profile{ID: "ubuntu-2404", Label: "Ubuntu 24.04", Actions: ubuntuActions("pi.ubuntuEssentials.desc", ubuntuPackages)}
+	ubuntu2604Profile      = Profile{ID: "ubuntu-2604", Label: "Ubuntu 26.04", Actions: ubuntuActions("pi.ubuntuEssentials.desc", ubuntuPackages)}
+	ubuntuOther2404Profile = Profile{ID: "ubuntu-other-2404", Label: "Ubuntu 24.04", Actions: ubuntuActions("pi.nonGnomeEssentials.desc", ubuntuNonGnomePackages), PreviousIDs: []string{"ubuntu-2404"}}
+	ubuntuOther2604Profile = Profile{ID: "ubuntu-other-2604", Label: "Ubuntu 26.04", Actions: ubuntuActions("pi.nonGnomeEssentials.desc", ubuntuNonGnomePackages), PreviousIDs: []string{"ubuntu-2604"}}
+)
 
-// ubuntuBudgiePackages is ubuntuPackages without the GNOME-only entries:
+// ubuntuNonGnomePackages is ubuntuPackages without the GNOME-only entries:
 // gnome-tweaks, and gnome-software-plugin-flatpak, which would install
-// GNOME Software alongside Ubuntu Budgie's own software store.
-var ubuntuBudgiePackages = slices.DeleteFunc(slices.Clone(ubuntuPackages), func(pkg string) bool {
+// GNOME Software alongside the desktop's own software store.
+var ubuntuNonGnomePackages = slices.DeleteFunc(slices.Clone(ubuntuPackages), func(pkg string) bool {
 	return pkg == "gnome-tweaks" || pkg == "gnome-software-plugin-flatpak"
 })
 
 // ubuntuBudgieActions is the checklist for Ubuntu Budgie: ubuntuActions
-// with ubuntuBudgiePackages, and flatpakApps as the Flathub apps of the
+// with ubuntuNonGnomePackages, and flatpakApps as the Flathub apps of the
 // Flatpak step. backports adds "pi.backportsBudgie" after the
 // system upgrade, for the releases the PPA publishes to.
 func ubuntuBudgieActions(flatpakApps []string, flatpakDescription string, backports bool) []Action {
@@ -93,8 +100,8 @@ func ubuntuBudgieActions(flatpakApps []string, flatpakDescription string, backpo
 	}
 	return append(actions,
 		actAptInstall("install-essentials", "pi.essentialsCodecs",
-			"pi.budgieEssentials.desc",
-			"update-index", true, ubuntuBudgiePackages...),
+			"pi.nonGnomeEssentials.desc",
+			"update-index", true, ubuntuNonGnomePackages...),
 		actSysctl(),
 		actSwap(),
 		actTRIM(),

@@ -118,7 +118,7 @@ func TestRestoreInto(t *testing.T) {
 		t.Fatalf("RestoreInto: %v\n%s", err, buf.String())
 	}
 	args, _ := os.ReadFile(filepath.Join(rec, "args"))
-	if !strings.HasSuffix(strings.TrimSpace(string(args)), "mariadb -u dev copia") {
+	if !strings.HasSuffix(strings.TrimSpace(string(args)), "mariadb -u dev --one-database copia") {
 		t.Errorf("last command = %s", args)
 	}
 	if in, _ := os.ReadFile(filepath.Join(rec, "stdin")); string(in) != "CREATE TABLE t (id int);\n" {
@@ -148,6 +148,22 @@ func TestSelectsDatabases(t *testing.T) {
 		long + "USE `a`;\n":                  true,
 		"  create database if not exists a;": true,
 		"-- USE `a`\n":                       false,
+		"CREATE SCHEMA a;\n":                 true,
+		"create or replace database a;\n":    true,
+		"USE\t`a`;\n":                        true,
+		"use\n":                              true,
+		"\\u a\n":                            true,
+		"\\r a\n":                            true,
+		"connect a;\n":                       true,
+		"CONNECT\ta;\n":                      true,
+		"/* x */ use a;\n":                   true,
+		"/* a */ /* b */USE`a`;\n":           true,
+		"/*!40000 USE a */;\n":               true,
+		"/*M!100101 CREATE SCHEMA a */;\n":   true,
+		"/*!40101 SET NAMES utf8mb4 */;\n":   false,
+		"/* USE a */ SELECT 1;\n":            false,
+		"USER_ID int,\n":                     false,
+		"user varchar(10)\n":                 false,
 	}
 	for content, want := range cases {
 		p := filepath.Join(t.TempDir(), "d.sql")

@@ -47,6 +47,12 @@ type OrphanFolder struct {
 // and name. The Nginx logs, the stack containers' names and hidden folders
 // are never listed. A missing area is skipped.
 func OrphanFolders(cfg *config.Config) ([]OrphanFolder, error) {
+	return orphanFolders(cfg, true)
+}
+
+// orphanFolders is OrphanFolders; Size is computed only when withSize is
+// set, since it walks each folder's whole tree.
+func orphanFolders(cfg *config.Config, withSize bool) ([]OrphanFolder, error) {
 	workspace, err := resolveWorkspace(cfg)
 	if err != nil {
 		return nil, err
@@ -71,7 +77,11 @@ func OrphanFolders(cfg *config.Config) ([]OrphanFolder, error) {
 				continue
 			}
 			path := filepath.Join(dir, name)
-			out = append(out, OrphanFolder{Area: area, Name: name, Path: path, Size: folderSize(path)})
+			o := OrphanFolder{Area: area, Name: name, Path: path}
+			if withSize {
+				o.Size = folderSize(path)
+			}
+			out = append(out, o)
 		}
 	}
 	return out, nil
@@ -108,7 +118,7 @@ func TrashOrphanFolder(ctx context.Context, exe *executor.Executor, area, name s
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
-	orphans, err := OrphanFolders(cfg)
+	orphans, err := orphanFolders(cfg, false)
 	if err != nil {
 		return err
 	}

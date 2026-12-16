@@ -46,3 +46,23 @@ func TestMakefileBuildsWithProductionTag(t *testing.T) {
 		t.Fatal("no go build line found in the Makefile")
 	}
 }
+
+// The release build strips the symbol table and debug data.
+func TestMakefileReleaseBuildIsStripped(t *testing.T) {
+	data, err := os.ReadFile("../../Makefile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.Contains(line, "go build") && strings.Contains(line, "$(DIST)/build/") {
+			found = true
+			if !strings.Contains(line, `-ldflags "-s -w `) {
+				t.Errorf("release build without -s -w: %s", strings.TrimSpace(line))
+			}
+		}
+	}
+	if !found {
+		t.Fatal("no release go build line found in the Makefile")
+	}
+}

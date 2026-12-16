@@ -16,6 +16,7 @@
 package gui
 
 import (
+	"context"
 	"io"
 	"os"
 	"path/filepath"
@@ -24,6 +25,8 @@ import (
 	"testing"
 
 	"github.com/oito2/perci82/internal/config"
+	"github.com/oito2/perci82/internal/executor"
+	"github.com/oito2/perci82/internal/i18n"
 	managerai "github.com/oito2/perci82/internal/manager/ai"
 )
 
@@ -57,7 +60,7 @@ func refusedAIC(t *testing.T, what string, call func(d *DevToolsService) error) 
 // aicRows returns GetAIContexts or fails the test.
 func aicRows(t *testing.T) []AIContextRow {
 	t.Helper()
-	rows, err := (&DevToolsService{}).GetAIContexts()
+	rows, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).GetAIContexts()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +111,7 @@ func TestApplyAIContext_RegistersTheFolder(t *testing.T) {
 // without being picked again.
 func TestAIContextRecordAndRegister(t *testing.T) {
 	isolateActions(t)
-	d := &DevToolsService{}
+	d := &DevToolsService{serviceBase{exe: executor.New(nil, nil)}}
 	folder, _ := approvePath(t.TempDir(), nil)
 
 	got, err := d.GetAIContextRecord(folder)
@@ -119,7 +122,7 @@ func TestAIContextRecordAndRegister(t *testing.T) {
 		t.Error("registered a folder without context")
 	}
 
-	if err := managerai.GenerateSharedFiles(folder, managerai.ModelsNamed([]string{"Linux Bash"}), []string{managerai.AgentClaude}, true, io.Discard); err != nil {
+	if err := managerai.GenerateSharedFiles(context.Background(), executor.New(nil, nil), folder, managerai.ModelsNamed([]string{"Linux Bash"}), []string{managerai.AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	got, err = d.GetAIContextRecord(folder)
@@ -152,7 +155,7 @@ func TestUpdateAIContexts(t *testing.T) {
 	isolateActions(t)
 	a, missing := t.TempDir(), filepath.Join(t.TempDir(), "gone")
 	codex := []string{managerai.AgentCodex}
-	if err := managerai.GenerateSharedFiles(a, managerai.ModelsNamed([]string{"Linux Bash"}), codex, true, io.Discard); err != nil {
+	if err := managerai.GenerateSharedFiles(context.Background(), executor.New(nil, nil), a, managerai.ModelsNamed([]string{"Linux Bash"}), codex, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	// Registered in a fixed order: the list keeps the registration order.
@@ -173,7 +176,7 @@ func TestUpdateAIContexts(t *testing.T) {
 		t.Fatalf("rows = %+v", rows)
 	}
 
-	preview, err := (&DevToolsService{}).PreviewAIContextUpdate([]string{a, missing})
+	preview, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).PreviewAIContextUpdate([]string{a, missing})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,7 +207,7 @@ func TestRemoveAIContext(t *testing.T) {
 	isolateActions(t)
 	a, missing := t.TempDir(), filepath.Join(t.TempDir(), "gone")
 	agents := []string{managerai.AgentClaude, managerai.AgentGemini}
-	if err := managerai.GenerateSharedFiles(a, managerai.ModelsNamed([]string{"Linux Bash"}), agents, true, io.Discard); err != nil {
+	if err := managerai.GenerateSharedFiles(context.Background(), executor.New(nil, nil), a, managerai.ModelsNamed([]string{"Linux Bash"}), agents, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	for name, p := range map[string]string{"A": a, "Gone": missing} {
@@ -213,7 +216,7 @@ func TestRemoveAIContext(t *testing.T) {
 		}
 	}
 
-	d := &DevToolsService{}
+	d := &DevToolsService{serviceBase{exe: executor.New(nil, nil)}}
 	changes, err := d.PreviewAIContextRemove(a)
 	if err != nil || !slices.ContainsFunc(changes, func(c AIContextChange) bool { return c.Path == "AGENTS.md" && c.Action == "remove" }) {
 		t.Fatalf("preview = %+v, %v", changes, err)
@@ -250,12 +253,12 @@ func TestAIContextListActions_RefuseUnregistered(t *testing.T) {
 	picked, _ := approvePath(t.TempDir(), nil)
 	for _, paths := range [][]string{nil, {picked}, {"relative"}, {a, a}} {
 		refusedAIC(t, "UpdateAIContexts "+strings.Join(paths, ","), func(d *DevToolsService) error { return d.UpdateAIContexts(paths, true) })
-		if _, err := (&DevToolsService{}).PreviewAIContextUpdate(paths); err == nil {
+		if _, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).PreviewAIContextUpdate(paths); err == nil {
 			t.Errorf("PreviewAIContextUpdate %v accepted", paths)
 		}
 	}
 	refusedAIC(t, "RemoveAIContext", func(d *DevToolsService) error { return d.RemoveAIContext(picked) })
-	if _, err := (&DevToolsService{}).PreviewAIContextRemove(picked); err == nil {
+	if _, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).PreviewAIContextRemove(picked); err == nil {
 		t.Error("PreviewAIContextRemove of an unregistered folder accepted")
 	}
 }
@@ -279,7 +282,7 @@ func TestAIContextExportImport(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	d := &DevToolsService{}
+	d := &DevToolsService{serviceBase{exe: executor.New(nil, nil)}}
 	file := filepath.Join(t.TempDir(), "ctx.yaml")
 	if err := d.ExportAIContexts(file, []string{inside, outside}); err == nil {
 		t.Error("export to a file not picked accepted")
@@ -339,7 +342,7 @@ func TestAIContextExportImport(t *testing.T) {
 func TestAICategories_Service(t *testing.T) {
 	isolateActions(t)
 	a, _ := approvePath(t.TempDir(), nil)
-	d := &DevToolsService{}
+	d := &DevToolsService{serviceBase{exe: executor.New(nil, nil)}}
 	if saved, err := d.AddAICategory("  Clientes "); err != nil || saved != "Clientes" {
 		t.Fatalf("AddAICategory = %q, %v", saved, err)
 	}
@@ -392,7 +395,7 @@ func TestApplyAIContext_NotesFolder(t *testing.T) {
 	if err := config.Update(func(c *config.Config) error { c.ProjectNotesPath = base; return nil }); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := (&DevToolsService{}).GetAIContextRecord(a)
+	rec, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).GetAIContextRecord(a)
 	if err != nil || rec.NotesBase != base || rec.Notes != filepath.Join(base, filepath.Base(a)) {
 		t.Fatalf("record of a new folder = %+v, %v", rec, err)
 	}
@@ -404,7 +407,7 @@ func TestApplyAIContext_NotesFolder(t *testing.T) {
 	}
 
 	notes := filepath.Join(base, "clientes", "a")
-	if _, err := (&DevToolsService{}).PreviewAIContext(a, bash, codex, notes, ""); err != nil {
+	if _, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).PreviewAIContext(a, bash, codex, notes, ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, done := runAIC(t, func(d *DevToolsService) error { return d.ApplyAIContext(a, "A", "", bash, codex, notes, "", false) }); done["ok"] != true {
@@ -413,7 +416,7 @@ func TestApplyAIContext_NotesFolder(t *testing.T) {
 	if rows := aicRows(t); len(rows) != 1 || rows[0].Notes != notes || rows[0].State != managerai.StatusApplied {
 		t.Errorf("rows = %+v", rows)
 	}
-	if rec, err := (&DevToolsService{}).GetAIContextRecord(a); err != nil || rec.Notes != notes {
+	if rec, err := (&DevToolsService{serviceBase{exe: executor.New(nil, nil)}}).GetAIContextRecord(a); err != nil || rec.Notes != notes {
 		t.Errorf("record = %+v, %v", rec, err)
 	}
 	if !strings.Contains(readTestFile(t, filepath.Join(a, "AGENTS.md")), filepath.Join(notes, "PROJECT.md")) {
@@ -440,7 +443,7 @@ func TestAIContextGroups(t *testing.T) {
 	if err := config.Update(func(c *config.Config) error { c.ProjectNotesPath = base; return nil }); err != nil {
 		t.Fatal(err)
 	}
-	d := &DevToolsService{}
+	d := &DevToolsService{serviceBase{exe: executor.New(nil, nil)}}
 	dir := filepath.Join(base, "edu", "mdle")
 	if _, err := d.SaveAIContextGroup("", "Moodle", filepath.Join(t.TempDir(), "fora"), ""); err == nil {
 		t.Error("a group outside the notes folder was saved")
@@ -523,5 +526,34 @@ func TestAIContextGroups(t *testing.T) {
 	}
 	if rec, err := d.GetAIContextRecord(solo); err != nil || rec.Group != "Moodle" || rec.Notes != filepath.Join(dir, filepath.Base(solo)) {
 		t.Errorf("record after joining = %+v, %v", rec, err)
+	}
+}
+
+// An AI contexts import reads the file the preview read: a file never
+// previewed, or changed after the preview, is refused.
+func TestLoadAIContextImport_RequiresPreviewedContent(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	path := filepath.Join(t.TempDir(), "contexts.yaml")
+	f := managerai.TransferFile{Kind: managerai.TransferKind, Version: managerai.TransferVersion, Contexts: []managerai.TransferContext{
+		{Name: "perci", Path: "/home/u/perci", Agents: []string{managerai.AgentClaude}},
+	}}
+	if err := managerai.WriteTransfer(path, f); err != nil {
+		t.Fatal(err)
+	}
+	approved, _ := approvePath(path, nil)
+	changed := i18n.Tr("transfer.fileChanged", nil)
+
+	if _, err := loadAIContextImport(approved, nil, false); err == nil || err.Error() != changed {
+		t.Errorf("import without a preview = %v", err)
+	}
+	if _, err := loadAIContextImport(approved, nil, true); err != nil {
+		t.Fatalf("preview: %v", err)
+	}
+	if _, err := loadAIContextImport(approved, nil, false); err != nil {
+		t.Errorf("import of the previewed file: %v", err)
+	}
+	appendLine(t, path, "# changed")
+	if _, err := loadAIContextImport(approved, nil, false); err == nil || err.Error() != changed {
+		t.Errorf("import of a changed file = %v", err)
 	}
 }

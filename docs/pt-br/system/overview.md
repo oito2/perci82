@@ -27,7 +27,7 @@ Só uma ação roda por vez, e a janela não fecha enquanto uma está rodando. A
 
 ## Saúde do sistema
 
-Lida sem senha sempre que a Visão Geral abre:
+Lida sem senha quando a Visão Geral abre:
 
 | Linha | Mostra |
 |---|---|
@@ -42,6 +42,8 @@ Dois cards abrem as suas telas:
 
 - **Atualizações pendentes** — quantas atualizações estão esperando, da mesma verificação de [Atualizar SO & Apps](update.md#o-que-será-atualizado); clique para abrir Atualizar.
 - **Diagnóstico** — **Nenhum problema** ou quantos problemas o [Diagnóstico](diagnostics.md) encontrou; clique para abrir o Diagnóstico.
+
+Abrir a Visão Geral de novo em menos de um minuto mantém as linhas da saúde e esses dois cards como estavam, a não ser que uma ação tenha terminado nesse meio-tempo; depois disso, eles são lidos de novo.
 
 ## Atualização
 

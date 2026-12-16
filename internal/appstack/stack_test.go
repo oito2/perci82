@@ -270,3 +270,52 @@ func TestImportConfig_InvalidFileRefused(t *testing.T) {
 		t.Fatal("expected a validation error")
 	}
 }
+
+// An import that stops at an app container keeps the saved config and the
+// containers already recreated: nothing is rolled back.
+func TestImportConfig_StopsMidwayWithoutRollback(t *testing.T) {
+	ws := stackHome(t)
+	fakeMkcert(t)
+	bin := t.TempDir()
+	log := filepath.Join(bin, "calls.log")
+	script := `#!/bin/sh
+printf '%s\n' "$*" >> '` + log + `'
+case "$1" in
+inspect) echo running ;;
+run) case "$*" in *"--name loja"*) echo "run failed" >&2; exit 1 ;; esac ;;
+esac
+`
+	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	imported := ExportedConfig{WorkspacePath: ws, Docker: config.DockerConfig{
+		NginxCreated: true,
+		MariaDB:      config.MariaDBConfig{DBUser: "dev", DBPass: "pw"},
+		Apps:         []config.AppContainer{lojaApp},
+	}}
+	var buf bytes.Buffer
+	err := ImportConfig(context.Background(), executor.New(&buf, &buf), nil, &buf, imported, SelectAll(imported))
+	if err == nil || !strings.Contains(err.Error(), "recreate app loja") {
+		t.Fatalf("ImportConfig = %v, want the app failure\n%s", err, buf.String())
+	}
+
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Docker.NginxCreated || cfg.Docker.MariaDB.DBUser != "dev" || len(cfg.Docker.Apps) != 1 || cfg.Docker.Apps[0].Folder != "loja" {
+		t.Errorf("config not kept after the failure: %+v", cfg.Docker)
+	}
+	got := strings.TrimSpace(calls(t, log))
+	for _, want := range []string{"run -d --name " + NginxContainerName, "run -d --name " + MariaDBContainerName} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing docker %q:\n%s", want, got)
+		}
+	}
+	lines := strings.Split(got, "\n")
+	if last := lines[len(lines)-1]; !strings.Contains(last, "--name loja") {
+		t.Errorf("docker ran after the failure (rollback?): %q\n%s", last, got)
+	}
+}

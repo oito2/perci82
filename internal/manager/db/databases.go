@@ -95,7 +95,8 @@ func CreateDatabase(ctx context.Context, exe *executor.Executor, stdout io.Write
 // database when it doesn't exist. An empty database restores the file as
 // it is (Restore). A file that selects or creates databases itself (a
 // dump of all databases) is refused, since it would write outside
-// database.
+// database; the client also runs with --one-database, which skips the
+// statements run while another database is selected.
 func RestoreInto(ctx context.Context, exe *executor.Executor, stdout io.Writer, container, user, pass, database, srcFile string) error {
 	if database == "" {
 		return Restore(ctx, exe, stdout, container, user, pass, srcFile)
@@ -125,7 +126,7 @@ func RestoreInto(ctx context.Context, exe *executor.Executor, stdout io.Writer, 
 		defer func() { _ = f.Close() }()
 		if err := exe.Run(ctx, executor.Options{Stdin: f, Stdout: stdout, Stderr: stdout},
 			"docker", "exec", "-i", "--env-file", envPath, container,
-			"mariadb", "-u", user, database,
+			"mariadb", "-u", user, "--one-database", database,
 		); err != nil {
 			return fmt.Errorf("restore: %w", err)
 		}
@@ -134,9 +135,10 @@ func RestoreInto(ctx context.Context, exe *executor.Executor, stdout io.Writer, 
 	})
 }
 
-// selectsDatabases reports whether the SQL file has a line starting with
-// a USE or CREATE DATABASE statement, as a dump of all databases has.
-// Lines of any length are read without holding them in memory.
+// selectsDatabases reports whether the SQL file has a statement that
+// selects or creates a database at the start of a line (see
+// selectsDatabase), as a dump of all databases has. Lines of any length
+// are read without holding them in memory.
 func selectsDatabases(path string) (bool, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -147,12 +149,8 @@ func selectsDatabases(path string) (bool, error) {
 	lineStart := true
 	for {
 		chunk, err := r.ReadSlice('\n')
-		if lineStart {
-			upper := bytes.ToUpper(bytes.TrimLeft(chunk, " \t"))
-			if bytes.HasPrefix(upper, []byte("USE ")) || bytes.HasPrefix(upper, []byte("USE`")) ||
-				bytes.HasPrefix(upper, []byte("CREATE DATABASE")) {
-				return true, nil
-			}
+		if lineStart && selectsDatabase(chunk) {
+			return true, nil
 		}
 		lineStart = err == nil // a full buffer is the middle of a line
 		switch {
@@ -163,4 +161,70 @@ func selectsDatabases(path string) (bool, error) {
 			return false, fmt.Errorf("read the backup file: %w", err)
 		}
 	}
+}
+
+// databaseStatements are the statement openings, uppercased with blanks
+// collapsed to one space, that select or create a database: SQL
+// statements and the mariadb client's own commands (use, connect, \u, \r).
+var databaseStatements = [][]byte{
+	[]byte("USE "), []byte("USE`"),
+	[]byte("CREATE DATABASE"), []byte("CREATE SCHEMA"),
+	[]byte("CREATE OR REPLACE DATABASE"), []byte("CREATE OR REPLACE SCHEMA"),
+	[]byte("CONNECT "), []byte("CONNECT`"),
+	[]byte(`\U `), []byte(`\R `),
+}
+
+// selectsDatabase reports whether line starts with one of
+// databaseStatements, in any case, after leading blanks and /*...*/
+// comments. The opening of an executable comment (/*!NNNNN, /*M!NNNNN) is
+// skipped like a blank, since its content runs.
+func selectsDatabase(line []byte) bool {
+	rest := line
+	for {
+		rest = bytes.TrimLeft(rest, " \t\r\n")
+		if !bytes.HasPrefix(rest, []byte("/*")) {
+			break
+		}
+		if after, ok := executableCommentBody(rest); ok {
+			rest = after
+			continue
+		}
+		end := bytes.Index(rest[2:], []byte("*/"))
+		if end < 0 {
+			return false
+		}
+		rest = rest[2+end+2:]
+	}
+	head := rest[:min(len(rest), 64)]
+	norm := make([]byte, 0, len(head)+1)
+	for _, c := range bytes.ToUpper(head) {
+		if c == ' ' || c == '\t' || c == '\r' || c == '\n' {
+			if len(norm) > 0 && norm[len(norm)-1] == ' ' {
+				continue
+			}
+			c = ' '
+		}
+		norm = append(norm, c)
+	}
+	for _, p := range databaseStatements {
+		if bytes.HasPrefix(norm, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// executableCommentBody returns what follows the opening of an executable
+// comment (/*! or /*M! and an optional version number) at the start of s.
+func executableCommentBody(s []byte) ([]byte, bool) {
+	var rest []byte
+	switch {
+	case bytes.HasPrefix(s, []byte("/*!")):
+		rest = s[3:]
+	case bytes.HasPrefix(s, []byte("/*M!")):
+		rest = s[4:]
+	default:
+		return nil, false
+	}
+	return bytes.TrimLeft(rest, "0123456789"), true
 }

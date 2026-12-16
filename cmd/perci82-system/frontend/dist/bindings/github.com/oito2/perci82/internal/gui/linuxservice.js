@@ -156,7 +156,7 @@ export function InstallFlatpak(id) {
 }
 
 /**
- * RemoveFlatpak uninstalls the Flatpak application id from the scope it
+ * RemoveFlatpak uninstalls the Flatpak application id from every scope it
  * is installed in.
  * @param {string} id
  * @returns {$CancellablePromise<void>}
@@ -166,7 +166,8 @@ export function RemoveFlatpak(id) {
 }
 
 /**
- * RunCleanup cleans the items whose IDs are in ids (cleanup.Order).
+ * RunCleanup cleans the items whose IDs are in ids (cleanup.Order). The
+ * cached check of pending updates is dropped afterwards.
  * @param {string[]} ids
  * @returns {$CancellablePromise<void>}
  */
@@ -178,7 +179,8 @@ export function RunCleanup(ids) {
  * RunFlatpakApps installs newly checked apps and uninstalls newly unchecked
  * ones — same diff (internal/sets.Diff) RunFonts/RunTemplates use.
  * Recalculates the installed state on the spot, same reasoning as every
- * other multi-select screen.
+ * other multi-select screen. The cached check of pending updates is dropped
+ * afterwards.
  * @param {string[]} selectedFlatIDs
  * @returns {$CancellablePromise<void>}
  */

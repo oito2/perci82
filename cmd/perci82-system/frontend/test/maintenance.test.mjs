@@ -222,3 +222,21 @@ test("Configurações: the tray toggle shows and saves Perci82 System's setting"
   element("sc-tray-enabled").listeners.change[0]();
   assert.deepEqual(callsOf(calls, "SetTrayEnabled").map((c) => c.args[0]), [false]);
 });
+
+test("Visão Geral: reopening it re-reads health, pending and diagnostics at most every minute, and after an action", () => {
+  const run = evalIn;
+  const { ctx, calls } = loadScripts(scriptOrder(), { fixtures: { GetHealth: {}, GetPendingCount: 0, GetSystemDiagnostics: [] } });
+  const reads = () => ["GetHealth", "GetPendingCount", "GetSystemDiagnostics"].map((n) => calls.filter((c) => c.name === n).length);
+  ctx.renderDashboardScreen();
+  ctx.renderDashboardScreen();
+  assert.deepEqual(reads(), [1, 1, 1], "a second visit within the minute reads nothing");
+
+  run(ctx, "dashboardStatsAt -= 61 * 1000");
+  ctx.renderDashboardScreen();
+  assert.deepEqual(reads(), [2, 2, 2], "read again after a minute");
+
+  run(ctx, "running = true; activeRun = { actionId: 'system-update', buttons: [], runId: 1 }");
+  ctx.finishRun({ ok: true });
+  ctx.renderDashboardScreen();
+  assert.deepEqual(reads(), [3, 3, 3], "read again after an action ended");
+});

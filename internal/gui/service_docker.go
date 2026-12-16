@@ -1129,5 +1129,7 @@ func (s *DockerService) GetOrphanFolders() ([]OrphanRow, error) {
 // or "logs") to the trash; it is refused when the folder is no longer an
 // orphan or no trash is available.
 func (s *DockerService) TrashOrphanFolder(area, name string) error {
-	return appstack.TrashOrphanFolder(context.Background(), s.exe, area, name)
+	return runExclusive(func() error {
+		return appstack.TrashOrphanFolder(context.Background(), s.exe, area, name)
+	})
 }

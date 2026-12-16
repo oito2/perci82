@@ -98,3 +98,75 @@ test("Instalar Moodle: only on an empty Moodle app, newest branch selected, inst
   const call = calls.find((c) => c.name === "InstallMoodle");
   assert.equal(JSON.stringify(call && call.args), JSON.stringify(["mdle", "MOODLE_502_STABLE"]));
 });
+
+test("Criar Container: a kind chosen before the catalog loads waits for it", async () => {
+  let loadCatalog;
+  const { ctx, element, calls } = loadScripts(scriptOrder(), {
+    fixtures: {
+      GetDockerCreateCatalog: () => new Promise((resolve) => { loadCatalog = resolve; }),
+      GenMariaDBPassword: "s3cret",
+    },
+  });
+  ctx.renderDockerCreateScreen();
+  element("dc-kind").value = "mariadb";
+  element("dc-kind").listeners.change.forEach((fn) => fn({}));
+  element("dc-apptype").value = "moodle";
+  element("dc-apptype").listeners.change.forEach((fn) => fn({}));
+  assert.equal(calls.filter((c) => c.name === "GenMariaDBPassword").length, 0);
+
+  loadCatalog({ ...catalog, nginxExists: true });
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls.filter((c) => c.name === "GenMariaDBPassword").length, 1);
+  assert.match(element("dc-fields").innerHTML, /s3cret/);
+});
+
+test("Criar Container: a MariaDB password that arrives after another kind was chosen is dropped", async () => {
+  let resolvePass;
+  const { ctx, element } = loadScripts(scriptOrder(), {
+    fixtures: {
+      GetDockerCreateCatalog: { ...catalog, nginxExists: true },
+      GenMariaDBPassword: () => new Promise((resolve) => { resolvePass = resolve; }),
+    },
+  });
+  element("dc-kind").value = "mariadb";
+  ctx.renderDockerCreateScreen();
+  await new Promise((r) => setTimeout(r, 0));
+  element("dc-kind").value = "__app__";
+  element("dc-apptype").value = "php";
+  element("dc-kind").listeners.change.forEach((fn) => fn({}));
+  // Stands for what the user typed in the PHP form: a rebuild replaces it.
+  element("dc-fields").innerHTML = "typed";
+  resolvePass("late");
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(element("dc-fields").innerHTML, "typed", "the form was rebuilt by the late password");
+});
+
+test("Gerenciar: a quick action re-reads the table once and keeps the rows until then", async () => {
+  let status = "exited";
+  const { ctx, element, calls } = loadScripts(scriptOrder(), {
+    fixtures: {
+      GetContainerRows: () => [
+        { family: "app", type: "php", name: "Loja", folder: "loja", status },
+        { family: "service", type: "mailpit", name: "Mailpit", folder: "mailpit", status },
+      ],
+      StartDockerContainer: () => { status = "running"; },
+    },
+  });
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  ctx.renderDockerListScreen({ actionId: "docker-manage" });
+  await tick();
+  const rows = element("dockerlist-rows");
+  assert.equal(rows.children.length, 2);
+  const reads = () => calls.filter((c) => c.name === "GetContainerRows").length;
+  const before = reads();
+  const start = rows.children[0].children[2].children[0].children.find((b) => b.title === "Iniciar");
+  start.listeners.click[0]();
+  await tick();
+  assert.equal(rows.children.length, 2, "rows kept while the table is re-read");
+  await tick();
+  await tick();
+  assert.equal(reads(), before + 1);
+  assert.equal(rows.children.length, 2);
+  assert.match(rows.children[1].children[1].innerHTML, /running|Rodando|Em execução/i);
+});

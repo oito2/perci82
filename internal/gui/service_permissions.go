@@ -103,7 +103,9 @@ func (h *DevHomeService) NormalizePermissions(folders []string) error {
 	if len(folders) == 0 {
 		return errors.New(i18n.Tr("perm.noneChosen", nil))
 	}
-	_, roots, skip, err := permissionScope(context.Background())
+	ctx, cancel := context.WithTimeout(context.Background(), permissionScanTimeout)
+	defer cancel()
+	_, roots, skip, err := permissionScope(ctx)
 	if err != nil {
 		return err
 	}

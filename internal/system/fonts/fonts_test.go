@@ -20,6 +20,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/oito2/perci82/internal/distro"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/system/fonts"
 	"github.com/oito2/perci82/internal/ui"
@@ -29,6 +30,8 @@ func TestApply_ReportsOneStepPerFont(t *testing.T) {
 	// One apt-based font (Carlito) and one downloaded by URL (JetBrains
 	// Mono) — covers both install()/remove() paths through the same Step
 	// mechanism.
+	t.Setenv("HOME", t.TempDir())
+	fonts.SetFamily(t, distro.Debian)
 	var buf bytes.Buffer
 	exe := &executor.Executor{DryRun: true, Stdout: &buf, Stderr: &buf}
 

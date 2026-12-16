@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"os"
@@ -135,7 +136,7 @@ func TestCustomContext_GeneratedLikeAStandard(t *testing.T) {
 	if len(active) != 2 {
 		t.Fatalf("ModelsNamed = %+v", active)
 	}
-	if err := GenerateSharedFiles(dir, active, []string{AgentClaude, AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, active, []string{AgentClaude, AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 
@@ -170,7 +171,7 @@ func TestCustomContext_GeneratedLikeAStandard(t *testing.T) {
 	if st := GuideStatus(dir, m); st != StatusOutdated {
 		t.Errorf("status after editing the context = %q", st)
 	}
-	if err := GenerateSharedFiles(dir, []Model{m}, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{m}, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if st := GuideStatus(dir, m); st != StatusApplied {
@@ -182,7 +183,7 @@ func TestCustomContext_GeneratedLikeAStandard(t *testing.T) {
 	if st := GuideStatus(dir, m); st != StatusEdited {
 		t.Errorf("status after a hand edit = %q", st)
 	}
-	if err := GenerateSharedFiles(dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if !exists(t, instr) {
@@ -197,13 +198,13 @@ func TestCustomContext_RemovedWhenUnchecked(t *testing.T) {
 	isolateHome(t)
 	c := saveCustom(t, CustomContext{Name: "Old", Content: "v1\n"})
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, ModelsNamed([]string{CustomModelName(c.ID)}), []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, ModelsNamed([]string{CustomModelName(c.ID)}), []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	// An earlier version, still signed, is removed too.
 	c.Content = "v2\n"
 	saveCustom(t, c)
-	if err := GenerateSharedFiles(dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range []string{".instructions/CUSTOM-OLD.md", ".claude/rules/perci/CUSTOM-OLD.md"} {
@@ -267,11 +268,11 @@ func TestTransfer_CarriesCustomContexts(t *testing.T) {
 		t.Fatalf("plan = %+v", plans)
 	}
 	picks := []ImportPick{{Source: "P", Name: "P"}}
-	if _, changes, err := PreviewImport(loaded, picks, nil, ws); err != nil || !slices.ContainsFunc(changes[0], func(c Change) bool { return c.Path == ".instructions/CUSTOM-USED.md" }) {
+	if _, changes, err := PreviewImport(context.Background(), testExe, loaded, picks, nil, ws); err != nil || !slices.ContainsFunc(changes[0], func(c Change) bool { return c.Path == ".instructions/CUSTOM-USED.md" }) {
 		t.Fatalf("preview = %+v, %v", changes, err)
 	}
 	var out bytes.Buffer
-	if err := Import(&out, loaded, picks, ws, true); err != nil {
+	if err := Import(context.Background(), testExe, &out, loaded, picks, ws, true); err != nil {
 		t.Fatalf("import: %v\n%s", err, out.String())
 	}
 	if got, err := FindCustomContext(used.ID); err != nil || got != used {
@@ -294,7 +295,7 @@ func TestImport_KeepsALocalCustomContext(t *testing.T) {
 		Custom:   []CustomContext{{ID: local.ID, Name: "Rules", Content: "from file\n"}},
 	}
 	var out bytes.Buffer
-	if err := Import(&out, f, []ImportPick{{Source: "P", Name: "P"}}, ws, true); err != nil {
+	if err := Import(context.Background(), testExe, &out, f, []ImportPick{{Source: "P", Name: "P"}}, ws, true); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := FindCustomContext(local.ID); got != local {

@@ -10,10 +10,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Perci82 Dev: **Cancel** in the **Run** tab stops the actions that only download: checking and cloning repositories (**Clone pending** keeps the ones not cloned yet) and the pulls and builds of **Update image** and **Update images**, before any container is touched. A clone stopped halfway leaves no folder behind.
 
+### Changed
+
+- Perci82 System and Perci82 Dev: the Overview re-reads its cards at most once a minute, and again after any action ends.
+- Perci82 Dev: **Start**, **Stop** and **Restart** refresh the container list once.
+- Perci82 System and Perci82 Dev: the release binaries are built without symbol tables, so the packages are smaller.
+- Perci82 System and Perci82 Dev: the interface-load and checksum error messages are in English.
+- Perci82 System: on Ubuntu with a desktop other than GNOME (Kubuntu, Xubuntu, Lubuntu…), the post-install no longer installs GNOME Tweaks or GNOME Software's Flatpak plugin; actions already applied there still count.
+- Perci82 Dev: Diagnostics counts orphan folders without computing their size, and moving an orphan folder to the trash no longer walks every orphan folder.
+- Perci82 Dev: Dart + Flutter adds the `flutter/agent-plugins` marketplace to Claude Code at the same pinned commit as Codex (needs Claude Code 2.1.324 or later).
+
 ### Security
 
 - Perci82 Dev: Antigravity IDE no longer makes any file of the chosen archive setuid root. Google publishes no checksum to confirm the archive is genuine, so `chrome-sandbox` stays a plain file and the menu entry runs the IDE with `--no-sandbox`; **Update** removes the setuid permission an earlier version gave it.
 - Perci82 Dev: the Claude Code, Antigravity CLI, OpenCode, Zed, Kitty and Starship installers download the vendor's script in full before running it, so a download cut short never runs part of a script.
+- Perci82 System and Perci82 Dev: the update check no longer uses the GitHub CLI's token or `GH_TOKEN`/`GITHUB_TOKEN`; only an optional `PERCI82_GITHUB_TOKEN` is read.
+- Perci82 System and Perci82 Dev: the package repository site verifies each package's build attestation before signing it.
+- Perci82 System and Perci82 Dev: the windows' Content Security Policy forbids form submission (`form-action 'none'`).
+- Perci82 System and Perci82 Dev: the environment entries of commands run with the password are validated and passed after `env --`, and every program run with the password is named by its absolute path in a root-owned folder.
+- Perci82 System: Cleanup never follows a `~/.cache/thumbnails` that is a symbolic link.
+- Perci82 System: font installs copy only regular `.ttf` files from the archive, never a symbolic link.
+- Perci82 Dev: the Git accounts and AI contexts imports refuse a file that changed after the preview, like the Docker import.
+- Perci82 Dev: reading the state of an account's repositories no longer runs a repository's `core.fsmonitor` command, and takes no optional git locks.
+- Perci82 Dev: registering an MCP server with Claude Code fails when `~/.claude.json` can't be read, instead of skipping the check for an entry Perci82 Dev did not create.
+- Perci82 Dev: removing a skill removes it only when it was installed from the catalogue's repository; a skill with the same name from another repository is kept, with a warning.
+- Perci82 Dev: an MCP release binary that is a symlink is never treated as Perci82 Dev's own, so it is never replaced or removed.
 
 ### Fixed
 - Perci82 System and Perci82 Dev: when the session ends or the app is stopped from outside while an action runs, the app waits for the action (up to 30 seconds), cancelling it first when it can be cancelled.
@@ -32,6 +53,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Perci82 Dev: importing Docker settings mounts development folders inside the workspace this machine already had, not only inside the home folder.
 - Perci82 System: the Flatpak search no longer waits forever for a catalog refresh, and a failed refresh is tried again on the next search.
 - Perci82 Dev: a file picked to be opened (an SSH key, an export to import) can no longer be written to; only paths picked in a save dialog are. A new repository's folder can no longer lead outside the account folder through a link.
+- Perci82 System and Perci82 Dev: turning the tray icon on when the setting can't be saved removes the icon again, and an icon that can't be shown is no longer saved as on.
+- Perci82 System and Perci82 Dev: a file name typed in a save dialog without `.yaml` no longer replaces an existing `<name>.yaml` without asking.
+- Perci82 Dev: moving an orphan folder to the trash waits for the running action, so it can't trash the folders of an app being created.
+- Perci82 Dev: **Normalize permissions** gives up after the same scan time limit as the folder list.
+- Perci82 Dev: choosing a container kind before the Create Container form has loaded no longer shows an unexpected error, and a late MariaDB password no longer clears the form.
+- Perci82 Dev: the Git account passphrase and token are cleared on **Cancel**, on leaving the form and after a failed save.
+- Perci82 System and Perci82 Dev: the buttons of a table opened while an action runs start disabled.
+- Perci82 System and Perci82 Dev: a theme, or in Perci82 System a Flatpak scope, that can't be saved goes back to the previous choice.
+- Perci82 System and Perci82 Dev: a mandatory step of a password-protected batch that fails with status 97 is reported as a failure, not as "completed with warnings".
+- Perci82 System and Perci82 Dev: the configuration file is synced to disk after it is renamed into place.
+- Perci82 System: removing a Flatpak installed in both the system and the user scope removes it from both.
+- Perci82 System: removing a Flatpak that isn't installed, installing a font with no package for the distribution, and a failed NTFS install on Fedora are reported as failures instead of success.
+- Perci82 System: when the font cache refresh fails, the fonts that failed are still reported.
+- Perci82 System: on a btrfs root, the swapfile is created in its own `/swap` subvolume (`/swap/swapfile`), so Timeshift snapshots and the update's **Snapshot** option keep working.
+- Perci82 System: repeated clicks on the tray's **Check for updates** no longer queue up checks and notifications.
+- Perci82 System: the pending-updates count refreshes after a cleanup and after applying the Flatpak catalogue.
+- Perci82 System: a continuation line in a DEB822 apt source no longer counts as a field when checking which repositories are enabled.
+- Perci82 Dev: cancelling a repository check reports the cancellation instead of "timed out" for each repository.
+- Perci82 Dev: restoring a backup into one database also refuses files that switch or create databases with `CREATE SCHEMA`, `connect`, `\u` or a `USE` after a comment, and the client skips statements meant for another database.
+- Perci82 Dev: the systemd unit of a mounted development folder escapes `%` in its description.
+- Perci82 Dev: removing an app container also deletes its PHP settings folder (`~/.perci/appstack/php-conf/<folder>`).
+- Perci82 Dev: Docker status checks and Diagnostics give up after 15 seconds when the Docker daemon doesn't answer, instead of hanging the screen.
+- Perci82 Dev: validation errors about the app type, Behat on non-Moodle apps, unknown tools and invalid Docker export files are translated.
+- Perci82 Dev: an app whose start or worker command has a line break is refused when created or edited, not only on import.
+- Perci82 Dev: when git can't list a project's tracked files while applying an AI context, the run log warns that `build/`, `out/`, `env/` and `.next/` stay hidden from the agents.
+- Perci82 Dev: reinstalling Android Studio no longer warns that `/opt/android-studio.old` could not be removed; its contents are deleted and the empty folder goes at the next install.
+- Perci82 Dev: when moving the new Android cmdline-tools into place fails, the previous `cmdline-tools/latest` is restored instead of being lost.
+- Perci82 Dev: Rust and AppImageTool fail with a clear message on architectures other than x86_64 and arm64, instead of downloading the x86_64 binary.
+- Perci82 Dev: an HTTP error from go.dev is reported with its status code, not as a JSON decode error.
+- Perci82 Dev: removing Go, Rust or Flutter takes the PATH line out of `~/.bashrc`, `~/.zshrc` and fish's `config.fish`, even if the shell changed since the install.
+- Perci82 Dev: Starship warns when it can't update a shell startup file.
+- Perci82 Dev: the Docker package check (`apt-cache`) stops when the action is cancelled.
 
 ## [System 1.6.0] - 2026-12-15
 

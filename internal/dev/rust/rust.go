@@ -29,10 +29,10 @@ import (
 	"runtime"
 
 	"github.com/oito2/perci82/internal/dev/nettimeout"
+	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
-	"github.com/oito2/perci82/internal/shellrc"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -61,12 +61,20 @@ const (
 	pathEntry = `export PATH="$HOME/.cargo/bin:$PATH"`
 )
 
-// target returns the rustup target of this machine.
-func target() string {
-	if runtime.GOARCH == "arm64" {
-		return "aarch64-unknown-linux-gnu"
+// goarch is the architecture Rust is installed for; a variable so tests
+// can set it.
+var goarch = runtime.GOARCH
+
+// target returns the rustup target for goarch; only amd64 and arm64 are
+// supported.
+func target() (string, error) {
+	switch goarch {
+	case "amd64":
+		return "x86_64-unknown-linux-gnu", nil
+	case "arm64":
+		return "aarch64-unknown-linux-gnu", nil
 	}
-	return "x86_64-unknown-linux-gnu"
+	return "", fmt.Errorf("no Rust installer for this architecture: %s", goarch)
 }
 
 // cargoBin returns the folder rustup puts its commands in: $CARGO_HOME/bin,
@@ -100,7 +108,10 @@ func IsInstalled() bool {
 // the shell files (the stable toolchain with the default profile plus
 // components), then adds the cargo bin folder to PATH in the shell rc file.
 func Install(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	t := target()
+	t, err := target()
+	if err != nil {
+		return err
+	}
 	checksum, ok := rustupChecksums[t]
 	if !ok {
 		return fmt.Errorf("no Rust installer for this architecture: %s", t)
@@ -118,14 +129,12 @@ func Install(ctx context.Context, exe *executor.Executor, stdout io.Writer) erro
 	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "curl", nettimeout.CurlArgs("-fsSL", "-o", tmpPath, "--", url)...); err != nil {
 		return fmt.Errorf("download rustup-init: %w", err)
 	}
-	if !exe.DryRun {
-		ui.Info(stdout, i18n.Tr("sdk.run.rustVerify", nil))
-		if err := fsutil.VerifyFile(tmpPath, sha256.New(), checksum); err != nil {
-			return fmt.Errorf("rustup-init integrity check failed: %w", err)
-		}
-		if err := os.Chmod(tmpPath, 0o700); err != nil { //nolint:gosec // the downloaded installer must be executable, by its owner only
-			return err
-		}
+	ui.Info(stdout, i18n.Tr("sdk.run.rustVerify", nil))
+	if err := fsutil.VerifyFile(tmpPath, sha256.New(), checksum); err != nil {
+		return fmt.Errorf("rustup-init integrity check failed: %w", err)
+	}
+	if err := os.Chmod(tmpPath, 0o700); err != nil { //nolint:gosec // the downloaded installer must be executable, by its owner only
+		return err
 	}
 
 	args := []string{"-y", "--no-modify-path", "--profile", "default", "--default-toolchain", "stable"}
@@ -196,30 +205,15 @@ func ensurePath(stdout io.Writer) {
 		ui.Warning(stdout, i18n.Tr("dev.noHome", nil))
 		return
 	}
-	rc := shellrc.File(home)
-	appended, err := shellrc.AppendIfMissing(rc, rcComment, pathEntry)
-	if err != nil {
-		ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": rc, "error": err.Error()}))
-		return
-	}
-	if appended {
-		ui.Info(stdout, i18n.Tr("dev.pathUpdated", i18n.Args{"path": rc}))
-	}
+	rcpath.EnsurePath(stdout, home, rcComment, pathEntry)
 }
 
-// removePath removes the lines ensurePath writes from ~/.bashrc and the
-// current shell's rc file.
+// removePath removes the lines ensurePath writes from every rc file it may
+// have written.
 func removePath(stdout io.Writer) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return
 	}
-	candidates := shellrc.Dedup([]string{filepath.Join(home, ".bashrc"), shellrc.File(home)})
-	for _, res := range shellrc.RemoveEntry(candidates, rcComment, pathEntry) {
-		if res.Err != nil {
-			ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": res.Path, "error": res.Err.Error()}))
-			continue
-		}
-		ui.Info(stdout, i18n.Tr("dev.pathRemoved", i18n.Args{"path": res.Path}))
-	}
+	rcpath.RemovePath(stdout, home, rcComment, pathEntry)
 }

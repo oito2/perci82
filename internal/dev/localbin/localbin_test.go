@@ -69,13 +69,17 @@ func TestRefreshPath_SDKFolders(t *testing.T) {
 	}
 }
 
-func TestRefreshPath_DryRunKeepsPath(t *testing.T) {
-	t.Setenv("PATH", "/usr/bin:/bin")
-	exe := executor.New(nil, nil)
-	exe.DryRun = true
-	RefreshPath(context.Background(), exe)
-	if got := os.Getenv("PATH"); got != "/usr/bin:/bin" {
-		t.Errorf("dry-run changed PATH to %q", got)
+// Output that isn't a list of absolute folders never replaces PATH.
+func TestRefreshPath_KeepsPathOnUnexpectedOutput(t *testing.T) {
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "bash"), []byte("#!/bin/sh\nprintf 'some message: relative/dir'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	path := bin + ":/usr/bin:/bin"
+	t.Setenv("PATH", path)
+	RefreshPath(context.Background(), executor.New(nil, nil))
+	if got := os.Getenv("PATH"); got != path {
+		t.Errorf("PATH changed to %q", got)
 	}
 }
 

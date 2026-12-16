@@ -54,8 +54,9 @@ func SelectRepos(ctx context.Context, exe *executor.Executor, acc config.GitAcco
 	return nil, fmt.Errorf("%s: %w", dir, ErrNotAccountRepo)
 }
 
-// netTimeout bounds each network command of one repository.
-const netTimeout = 90 * time.Second
+// netTimeout bounds each network command of one repository. It is a var
+// so a test can shorten it.
+var netTimeout = 90 * time.Second
 
 // fetchConcurrency bounds the repositories fetched at the same time.
 const fetchConcurrency = 4
@@ -77,14 +78,18 @@ func netEnv(acc config.GitAccount) ([]string, error) {
 }
 
 // gitNet runs a network git command in dir with netEnv and netTimeout,
-// returning git's trimmed error output on failure.
+// returning git's trimmed error output on failure. When ctx itself ends,
+// its error is returned; git.timeout means netTimeout expired.
 func gitNet(ctx context.Context, exe *executor.Executor, env []string, dir string, args ...string) error {
-	ctx, cancel := context.WithTimeout(ctx, netTimeout)
+	runCtx, cancel := context.WithTimeout(ctx, netTimeout)
 	defer cancel()
 	var out bytes.Buffer
 	opts := executor.Options{Env: env, Stdout: &out, Stderr: &out}
-	if err := exe.Run(ctx, opts, "git", append([]string{"-C", dir}, args...)...); err != nil {
+	if err := exe.Run(runCtx, opts, "git", append([]string{"-C", dir}, args...)...); err != nil {
 		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if errors.Is(runCtx.Err(), context.DeadlineExceeded) {
 			return i18n.NewError("git.timeout")
 		}
 		if msg := lastLines(out.String(), 3); msg != "" {

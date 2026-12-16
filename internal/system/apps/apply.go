@@ -43,7 +43,9 @@ type unprivilegedAppJob struct {
 // Apply installs apps listed in toInstall and uninstalls those in
 // toUninstall, emitting one ui.Step per app processed. Catalogue members
 // are processed in declared order, then any other Flatpak ID (an app found
-// by Search), sorted; an ID that isn't a valid Flatpak ID is refused.
+// by Search), sorted; an ID that isn't a valid Flatpak ID is refused. An
+// app to uninstall is removed from every scope it is installed in; one
+// that isn't installed is reported as failed.
 func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInstall, toUninstall []string) error {
 	total := len(toInstall) + len(toUninstall)
 	if total == 0 {
@@ -77,7 +79,7 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 	for _, a := range Catalogue {
 		appByID[a.FlatID] = a
 	}
-	scopeMap := InstalledScopeMap(ctx, exe)
+	installed := installedScopes(ctx, exe)
 
 	installSet := sets.Of(toInstall)
 	uninstallSet := sets.Of(toUninstall)
@@ -86,7 +88,7 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 	var failedMu sync.Mutex
 
 	// Every step that needs root (every install, at the configured global
-	// scope, and any uninstall of an app installed at system scope) is
+	// scope, and the uninstall of an app from the system scope) is
 	// collected here and run through ONE sudo/pkexec authentication via
 	// RunSudoSequence below. Failures of these steps are warned inline
 	// (Soft steps) but are not added to the failed list below, because
@@ -112,16 +114,15 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 		case uninstallSet[app.FlatID]:
 			step++
 			ui.Step(stdout, step, total, i18n.Tr("apps.uninstalling", i18n.Args{"name": app.Label()}))
-			appScope, ok := scopeMap[app.FlatID]
-			if !ok {
+			scopes := installed[app.FlatID]
+			if len(scopes) == 0 {
 				ui.Warning(stdout, i18n.Tr("apps.notInstalled", i18n.Args{"name": app.Label()}))
+				failed = append(failed, app.Label())
 				continue
 			}
-			if appScope == "--system" {
-				privSteps = append(privSteps, uninstallStep(app.FlatID, appScope))
-				continue
-			}
-			jobs = append(jobs, unprivilegedAppJob{app: app, remove: true, scope: appScope})
+			priv, userJobs := uninstallPlan(app, scopes)
+			privSteps = append(privSteps, priv...)
+			jobs = append(jobs, userJobs...)
 		}
 	}
 
@@ -155,6 +156,19 @@ func Apply(ctx context.Context, exe *executor.Executor, stdout io.Writer, toInst
 	}
 
 	return applyResult(failed, batchErr)
+}
+
+// uninstallPlan removes app from every scope in scopes: the system scope
+// through a privileged step, the user scope through an unprivileged job.
+func uninstallPlan(app App, scopes []string) (privileged []executor.PrivilegedStep, jobs []unprivilegedAppJob) {
+	for _, scope := range scopes {
+		if scope == "--system" {
+			privileged = append(privileged, uninstallStep(app.FlatID, scope))
+			continue
+		}
+		jobs = append(jobs, unprivilegedAppJob{app: app, remove: true, scope: scope})
+	}
+	return privileged, jobs
 }
 
 // applyResult combines the user-scope failures and the privileged batch's

@@ -70,9 +70,11 @@ func (l *LinuxService) GetCleanupItems() []CleanupItem {
 	return items
 }
 
-// RunCleanup cleans the items whose IDs are in ids (cleanup.Order).
+// RunCleanup cleans the items whose IDs are in ids (cleanup.Order). The
+// cached check of pending updates is dropped afterwards.
 func (l *LinuxService) RunCleanup(ids []string) error {
 	return l.runAction(func(stdout io.Writer) error {
+		defer forgetPending()
 		return cleanup.Clean(context.Background(), l.exe, stdout, ids)
 	})
 }

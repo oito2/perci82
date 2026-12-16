@@ -36,6 +36,7 @@ func allProfiles() []Profile {
 	return []Profile{
 		mintCinnamonProfile, mintXFCEProfile,
 		ubuntu2404Profile, ubuntu2604Profile,
+		ubuntuOther2404Profile, ubuntuOther2604Profile,
 		ubuntuBudgie2404Profile, ubuntuBudgie2604Profile,
 		fedoraProfile, fedoraBudgieProfile,
 		zorinCoreProfile, zorinLiteProfile,
@@ -190,7 +191,9 @@ func TestDetectProfile(t *testing.T) {
 		{"ubuntu", "gnome", "26.04", "ubuntu-2604"},
 		{"ubuntu", "budgie", "24.04", "ubuntu-budgie-2404"},
 		{"ubuntu", "budgie", "26.04", "ubuntu-budgie-2604"},
-		{"ubuntu", "other", "26.04", "ubuntu-2604"},
+		{"ubuntu", "other", "26.04", "ubuntu-other-2604"},
+		{"ubuntu", "other", "24.04", "ubuntu-other-2404"},
+		{"ubuntu", "xfce", "24.04", "ubuntu-other-2404"},
 		{"ubuntu", "budgie", "22.04", ""},
 		{"fedora", "gnome", "44", "fedora"},
 		{"fedora", "other", "44", "fedora"},
@@ -216,11 +219,11 @@ func TestDetectProfile(t *testing.T) {
 	}
 }
 
-// Ubuntu Budgie installs neither GNOME Tweaks nor GNOME Software, and its
-// 26.04 Flatpak step leaves VLC to the distro package.
-func TestUbuntuBudgieProfiles(t *testing.T) {
+// Only the Ubuntu GNOME profiles install GNOME Tweaks and GNOME Software;
+// Ubuntu Budgie's 26.04 Flatpak step leaves VLC to the distro package.
+func TestUbuntuProfiles_GnomePackagesOnlyOnGnome(t *testing.T) {
 	t.Setenv("HOME", t.TempDir()) // default config: Flatpak system scope
-	for _, p := range []Profile{ubuntuBudgie2404Profile, ubuntuBudgie2604Profile} {
+	for _, p := range []Profile{ubuntu2404Profile, ubuntu2604Profile, ubuntuOther2404Profile, ubuntuOther2604Profile, ubuntuBudgie2404Profile, ubuntuBudgie2604Profile} {
 		var buf bytes.Buffer
 		exe := &executor.Executor{DryRun: true, UsePolicyKit: true, Stdout: &buf, Stderr: &buf}
 		for _, a := range p.Actions {
@@ -229,17 +232,18 @@ func TestUbuntuBudgieProfiles(t *testing.T) {
 			}
 		}
 		out := buf.String()
+		gnome := p.ID == "ubuntu-2404" || p.ID == "ubuntu-2604"
 		for _, pkg := range []string{"gnome-tweaks", "gnome-software"} {
-			if strings.Contains(out, pkg) {
-				t.Errorf("%s installs %s:\n%s", p.ID, pkg, out)
+			if strings.Contains(out, pkg) != gnome {
+				t.Errorf("%s: installs %s = %v, want %v", p.ID, pkg, !gnome, gnome)
 			}
 		}
-		if wantVLC := p.ID == "ubuntu-budgie-2404"; strings.Contains(out, "org.videolan.VLC") != wantVLC {
+		if wantVLC := p.ID != "ubuntu-budgie-2604"; strings.Contains(out, "org.videolan.VLC") != wantVLC {
 			t.Errorf("%s: VLC Flatpak installed = %v, want %v", p.ID, !wantVLC, wantVLC)
 		}
 	}
-	if len(ubuntuBudgiePackages) != len(ubuntuPackages)-2 {
-		t.Errorf("ubuntuBudgiePackages = %v", ubuntuBudgiePackages)
+	if len(ubuntuNonGnomePackages) != len(ubuntuPackages)-2 {
+		t.Errorf("ubuntuNonGnomePackages = %v", ubuntuNonGnomePackages)
 	}
 }
 
@@ -299,26 +303,30 @@ func TestFedoraCodecsApplied_NeedsGroupPackages(t *testing.T) {
 	}
 	// rpm succeeds only when every queried package is ffmpeg.
 	fakePath(t, map[string]string{"rpm": `for a in "$@"; do case "$a" in -q|--|ffmpeg) ;; *) exit 1;; esac; done`})
-	if codecs.Applied(newTestProbe()) {
+	if codecs.Applied(t.Context(), newTestProbe()) {
 		t.Error("ffmpeg alone must not count as codecs applied")
 	}
 	fakePath(t, map[string]string{"rpm": `exit 0`})
-	if !codecs.Applied(newTestProbe()) {
+	if !codecs.Applied(t.Context(), newTestProbe()) {
 		t.Error("all packages present must count as applied")
 	}
 }
 
-// runSwapScript runs swapfileScript against a temporary /swapfile and fstab,
-// with fake swapon/swapoff/fallocate/mkswap/findmnt, and returns the exit
-// error, the combined output and the calls recorded by the fakes.
-func runSwapScript(t *testing.T, prepare func(dir, swap, fstab string)) (out, calls string, err error) {
+// runSwapScript runs swapfileScript with the root file system fstype
+// against a temporary /swapfile, /swap and fstab, with fake swapon/swapoff/
+// fallocate/mkswap/findmnt/btrfs, and returns the exit error, the combined
+// output and the calls recorded by the fakes. The fake btrfs marks the
+// subvolumes it creates with a ".subvol" file, which "subvolume show"
+// checks.
+func runSwapScript(t *testing.T, fstype string, prepare func(dir, swap, swapdir, fstab string)) (out, calls string, err error) {
 	t.Helper()
 	dir := t.TempDir()
-	swap, fstab, log := filepath.Join(dir, "swapfile"), filepath.Join(dir, "fstab"), filepath.Join(dir, "calls")
+	swap, swapdir := filepath.Join(dir, "swapfile"), filepath.Join(dir, "swap")
+	fstab, log := filepath.Join(dir, "fstab"), filepath.Join(dir, "calls")
 	if werr := os.WriteFile(fstab, []byte("# fstab\n"), 0o644); werr != nil {
 		t.Fatal(werr)
 	}
-	prepare(dir, swap, fstab)
+	prepare(dir, swap, swapdir, fstab)
 	bin := filepath.Join(dir, "bin")
 	if merr := os.Mkdir(bin, 0o755); merr != nil {
 		t.Fatal(merr)
@@ -328,14 +336,25 @@ func runSwapScript(t *testing.T, prepare func(dir, swap, fstab string)) (out, ca
 		"swapoff":   `echo "swapoff $*" >> '` + log + `'; exit 0`,
 		"fallocate": `touch "$3"`,
 		"mkswap":    `exit 0`,
-		"findmnt":   `echo ext4`,
+		"findmnt":   `echo ` + fstype,
+		"btrfs": `echo "btrfs $*" >> '` + log + `'
+case "$1 $2" in
+"subvolume create") mkdir "$3" && touch "$3/.subvol";;
+"subvolume show") [ -e "$3/.subvol" ];;
+"filesystem mkswapfile") touch "$5";;
+*) exit 1;;
+esac`,
 	}
 	for name, body := range fakes {
 		if werr := os.WriteFile(filepath.Join(bin, name), []byte("#!/bin/sh\n"+body+"\n"), 0o755); werr != nil {
 			t.Fatal(werr)
 		}
 	}
-	script := strings.NewReplacer("/swapfile", swap, "/etc/fstab", fstab).Replace(swapfileScript)
+	script := strings.NewReplacer(
+		"root_swapfile=/swapfile", "root_swapfile="+swap,
+		"swapdir=/swap\n", "swapdir="+swapdir+"\n",
+		"/etc/fstab", fstab,
+	).Replace(swapfileScript)
 	args := []string{"-c", script, "bash"}
 	for _, key := range swapfileMessages {
 		args = append(args, i18n.Tr(key, nil))
@@ -349,13 +368,17 @@ func runSwapScript(t *testing.T, prepare func(dir, swap, fstab string)) (out, ca
 
 func TestSwapfileScript_Behaviour(t *testing.T) {
 	t.Run("success writes fstab", func(t *testing.T) {
-		out, _, err := runSwapScript(t, func(string, string, string) {})
+		var fstabPath, swapPath string
+		out, _, err := runSwapScript(t, "ext4", func(_, swap, _, fstab string) { swapPath, fstabPath = swap, fstab })
 		if err != nil {
 			t.Fatalf("%v\n%s", err, out)
 		}
+		if data, _ := os.ReadFile(fstabPath); !strings.Contains(string(data), swapPath+" none swap sw 0 0") {
+			t.Errorf("fstab = %q", data)
+		}
 	})
 	t.Run("symlink aborts", func(t *testing.T) {
-		out, _, err := runSwapScript(t, func(dir, swap, _ string) {
+		out, _, err := runSwapScript(t, "ext4", func(dir, swap, _, _ string) {
 			if lerr := os.Symlink(filepath.Join(dir, "elsewhere"), swap); lerr != nil {
 				t.Fatal(lerr)
 			}
@@ -366,7 +389,7 @@ func TestSwapfileScript_Behaviour(t *testing.T) {
 	})
 	t.Run("fstab failure fails and undoes", func(t *testing.T) {
 		var swapPath string
-		out, calls, err := runSwapScript(t, func(dir, swap, fstab string) {
+		out, calls, err := runSwapScript(t, "ext4", func(_, swap, _, fstab string) {
 			swapPath = swap
 			if rerr := os.Remove(fstab); rerr != nil {
 				t.Fatal(rerr)
@@ -383,6 +406,58 @@ func TestSwapfileScript_Behaviour(t *testing.T) {
 		}
 		if !strings.Contains(calls, "swapoff") {
 			t.Errorf("the swap must be deactivated, calls: %q", calls)
+		}
+	})
+	t.Run("btrfs creates the swapfile in its own subvolume", func(t *testing.T) {
+		var fstabPath, swapdirPath, rootSwap string
+		out, calls, err := runSwapScript(t, "btrfs", func(_, swap, swapdir, fstab string) { rootSwap, swapdirPath, fstabPath = swap, swapdir, fstab })
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		want := filepath.Join(swapdirPath, "swapfile")
+		for _, c := range []string{"btrfs subvolume create " + swapdirPath, "btrfs filesystem mkswapfile --size 4g " + want, "swapon " + want} {
+			if !strings.Contains(calls, c) {
+				t.Errorf("calls missing %q:\n%s", c, calls)
+			}
+		}
+		if data, _ := os.ReadFile(fstabPath); !strings.Contains(string(data), want+" none swap sw 0 0") {
+			t.Errorf("fstab = %q", data)
+		}
+		if _, serr := os.Lstat(rootSwap); serr == nil {
+			t.Error("no swapfile may be created at the root on btrfs")
+		}
+	})
+	t.Run("btrfs reuses an existing subvolume", func(t *testing.T) {
+		out, calls, err := runSwapScript(t, "btrfs", func(_, _, swapdir, _ string) {
+			if merr := os.Mkdir(swapdir, 0o755); merr != nil {
+				t.Fatal(merr)
+			}
+			if werr := os.WriteFile(filepath.Join(swapdir, ".subvol"), nil, 0o644); werr != nil {
+				t.Fatal(werr)
+			}
+		})
+		if err != nil || strings.Contains(calls, "subvolume create") {
+			t.Errorf("err = %v, calls:\n%s\n%s", err, calls, out)
+		}
+	})
+	t.Run("btrfs refuses a /swap that is not a subvolume", func(t *testing.T) {
+		out, calls, err := runSwapScript(t, "btrfs", func(_, _, swapdir, _ string) {
+			if merr := os.Mkdir(swapdir, 0o755); merr != nil {
+				t.Fatal(merr)
+			}
+		})
+		if err == nil || !strings.Contains(out, "subvolume btrfs") || strings.Contains(calls, "mkswapfile") {
+			t.Errorf("err = %v, calls:\n%s\n%s", err, calls, out)
+		}
+	})
+	t.Run("btrfs refuses a symlinked /swap", func(t *testing.T) {
+		out, calls, err := runSwapScript(t, "btrfs", func(dir, _, swapdir, _ string) {
+			if lerr := os.Symlink(dir, swapdir); lerr != nil {
+				t.Fatal(lerr)
+			}
+		})
+		if err == nil || !strings.Contains(out, "link simbólico") || strings.Contains(calls, "btrfs") {
+			t.Errorf("err = %v, calls:\n%s\n%s", err, calls, out)
 		}
 	})
 }
@@ -405,5 +480,17 @@ func TestProfiles_TextsAreTranslated(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// A failed ntfs-3g install on Fedora is reported as a completion with
+// warnings, not as success.
+func TestFedoraInstallNTFS_FailureIsReported(t *testing.T) {
+	executor.SetPrivilegedGate(func() (func(), error) { return nil, errors.New("refused") })
+	t.Cleanup(func() { executor.SetPrivilegedGate(nil) })
+	var buf bytes.Buffer
+	err := fedoraInstallNTFS(context.Background(), executor.New(&buf, &buf), &buf)
+	if !errors.Is(err, executor.ErrCompletedWithWarnings) {
+		t.Errorf("err = %v, want ErrCompletedWithWarnings\n%s", err, buf.String())
 	}
 }

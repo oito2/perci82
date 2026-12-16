@@ -48,7 +48,8 @@ const ITEM_TABLE_SCREENS = {
 };
 
 // itemTableButtons holds the enabled buttons of the rows on screen — all of
-// them are disabled while one action runs.
+// them are disabled while one action runs. A row built during a run starts
+// with its buttons disabled; the screen re-renders when the run ends.
 let itemTableButtons = [];
 
 function itemTableButton(label, cls, enabled, onClick) {
@@ -56,7 +57,7 @@ function itemTableButton(label, cls, enabled, onClick) {
   btn.type = "button";
   btn.className = "btn btn-sm " + cls;
   btn.textContent = label;
-  btn.disabled = !enabled;
+  btn.disabled = !enabled || running;
   btn.addEventListener("click", function () {
     if (running || btn.disabled) return;
     onClick();

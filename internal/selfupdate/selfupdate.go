@@ -222,26 +222,11 @@ func latestFromAPI(ctx context.Context, app string) (*Release, error) {
 	return best, nil
 }
 
-// githubToken returns a GitHub token for the API request: GH_TOKEN or
-// GITHUB_TOKEN, else the GitHub CLI's ("gh auth token"), else "". A
-// variable so tests never run gh.
-var githubToken = func(ctx context.Context) string {
-	for _, name := range []string{"GH_TOKEN", "GITHUB_TOKEN"} {
-		if v := strings.TrimSpace(os.Getenv(name)); v != "" {
-			return v
-		}
-	}
-	gh, err := exec.LookPath("gh")
-	if err != nil {
-		return ""
-	}
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	out, err := exec.CommandContext(ctx, gh, "auth", "token").Output() //nolint:gosec // fixed arguments, gh resolved by LookPath
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(string(out))
+// githubToken returns the GitHub token for the API request: the value of
+// the optional PERCI82_GITHUB_TOKEN variable, or "" to ask without one; no
+// other credential is read. A variable so tests can replace it.
+var githubToken = func(context.Context) string {
+	return strings.TrimSpace(os.Getenv("PERCI82_GITHUB_TOKEN"))
 }
 
 // packagedBinDir is where the .deb and .rpm packages install the

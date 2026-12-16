@@ -10,7 +10,7 @@ Installs, updates and removes the development tools: prerequisites, languages, A
 
 Each screen of the side list has an **Items** tab, where you choose what to do, and a **Run** tab, which shows the output of the running action. Only one action runs at a time.
 
-Packages come from `apt` (Debian/Ubuntu family) or `dnf` (Fedora). Package installs and removals ask for your password; what goes to your home folder doesn't. Several tools add lines to the startup file of your shell (`~/.bashrc`, `~/.zshrc` or `~/.config/fish/config.fish`, according to `$SHELL`) — open a new terminal to use them. Tools installed in `~/.local/bin` also add `export PATH="$HOME/.local/bin:$PATH"` (`fish_add_path $HOME/.local/bin` in fish) when that folder isn't in `PATH` yet.
+Packages come from `apt` (Debian/Ubuntu family) or `dnf` (Fedora). Package installs and removals ask for your password; what goes to your home folder doesn't. Several tools add lines to the startup file of your shell (`~/.bashrc`, `~/.zshrc` or `~/.config/fish/config.fish`, according to `$SHELL`) — open a new terminal to use them. Removing the Go, Rust or Flutter SDK takes its `PATH` line out of all three files, even if you changed shell since the install. Tools installed in `~/.local/bin` also add `export PATH="$HOME/.local/bin:$PATH"` (`fish_add_path $HOME/.local/bin` in fish) when that folder isn't in `PATH` yet.
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ Each row has its own **Install**, **Update** and **Uninstall** buttons. An item 
 | Node.js | The LTS version through nvm v0.40.8 (official script, checked by SHA-256 before it runs) in `~/.nvm` | Requires Curl; no password. Update moves to the newest LTS, carrying over the global npm packages. Uninstall deletes the whole `~/.nvm` (every version and global package, Codex CLI included) and the nvm lines in the shell startup files |
 | Flatpak Builder Tools | Packages `pipx`, `python3-aiohttp`, `python3-tomlkit`; clones `flatpak-builder-tools` into `~/tools/flatpak-builder-tools` at a fixed commit and installs `flatpak-node-generator` with `pipx` | Requires Git and Flatpak Builder. Uninstall keeps the three packages |
 | Libfuse2 | `libfuse2t64` (`apt`) or `fuse-libs` (`dnf`) | |
-| AppImageTool | Release 1.9.1 downloaded from GitHub (SHA-256 checked against the release's digest) into `/usr/local/bin/appimagetool` | Requires Curl |
+| AppImageTool | Release 1.9.1 downloaded from GitHub (SHA-256 checked against the release's digest) into `/usr/local/bin/appimagetool`; x86_64 and arm64 only | Requires Curl |
 | Mkcert | `mkcert` plus `libnss3-tools` (`apt`) or `nss-tools` (`dnf`) | |
 
 **Update** upgrades the packages (`apt-get install --only-upgrade` or `dnf upgrade`) or reruns the installer. Before removing packages, Perci82 Dev simulates the removal: if other packages would go with them, nothing is removed and the run lists them.
@@ -48,7 +48,7 @@ Same buttons and rules as [Prerequisites](#prerequisites).
 | SDK | Requires | Install | Uninstall |
 |---|---|---|---|
 | Go SDK | Curl | Newest stable release downloaded from `dl.google.com/go` (SHA-256 checked against `go.dev`) into `/usr/local/go` (password); adds `/usr/local/go/bin` to `PATH` | Removes `/usr/local/go` and its `PATH` line |
-| Rust (rustup) | Curl, Build Essential | `rustup-init` 1.29.1 from `static.rust-lang.org` (SHA-256 checked); stable toolchain with the default profile plus `rust-analyzer`, in `~/.cargo` and `~/.rustup`; adds `~/.cargo/bin` to `PATH` | `rustup self uninstall` (removes `~/.cargo`, programs from `cargo install` included, and `~/.rustup`) and the `PATH` line |
+| Rust (rustup) | Curl, Build Essential | `rustup-init` 1.29.1 from `static.rust-lang.org` (SHA-256 checked; x86_64 and arm64 only); stable toolchain with the default profile plus `rust-analyzer`, in `~/.cargo` and `~/.rustup`; adds `~/.cargo/bin` to `PATH` | `rustup self uninstall` (removes `~/.cargo`, programs from `cargo install` included, and `~/.rustup`) and the `PATH` line |
 | Flutter + Dart SDK | Git | See below | Removes `~/development/flutter` and its `PATH` line; the Android SDK and the Chrome wrapper stay |
 
 **Update** installs the newest Go release (nothing happens when it is already current), runs `rustup update`, or runs `flutter upgrade`.
@@ -109,7 +109,7 @@ Same buttons and rules as [Prerequisites](#prerequisites).
 Installs from a `.tar.gz` you download yourself from https://developer.android.com/studio. Click **Choose file**, pick the file, then **Install**; **Uninstall** doesn't need a file. There is no **Update**: Android Studio updates itself.
 
 - The file must be an Android Studio archive (every entry under `android-studio/`).
-- It is extracted into `/opt/android-studio`, owned by your user; the password is asked to prepare that folder. A previous install is kept as `/opt/android-studio.old` until the extraction succeeds.
+- It is extracted into `/opt/android-studio`, owned by your user; the password is asked to prepare that folder. A previous install is kept as `/opt/android-studio.old` until the extraction succeeds; its contents are then deleted, and the empty folder is removed the next time the password is asked to prepare `/opt/android-studio`.
 - The setup wizard opens in its own window. To get a menu entry, choose **Create Desktop Entry** in its gear (or three-dot) menu.
 - **Uninstall** (password, after a confirmation) removes `/opt/android-studio` and `~/.local/share/applications/jetbrains-studio.desktop`.
 

@@ -281,7 +281,7 @@ func ValidateApp(app config.AppContainer) error {
 		return i18n.NewError("docker.badURL")
 	}
 	if !ValidAppType(app.Type) {
-		return fmt.Errorf("unknown app type: %s", app.Type)
+		return errors.New(i18n.Tr("docker.badType", i18n.Args{"type": app.Type}))
 	}
 	needsNodeFields := app.Type == config.AppTypeNode || app.Type == config.AppTypePHPNode
 	if needsNodeFields {
@@ -294,6 +294,9 @@ func ValidateApp(app config.AppContainer) error {
 		if !ValidDevPort(app.DevPort) {
 			return errors.New(i18n.Tr("docker.badDevPort", i18n.Args{"port": app.DevPort}))
 		}
+	}
+	if strings.ContainsAny(app.DevCommand+app.WorkerCommand, "\r\n") {
+		return i18n.NewError("docker.commandLineBreak")
 	}
 	if app.Type == config.AppTypeNode && app.DBAccess {
 		return i18n.NewError("docker.nodeNoDB")
@@ -324,7 +327,7 @@ func ValidateApp(app config.AppContainer) error {
 
 	if app.Behat {
 		if app.Type != config.AppTypeMoodle {
-			return fmt.Errorf("behat is only available for moodle apps, not %s", app.Type)
+			return i18n.NewError("docker.behatMoodleOnly")
 		}
 		if _, ok := BehatHostFor(app.Folder); !ok {
 			return errors.New(i18n.Tr("docker.behatBadFolder", i18n.Args{"folder": app.Folder}))
@@ -337,7 +340,7 @@ func ValidateApp(app config.AppContainer) error {
 	offered := AppTools(app.Type)
 	for _, tool := range app.DisabledTools {
 		if !slices.Contains(offered, tool) {
-			return fmt.Errorf("unknown tool for a %s app: %q", app.Type, tool)
+			return errors.New(i18n.Tr("docker.unknownTool", i18n.Args{"type": app.Type, "tool": tool}))
 		}
 	}
 	return nil
@@ -809,5 +812,8 @@ func DeleteApp(ctx context.Context, exe *executor.Executor, stdout io.Writer, fo
 	removeAppWrappers(folder)
 	removeAppCommand(folder)
 	removeCronOf(ctx, exe, stdout, folder)
+	if dir, err := PHPConfDir(folder); err == nil {
+		_ = os.RemoveAll(dir)
+	}
 	return ReloadNginxConfig(ctx, exe, stdout, apps)
 }

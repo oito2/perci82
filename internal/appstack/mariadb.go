@@ -280,16 +280,7 @@ func RecreateMariaDB(ctx context.Context, exe *executor.Executor, stdout io.Writ
 // user first. Any Container Aplicativo created with DBAccess=true keeps
 // its now-stale credentials until it is edited or recreated.
 func DeleteMariaDB(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	present, err := containerPresent(ctx, exe, MariaDBContainerName)
-	if err != nil {
-		return err
-	}
-	if present {
-		if err := RemoveMariaDB(ctx, exe, stdout); err != nil {
-			return err
-		}
-	}
-	if err := config.Update(func(cfg *config.Config) error {
+	return deleteInfra(ctx, exe, stdout, MariaDBContainerName, "mariadb container", func(cfg *config.Config) {
 		// DBUser/DBPass are cleared, but the data directory stays on disk with
 		// the credentials it was created with, so a later CreateMariaDB over it
 		// can be checked (checkMariaDBCredentials) and reuses the same root
@@ -300,11 +291,7 @@ func DeleteMariaDB(ctx context.Context, exe *executor.Executor, stdout io.Writer
 			DataUser:   firstNonEmpty(m.DataUser, m.DBUser),
 			DataPass:   firstNonEmpty(m.DataPass, m.DBPass),
 		}
-		return nil
-	}); err != nil {
-		return fmt.Errorf("%s: %w", i18n.Tr("docker.removedNotSaved", i18n.Args{"name": "mariadb"}), err)
-	}
-	return nil
+	})
 }
 
 // CheckMariaDBCredentials validates the format of dbUser/dbPass and then

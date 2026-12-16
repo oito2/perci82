@@ -216,6 +216,28 @@ func TestInstall_CodexForeignEntryIsNotReplaced(t *testing.T) {
 	}
 }
 
+// An unreadable Claude Code state file fails the registration instead of
+// skipping the ownership check.
+func TestInstall_InvalidClaudeStateIsNotSkipped(t *testing.T) {
+	env := newAgentsEnv(t)
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+	if err := os.WriteFile(filepath.Join(env.home, ".claude.json"), []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	agents, err := Install(context.Background(), &executor.Executor{}, io.Discard, "filesystem", true, "", "/p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.Contains(agents, AgentClaude) {
+		t.Errorf("Claude Code must not count as accepted: %v", agents)
+	}
+	for _, c := range argsOf(env.calls(t)) {
+		if strings.HasPrefix(c, "claude mcp add") {
+			t.Errorf("claude mcp add ran without checking the existing entry: %q", c)
+		}
+	}
+}
+
 // Launcher missing: nothing is registered or removed.
 func TestInstallUpdate_RefuseWithoutLauncher(t *testing.T) {
 	for slug, tool := range map[string]string{"filesystem": "npx", "dbhub": "npx", "gopls": "gopls"} {
@@ -254,10 +276,13 @@ func lookBash() (string, error) {
 	return p, nil
 }
 
-// The Codex marketplace is added at a fixed commit.
-func TestDartFlutter_CodexMarketplaceIsPinned(t *testing.T) {
+// Both marketplaces are added at the same fixed commit.
+func TestDartFlutter_MarketplacesArePinned(t *testing.T) {
 	if !regexp.MustCompile(`^flutter/agent-plugins@[0-9a-f]{40}$`).MatchString(dartFlutterCodexMarket) {
 		t.Errorf("codex marketplace = %q, want owner/repo@<full sha>", dartFlutterCodexMarket)
+	}
+	if !regexp.MustCompile(`^flutter/agent-plugins#[0-9a-f]{40}$`).MatchString(dartFlutterClaudeMarket) {
+		t.Errorf("claude marketplace = %q, want owner/repo#<full sha>", dartFlutterClaudeMarket)
 	}
 }
 

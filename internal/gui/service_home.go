@@ -73,11 +73,11 @@ func (h *SystemHomeService) GetSections() []Section {
 // with one "Repositórios" item per registered Git account (an unreadable
 // config lists none).
 func (h *DevHomeService) GetSections() []Section {
-	var accounts []config.GitAccount
-	if cfg, err := config.Load(); err == nil {
-		accounts = cfg.GitAccounts
+	cfg, err := config.Load()
+	if err != nil {
+		return devSections(languageState("").Locale, nil)
 	}
-	return devSections(h.GetLanguage().Locale, accounts)
+	return devSections(languageState(cfg.Language).Locale, cfg.GitAccounts)
 }
 
 // GetTheme returns Perci82 System's theme choice (~/.perci/config.yaml,

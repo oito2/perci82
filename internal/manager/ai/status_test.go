@@ -16,6 +16,7 @@
 package ai
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
@@ -33,7 +34,7 @@ func TestGuideStatus(t *testing.T) {
 	if got := GuideStatus(dir, bash); got != "" {
 		t.Errorf("missing standard: %q", got)
 	}
-	if err := GenerateSharedFiles(dir, []Model{bash}, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if got := GuideStatus(dir, bash); got != StatusApplied {
@@ -128,7 +129,7 @@ func TestSuggestPreset(t *testing.T) {
 func TestPreview(t *testing.T) {
 	bash := modelByName(t, "Linux Bash")
 	dir := t.TempDir()
-	changes, err := Preview(dir, []Model{bash}, []string{AgentClaude})
+	changes, err := Preview(context.Background(), testExe, dir, []Model{bash}, []string{AgentClaude})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,13 +146,13 @@ func TestPreview(t *testing.T) {
 		t.Errorf("Preview wrote into the folder: %v", entries)
 	}
 
-	if err := GenerateSharedFiles(dir, []Model{bash}, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if changes, err := Preview(dir, []Model{bash}, []string{AgentClaude}); err != nil || len(changes) != 0 {
+	if changes, err := Preview(context.Background(), testExe, dir, []Model{bash}, []string{AgentClaude}); err != nil || len(changes) != 0 {
 		t.Errorf("Preview after the same Aplicar = %v, %v", changes, err)
 	}
-	changes, err = Preview(dir, nil, []string{AgentCodex})
+	changes, err = Preview(context.Background(), testExe, dir, nil, []string{AgentCodex})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +168,7 @@ func TestPreview(t *testing.T) {
 	if got["CLAUDE.md"] != "remove" || got[filepath.Join(".instructions", "BASH.md")] != "remove" || got["AGENTS.md"] != "update" || got[filepath.Join(".instructions", "PROJECT.md")] != "" {
 		t.Errorf("switching to Codex without standards: %v", got)
 	}
-	if _, err := Preview(dir, nil, nil); err == nil {
+	if _, err := Preview(context.Background(), testExe, dir, nil, nil); err == nil {
 		t.Error("Preview without agents succeeded")
 	}
 }
@@ -184,7 +185,7 @@ func TestPreview_Links(t *testing.T) {
 	if err := os.Symlink("AGENTS.md", filepath.Join(dir, "CLAUDE.md")); err != nil {
 		t.Fatal(err)
 	}
-	changes, err := Preview(dir, nil, []string{AgentClaude})
+	changes, err := Preview(context.Background(), testExe, dir, nil, []string{AgentClaude})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -217,13 +218,13 @@ func TestPreview_UsesTheProjectGitListing(t *testing.T) {
 			t.Fatalf("git %v: %v: %s", args, err, out)
 		}
 	}
-	if err := GenerateSharedFiles(dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(readFile(t, filepath.Join(dir, claudeSettingsPath)), "Read(vendor/**)") {
 		t.Fatal("a tracked vendor/ was denied")
 	}
-	if changes, err := Preview(dir, nil, []string{AgentClaude}); err != nil || len(changes) != 0 {
+	if changes, err := Preview(context.Background(), testExe, dir, nil, []string{AgentClaude}); err != nil || len(changes) != 0 {
 		t.Errorf("Preview = %v, %v", changes, err)
 	}
 }
@@ -232,11 +233,11 @@ func TestPreview_UsesTheProjectGitListing(t *testing.T) {
 func TestPreview_HidesBackups(t *testing.T) {
 	bash := modelByName(t, "Linux Bash")
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, []Model{bash}, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	write(t, filepath.Join(dir, ".instructions", "BASH.md"), "mine\n")
-	changes, err := Preview(dir, []Model{bash}, []string{AgentCodex})
+	changes, err := Preview(context.Background(), testExe, dir, []Model{bash}, []string{AgentCodex})
 	if err != nil || len(changes) != 1 || changes[0] != (Change{Path: filepath.Join(".instructions", "BASH.md"), Action: "update"}) {
 		t.Errorf("Preview = %v, %v", changes, err)
 	}

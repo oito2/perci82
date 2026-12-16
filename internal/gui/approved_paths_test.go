@@ -19,6 +19,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -102,6 +103,11 @@ func TestWithYAMLExt(t *testing.T) {
 		{"cancelled", "", nil, ""},
 		{"dialog error", "/tmp/export", boom, "/tmp/export"},
 	}
+	dir := t.TempDir()
+	for i := range tests {
+		tests[i].path = strings.Replace(tests[i].path, "/tmp", dir, 1)
+		tests[i].want = strings.Replace(tests[i].want, "/tmp", dir, 1)
+	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := withYAMLExt(tc.path, tc.err)
@@ -112,5 +118,25 @@ func TestWithYAMLExt(t *testing.T) {
 				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// A name typed without the extension is refused when the name with
+// ".yaml" already exists, and that file is left untouched.
+func TestWithYAMLExt_RefusesAnExistingFileWithTheExtension(t *testing.T) {
+	dir := t.TempDir()
+	existing := filepath.Join(dir, "backup.yaml")
+	if err := os.WriteFile(existing, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := withYAMLExt(filepath.Join(dir, "backup"), nil)
+	if err == nil {
+		t.Fatalf("withYAMLExt = %q, want an error", got)
+	}
+	if got != "" {
+		t.Errorf("path = %q, want empty", got)
+	}
+	if !strings.Contains(err.Error(), existing) {
+		t.Errorf("error %q does not name %s", err, existing)
 	}
 }

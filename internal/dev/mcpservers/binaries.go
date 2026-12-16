@@ -19,7 +19,6 @@ import (
 	"bufio"
 	"context"
 	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -226,30 +225,21 @@ func releaseChecksum(ctx context.Context, rel binaryRelease) (string, error) {
 	return "", fmt.Errorf("no entry for %s in %s", rel.asset, checksumsAssetName)
 }
 
-// fileSHA256 returns the hex SHA-256 of the file at path.
-func fileSHA256(path string) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = f.Close() }()
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(h.Sum(nil)), nil
-}
-
 // binaryState reports whether a file exists at path and whether it is the
-// one Perci installed (its SHA-256 equals owned.SHA256).
+// one Perci installed (its SHA-256 equals owned.SHA256). A symlink or any
+// other non-regular file is never Perci's.
 func binaryState(path string, owned BinaryInfo) (exists, ours bool, err error) {
-	if _, err := os.Lstat(path); err != nil {
+	info, err := os.Lstat(path)
+	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return false, false, nil
 		}
 		return false, false, err
 	}
-	sum, err := fileSHA256(path)
+	if !info.Mode().IsRegular() {
+		return true, false, nil
+	}
+	sum, err := fsutil.FileSHA256(path)
 	if err != nil {
 		return true, false, err
 	}
@@ -338,10 +328,6 @@ func EnsureBinary(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 	if exists {
 		return BinaryInfo{}, false, fmt.Errorf("%s: %w", path, errForeignBinary)
 	}
-	if exe.DryRun {
-		ui.Info(stdout, i18n.Tr("mcp.binary.dryRun", i18n.Args{"path": path}))
-		return BinaryInfo{}, false, nil
-	}
 	ctx, cancel := nettimeout.Context(ctx)
 	defer cancel()
 	rel, err := latestBinaryRelease(ctx, b)
@@ -375,10 +361,6 @@ func UpdateBinary(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 	if exists && !ours {
 		return BinaryInfo{}, fmt.Errorf("%s: %w", path, errForeignBinary)
 	}
-	if exe.DryRun {
-		ui.Info(stdout, i18n.Tr("mcp.binary.dryRun", i18n.Args{"path": path}))
-		return owned, nil
-	}
 	ctx, cancel := nettimeout.Context(ctx)
 	defer cancel()
 	rel, err := latestBinaryRelease(ctx, b)
@@ -409,9 +391,6 @@ func RemoveBinary(stdout io.Writer, exe *executor.Executor, slug string, owned B
 		return nil
 	case !ours:
 		ui.Warning(stdout, i18n.Tr("mcp.binary.keptForeign", i18n.Args{"path": path}))
-		return nil
-	case exe.DryRun:
-		ui.Info(stdout, i18n.Tr("mcp.binary.dryRun", i18n.Args{"path": path}))
 		return nil
 	}
 	if err := os.Remove(path); err != nil {

@@ -63,7 +63,7 @@ func CheckRemoval(ctx context.Context, exe *executor.Executor, family string, pk
 		if err != nil {
 			return fmt.Errorf("simulate removing %s: %w", strings.Join(pkgs, ", "), err)
 		}
-		if !exe.DryRun && !dnfPlanPrinted(sim) {
+		if !dnfPlanPrinted(sim) {
 			return errors.New(i18n.Tr("prereq.simulateFailed", i18n.Args{"packages": strings.Join(pkgs, ", "), "output": strings.TrimSpace(sim)}))
 		}
 		extra = extraDnfRemovals(sim, pkgs)

@@ -31,6 +31,7 @@ import (
 	"time"
 
 	"github.com/oito2/perci82/internal/dev/nettimeout"
+	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
@@ -76,8 +77,8 @@ func InstalledVersion(ctx context.Context, exe *executor.Executor) (bool, string
 	if err != nil {
 		return false, ""
 	}
-	// Output: "go version go1.26.3 linux/amd64" — anything else (e.g. a
-	// DryRun placeholder) isn't a Go toolchain.
+	// Output: "go version go1.26.3 linux/amd64" — anything else isn't a
+	// Go toolchain.
 	parts := strings.Fields(strings.TrimSpace(out))
 	if len(parts) >= 3 && parts[0] == "go" && parts[1] == "version" && strings.HasPrefix(parts[2], "go") {
 		return true, parts[2]
@@ -98,6 +99,9 @@ func fetchReleases(ctx context.Context) ([]goRelease, error) {
 		return nil, fmt.Errorf("query the API: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("query the API: status %d", resp.StatusCode)
+	}
 
 	var releases []goRelease
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&releases); err != nil {
@@ -258,22 +262,14 @@ func Uninstall(ctx context.Context, exe *executor.Executor, stdout io.Writer) er
 	return nil
 }
 
-// RemovePathFromBashrc removes the "# Go" comment and PATH export line.
+// RemovePathFromBashrc removes the "# Go" comment and PATH export line
+// from every rc file EnsurePathInBashrc may have written.
 func RemovePathFromBashrc(stdout io.Writer) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return
 	}
-	candidates := shellrc.Dedup([]string{filepath.Join(home, ".bashrc"), shellrc.File(home)})
-	for _, entry := range []string{pathEntry, legacyPathEntry} {
-		for _, res := range shellrc.RemoveEntry(candidates, "# Go", entry) {
-			if res.Err != nil {
-				ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": res.Path, "error": res.Err.Error()}))
-				continue
-			}
-			ui.Info(stdout, i18n.Tr("dev.pathRemoved", i18n.Args{"path": res.Path}))
-		}
-	}
+	rcpath.RemovePath(stdout, home, "# Go", pathEntry, legacyPathEntry)
 }
 
 // EnsurePathInBashrc adds /usr/local/go/bin to PATH in the current shell's RC file.
@@ -289,14 +285,7 @@ func EnsurePathInBashrc(stdout io.Writer) {
 	if hasLine(rc, legacyPathEntry) {
 		shellrc.RemoveEntry([]string{rc}, "# Go", legacyPathEntry)
 	}
-	appended, err := shellrc.AppendIfMissing(rc, "# Go", pathEntry)
-	if err != nil {
-		ui.Warning(stdout, i18n.Tr("dev.rcFailed", i18n.Args{"path": rc, "error": err.Error()}))
-		return
-	}
-	if appended {
-		ui.Info(stdout, i18n.Tr("dev.pathUpdated", i18n.Args{"path": rc}))
-	}
+	rcpath.EnsurePath(stdout, home, "# Go", pathEntry)
 }
 
 // hasLine reports whether path contains line as a whole line.

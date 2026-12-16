@@ -35,15 +35,23 @@ const (
 // themed icon name ("" for none). It fails when the desktop has no
 // notification server.
 func Send(ctx context.Context, appName, icon, summary, body string) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	// Notify(app_name, replaces_id, app_icon, summary, body, actions,
+	// hints, expire_timeout): a new notification, no actions or hints,
+	// expiring after the server's default time.
+	return callNotify(ctx, appName, uint32(0), icon, summary, body, []string{}, map[string]dbus.Variant{}, int32(-1))
+}
+
+// callNotify calls the notification service's Notify method with args on
+// the session bus; tests replace it.
+var callNotify = func(ctx context.Context, args ...any) error {
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
 		return fmt.Errorf("connect to the session bus: %w", err)
 	}
 	defer func() { _ = conn.Close() }()
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	call := conn.Object(service, path).CallWithContext(ctx, service+".Notify", 0,
-		appName, uint32(0), icon, summary, body, []string{}, map[string]dbus.Variant{}, int32(-1))
+	call := conn.Object(service, path).CallWithContext(ctx, service+".Notify", 0, args...)
 	if call.Err != nil {
 		return fmt.Errorf("send the notification: %w", call.Err)
 	}

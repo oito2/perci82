@@ -84,7 +84,7 @@ func TestInstallPkgs(t *testing.T) {
 		if n := strings.Count(out, "pkexec"); n != 1 {
 			t.Errorf("pkexec called %d times, want 1:\n%s", n, out)
 		}
-		for _, want := range []string{"'DEBIAN_FRONTEND=noninteractive' 'apt-get'", "'Dpkg::Options::=--force-confold' 'update'", "'install' '-y' '--' 'git' 'curl'"} {
+		for _, want := range []string{"'DEBIAN_FRONTEND=noninteractive' '/usr/bin/apt-get'", "'Dpkg::Options::=--force-confold' 'update'", "'install' '-y' '--' 'git' 'curl'"} {
 			if !strings.Contains(out, want) {
 				t.Errorf("missing %q:\n%s", want, out)
 			}

@@ -25,6 +25,8 @@ Perci82 Dev runs once per session: opening it again brings the running window to
 | **Repositories** | The number of Git accounts and of repositories found in their folders; **No account** without accounts |
 | **Version** | Perci82 Dev's version, with an **up to date** or **update available** badge after each check |
 
+The Docker containers, Diagnostics and Repositories cards are read when Overview opens; opening it again within a minute keeps the values shown, unless an action, or a start, stop or restart of a container, ended meanwhile.
+
 ## Updates
 
 The app checks for a newer release when the screen opens (again at most every 10 minutes); **Check** checks at once. It reads Perci82 Dev's newest version from the package repository site (`https://oito2.github.io/perci82/latest/dev.json`) and, when that fails, from Perci82 Dev's releases on GitHub (tags `dev-vX.Y.Z`).

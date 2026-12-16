@@ -48,7 +48,7 @@ type TrayService struct {
 	app           config.App
 	mainWindow    *application.WebviewWindow
 	windowMu      sync.Mutex
-	tray          *statusnotifier.Item
+	tray          trayIcon
 	compactWindow *application.WebviewWindow
 	windowIcon    []byte
 	// trayIconName is the themed icon the panel paints in its own color.
@@ -62,6 +62,18 @@ type TrayService struct {
 	// stopWatch stops Perci82 System's watch for updates; nil while it
 	// doesn't run. Guarded by windowMu.
 	stopWatch context.CancelFunc
+}
+
+// trayIcon is the part of a statusnotifier.Item the tray service uses.
+type trayIcon interface {
+	SetPixmap(p statusnotifier.Pixmap)
+	SetMenu(items []statusnotifier.MenuItem)
+	Close() error
+}
+
+// startTrayIcon shows a tray icon on the panel; tests replace it.
+var startTrayIcon = func(opts statusnotifier.Options) (trayIcon, error) {
+	return statusnotifier.Start(opts)
 }
 
 // isSystem reports whether the tray belongs to Perci82 System.
@@ -105,10 +117,17 @@ func (t *TrayService) GetTrayEnabled() bool {
 
 // SetTrayEnabled turns the system tray icon on/off (Home ::
 // Configurações) — applies instantly, no restart needed: the icon is
-// created and removed at runtime. Always reloads the config
+// created and removed at runtime. Turning it on creates the icon before
+// saving the setting, and removes the icon again when saving fails, so
+// the setting is never on without an icon. Always reloads the config
 // before writing — don't overwrite fields another process changed while
 // the GUI was open.
 func (t *TrayService) SetTrayEnabled(enabled bool) error {
+	if enabled {
+		if err := t.ensureTray(); err != nil {
+			return err
+		}
+	}
 	if err := config.Update(func(cfg *config.Config) error {
 		if t.isSystem() {
 			cfg.SystemTrayEnabled = enabled
@@ -117,12 +136,12 @@ func (t *TrayService) SetTrayEnabled(enabled bool) error {
 		}
 		return nil
 	}); err != nil {
+		if enabled {
+			t.destroyTray()
+		}
 		return err
 	}
 	if enabled {
-		if err := t.ensureTray(); err != nil {
-			return err
-		}
 		return writeAutostartDesktopFile(t.app)
 	}
 	t.destroyTray()
@@ -151,7 +170,7 @@ func (t *TrayService) ensureTray() error {
 	if p, ok := t.fallbackPixmap(); ok {
 		opts.Pixmap = &p
 	}
-	item, err := statusnotifier.Start(opts)
+	item, err := startTrayIcon(opts)
 	if err != nil {
 		return fmt.Errorf("show the tray icon: %w", err)
 	}

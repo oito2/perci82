@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"os"
 	"path/filepath"
@@ -31,7 +32,7 @@ import (
 // with its notes folder at notesDir, as "Aplicar" does.
 func applyWithNotes(t *testing.T, project, name, notesDir string) {
 	t.Helper()
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, notesDir, "", io.Discard); err != nil {
+	if err := RegenerateWithNotes(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, notesDir, "", io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if err := RecordContext(name, project, []string{"Go"}, []string{AgentClaude}); err != nil {
@@ -136,7 +137,7 @@ func TestNotes_CustomFolderAndMove(t *testing.T) {
 
 	// Moving to a new folder previews the move, then carries the notes.
 	second := filepath.Join(base, "arquivo", "loja")
-	changes, err := PreviewWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, second, "")
+	changes, err := PreviewWithNotes(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, second, "")
 	if err != nil || !slices.ContainsFunc(changes, func(c Change) bool { return c.Action == "move" && c.Path == first+" → "+second }) {
 		t.Errorf("preview of a move = %+v, %v", changes, err)
 	}
@@ -144,7 +145,7 @@ func TestNotes_CustomFolderAndMove(t *testing.T) {
 		t.Error("the preview moved the notes")
 	}
 	var out bytes.Buffer
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, second, "", &out); err != nil {
+	if err := RegenerateWithNotes(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, second, "", &out); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(first); !os.IsNotExist(err) || readFile(t, filepath.Join(second, "notes", "ideia.md")) != "nota" {
@@ -157,12 +158,12 @@ func TestNotes_CustomFolderAndMove(t *testing.T) {
 	// A destination that holds files keeps the old folder where it is.
 	third := filepath.Join(base, "cheia")
 	write(t, filepath.Join(third, "x.md"), "x")
-	changes, err = PreviewWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, third, "")
+	changes, err = PreviewWithNotes(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, third, "")
 	if err != nil || !slices.ContainsFunc(changes, func(c Change) bool { return c.Action == "keep" && c.Path == second }) {
 		t.Errorf("preview with a full destination = %+v, %v", changes, err)
 	}
 	out.Reset()
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, third, "", &out); err != nil {
+	if err := RegenerateWithNotes(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, third, "", &out); err != nil {
 		t.Fatal(err)
 	}
 	if !isNotesFolder(second) || !isNotesFolder(third) || NotesDir(project) != third {
@@ -184,7 +185,7 @@ func TestNotes_ChangedFolderMakesContextOutdated(t *testing.T) {
 	if st, err := ContextState(rec); err != nil || st.State != StatusOutdated {
 		t.Errorf("state after the notes folder changed = %+v, %v", st, err)
 	}
-	if err := RegenerateSharedFiles(project, ModelsNamed(rec.Models), rec.Agents, false, io.Discard); err != nil {
+	if err := RegenerateSharedFiles(context.Background(), testExe, project, ModelsNamed(rec.Models), rec.Agents, false, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if st, _ := ContextState(rec); st.State != StatusApplied {
@@ -256,7 +257,7 @@ func TestTransfer_NotesFolder(t *testing.T) {
 		t.Errorf("plan with a free notes folder = %+v", plan[0])
 	}
 	var out bytes.Buffer
-	if err := Import(&out, loaded, []ImportPick{{Source: "Loja", Name: "Loja", Path: moved}}, ws, false); err != nil {
+	if err := Import(context.Background(), testExe, &out, loaded, []ImportPick{{Source: "Loja", Name: "Loja", Path: moved}}, ws, false); err != nil {
 		t.Fatalf("%v: %s", err, out.String())
 	}
 	if got := NotesDir(moved); got != filepath.Join(base, "clientes", "loja") {

@@ -74,10 +74,17 @@ func TestBuildSudoSequenceScript_SoftReportExitStatus(t *testing.T) {
 		{"plain soft failure", []PrivilegedStep{{Name: "false", Soft: true, WarnMessage: "w"}, touch}, 0, true},
 		{"soft report success", []PrivilegedStep{{Name: "true", Soft: true, SoftReport: true}, touch}, 0, true},
 		{"hard failure", []PrivilegedStep{{Name: "sh", Args: []string{"-c", "exit 3"}}, touch}, 3, false},
+		{"hard failure 97 with soft report", []PrivilegedStep{{Name: "true", Soft: true, SoftReport: true}, {Name: "sh", Args: []string{"-c", "exit 97"}}, touch}, 1, false},
+		{"hard failure 3 with soft report", []PrivilegedStep{{Name: "true", Soft: true, SoftReport: true}, {Name: "sh", Args: []string{"-c", "exit 3"}}, touch}, 3, false},
+		{"hard success with soft report", []PrivilegedStep{{Name: "false", Soft: true, SoftReport: true, WarnMessage: "w"}, {Name: "true"}, touch}, softReportExitCode, true},
 	}
 	for _, tc := range cases {
 		_ = os.Remove(marker)
-		err := exec.CommandContext(t.Context(), "sh", "-c", buildSudoSequenceScript(tc.steps)).Run()
+		script, err := buildSudoSequenceScript(tc.steps)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = exec.CommandContext(t.Context(), "sh", "-c", script).Run()
 		got := 0
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {

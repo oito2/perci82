@@ -57,19 +57,32 @@ const refreshTimeout = 5 * time.Second
 
 // RefreshPath replaces this process's PATH with the one shellPrelude
 // builds, so tools installed into ~/.local/bin or through nvm are found
-// without restarting. On failure the current PATH is kept.
+// without restarting. On failure, or when the shell prints anything but a
+// list of absolute folders, the current PATH is kept.
 func RefreshPath(ctx context.Context, exe *executor.Executor) {
-	if exe.DryRun {
-		return
-	}
 	// A slow or stuck nvm.sh must never hold up the window or an action.
 	ctx, cancel := context.WithTimeout(ctx, refreshTimeout)
 	defer cancel()
 	out, err := exe.Output(ctx, executor.Options{}, "bash", "-c", shellPrelude+`printf '%s' "$PATH"`)
-	if err != nil || strings.TrimSpace(out) == "" {
+	path := strings.TrimSpace(out)
+	if err != nil || !absoluteList(path) {
 		return
 	}
-	_ = os.Setenv("PATH", strings.TrimSpace(out))
+	_ = os.Setenv("PATH", path)
+}
+
+// absoluteList reports whether path is a non-empty PATH value whose every
+// non-empty entry is an absolute folder.
+func absoluteList(path string) bool {
+	if path == "" {
+		return false
+	}
+	for _, p := range filepath.SplitList(path) {
+		if p != "" && !filepath.IsAbs(p) {
+			return false
+		}
+	}
+	return true
 }
 
 // EnsureInPath adds $HOME/.local/bin to the user's shell rc file

@@ -197,6 +197,57 @@ test("theme: the saved choice sets data-oito2-scheme, following the system schem
   assert.equal(scheme(), "light-blue-hc");
 });
 
+test("theme: a choice that can't be saved goes back to the previous theme", async () => {
+  const { ctx, element } = load({
+    GetThemeOptions: THEME_OPTIONS,
+    GetSystemScheme: { scheme: "dark-cyan", highContrast: false },
+    GetTheme: "system",
+    SetTheme: () => Promise.reject(new Error("disk full")),
+  });
+  const scheme = () => evalIn(ctx, "document.documentElement").attributes["data-oito2-scheme"];
+  ctx.renderSelfConfigScreen();
+  await tick();
+  await tick();
+  const nord = element("cfg-theme-grid").children.find((b) => b.textContent === "Nord Dark");
+  nord.listeners.click[0]();
+  await tick();
+  await tick();
+  assert.equal(evalIn(ctx, "themeChoice"), "system");
+  assert.equal(scheme(), "dark-cyan");
+  const active = element("cfg-theme-grid").children.filter((b) => b.className.includes("btn-active"));
+  assert.equal(active.length, 1);
+  assert.equal(active[0].getAttribute("data-i18n"), "settings.system");
+  assert.match(element("error-modal-message").textContent, /disk full/);
+});
+
+test("Configurações: a Flatpak scope that can't be saved goes back to the saved one", async () => {
+  let fail = true;
+  const { ctx, element } = load({
+    GetFlatpakScope: "system",
+    SetFlatpakScope: () => (fail ? Promise.reject(new Error("read-only")) : Promise.resolve()),
+  });
+  ctx.renderSelfConfigScreen();
+  await tick();
+  const select = element("sc-flatpak");
+  select.value = "user";
+  select.listeners.change[0]();
+  await tick();
+  await tick();
+  assert.equal(select.value, "system");
+  assert.match(element("error-modal-message").textContent, /read-only/);
+
+  fail = false;
+  select.value = "user";
+  select.listeners.change[0]();
+  await tick();
+  fail = true;
+  select.value = "system";
+  select.listeners.change[0]();
+  await tick();
+  await tick();
+  assert.equal(select.value, "user", "goes back to the last saved scope");
+});
+
 test("theme: the stylesheet with the OITO2 schemes is loaded, and daisyUI's theme file is not", () => {
   const html = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   assert.ok(html.includes('href="./css/oito2.css"'));
@@ -277,4 +328,19 @@ test("Sobre: name, version, license and the project links and credits, opened in
 // its "hidden" class.
 test("every hidden element can be hidden", () => {
   assert.deepEqual(unhideableClasses(distDir), []);
+});
+
+// window.App merges every service (Object.assign): a method name exported
+// by two services would silently call only the last one.
+test("bindings: no two services export the same method", () => {
+  const dir = path.join(distDir, "bindings/github.com/oito2/perci82/internal/gui");
+  const seen = new Map();
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith("service.js"));
+  assert.ok(files.length > 1, "service bindings: " + files.join(", "));
+  for (const f of files) {
+    for (const [, name] of fs.readFileSync(path.join(dir, f), "utf8").matchAll(/^export function (\w+)/gm)) {
+      assert.ok(!seen.has(name), name + " is exported by " + f + " and " + seen.get(name));
+      seen.set(name, f);
+    }
+  }
 });

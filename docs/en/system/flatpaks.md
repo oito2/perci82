@@ -57,8 +57,8 @@ Type at least 2 letters of the application's name and click **Search**: the scre
 
 ![Flatpaks → Installed apps](../../img/system-flatpaks-installed.png)
 
-Lists every Flatpak application installed for the system or for you, sorted by name, each with **update available** when an update is waiting and **Remove**, which asks first. Removing keeps the application's data in your home folder.
+Lists every Flatpak application installed for the system or for you, sorted by name, each with **update available** when an update is waiting and **Remove**, which asks first. Removing takes the application out of every scope it is installed in and keeps its data in your home folder.
 
 ## Scope
 
-When Flatpak or the Flathub remote is missing, the run installs and adds them first. Applications are installed in the scope chosen in [Settings](settings.md): **System (every user)**, the default, asks for your password; **User (only you)** doesn't. An application that fails doesn't stop the others: the run ends listing the ones that failed.
+When Flatpak or the Flathub remote is missing, the run installs and adds them first. Applications are installed in the scope chosen in [Settings](settings.md): **System (every user)**, the default, asks for your password; **User (only you)** doesn't. An application that fails doesn't stop the others: the run ends listing the ones that failed, including one to remove that is no longer installed.

@@ -20,6 +20,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -56,9 +57,7 @@ func (t *TrayService) systemTrayMenu(locale string) []statusnotifier.MenuItem {
 			application.InvokeAsync(t.FocusMainWindow)
 		}},
 		{Separator: true},
-		{Label: i18n.T(locale, "tray.checkUpdates", nil), OnClick: func() {
-			go t.notifyPending(context.Background(), true)
-		}},
+		{Label: i18n.T(locale, "tray.checkUpdates", nil), OnClick: t.checkUpdatesNow},
 		{Separator: true},
 		{Label: i18n.T(locale, "tray.quit", nil), OnClick: func() {
 			application.InvokeAsync(func() {
@@ -69,6 +68,27 @@ func (t *TrayService) systemTrayMenu(locale string) []statusnotifier.MenuItem {
 			})
 		}},
 	}
+}
+
+// checkingUpdates is true while a check started from the tray menu runs.
+var checkingUpdates atomic.Bool
+
+// trayCheckTimeout bounds a check started from the tray menu.
+const trayCheckTimeout = 10 * time.Minute
+
+// checkUpdatesNow checks for pending updates in the background and always
+// answers with a notification. A click while a check from the menu still
+// runs is ignored, so clicks never queue up checks.
+func (t *TrayService) checkUpdatesNow() {
+	if !checkingUpdates.CompareAndSwap(false, true) {
+		return
+	}
+	go func() {
+		defer checkingUpdates.Store(false)
+		ctx, cancel := context.WithTimeout(context.Background(), trayCheckTimeout)
+		defer cancel()
+		t.notifyPending(ctx, true)
+	}()
 }
 
 // watchUpdates checks for pending updates after updateWatchFirst and then

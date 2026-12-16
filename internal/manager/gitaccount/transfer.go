@@ -16,7 +16,6 @@
 package gitaccount
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -26,13 +25,12 @@ import (
 	"slices"
 	"strings"
 
-	"gopkg.in/yaml.v3"
-
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/manager/repofiles"
+	"github.com/oito2/perci82/internal/manager/transferfile"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -206,14 +204,7 @@ func WriteTransfer(path string, f TransferFile) error {
 		return ErrNothingToExport
 	}
 	f.Version = f.formatVersion()
-	data, err := yaml.Marshal(f)
-	if err != nil {
-		return fmt.Errorf("generate yaml: %w", err)
-	}
-	if err := fsutil.WriteFileAtomic(path, data, 0o600); err != nil {
-		return fmt.Errorf("write %s: %w", path, err)
-	}
-	return nil
+	return transferfile.Write(path, f)
 }
 
 // formatVersion returns the oldest file format version that holds f: 2
@@ -232,18 +223,22 @@ func (f TransferFile) formatVersion() int {
 	return 1
 }
 
-// LoadTransfer reads and validates the export file at path. Unknown keys
-// are refused, so a file of another kind (such as the Docker export) is
-// not mistaken for one.
+// LoadTransfer reads and validates the export file at path
+// (ParseTransfer).
 func LoadTransfer(path string) (TransferFile, error) {
-	data, err := os.ReadFile(path)
+	data, err := transferfile.Read(path)
 	if err != nil {
-		return TransferFile{}, fmt.Errorf("read %s: %w", path, err)
+		return TransferFile{}, err
 	}
+	return ParseTransfer(path, data)
+}
+
+// ParseTransfer parses and validates data, the content of the export file
+// at path (named in the errors). Unknown keys are refused, so a file of
+// another kind (such as the Docker export) is not mistaken for one.
+func ParseTransfer(path string, data []byte) (TransferFile, error) {
 	var f TransferFile
-	dec := yaml.NewDecoder(bytes.NewReader(data))
-	dec.KnownFields(true)
-	if err := dec.Decode(&f); err != nil {
+	if err := transferfile.Decode(data, &f); err != nil {
 		return TransferFile{}, fmt.Errorf("%s: %w", i18n.Tr("git.notTransferFile", i18n.Args{"path": path}), err)
 	}
 	if err := f.Validate(); err != nil {
@@ -257,11 +252,8 @@ func LoadTransfer(path string) (TransferFile, error) {
 // names, users and folders, and every repository's path and URL. Nothing
 // in the file is trusted to be well-formed.
 func (f TransferFile) Validate() error {
-	switch {
-	case f.Version == 0:
-		return i18n.NewError("git.noVersion")
-	case f.Version > TransferVersion:
-		return errors.New(i18n.Tr("git.newerVersion", i18n.Args{"version": f.Version, "supported": TransferVersion}))
+	if err := transferfile.CheckVersion(f.Version, TransferVersion); err != nil {
+		return err
 	}
 	var accounts []config.GitAccount
 	for _, t := range f.Accounts {

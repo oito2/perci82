@@ -15,7 +15,7 @@ Frees up space by deleting caches and leftovers that are safe to remove. Each it
 | **Downloaded packages** | The packages the package manager kept after installing them: `apt-get clean` or `dnf clean all` | Yes |
 | **Journal logs** | System logs older than 7 days: `journalctl --vacuum-time=7d` | Yes |
 | **Unused Flatpak runtimes** | Runtimes no installed application uses any more: `flatpak uninstall --unused`, for the system and for you | For the system's |
-| **Thumbnails** | The thumbnail cache of images and videos, `~/.cache/thumbnails`; the file manager creates them again when needed | No |
+| **Thumbnails** | The thumbnail cache of images and videos, `~/.cache/thumbnails` (never followed when it is a symbolic link); the file manager creates them again when needed | No |
 | **Trash** | Empties the trash with `gio trash --empty`; the files in it are deleted for good, so it asks first | No |
 
 Unchecked by default. The size of the unused Flatpak runtimes isn't known before removing them (**unknown size**). An item the system can't clean (no `apt` or `dnf`, no `journalctl`, no Flatpak, no `gio`) shows **not available on this system** and can't be checked.

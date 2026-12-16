@@ -252,10 +252,10 @@ func TestRun_PrivilegedStepsRunAsOneSudoSequence(t *testing.T) {
 		"'full-upgrade'",
 		"'autoremove'",
 		"'autoclean'",
-		"'snap'", "'refresh'",
-		"'flatpak'", "'update'", "'--system'",
-		"'flatpak'", "'uninstall'", "'--system'", "'--unused'",
-		"'journalctl'", "'--vacuum-time=7d'",
+		"/snap'", "'refresh'",
+		"/flatpak'", "'update'", "'--system'",
+		"/flatpak'", "'uninstall'", "'--system'", "'--unused'",
+		"/journalctl'", "'--vacuum-time=7d'",
 	})
 	// The user installation runs after the batch, unprivileged.
 	sequentialIndexes(t, out, []string{"/usr/bin/sudo", "flatpak [update --user"})

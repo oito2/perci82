@@ -18,7 +18,22 @@ package ai
 import (
 	"os"
 	"testing"
+
+	"github.com/oito2/perci82/internal/executor"
 )
+
+// testExe runs the commands of the tests, with their output discarded.
+var testExe = executor.New(nil, nil)
+
+// mustTracked is gitTrackedFiles for dir, failing the test on an error.
+func mustTracked(t *testing.T, dir string) []string {
+	t.Helper()
+	files, err := gitTrackedFiles(t.Context(), testExe, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
 
 // TestMain points HOME at an empty folder for every test of the package:
 // the generation reads the project notes setting from ~/.perci, and no

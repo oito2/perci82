@@ -358,12 +358,16 @@ func TestCloneUninstallAndPath(t *testing.T) {
 	t.Setenv("SHELL", "/bin/bash")
 	flutterDir := filepath.Join(home, "development", "flutter")
 
+	gitLog := fakeGitClone(t)
 	var buf bytes.Buffer
-	if err := CloneFlutter(context.Background(), dryRun(&buf), &buf, home, flutterDir); err != nil {
+	if err := CloneFlutter(context.Background(), executor.New(&buf, &buf), &buf, home, flutterDir); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), "clone --branch stable -- "+flutterRepo+" "+flutterDir+".partial") {
-		t.Errorf("clone:\n%s", buf.String())
+	if args, _ := os.ReadFile(gitLog); !strings.Contains(string(args), "clone --branch stable -- "+flutterRepo+" "+flutterDir+".partial") {
+		t.Errorf("clone: %s", args)
+	}
+	if _, err := os.Stat(filepath.Join(flutterDir, "bin")); err != nil {
+		t.Errorf("the clone was not moved into place: %v", err)
 	}
 
 	EnsurePathInBashrc(&buf, home)
@@ -382,13 +386,6 @@ func TestCloneUninstallAndPath(t *testing.T) {
 	if !IsInstalled(filepath.Join(flutterDir, "bin", "flutter")) || IsInstalled(flutterDir) {
 		t.Error("IsInstalled must accept only the flutter binary file")
 	}
-	// DryRun leaves the checkout in place; a real run removes it.
-	if err := Uninstall(context.Background(), dryRun(&buf), &buf, home, flutterDir); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(flutterDir); err != nil {
-		t.Errorf("DryRun removed the flutter dir: %v", err)
-	}
 	if err := Uninstall(context.Background(), &executor.Executor{}, &buf, home, flutterDir); err != nil {
 		t.Fatal(err)
 	}
@@ -404,14 +401,23 @@ func TestCloneUninstallAndPath(t *testing.T) {
 // not by a total time.
 func TestCloneFlutter_LowSpeedLimit(t *testing.T) {
 	home := t.TempDir()
+	gitLog := fakeGitClone(t)
 	var buf bytes.Buffer
-	exe := &executor.Executor{DryRun: true, Stdout: &buf, Stderr: &buf}
-	if err := CloneFlutter(context.Background(), exe, &buf, home, filepath.Join(home, "development", "flutter")); err != nil {
+	if err := CloneFlutter(context.Background(), executor.New(&buf, &buf), &buf, home, filepath.Join(home, "development", "flutter")); err != nil {
 		t.Fatal(err)
 	}
-	if out := buf.String(); !strings.Contains(out, "http.lowSpeedLimit=1000") || !strings.Contains(out, "http.lowSpeedTime=120") {
+	if out, _ := os.ReadFile(gitLog); !strings.Contains(string(out), "http.lowSpeedLimit=1000") || !strings.Contains(string(out), "http.lowSpeedTime=120") {
 		t.Errorf("clone command: %s", out)
 	}
+}
+
+// fakeGitClone puts a git on PATH that logs its arguments and creates the
+// clone's bin folder in its last argument; it returns the log path.
+func fakeGitClone(t *testing.T) string {
+	t.Helper()
+	log := filepath.Join(t.TempDir(), "git.log")
+	fakeBin(t, map[string]string{"git": `printf '%s\n' "$*" >> '` + log + `'; for a; do last=$a; done; mkdir -p "$last/bin"`})
+	return log
 }
 
 // A failed clone leaves nothing behind (an unfinished clone of an earlier
@@ -445,4 +451,53 @@ func TestCloneFlutter_PartialFolder(t *testing.T) {
 // The package's tests never depend on the release of the machine running them.
 func init() {
 	requireRelease = func() error { return nil }
+}
+
+// swapInDir replaces dst with staged; when the move fails, the previous
+// dst is restored instead of being lost.
+func TestSwapInDir(t *testing.T) {
+	root := t.TempDir()
+	dst := filepath.Join(root, "latest")
+	write := func(dir, content string) {
+		t.Helper()
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "sdkmanager"), []byte(content), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	read := func() string {
+		data, _ := os.ReadFile(filepath.Join(dst, "sdkmanager"))
+		return string(data)
+	}
+	write(dst, "old")
+
+	if err := swapInDir(filepath.Join(root, "missing"), dst); err == nil {
+		t.Fatal("a missing staged folder was accepted")
+	}
+	if got := read(); got != "old" {
+		t.Errorf("after a failed move, latest holds %q, want the previous one", got)
+	}
+
+	staged := filepath.Join(root, "staged")
+	write(staged, "new")
+	if err := swapInDir(staged, dst); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(); got != "new" {
+		t.Errorf("latest holds %q, want the new one", got)
+	}
+	if _, err := os.Stat(dst + ".old"); !os.IsNotExist(err) {
+		t.Errorf("the previous folder was left aside: %v", err)
+	}
+
+	// No previous folder: the staged one is simply moved in.
+	if err := os.RemoveAll(dst); err != nil {
+		t.Fatal(err)
+	}
+	write(staged, "fresh")
+	if err := swapInDir(staged, dst); err != nil || read() != "fresh" {
+		t.Errorf("fresh install: %v, %q", err, read())
+	}
 }

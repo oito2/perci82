@@ -24,9 +24,10 @@ jobs:
       name: github-pages
       url: https://oito2.github.io/perci82/
     permissions:
-      contents: read  # read the releases and check out the scripts
-      pages: write    # deploy the site
-      id-token: write # authenticate the deployment
+      contents: read      # read the releases and check out the scripts
+      attestations: read  # verify the packages' build provenance
+      pages: write        # deploy the site
+      id-token: write     # authenticate the deployment
 
     steps:
       - name: Checkout
@@ -73,6 +74,20 @@ jobs:
             for tag in $(grep -E "^${app}-v[0-9]+\.[0-9]+\.[0-9]+$" <<<"$tags" | sort -V | tail -n 3); do
               gh release download "$tag" -R "$REPO" -D "$RUNNER_TEMP/packages/$tag" -p '*.deb' -p '*.rpm' -p checksums.txt
             done
+          done
+
+      # Only packages built and attested by this repository's release
+      # workflow are signed. Every release with packages (1.2.0 and later)
+      # carries that attestation, so no release is exempt.
+      - name: Verify the provenance of the packages
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          for f in "$RUNNER_TEMP"/packages/*/*.deb "$RUNNER_TEMP"/packages/*/*.rpm; do
+            gh attestation verify "$f" -R "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml"
           done
 
       - name: Import the signing key

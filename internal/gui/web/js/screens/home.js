@@ -31,11 +31,26 @@
 // -------------------------------------------------------------------------
 let dashboardRunningAction = null;
 
-function renderDashboardStats() {
+// The cards of Visão Geral (renderAppDashboardStats) run system and Docker
+// queries: reopening the screen re-reads them at most every minute, unless
+// forced or invalidated by an action that ended (invalidateDashboardStats).
+const DASHBOARD_RECHECK_MS = 60 * 1000;
+let dashboardStatsAt = 0;
+
+function renderDashboardStats(force) {
   App.GetAppVersion().then(function (v) {
     dashboardVersion.textContent = v;
   });
+  if (!force && dashboardStatsAt && Date.now() - dashboardStatsAt < DASHBOARD_RECHECK_MS) return;
+  dashboardStatsAt = Date.now();
   renderAppDashboardStats();
+}
+
+// invalidateDashboardStats makes the next visit to Visão Geral read its
+// cards again — called when an action ends, since it may have changed
+// what they count.
+function invalidateDashboardStats() {
+  dashboardStatsAt = 0;
 }
 
 // --- "Atualização" (embedded in Visão Geral) ----------------------
@@ -151,7 +166,8 @@ document.getElementById("btn-uninstall-done-quit").addEventListener("click", fun
 
 // --- "Home :: Configurar" (self-config) ---------------------------------
 // Tema — "Definido pelo sistema" or one of the OITO2 presets; a click
-// applies and persists right away, with no "Salvar" button involved.
+// applies and persists right away, with no "Salvar" button involved, and
+// goes back to the previous theme when it can't be saved.
 function renderThemeGrid(current) {
   App.GetThemeOptions().then(function (options) {
     cfgThemeGrid.innerHTML = "";
@@ -166,9 +182,14 @@ function renderThemeGrid(current) {
       } else {
         btn.textContent = option.label;
       }
+      // A theme that can't be saved is undone, so the grid never shows a
+      // choice that wasn't applied.
       btn.addEventListener("click", function () {
+        const previous = themeChoice;
         applyTheme(option.id);
         App.SetTheme(option.id).catch(function (err) {
+          applyTheme(previous);
+          renderThemeGrid(previous);
           openError(t("settings.themeSaveFailed", { error: err }));
         });
         renderThemeGrid(option.id);

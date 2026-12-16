@@ -41,7 +41,7 @@ func main() {
 func run() int {
 	dist, err := fs.Sub(assets, "frontend/dist")
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "erro ao carregar a interface:", err)
+		fmt.Fprintln(os.Stderr, "error loading the interface:", err)
 		return 1
 	}
 	home := &gui.SystemHomeService{}

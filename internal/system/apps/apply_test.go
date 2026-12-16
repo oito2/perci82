@@ -18,16 +18,42 @@ package apps_test
 import (
 	"bytes"
 	"context"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/system/apps"
 	"github.com/oito2/perci82/internal/ui"
 )
 
+// userScopeWithFakeFlatpak points HOME at a temporary folder whose config
+// selects the user Flatpak scope, and PATH at a folder holding only a fake
+// flatpak that prints userList for "list --user" and logs every call to the
+// returned file.
+func userScopeWithFakeFlatpak(t *testing.T, userList string) (logFile string) {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	if err := config.Update(func(c *config.Config) error { c.FlatpakScope = "user"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	bin := t.TempDir()
+	logFile = filepath.Join(bin, "calls")
+	script := "#!/bin/sh\necho \"$*\" >> " + executor.ShellQuote(logFile) + "\n" +
+		"if [ \"$1 $2\" = 'list --user' ]; then printf '%s' " + executor.ShellQuote(userList) + "; fi\n"
+	if err := os.WriteFile(filepath.Join(bin, "flatpak"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	return logFile
+}
+
 func TestApply_ReportsOneStepPerApp(t *testing.T) {
+	logFile := userScopeWithFakeFlatpak(t, "org.gnome.Loupe\tLoupe\n")
 	var buf bytes.Buffer
-	exe := &executor.Executor{DryRun: true, Stdout: &buf, Stderr: &buf}
+	exe := executor.New(&buf, &buf)
 
 	// One to install (Calculator, no FlatpakOverride) and one to uninstall
 	// (Loupe) — both exist in Catalogue.
@@ -46,7 +72,7 @@ func TestApply_ReportsOneStepPerApp(t *testing.T) {
 	err := apps.Apply(context.Background(), exe, &buf,
 		[]string{"org.gnome.Calculator"}, []string{"org.gnome.Loupe"})
 	if err != nil {
-		t.Fatalf("Apply: %v", err)
+		t.Fatalf("Apply: %v\n%s", err, buf.String())
 	}
 
 	// Apply processes in Catalogue's declared order — Loupe comes before
@@ -60,9 +86,32 @@ func TestApply_ReportsOneStepPerApp(t *testing.T) {
 			t.Errorf("step[%d] = %q, want %q", i, labels[i], want[i])
 		}
 	}
+	calls, err := os.ReadFile(logFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{"uninstall --noninteractive --user -y org.gnome.Loupe", "install --noninteractive --user -y flathub org.gnome.Calculator"} {
+		if !strings.Contains(string(calls), w) {
+			t.Errorf("flatpak calls missing %q:\n%s", w, calls)
+		}
+	}
+}
+
+// Removing an app that isn't installed in any scope is reported as a
+// failure, not as success.
+func TestApply_UninstallNotInstalledFails(t *testing.T) {
+	userScopeWithFakeFlatpak(t, "")
+	var buf bytes.Buffer
+	exe := executor.New(&buf, &buf)
+
+	err := apps.Apply(context.Background(), exe, &buf, nil, []string{"org.gnome.Loupe"})
+	if err == nil || !strings.Contains(err.Error(), "Loupe") {
+		t.Errorf("err = %v, want a failure naming Loupe\n%s", err, buf.String())
+	}
 }
 
 func TestApply_NoSelectionIsNoOp(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
 	var buf bytes.Buffer
 	exe := &executor.Executor{DryRun: true, Stdout: &buf, Stderr: &buf}
 
@@ -75,5 +124,20 @@ func TestApply_NoSelectionIsNoOp(t *testing.T) {
 	}
 	if called {
 		t.Error("expected no Step calls when nothing is selected")
+	}
+}
+
+// List reads one scope's applications, leaving out invalid IDs.
+func TestList(t *testing.T) {
+	logFile := userScopeWithFakeFlatpak(t, "org.gnome.Loupe\tLoupe\nnot-an-id\tBad\norg.example.NoName\t\n")
+	got, err := apps.List(context.Background(), executor.New(nil, nil), "--user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0] != (apps.Installed{ID: "org.gnome.Loupe", Name: "Loupe"}) || got[1] != (apps.Installed{ID: "org.example.NoName", Name: "org.example.NoName"}) {
+		t.Errorf("List = %+v", got)
+	}
+	if calls, _ := os.ReadFile(logFile); !strings.Contains(string(calls), "list --user --app") {
+		t.Errorf("flatpak calls = %q", calls)
 	}
 }

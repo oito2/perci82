@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"os"
 	"path/filepath"
@@ -31,7 +32,7 @@ import (
 // default), as "Aplicar" does.
 func applyInGroup(t *testing.T, project, name, notesDir, group string) {
 	t.Helper()
-	if err := RegenerateWithNotes(project, ModelsNamed([]string{"Go"}), []string{AgentClaude, AgentCodex}, false, notesDir, group, io.Discard); err != nil {
+	if err := RegenerateWithNotes(context.Background(), testExe, project, ModelsNamed([]string{"Go"}), []string{AgentClaude, AgentCodex}, false, notesDir, group, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if err := RecordContext(name, project, []string{"Go"}, []string{AgentClaude, AgentCodex}); err != nil {
@@ -174,7 +175,7 @@ func TestGroups_SharedNotes(t *testing.T) {
 	// Leaving the group: the own folder moves out of it, and the group
 	// grant is replaced by the notes folder.
 	out := filepath.Join(base, "mdle-401")
-	if err := RegenerateWithNotes(a, ModelsNamed([]string{"Go"}), []string{AgentClaude, AgentCodex}, false, out, "", io.Discard); err != nil {
+	if err := RegenerateWithNotes(context.Background(), testExe, a, ModelsNamed([]string{"Go"}), []string{AgentClaude, AgentCodex}, false, out, "", io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if NotesDir(a) != out || ContextGroup(a) != "" || !isNotesFolder(out) {
@@ -229,7 +230,7 @@ func TestGroups_CheckNotesFolder(t *testing.T) {
 	// The project whose notes folder is the group folder joins it: its own
 	// folder inside is used, and nothing moves.
 	own := filepath.Join(group, "mdle-401")
-	if err := RegenerateWithNotes(legacy, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, own, "Moodle", io.Discard); err != nil {
+	if err := RegenerateWithNotes(context.Background(), testExe, legacy, ModelsNamed([]string{"Go"}), []string{AgentClaude}, false, own, "Moodle", io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if NotesDir(legacy) != own || ContextGroup(legacy) != "Moodle" {
@@ -313,7 +314,7 @@ func TestGroups_Transfer(t *testing.T) {
 		t.Errorf("plan = %+v", plan[0])
 	}
 	var out bytes.Buffer
-	if err := Import(&out, f, []ImportPick{{Source: "Loja", Name: "Loja"}}, ws, false); err != nil {
+	if err := Import(context.Background(), testExe, &out, f, []ImportPick{{Source: "Loja", Name: "Loja"}}, ws, false); err != nil {
 		t.Fatalf("%v: %s", err, out.String())
 	}
 	if ContextGroup(project) != "Moodle" || NotesDir(project) != filepath.Join(group, "loja") {

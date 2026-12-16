@@ -114,3 +114,41 @@ func TestClean(t *testing.T) {
 		t.Error("an unknown item was accepted")
 	}
 }
+
+// A thumbnails path that is a symbolic link is refused, and the folder it
+// points to keeps its files.
+func TestClearThumbnails_RefusesSymlink(t *testing.T) {
+	home := t.TempDir()
+	old := homeDir
+	t.Cleanup(func() { homeDir = old })
+	homeDir = func() (string, error) { return home, nil }
+	target := t.TempDir()
+	keep := filepath.Join(target, "keep.txt")
+	if err := os.WriteFile(keep, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(home, ".cache"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, filepath.Join(home, ".cache", "thumbnails")); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := clearThumbnails(); err == nil {
+		t.Error("a symbolic link was accepted")
+	}
+	if _, err := os.Stat(keep); err != nil {
+		t.Errorf("the link's target lost its files: %v", err)
+	}
+}
+
+// A missing thumbnails folder is nothing to clean.
+func TestClearThumbnails_Missing(t *testing.T) {
+	home := t.TempDir()
+	old := homeDir
+	t.Cleanup(func() { homeDir = old })
+	homeDir = func() (string, error) { return home, nil }
+	if err := clearThumbnails(); err != nil {
+		t.Errorf("clearThumbnails: %v", err)
+	}
+}

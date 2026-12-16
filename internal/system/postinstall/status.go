@@ -22,13 +22,13 @@ import (
 	"strings"
 
 	"github.com/oito2/perci82/internal/executor"
+	"github.com/oito2/perci82/internal/system/apps"
 )
 
 // Probe answers the read-only system queries behind Action.Applied. It
 // runs without privileges and caches the dpkg package list, so a whole
 // profile is checked with a single dpkg-query call.
 type Probe struct {
-	ctx context.Context
 	exe *executor.Executor
 
 	debLoaded bool
@@ -42,18 +42,18 @@ type Probe struct {
 }
 
 // NewProbe returns a Probe that runs its queries through exe.
-func NewProbe(ctx context.Context, exe *executor.Executor) *Probe {
-	return &Probe{ctx: ctx, exe: exe}
+func NewProbe(exe *executor.Executor) *Probe {
+	return &Probe{exe: exe}
 }
 
 // Status reports, for every action of p, whether it counts as applied:
 // detected on the system through its Applied func, or — for an action
 // without one — listed in recorded (the IDs saved after a successful run).
-func (p *Profile) Status(probe *Probe, recorded []string) map[string]bool {
+func (p *Profile) Status(ctx context.Context, probe *Probe, recorded []string) map[string]bool {
 	status := make(map[string]bool, len(p.Actions))
 	for _, act := range p.Actions {
 		if act.Applied != nil {
-			status[act.ID] = act.Applied(probe)
+			status[act.ID] = act.Applied(ctx, probe)
 		} else {
 			status[act.ID] = slices.Contains(recorded, act.ID)
 		}
@@ -73,10 +73,10 @@ func (p *Profile) Action(id string) (Action, bool) {
 
 // debInstalled reports whether every name in pkgs is an installed dpkg
 // package or is provided by one (virtual packages included).
-func (p *Probe) debInstalled(pkgs ...string) bool {
+func (p *Probe) debInstalled(ctx context.Context, pkgs ...string) bool {
 	if !p.debLoaded {
 		p.debLoaded = true
-		out, err := p.exe.Output(p.ctx, executor.Options{}, "dpkg-query", "-W", "-f=${db:Status-Abbrev}|${Package}|${Provides}\n")
+		out, err := p.exe.Output(ctx, executor.Options{}, "dpkg-query", "-W", "-f=${db:Status-Abbrev}|${Package}|${Provides}\n")
 		if err == nil {
 			p.deb = parseDpkgInstalled(out)
 		}
@@ -112,8 +112,8 @@ func parseDpkgInstalled(out string) map[string]bool {
 }
 
 // rpmInstalled reports whether every package in pkgs is installed.
-func (p *Probe) rpmInstalled(pkgs ...string) bool {
-	_, err := p.exe.Output(p.ctx, executor.Options{}, "rpm", append([]string{"-q", "--"}, pkgs...)...)
+func (p *Probe) rpmInstalled(ctx context.Context, pkgs ...string) bool {
+	_, err := p.exe.Output(ctx, executor.Options{}, "rpm", append([]string{"-q", "--"}, pkgs...)...)
 	return err == nil
 }
 
@@ -134,35 +134,30 @@ func (p *Probe) sysctlConfigured() bool {
 }
 
 // swapActive reports whether the system has any active swap.
-func (p *Probe) swapActive() bool {
-	out, err := p.exe.Output(p.ctx, executor.Options{}, "swapon", "--noheadings", "--show=NAME")
+func (p *Probe) swapActive(ctx context.Context) bool {
+	out, err := p.exe.Output(ctx, executor.Options{}, "swapon", "--noheadings", "--show=NAME")
 	return err == nil && strings.TrimSpace(out) != ""
 }
 
 // trimEnabled reports whether fstrim.timer is enabled.
-func (p *Probe) trimEnabled() bool {
-	out, err := p.exe.Output(p.ctx, executor.Options{}, "systemctl", "is-enabled", "fstrim.timer")
+func (p *Probe) trimEnabled(ctx context.Context) bool {
+	out, err := p.exe.Output(ctx, executor.Options{}, "systemctl", "is-enabled", "fstrim.timer")
 	return err == nil && strings.TrimSpace(out) == "enabled"
 }
 
 // flatpakAppsInstalled reports whether the Flathub remote exists and every
 // app in appIDs is installed, in either the user or the system installation.
-func (p *Probe) flatpakAppsInstalled(appIDs ...string) bool {
-	if !p.exe.CommandAvailable(p.ctx, "flatpak") {
+func (p *Probe) flatpakAppsInstalled(ctx context.Context, appIDs ...string) bool {
+	if !p.exe.CommandAvailable(ctx, "flatpak") {
 		return false
 	}
-	out, err := p.exe.Output(p.ctx, executor.Options{}, "flatpak", "remotes", "--columns=name")
+	out, err := p.exe.Output(ctx, executor.Options{}, "flatpak", "remotes", "--columns=name")
 	if err != nil || !slices.Contains(strings.Fields(out), "flathub") {
 		return false
 	}
 	if !p.flatpakLoaded {
 		p.flatpakLoaded = true
-		if list, err := p.exe.Output(p.ctx, executor.Options{}, "flatpak", "list", "--app", "--columns=application"); err == nil {
-			p.flatpakApps = make(map[string]bool)
-			for _, id := range strings.Fields(list) {
-				p.flatpakApps[id] = true
-			}
-		}
+		p.flatpakApps = apps.InstalledIDs(ctx, p.exe)
 	}
 	for _, id := range appIDs {
 		if !p.flatpakApps[id] {

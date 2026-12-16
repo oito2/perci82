@@ -15,7 +15,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { distDir, loadScripts, scriptOrder, unhideableClasses } from "./harness.mjs";
 
@@ -43,4 +43,19 @@ test("every scrolling panel keeps its content off the scrollbar", () => {
   assert.ok(panels.length > 0);
   const bare = panels.filter(([, , cls]) => !cls.split(/\s+/).includes("pr-4")).map(([, id]) => id);
   assert.deepEqual(bare, []);
+});
+
+// window.App merges every service (Object.assign): a method name exported
+// by two services would silently call only the last one.
+test("bindings: no two services export the same method", () => {
+  const dir = join(distDir, "bindings/github.com/oito2/perci82/internal/gui");
+  const seen = new Map();
+  const files = readdirSync(dir).filter((f) => f.endsWith("service.js"));
+  assert.ok(files.length > 1, "service bindings: " + files.join(", "));
+  for (const f of files) {
+    for (const [, name] of readFileSync(join(dir, f), "utf8").matchAll(/^export function (\w+)/gm)) {
+      assert.ok(!seen.has(name), name + " is exported by " + f + " and " + seen.get(name));
+      seen.set(name, f);
+    }
+  }
 });

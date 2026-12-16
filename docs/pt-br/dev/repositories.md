@@ -184,7 +184,7 @@ Na aba **Importar**, **Selecionar arquivo** lê um arquivo exportado e lista o q
 - **já cadastrada — mescla com …** — mesmo usuário no mesmo servidor: a conta mantém os dados dela e só ganha os repositórios.
 - Repositórios que já estão pendentes ou já estão clonados aparecem marcados; um cuja pasta tem outro conteúdo é ignorado, com o motivo.
 
-**Importar** adiciona os repositórios marcados como pendentes na tela de cada conta; nada é clonado ainda.
+**Importar** adiciona os repositórios marcados como pendentes na tela de cada conta; nada é clonado ainda. O arquivo precisa ser o que a aba listou: quando ele mudou depois de escolhido, a importação é recusada e você o escolhe de novo.
 
 ## Onde cada coisa fica
 

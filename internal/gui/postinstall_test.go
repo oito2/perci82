@@ -51,8 +51,8 @@ func fakePostinstallProfile(t *testing.T, profile *postinstall.Profile) *[]strin
 	return ran
 }
 
-func detected(applied bool) func(*postinstall.Probe) bool {
-	return func(*postinstall.Probe) bool { return applied }
+func detected(applied bool) func(context.Context, *postinstall.Probe) bool {
+	return func(context.Context, *postinstall.Probe) bool { return applied }
 }
 
 func runPostinstallAction(t *testing.T, id string) (logs string, done map[string]interface{}) {

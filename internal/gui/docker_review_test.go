@@ -80,6 +80,7 @@ func TestDockerQuickActions_UseTheActionLock(t *testing.T) {
 		"Stop":    svc.StopDockerContainer("loja"),
 		"Restart": svc.RestartDockerContainer("loja"),
 		"Remove":  svc.RemoveDockerContainer("app", "loja"),
+		"Trash":   svc.TrashOrphanFolder("html", "loja"),
 	}
 	runMu.Unlock()
 	for name, err := range errs {

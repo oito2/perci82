@@ -116,10 +116,20 @@ func unquote(s string) string {
 // portal, and GNOME's settings for what the portal doesn't answer. It
 // never fails: what can't be read is left at its zero value.
 func ReadSystem(ctx context.Context) SystemSettings {
+	conn, err := dbus.ConnectSessionBus(dbus.WithContext(ctx))
+	if err != nil {
+		return readSystemWith(ctx, nil)
+	}
+	defer func() { _ = conn.Close() }()
+	return readSystemWith(ctx, conn)
+}
+
+// readSystemWith is ReadSystem over conn, an open session bus connection;
+// with a nil conn the portal is skipped.
+func readSystemWith(ctx context.Context, conn *dbus.Conn) SystemSettings {
 	var p portalValues
-	if conn, err := dbus.ConnectSessionBus(dbus.WithContext(ctx)); err == nil {
+	if conn != nil {
 		p = readPortal(ctx, conn)
-		_ = conn.Close()
 	}
 	return compose(ctx, p, DetectDesktop(os.Getenv("XDG_CURRENT_DESKTOP"), os.Getenv("DESKTOP_SESSION")), readGsettings)
 }
@@ -204,7 +214,7 @@ func WatchSystem(ctx context.Context, onChange func(SystemSettings)) error {
 	conn.Signal(signals)
 	defer conn.RemoveSignal(signals)
 
-	last := ReadSystem(ctx)
+	last := readSystemWith(ctx, conn)
 	for {
 		select {
 		case <-ctx.Done():
@@ -221,7 +231,7 @@ func WatchSystem(ctx context.Context, onChange func(SystemSettings)) error {
 			if !settle(ctx, signals) {
 				return nil
 			}
-			if now := ReadSystem(ctx); now != last {
+			if now := readSystemWith(ctx, conn); now != last {
 				last = now
 				onChange(now)
 			}

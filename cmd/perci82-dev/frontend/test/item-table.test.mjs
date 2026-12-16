@@ -15,7 +15,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadScripts, scriptOrder } from "./harness.mjs";
+import { evalIn, loadScripts, scriptOrder } from "./harness.mjs";
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -26,8 +26,9 @@ const ITEMS = [
   { id: "Docker Engine", label: "Docker Engine", description: "Docker.", installed: true, removeWarning: "Leva junto." },
 ];
 
-async function render(actionId = "prereqs", items = ITEMS) {
+async function render(actionId = "prereqs", items = ITEMS, whileRunning = false) {
   const loaded = loadScripts(scriptOrder(), { fixtures: { GetPrereqsInfo: items, GetSDKsInfo: items, GetIDEsInfo: items } });
+  if (whileRunning) evalIn(loaded.ctx, "running = true");
   loaded.ctx.renderItemTableScreen({ actionId, desc: "intro" });
   await tick();
   await tick();
@@ -97,4 +98,10 @@ test("Android Studio: Desinstalar asks before it uninstalls", async () => {
   fire("btn-confirm-ok");
   await tick();
   assert.equal(loaded.calls.filter((c) => c.name === "UninstallAndroidStudio").length, 1);
+});
+
+test("Item table: a table opened while an action runs starts with every button disabled", async () => {
+  const { state } = await render("sdks", ITEMS, true);
+  assert.deepEqual(state(0), ["-Instalar", "-Atualizar", "-Desinstalar"]);
+  assert.deepEqual(state(1), ["-Instalar", "-Atualizar", "-Desinstalar"]);
 });

@@ -70,7 +70,7 @@ func (l *LinuxService) InstallFlatpak(id string) error {
 	return l.applyFlatpak([]string{id}, nil, id)
 }
 
-// RemoveFlatpak uninstalls the Flatpak application id from the scope it
+// RemoveFlatpak uninstalls the Flatpak application id from every scope it
 // is installed in.
 func (l *LinuxService) RemoveFlatpak(id string) error {
 	return l.applyFlatpak(nil, []string{id}, id)

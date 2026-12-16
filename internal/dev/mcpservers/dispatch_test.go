@@ -294,7 +294,7 @@ func TestDartFlutter_InstallRemoveUpdate(t *testing.T) {
 			t.Fatal(err)
 		}
 		equalCalls(t, argsOf(env.calls(t)), []string{
-			"claude plugin marketplace add " + dartFlutterMarketplace,
+			"claude plugin marketplace add " + dartFlutterClaudeMarket,
 			"claude plugin install " + ref + " --scope user -y",
 			"codex plugin marketplace add " + dartFlutterCodexMarket,
 			"codex plugin add " + ref,

@@ -73,13 +73,15 @@ clean:
 # Only linux/amd64 is built — Wails uses cgo (GTK4/WebKitGTK 6.0 via C
 # bindings), so a plain "GOARCH=arm64 go build" doesn't cross-compile.
 #
-# release-<app> builds the app into dist/build/<app> and packages it with
-# nfpm (packaging/nfpm/<app>.yaml) as dist/<app>_<X.Y.Z>-1_amd64.deb and
-# dist/<app>-<X.Y.Z>-1.x86_64.rpm, then adds both to dist/checksums.txt,
-# keeping the lines of the other application's packages (release builds both
-# into one checksums.txt). VERSION must be vX.Y.Z. The packages' file times
-# come from SOURCE_DATE_EPOCH, the time of the current commit, so the same
-# commit yields the same package contents.
+# release-<app> builds the app into dist/build/<app>, without the symbol
+# table and debug data (-s -w; the local builds above keep them), and
+# packages it with nfpm (packaging/nfpm/<app>.yaml) as
+# dist/<app>_<X.Y.Z>-1_amd64.deb and dist/<app>-<X.Y.Z>-1.x86_64.rpm, then
+# adds both to dist/checksums.txt, keeping the lines of the other
+# application's packages (release builds both into one checksums.txt).
+# VERSION must be vX.Y.Z. The packages' file times come from
+# SOURCE_DATE_EPOCH, the time of the current commit, so the same commit
+# yields the same package contents.
 NFPM_VERSION := v2.48.0
 NFPM         ?= nfpm
 SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || echo 0)
@@ -100,7 +102,7 @@ release-app:
 	@echo "$(VERSION)" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "VERSION must be vX.Y.Z (got '$(VERSION)')" >&2; exit 1; }
 	@echo "Building $(APP) $(VERSION)..."
 	@mkdir -p $(DIST)/build
-	go build -tags $(TAGS) -trimpath -ldflags "$(LDFLAGS)" -o $(DIST)/build/$(APP) ./cmd/$(APP)
+	go build -tags $(TAGS) -trimpath -ldflags "-s -w $(LDFLAGS)" -o $(DIST)/build/$(APP) ./cmd/$(APP)
 	rm -f $(DIST)/$(APP)_*.deb $(DIST)/$(APP)-[0-9]*.rpm
 	for fmt in deb rpm; do \
 		VERSION=$(VERSION) PKG_BINARY=$(DIST)/build/$(APP) SOURCE_DATE_EPOCH=$(SOURCE_DATE_EPOCH) \

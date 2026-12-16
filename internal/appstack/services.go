@@ -242,20 +242,7 @@ func DeleteService(ctx context.Context, exe *executor.Executor, stdout io.Writer
 	if _, err := sharedService(name); err != nil {
 		return err
 	}
-	present, err := containerPresent(ctx, exe, name)
-	if err != nil {
-		return err
-	}
-	if present {
-		if err := removeContainer(ctx, exe, stdout, name, name+" container"); err != nil {
-			return err
-		}
-	}
-	if err := config.Update(func(cfg *config.Config) error {
+	return deleteInfra(ctx, exe, stdout, name, name+" container", func(cfg *config.Config) {
 		cfg.Docker.Services = slices.DeleteFunc(cfg.Docker.Services, func(s string) bool { return s == name })
-		return nil
-	}); err != nil {
-		return fmt.Errorf("%s: %w", i18n.Tr("docker.removedNotSaved", i18n.Args{"name": name}), err)
-	}
-	return nil
+	})
 }

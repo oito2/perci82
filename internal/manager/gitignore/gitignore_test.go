@@ -194,3 +194,29 @@ func TestMissing(t *testing.T) {
 		t.Error("missing folder: want an error")
 	}
 }
+
+// A .gitignore that is a link to a file outside the repository is neither
+// read nor replaced, by Generate or Missing.
+func TestGenerate_RefusesLinkOutside(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(outside, []byte("TOKEN=x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, ".gitignore")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Generate(io.Discard, dir); err == nil {
+		t.Error("Generate followed a .gitignore link outside the repository")
+	}
+	if _, _, err := Missing(dir); err == nil {
+		t.Error("Missing read a .gitignore link outside the repository")
+	}
+	if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("the link was replaced (err=%v)", err)
+	}
+	if data, _ := os.ReadFile(outside); string(data) != "TOKEN=x\n" {
+		t.Errorf("the link target changed: %q", data)
+	}
+}

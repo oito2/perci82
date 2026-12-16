@@ -243,7 +243,7 @@ func TestRunSudoSequence_StepsRunInOrder(t *testing.T) {
 	out := buf.String()
 	iUpdate := strings.Index(out, "'update'")
 	iUpgrade := strings.Index(out, "'upgrade'")
-	iJournal := strings.Index(out, "'journalctl'")
+	iJournal := strings.Index(out, "/journalctl'")
 	if iUpdate < 0 || iUpgrade < 0 || iJournal < 0 || iUpdate >= iUpgrade || iUpgrade >= iJournal {
 		t.Errorf("expected steps in order update < upgrade < journalctl, got: %q", out)
 	}

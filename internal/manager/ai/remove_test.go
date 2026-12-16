@@ -16,6 +16,7 @@
 package ai
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
@@ -32,7 +33,7 @@ func allAgentsContext(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	active := []Model{modelByName(t, "Linux Bash"), modelByName(t, "Website")}
-	if err := GenerateSharedFiles(dir, active, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, active, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	return dir
@@ -60,7 +61,7 @@ func listFiles(t *testing.T, dir string) []string {
 
 func TestRemoveContext_RemovesEverythingGenerated(t *testing.T) {
 	dir := allAgentsContext(t)
-	if err := RemoveContext(dir, io.Discard); err != nil {
+	if err := RemoveContext(context.Background(), testExe, dir, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if got := listFiles(t, dir); !slices.Equal(got, []string{projectRulesPath}) {
@@ -75,7 +76,7 @@ func TestRemoveContext_RemovesEverythingGenerated(t *testing.T) {
 	if err := os.Remove(filepath.Join(dir, projectRulesPath)); err != nil {
 		t.Fatal(err)
 	}
-	if err := RemoveContext(dir, io.Discard); err != nil {
+	if err := RemoveContext(context.Background(), testExe, dir, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 {
@@ -94,7 +95,7 @@ func TestRemoveContext_KeepsEditsAndUserFiles(t *testing.T) {
       "Read(secret.txt)",`, 1))
 	write(t, filepath.Join(dir, openCodeConfig), `{"model": "x", "instructions": [".instructions/PROJECT.md"]}`)
 
-	if err := RemoveContext(dir, io.Discard); err != nil {
+	if err := RemoveContext(context.Background(), testExe, dir, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	for _, kept := range []string{std, agentsMD, filepath.Join(dir, projectRulesPath)} {
@@ -122,13 +123,13 @@ func TestRemoveContext_OutdatedFilesGo(t *testing.T) {
 	t.Cleanup(func() { templateHistory["BASH.md"] = saved })
 
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, []Model{bash}, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	write(t, filepath.Join(dir, ".instructions", "BASH.md"), old)
 	write(t, filepath.Join(dir, claudeRulesDir, "BASH.md"), claudeRule(bash, old))
 
-	if err := RemoveContext(dir, io.Discard); err != nil {
+	if err := RemoveContext(context.Background(), testExe, dir, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if got := listFiles(t, dir); !slices.Equal(got, []string{projectRulesPath}) {
@@ -139,7 +140,7 @@ func TestRemoveContext_OutdatedFilesGo(t *testing.T) {
 func TestPreviewRemove(t *testing.T) {
 	dir := allAgentsContext(t)
 	before := listFiles(t, dir)
-	changes, err := PreviewRemove(dir)
+	changes, err := PreviewRemove(context.Background(), testExe, dir)
 	if err != nil {
 		t.Fatal(err)
 	}

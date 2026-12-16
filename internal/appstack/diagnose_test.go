@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/oito2/perci82/internal/config"
 )
@@ -62,6 +63,14 @@ func TestOrphanFolders(t *testing.T) {
 	}
 	if got[0].Size != 8 || got[0].Path != filepath.Join(ws, "localhost", "html", "velho") {
 		t.Errorf("html/velho = %+v", got[0])
+	}
+	// The trash and the diagnostics list the folders without their size.
+	bare, err := orphanFolders(cfg, false)
+	if err != nil || len(bare) != len(got) || bare[0].Size != 0 {
+		t.Errorf("orphanFolders without size = %+v, %v", bare, err)
+	}
+	if c := diagOrphans(cfg); !strings.Contains(c.Detail, "3") || c.Level != DiagWarning {
+		t.Errorf("diagOrphans = %+v", c)
 	}
 }
 
@@ -119,10 +128,12 @@ func TestOutdatedContainers(t *testing.T) {
 	hash := appImageBuild(lojaApp).hash()
 	img := appImageBuild(lojaApp).name
 	stubBin(t, map[string]string{"docker": `case "$*" in
-*"{{.Config.Image}}|{{.Image}} -- nginx") echo '` + NginxImage + `|sha256:old' ;;
-*"{{.Config.Image}}|{{.Image}} -- redis") echo '` + RedisImage + `|sha256:redis' ;;
-*"{{.Config.Image}}|{{.Image}} -- loja") echo '` + img + `|sha256:php' ;;
-*"{{.Config.Image}}|{{.Image}} -- blog") echo '` + img + `|sha256:php' ;;
+*"{{.Name}}|{{.Config.Image}}|{{.Image}} -- "*)
+	echo '/nginx|` + NginxImage + `|sha256:old'
+	echo '/redis|` + RedisImage + `|sha256:redis'
+	echo '/loja|` + img + `|sha256:php'
+	echo '/blog|` + img + `|sha256:php'
+	echo 'Error: No such object: gone' >&2; exit 1 ;;
 *"{{.Id}} -- ` + NginxImage + `") echo sha256:new ;;
 *"{{.Id}} -- ` + RedisImage + `") echo sha256:redis ;;
 *"{{.Id}} -- ` + img + `") echo sha256:php ;;
@@ -133,6 +144,25 @@ esac`})
 	cfg, _ := config.Load()
 	if got := strings.Join(outdatedContainers(context.Background(), exe, cfg), " "); got != "nginx" {
 		t.Errorf("outdated = %q", got)
+	}
+}
+
+// A Docker query that does not answer gives up after queryTimeout.
+func TestContainerStatus_Timeout(t *testing.T) {
+	stubBin(t, map[string]string{"docker": "sleep 5"})
+	old := queryTimeout
+	queryTimeout = 100 * time.Millisecond
+	t.Cleanup(func() { queryTimeout = old })
+	exe, _ := testExe()
+	start := time.Now()
+	if got := ContainerStatus(context.Background(), exe, "nginx"); got != "" {
+		t.Errorf("status = %q", got)
+	}
+	if _, err := ContainerStatuses(context.Background(), exe, []string{"nginx"}); err == nil {
+		t.Error("ContainerStatuses: no error from a daemon that does not answer")
+	}
+	if d := time.Since(start); d > 3*time.Second {
+		t.Errorf("the queries took %v", d)
 	}
 }
 

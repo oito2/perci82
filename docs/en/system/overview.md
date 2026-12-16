@@ -27,7 +27,7 @@ Only one action runs at a time, and the window doesn't close while one runs. Act
 
 ## System health
 
-Read without a password each time Overview opens:
+Read without a password when Overview opens:
 
 | Row | Shows |
 |---|---|
@@ -42,6 +42,8 @@ Two cards open their screens:
 
 - **Pending updates** — how many updates are waiting, from the same check as [Update OS & Apps](update.md#what-will-be-updated); click it to open Update.
 - **Diagnostics** — **No problems** or how many problems [Diagnostics](diagnostics.md) found; click it to open Diagnostics.
+
+Opening Overview again within a minute keeps the health rows and these two cards as they were, unless an action ended meanwhile; after that they are read again.
 
 ## Updates
 

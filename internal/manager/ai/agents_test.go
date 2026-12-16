@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"os"
@@ -86,7 +87,7 @@ func TestGenerateSharedFiles_FilesPerAgent(t *testing.T) {
 	docs := modelByName(t, "Documentação de projeto")
 
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, []Model{bash, docs}, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash, docs}, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	agentsMD := readFile(t, filepath.Join(dir, "AGENTS.md"))
@@ -119,7 +120,7 @@ func TestGenerateSharedFiles_FilesPerAgent(t *testing.T) {
 	}
 
 	codex := t.TempDir()
-	if err := GenerateSharedFiles(codex, []Model{bash}, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, codex, []Model{bash}, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{"CLAUDE.md", "GEMINI.md", ".aiexclude", ".claude", "opencode.json"} {
@@ -134,7 +135,7 @@ func TestGenerateSharedFiles_FilesPerAgent(t *testing.T) {
 		t.Errorf("DetectAgents = %v", got)
 	}
 
-	if err := GenerateSharedFiles(dir, nil, nil, true, io.Discard); err == nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, nil, true, io.Discard); err == nil {
 		t.Error("generation without agents succeeded")
 	}
 }
@@ -144,7 +145,7 @@ func TestGenerateSharedFiles_FilesPerAgent(t *testing.T) {
 func TestGenerateSharedFiles_UncheckedAgentFilesRemoved(t *testing.T) {
 	bash := modelByName(t, "Linux Bash")
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, []Model{bash}, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	write(t, filepath.Join(dir, "GEMINI.md"), "# mine\n")
@@ -155,7 +156,7 @@ func TestGenerateSharedFiles_UncheckedAgentFilesRemoved(t *testing.T) {
 	write(t, filepath.Join(dir, "opencode.json"), string(data))
 
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(dir, []Model{bash}, []string{AgentCodex}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, []string{AgentCodex}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{"CLAUDE.md", ".aiexclude", filepath.Join(".claude", "rules", "perci")} {
@@ -172,10 +173,10 @@ func TestGenerateSharedFiles_UncheckedAgentFilesRemoved(t *testing.T) {
 
 	// A config file holding only what Perci added goes away.
 	only := t.TempDir()
-	if err := GenerateSharedFiles(only, nil, []string{AgentOpenCode}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, only, nil, []string{AgentOpenCode}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateSharedFiles(only, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, only, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if exists(t, filepath.Join(only, "opencode.json")) {
@@ -188,12 +189,12 @@ func TestGenerateSharedFiles_ClaudeRuleOfDeselectedModel(t *testing.T) {
 	bash := modelByName(t, "Linux Bash")
 	goModel := modelByName(t, "Go")
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, []Model{bash, goModel}, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash, goModel}, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	goRule := filepath.Join(dir, ".claude", "rules", "perci", "GO.md")
 	write(t, goRule, readFile(t, goRule)+"\n- mine\n")
-	if err := GenerateSharedFiles(dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if exists(t, filepath.Join(dir, ".claude", "rules", "perci", "BASH.md")) {
@@ -206,7 +207,7 @@ func TestGenerateSharedFiles_ClaudeRuleOfDeselectedModel(t *testing.T) {
 
 func TestProjectRules_CreatedOnceAndMigrated(t *testing.T) {
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	project := filepath.Join(dir, ".instructions", "PROJECT.md")
@@ -215,7 +216,7 @@ func TestProjectRules_CreatedOnceAndMigrated(t *testing.T) {
 		t.Fatalf("PROJECT.md = %q", readFile(t, project))
 	}
 	write(t, project, tpl+"\n- Use tabs.\n")
-	if err := GenerateSharedFiles(dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.HasSuffix(readFile(t, project), "- Use tabs.\n") {
@@ -231,7 +232,7 @@ func TestProjectRules_CreatedOnceAndMigrated(t *testing.T) {
 	legacy := t.TempDir()
 	write(t, filepath.Join(legacy, "AGENTS.md"), old)
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(legacy, nil, []string{AgentCodex}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, legacy, nil, []string{AgentCodex}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	got := readFile(t, filepath.Join(legacy, ".instructions", "PROJECT.md"))
@@ -247,7 +248,7 @@ func TestProjectRules_CreatedOnceAndMigrated(t *testing.T) {
 		t.Error("AGENTS.md still holds the project rules")
 	}
 	// Running again neither moves nor duplicates anything.
-	if err := GenerateSharedFiles(legacy, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, legacy, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Count(readFile(t, filepath.Join(legacy, ".instructions", "PROJECT.md")), "make deploy") != 1 {
@@ -260,7 +261,7 @@ func TestProjectRules_CreatedOnceAndMigrated(t *testing.T) {
 func TestProjectRules_NoMoveWithoutOverwrite(t *testing.T) {
 	dir := t.TempDir()
 	write(t, filepath.Join(dir, "AGENTS.md"), "# AGENTS.md\n\n## Deploy\n\nRun `make deploy`.\n")
-	if err := GenerateSharedFiles(dir, nil, []string{AgentCodex}, false, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentCodex}, false, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(readFile(t, filepath.Join(dir, ".instructions", "PROJECT.md")), "make deploy") {
@@ -280,7 +281,7 @@ func TestProjectRules_NoMoveWithoutOverwrite(t *testing.T) {
 // A current generated AGENTS.md has nothing to move.
 func TestProjectContent_GeneratedHasNothing(t *testing.T) {
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, models, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, models, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	moved, err := projectContent(readFile(t, filepath.Join(dir, "AGENTS.md")), "")
@@ -313,7 +314,7 @@ func TestOpenCodeConfig_LeftAloneWhenItCannotBeMerged(t *testing.T) {
 	jsonc := t.TempDir()
 	write(t, filepath.Join(jsonc, "opencode.jsonc"), "{ // mine\n}\n")
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(jsonc, nil, []string{AgentOpenCode}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, jsonc, nil, []string{AgentOpenCode}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if exists(t, filepath.Join(jsonc, "opencode.json")) || !strings.Contains(out.String(), "opencode.jsonc") {
@@ -323,7 +324,7 @@ func TestOpenCodeConfig_LeftAloneWhenItCannotBeMerged(t *testing.T) {
 	broken := t.TempDir()
 	write(t, filepath.Join(broken, "opencode.json"), "{ not json")
 	out.Reset()
-	if err := GenerateSharedFiles(broken, nil, []string{AgentOpenCode}, true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, broken, nil, []string{AgentOpenCode}, true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if readFile(t, filepath.Join(broken, "opencode.json")) != "{ not json" || !strings.Contains(out.String(), "is not a valid JSON object") {
@@ -348,7 +349,7 @@ func TestModels_PathsAreValid(t *testing.T) {
 func TestReadRules_PerAgent(t *testing.T) {
 	dir := t.TempDir()
 	write(t, filepath.Join(dir, ".claude", "settings.json"), `{"permissions":{"deny":["Bash(rm *)","Read(*.png)"]}}`)
-	if err := GenerateSharedFiles(dir, nil, []string{AgentClaude, AgentGemini}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentClaude, AgentGemini}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	gi := readFile(t, filepath.Join(dir, ".geminiignore"))
@@ -360,7 +361,7 @@ func TestReadRules_PerAgent(t *testing.T) {
 		t.Errorf("settings.json = %s", settings)
 	}
 
-	if err := GenerateSharedFiles(dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{".geminiignore", ".aiexclude"} {
@@ -374,12 +375,12 @@ func TestReadRules_PerAgent(t *testing.T) {
 
 	// A settings file holding only Perci's rules, and a 1.0 .aiexclude, go away.
 	only := t.TempDir()
-	if err := GenerateSharedFiles(only, nil, []string{AgentClaude}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, only, nil, []string{AgentClaude}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	old, _ := readTpl("templates/legacy/aiexclude-1.0")
 	write(t, filepath.Join(only, ".aiexclude"), old)
-	if err := GenerateSharedFiles(only, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, only, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{".claude", ".aiexclude"} {
@@ -394,7 +395,7 @@ func TestReadRules_PerAgent(t *testing.T) {
 // 32 KiB of AGENTS.md files.
 func TestAgentsMD_Size(t *testing.T) {
 	dir := t.TempDir()
-	if err := GenerateSharedFiles(dir, models, AgentIDs(), true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, models, AgentIDs(), true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if n := len(readFile(t, filepath.Join(dir, "AGENTS.md"))); n >= 24000 {

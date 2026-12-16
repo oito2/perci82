@@ -16,12 +16,14 @@
 package fsutil
 
 import (
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"hash"
 	"io"
 	"os"
 	"strings"
+	"syscall"
 )
 
 // VerifyFile reports an error unless the digest h computes over the file
@@ -35,10 +37,32 @@ func VerifyFile(path string, h hash.Hash, want string) error {
 	}
 	defer func() { _ = f.Close() }()
 	if _, err := io.Copy(h, f); err != nil {
-		return fmt.Errorf("calcular checksum: %w", err)
+		return fmt.Errorf("compute checksum: %w", err)
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); !strings.EqualFold(got, strings.TrimSpace(want)) {
 		return fmt.Errorf("checksum mismatch: expected %s, got %s", want, got)
 	}
 	return nil
+}
+
+// FileSHA256 returns the hex SHA-256 of the regular file at path. A
+// symlink, a directory or any other non-regular file is refused.
+func FileSHA256(path string) (string, error) {
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = f.Close() }()
+	info, err := f.Stat()
+	if err != nil {
+		return "", err
+	}
+	if !info.Mode().IsRegular() {
+		return "", fmt.Errorf("%s is not a regular file", path)
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }

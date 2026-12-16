@@ -17,6 +17,7 @@ package ai
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"os"
@@ -25,6 +26,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/oito2/perci82/internal/i18n"
 )
 
 func TestDenyRules_FromTheIgnoreTemplate(t *testing.T) {
@@ -133,10 +136,10 @@ func TestGenerateSharedFiles_ClaudeSettingsInsteadOfClaudeignore(t *testing.T) {
 	}
 
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(dir, []Model{models[0]}, AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{models[0]}, AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateSharedFiles(dir, []Model{models[0]}, AgentIDs(), true, &out); err != nil { // idempotent
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{models[0]}, AgentIDs(), true, &out); err != nil { // idempotent
 		t.Fatal(err)
 	}
 
@@ -176,7 +179,7 @@ func TestGenerateSharedFiles_BrokenClaudeSettingsIsKept(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	if err := GenerateSharedFiles(dir, []Model{models[0]}, AgentIDs(), true, &out); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{models[0]}, AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
 	if data, _ := os.ReadFile(settings); string(data) != "{broken" {
@@ -205,7 +208,7 @@ func TestGenerateSharedFiles_BackupAndSymlink(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := GenerateSharedFiles(dir, []Model{models[0]}, AgentIDs(), true, &bytes.Buffer{}); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{models[0]}, AgentIDs(), true, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	if bak, err := os.ReadFile(filepath.Join(dir, "AGENTS.md.perci-bak")); err != nil || string(bak) != "my own rules\n" {
@@ -229,7 +232,7 @@ func TestGenerateSharedFiles_ClaudeLinkedToAgentsIsKept(t *testing.T) {
 	if err := os.Symlink("AGENTS.md", filepath.Join(dir, "CLAUDE.md")); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateSharedFiles(dir, []Model{models[0]}, AgentIDs(), true, &bytes.Buffer{}); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{models[0]}, AgentIDs(), true, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	agents, _ := os.ReadFile(filepath.Join(dir, "AGENTS.md"))
@@ -344,7 +347,7 @@ func TestClaudeDenyRules_ReadsTheGitListing(t *testing.T) {
 			t.Fatalf("git %v: %v: %s", args, err, out)
 		}
 	}
-	patterns, err := ignorePatterns(dir)
+	patterns, err := ignorePatterns(mustTracked(t, dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -366,7 +369,7 @@ func TestGenerateSharedFiles_SettingsKeepModeWithoutBackup(t *testing.T) {
 	if err := os.WriteFile(settings, []byte(`{"env": {"API_TOKEN": "secret"}}`+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateSharedFiles(dir, []Model{models[0]}, AgentIDs(), true, &bytes.Buffer{}); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{models[0]}, AgentIDs(), true, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(settings)
@@ -388,7 +391,7 @@ func TestGenerateSharedFiles_SettingsKeepModeWithoutBackup(t *testing.T) {
 func TestDistIsReadable(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	dir := t.TempDir()
-	patterns, err := ignorePatterns(dir)
+	patterns, err := ignorePatterns(mustTracked(t, dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -410,10 +413,38 @@ func TestDistIsReadable(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, ".geminiignore"), []byte(oldGemini), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateSharedFiles(dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentCodex}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".geminiignore")); !os.IsNotExist(err) {
 		t.Errorf("the earlier .geminiignore was kept: %v", err)
+	}
+}
+
+// The files git tracks are listed once per generation, and a listing that
+// fails is reported instead of silently keeping the ambiguous patterns.
+func TestGenerate_TrackedFilesOnceAndWarned(t *testing.T) {
+	bin := t.TempDir()
+	log := filepath.Join(bin, "git.log")
+	script := "#!/bin/sh\necho \"$*\" >> '" + log + "'\ncase \"$*\" in *ls-files*) exit 1 ;; esac\necho true\n"
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	dir := t.TempDir()
+
+	var out bytes.Buffer
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, nil, []string{AgentCodex}, true, &out); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(log)
+	if n := strings.Count(string(data), "ls-files"); n != 1 {
+		t.Errorf("git ls-files ran %d times:\n%s", n, data)
+	}
+	if !strings.Contains(string(data), "-c core.fsmonitor=false --no-optional-locks -C "+dir+" ls-files") {
+		t.Errorf("git calls:\n%s", data)
+	}
+	if want := i18n.Tr("aic.run.trackedFailed", i18n.Args{"error": ""})[:20]; !strings.Contains(out.String(), want) {
+		t.Errorf("no warning for the failed listing:\n%s", out.String())
 	}
 }

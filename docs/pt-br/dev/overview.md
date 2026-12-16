@@ -25,6 +25,8 @@ O Perci82 Dev roda uma vez por sessão: abri-lo de novo traz para a frente a jan
 | **Repositórios** | O número de contas Git e de repositórios encontrados nas pastas delas; **Nenhuma conta** sem contas |
 | **Versão** | A versão do Perci82 Dev, com o selo **em dia** ou **nova versão** depois de cada verificação |
 
+Os cards Contêineres Docker, Diagnóstico e Repositórios são lidos quando a Visão Geral abre; abrir de novo em menos de um minuto mantém os valores mostrados, a não ser que uma ação, ou um iniciar, parar ou reiniciar de contêiner, tenha terminado nesse meio-tempo.
+
 ## Atualização
 
 O aplicativo procura uma versão mais nova quando a tela abre (de novo, no máximo a cada 10 minutos); **Verificar** procura na hora. Ele lê a versão mais recente do Perci82 Dev no site do repositório de pacotes (`https://oito2.github.io/perci82/latest/dev.json`) e, quando isso falha, nas releases do Perci82 Dev no GitHub (tags `dev-vX.Y.Z`).

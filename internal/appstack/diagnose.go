@@ -16,8 +16,10 @@
 package appstack
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -310,23 +312,34 @@ func outdatedContainers(ctx context.Context, exe *executor.Executor, cfg *config
 		targets = append(targets, target{name: app.Folder, ref: b.name, build: &b})
 	}
 
+	if len(targets) == 0 {
+		return nil
+	}
+	names := make([]string, 0, len(targets))
+	for _, t := range targets {
+		names = append(names, t.name)
+	}
+	running := containerImages(ctx, exe, names)
+
 	ids := map[string]string{}
 	labels := map[string]string{}
 	var out []string
 	for _, t := range targets {
-		got, err := exe.Output(ctx, executor.Options{}, "docker", "inspect", "-f", "{{.Config.Image}}|{{.Image}}", "--", t.name)
-		if err != nil {
+		got, ok := running[t.name]
+		if !ok {
 			continue
 		}
-		ref, id, _ := strings.Cut(strings.TrimSpace(got), "|")
+		ref, id, _ := strings.Cut(got, "|")
 		if _, ok := ids[t.ref]; !ok {
 			ids[t.ref] = imageID(ctx, exe, t.ref)
 		}
 		stale := ref != t.ref || id != ids[t.ref]
 		if !stale && t.build != nil {
 			if _, ok := labels[t.ref]; !ok {
-				l, err := exe.Output(ctx, executor.Options{}, "docker", "image", "inspect",
+				qctx, cancel := context.WithTimeout(ctx, queryTimeout)
+				l, err := exe.Output(qctx, executor.Options{}, "docker", "image", "inspect",
 					"-f", `{{index .Config.Labels "`+imageLabel+`"}}`, "--", t.ref)
+				cancel()
 				if err != nil {
 					l = ""
 				}
@@ -341,10 +354,11 @@ func outdatedContainers(ctx context.Context, exe *executor.Executor, cfg *config
 	return out
 }
 
-// diagOrphans counts the orphan folders and their total size.
+// diagOrphans counts the orphan folders, without walking them for their
+// size.
 func diagOrphans(cfg *config.Config) DiagnosticCheck {
 	c := DiagnosticCheck{ID: "orphans", Title: i18n.Tr("docker.diag.orphans", nil)}
-	orphans, err := OrphanFolders(cfg)
+	orphans, err := orphanFolders(cfg, false)
 	if err != nil {
 		c.Level, c.Detail = DiagWarning, err.Error()
 		return c
@@ -353,12 +367,28 @@ func diagOrphans(cfg *config.Config) DiagnosticCheck {
 		c.Level, c.Detail = DiagOK, i18n.Tr("docker.diag.orphansNone", nil)
 		return c
 	}
-	var size int64
-	for _, o := range orphans {
-		size += o.Size
-	}
-	c.Level, c.Detail, c.Action = DiagWarning, i18n.Tr("docker.diag.orphansFound", i18n.Args{"count": len(orphans), "size": HumanSize(size)}), DiagActionOrphans
+	c.Level, c.Detail, c.Action = DiagWarning, i18n.Tr("docker.diag.orphansFound", i18n.Args{"count": len(orphans)}), DiagActionOrphans
 	return c
+}
+
+// containerImages returns, for each existing container of names, its
+// "image reference|image ID", from one `docker inspect`. A missing
+// container makes docker exit non-zero but still print the others, so its
+// output is read whatever the exit status.
+func containerImages(ctx context.Context, exe *executor.Executor, names []string) map[string]string {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	var buf bytes.Buffer
+	args := append([]string{"inspect", "-f", "{{.Name}}|{{.Config.Image}}|{{.Image}}", "--"}, names...)
+	_ = exe.Run(ctx, executor.Options{Stdout: &buf, Stderr: io.Discard}, "docker", args...)
+	out := map[string]string{}
+	for _, line := range strings.Split(buf.String(), "\n") {
+		name, rest, ok := strings.Cut(strings.TrimSpace(line), "|")
+		if ok {
+			out[strings.TrimPrefix(name, "/")] = rest
+		}
+	}
+	return out
 }
 
 // HumanSize formats bytes with a binary unit (B, KiB, MiB, GiB, TiB) and

@@ -41,3 +41,28 @@ func TestVerifyFile(t *testing.T) {
 		t.Error("missing file accepted")
 	}
 }
+
+func TestFileSHA256(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "f")
+	if err := os.WriteFile(p, []byte("abc"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := FileSHA256(p)
+	if err != nil || got != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" {
+		t.Errorf("FileSHA256 = %q, %v", got, err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(p, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := FileSHA256(link); err == nil {
+		t.Error("a symlink was hashed")
+	}
+	if _, err := FileSHA256(dir); err == nil {
+		t.Error("a directory was hashed")
+	}
+	if _, err := FileSHA256(filepath.Join(dir, "missing")); err == nil {
+		t.Error("a missing file was hashed")
+	}
+}

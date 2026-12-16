@@ -104,7 +104,7 @@ func installFlatpakTools(ctx context.Context, exe *executor.Executor, stdout io.
 	defer cancel()
 	opts := executor.Options{Stdout: stdout, Stderr: stdout}
 	if _, err := os.Stat(dir); err == nil {
-		if !exe.DryRun && !isFlatpakToolsClone(netCtx, exe, dir) {
+		if !isFlatpakToolsClone(netCtx, exe, dir) {
 			return errors.New(i18n.Tr("prereq.toolsNotClone", i18n.Args{"dir": dir, "repo": flatpakToolsRepo}))
 		}
 		ui.Info(stdout, i18n.Tr("prereq.run.updatingDir", i18n.Args{"dir": dir}))
@@ -150,12 +150,9 @@ func uninstallFlatpakTools(ctx context.Context, exe *executor.Executor, stdout i
 	if _, err := os.Stat(dir); err != nil {
 		return nil //nolint:nilerr // no clone left: nothing more to remove
 	}
-	if !exe.DryRun && !isFlatpakToolsClone(ctx, exe, dir) {
+	if !isFlatpakToolsClone(ctx, exe, dir) {
 		return errors.New(i18n.Tr("prereq.toolsNotCloneKept", i18n.Args{"dir": dir, "repo": flatpakToolsRepo}))
 	}
 	ui.Info(stdout, i18n.Tr("prereq.run.removingDir", i18n.Args{"dir": dir}))
-	if exe.DryRun {
-		return nil
-	}
 	return os.RemoveAll(dir)
 }

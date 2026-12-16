@@ -16,6 +16,7 @@
 package ai
 
 import (
+	"context"
 	"errors"
 	"io"
 	"os"
@@ -114,7 +115,7 @@ func TestRegisterDetected(t *testing.T) {
 		t.Error("hand-written AGENTS.md counted as a Perci context")
 	}
 
-	if err := GenerateSharedFiles(dir, []Model{modelByName(t, "Linux Bash")}, []string{AgentClaude, AgentOpenCode}, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{modelByName(t, "Linux Bash")}, []string{AgentClaude, AgentOpenCode}, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if !HasContext(dir) {
@@ -148,7 +149,7 @@ func TestContextState(t *testing.T) {
 	if st := state(); st.State != StatusOutdated || !st.Divergent {
 		t.Errorf("before Aplicar: %+v", st)
 	}
-	if err := GenerateSharedFiles(dir, []Model{bash}, rec.Agents, true, io.Discard); err != nil {
+	if err := GenerateSharedFiles(context.Background(), testExe, dir, []Model{bash}, rec.Agents, true, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if st := state(); st.State != StatusApplied || st.Divergent {

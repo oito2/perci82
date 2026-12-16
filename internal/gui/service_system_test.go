@@ -17,11 +17,14 @@ package gui
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -206,5 +209,82 @@ func TestNotifyPending(t *testing.T) {
 	tray.notifyPending(context.Background(), true)
 	if len(bodies) != 3 || !strings.Contains(bodies[0], "1") || bodies[2] == bodies[0] {
 		t.Errorf("notifications = %q", bodies)
+	}
+}
+
+// Clicks on "Check for updates" while a check from the menu runs are
+// ignored; once it ends, the next click checks again.
+func TestCheckUpdatesNow_CoalescesClicks(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	release := make(chan struct{})
+	var calls atomic.Int32
+	old := checkPending
+	checkPending = func(context.Context, *executor.Executor) pending.Result {
+		calls.Add(1)
+		<-release
+		return pending.Result{}
+	}
+	forgetPending()
+	t.Cleanup(func() { checkPending = old; forgetPending() })
+	sent := make(chan string, 4)
+	oldSend := sendNotification
+	t.Cleanup(func() { sendNotification = oldSend })
+	sendNotification = func(_ context.Context, _, _, _, body string) error {
+		sent <- body
+		return nil
+	}
+	waitIdle := func() {
+		t.Helper()
+		select {
+		case <-sent:
+		case <-time.After(5 * time.Second):
+			t.Fatal("no notification")
+		}
+		for checkingUpdates.Load() {
+			runtime.Gosched()
+		}
+	}
+	tray := &TrayService{app: config.AppSystem}
+
+	tray.checkUpdatesNow()
+	tray.checkUpdatesNow()
+	tray.checkUpdatesNow()
+	close(release)
+	waitIdle()
+	if n := calls.Load(); n != 1 {
+		t.Errorf("checks = %d, want 1", n)
+	}
+	tray.checkUpdatesNow()
+	waitIdle()
+	if n := calls.Load(); n != 2 {
+		t.Errorf("checks after the first ended = %d, want 2", n)
+	}
+}
+
+// Cleaning up and applying the Flatpak catalogue drop the cached check of
+// pending updates.
+func TestCleanupAndFlatpakApps_ForgetPending(t *testing.T) {
+	isolateActions(t)
+	calls := fakePending(t, pending.Result{})
+	home := &SystemHomeService{}
+	home.GetPendingCount()
+
+	b, rec := newTestBase(t)
+	l := &LinuxService{*b}
+	if err := l.RunCleanup([]string{"unknown"}); err != nil {
+		t.Fatal(err)
+	}
+	rec.wait(t)
+	home.GetPendingCount()
+	if *calls != 2 {
+		t.Errorf("after RunCleanup: checks = %d, want 2", *calls)
+	}
+
+	if err := l.flatpakAppsChecklist().apply(io.Discard, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	home.GetPendingCount()
+	if *calls != 3 {
+		t.Errorf("after the Flatpak apps: checks = %d, want 3", *calls)
 	}
 }

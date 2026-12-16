@@ -25,6 +25,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -142,7 +143,10 @@ func (e *Executor) Run(ctx context.Context, opts Options, name string, args ...s
 	stdout := firstWriter(opts.Stdout, e.Stdout, io.Discard)
 	stderr := firstWriter(opts.Stderr, e.Stderr, io.Discard)
 
-	cmdName, cmdArgs := e.buildCmd(opts.RequiresSudo, opts.Env, name, args)
+	cmdName, cmdArgs, err := e.buildCmd(opts.RequiresSudo, opts.Env, name, args)
+	if err != nil {
+		return err
+	}
 
 	if e.DryRun {
 		_, _ = fmt.Fprintf(stdout, "[dry-run] %s %v\n", cmdName, cmdArgs)
@@ -227,8 +231,14 @@ func (e *Executor) RunSudoSequence(ctx context.Context, opts Options, steps []Pr
 	stdout := firstWriter(opts.Stdout, e.Stdout, io.Discard)
 	stderr := firstWriter(opts.Stderr, e.Stderr, io.Discard)
 
-	script := buildSudoSequenceScript(steps)
-	cmdName, cmdArgs := e.buildCmd(true, nil, "sh", []string{"-c", script})
+	script, err := buildSudoSequenceScript(steps)
+	if err != nil {
+		return err
+	}
+	cmdName, cmdArgs, err := e.buildCmd(true, nil, "sh", []string{"-c", script})
+	if err != nil {
+		return err
+	}
 
 	if e.DryRun {
 		_, _ = fmt.Fprintf(stdout, "[dry-run] %s %v\n", cmdName, cmdArgs)
@@ -265,7 +275,11 @@ var ErrCompletedWithWarnings error = i18n.NewError("exec.completedWithWarnings")
 // failure status isn't mistaken for it.
 const softReportExitCode = 97
 
-func buildSudoSequenceScript(steps []PrivilegedStep) string {
+// buildSudoSequenceScript joins steps into one POSIX shell script. In a
+// batch with SoftReport steps, a failing non-Soft step exits with its own
+// status, or 1 when that status is softReportExitCode, so it never reads
+// as "completed with warnings".
+func buildSudoSequenceScript(steps []PrivilegedStep) (string, error) {
 	reporting := false
 	for _, s := range steps {
 		if s.Soft && s.SoftReport {
@@ -281,13 +295,19 @@ func buildSudoSequenceScript(steps []PrivilegedStep) string {
 		if s.Announce != "" {
 			b.WriteString(echoLine(s.Announce) + " && ")
 		}
-		cmd := shellQuoteArgs(s.Env, s.Name, s.Args)
+		cmd, err := shellQuoteArgs(s.Env, s.Name, s.Args)
+		if err != nil {
+			return "", err
+		}
 		switch {
 		case s.Soft && s.SoftReport:
 			// Braces, not a subshell: rc must survive the step.
 			b.WriteString("{ " + cmd + " || { " + echoLine(s.WarnMessage) + "; rc=" + strconv.Itoa(softReportExitCode) + "; }; }")
 		case s.Soft:
 			b.WriteString("(" + cmd + " || " + echoLine(s.WarnMessage) + ")")
+		case reporting:
+			code := strconv.Itoa(softReportExitCode)
+			b.WriteString("{ " + cmd + ` || { s=$?; [ "$s" -eq ` + code + ` ] && s=1; exit "$s"; }; }`)
 		default:
 			b.WriteString(cmd)
 		}
@@ -296,25 +316,43 @@ func buildSudoSequenceScript(steps []PrivilegedStep) string {
 	if reporting {
 		parts = append(parts, `exit "$rc"`)
 	}
-	return strings.Join(parts, " && ")
+	return strings.Join(parts, " && "), nil
 }
 
 // shellQuoteArgs renders one command (with an optional per-step env
-// prefix, same `env KEY=VALUE ... name args...` shape buildCmd already
-// uses) as a single shell-safe string.
-func shellQuoteArgs(env []string, name string, args []string) string {
-	parts := make([]string, 0, len(env)+len(args)+2)
+// prefix, same `env -- KEY=VALUE ... name args...` shape buildCmd already
+// uses) as a single shell-safe string, with env resolved by trustedPath.
+// It fails on an env entry that is not KEY=VALUE.
+func shellQuoteArgs(env []string, name string, args []string) (string, error) {
+	if err := validateEnv(env); err != nil {
+		return "", err
+	}
+	parts := make([]string, 0, len(env)+len(args)+3)
 	if len(env) > 0 {
-		parts = append(parts, "env")
+		parts = append(parts, ShellQuote(trustedPath("env")), "--")
 		for _, e := range env {
 			parts = append(parts, ShellQuote(e))
 		}
 	}
-	parts = append(parts, ShellQuote(name))
+	parts = append(parts, ShellQuote(trustedPath(name)))
 	for _, a := range args {
 		parts = append(parts, ShellQuote(a))
 	}
-	return strings.Join(parts, " ")
+	return strings.Join(parts, " "), nil
+}
+
+// envEntry matches a KEY=VALUE environment entry with a valid name.
+var envEntry = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+// validateEnv fails on the first entry of env that is not KEY=VALUE, so no
+// entry is read by env as an option or as the command.
+func validateEnv(env []string) error {
+	for _, kv := range env {
+		if !envEntry.MatchString(kv) {
+			return fmt.Errorf("invalid environment entry %q", kv)
+		}
+	}
+	return nil
 }
 
 // ShellQuote wraps s in single quotes — safe for any byte sequence in a
@@ -331,7 +369,10 @@ func ShellQuote(s string) string {
 func (e *Executor) Output(ctx context.Context, opts Options, name string, args ...string) (string, error) {
 	stderr := firstWriter(opts.Stderr, e.Stderr, io.Discard)
 
-	cmdName, cmdArgs := e.buildCmd(opts.RequiresSudo, opts.Env, name, args)
+	cmdName, cmdArgs, err := e.buildCmd(opts.RequiresSudo, opts.Env, name, args)
+	if err != nil {
+		return "", err
+	}
 
 	if e.DryRun {
 		return fmt.Sprintf("[dry-run] %s %v", cmdName, cmdArgs), nil
@@ -454,30 +495,29 @@ func trustedPath(name string) string {
 }
 
 // buildCmd assembles the command to execute. When sudo is required, env is
-// propagated via `sudo|pkexec env KEY=VALUE ... name args...` instead of
+// propagated via `sudo|pkexec env -- KEY=VALUE ... name args...` instead of
 // cmd.Env, since sudo's env_reset policy and pkexec's minimal environment
 // discard variables set on their own process before running the escalated
-// command.
-func (e *Executor) buildCmd(sudo bool, env []string, name string, args []string) (string, []string) {
+// command; it fails on an env entry that is not KEY=VALUE.
+func (e *Executor) buildCmd(sudo bool, env []string, name string, args []string) (string, []string, error) {
 	if !sudo {
-		return name, args
+		return name, args, nil
+	}
+	if err := validateEnv(env); err != nil {
+		return "", nil, err
 	}
 	elevate := sudoPath
 	if e.UsePolicyKit {
 		elevate = pkexecPath
 	}
-	cmdArgs := make([]string, 0, len(env)+len(args)+2)
+	cmdArgs := make([]string, 0, len(env)+len(args)+3)
 	if len(env) > 0 {
-		// env itself runs as root with sudo/pkexec's sanitized environment,
-		// so it resolves name through the system's secure PATH.
-		cmdArgs = append(cmdArgs, trustedPath("env"))
+		cmdArgs = append(cmdArgs, trustedPath("env"), "--")
 		cmdArgs = append(cmdArgs, env...)
-		cmdArgs = append(cmdArgs, name)
-	} else {
-		cmdArgs = append(cmdArgs, trustedPath(name))
 	}
+	cmdArgs = append(cmdArgs, trustedPath(name))
 	cmdArgs = append(cmdArgs, args...)
-	return elevate, cmdArgs
+	return elevate, cmdArgs, nil
 }
 
 func firstWriter(writers ...io.Writer) io.Writer {

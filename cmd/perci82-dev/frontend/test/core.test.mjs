@@ -480,3 +480,25 @@ test("Configurações: Normalizar permissões lists the MEGA folders and runs on
   // The arguments come from the page's realm: compared as JSON.
   assert.equal(JSON.stringify(calls.filter((c) => c.name === "NormalizePermissions").map((c) => c.args)), JSON.stringify([[["/ws/MyProjects", "/ws/MySpace"]]]));
 });
+
+test("Visão Geral: reopening it re-reads the cards at most every minute, and after an action or a quick Docker action", async () => {
+  const { ctx, calls } = load({ GetContainerRows: [{ family: "app", type: "php", name: "Loja", folder: "loja", status: "exited" }] });
+  const reads = () => ["GetContainerRows", "GetRepositorySummary"].map((n) => calls.filter((c) => c.name === n).length);
+  ctx.renderDashboardScreen();
+  ctx.renderDashboardScreen();
+  assert.deepEqual(reads(), [1, 1], "a second visit within the minute reads nothing");
+
+  state(ctx, "dashboardStatsAt -= 61 * 1000");
+  ctx.renderDashboardScreen();
+  assert.deepEqual(reads(), [2, 2], "read again after a minute");
+
+  state(ctx, "running = true; activeRun = { actionId: 'docker-manage', buttons: [], runId: 1 }");
+  ctx.finishRun({ ok: true });
+  ctx.renderDashboardScreen();
+  assert.deepEqual(reads(), [3, 3], "read again after an action ended");
+
+  const tr = ctx.buildDockerRow({ family: "app", type: "php", name: "Loja", folder: "loja", status: "exited" });
+  tr.children[2].children[0].children.find((b) => b.title === "Iniciar").listeners.click[0]();
+  ctx.renderDashboardScreen();
+  assert.equal(reads()[1], 4, "read again after a quick Docker action");
+});

@@ -135,7 +135,7 @@ func parseSearch(out string) []Found {
 	return found
 }
 
-// Installed is an installed Flatpak application outside Catalogue.
+// Installed is an installed Flatpak application.
 type Installed struct {
 	ID   string
 	Name string
@@ -145,12 +145,16 @@ type Installed struct {
 // sorted by name, once each.
 func InstalledApps(ctx context.Context, exe *executor.Executor) []Installed {
 	var out []Installed
-	for _, scope := range []string{"--system", "--user"} {
-		list, err := exe.Output(ctx, executor.Options{}, "flatpak", "list", scope, "--app", "--columns=application,name")
+	for _, scope := range flatpakScopes {
+		list, err := List(ctx, exe, scope)
 		if err != nil {
 			continue
 		}
-		out = parseInstalled(list, out)
+		for _, a := range list {
+			if !slices.ContainsFunc(out, func(i Installed) bool { return i.ID == a.ID }) {
+				out = append(out, a)
+			}
+		}
 	}
 	slices.SortFunc(out, func(a, b Installed) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
 	return out

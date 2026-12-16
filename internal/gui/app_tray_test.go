@@ -35,6 +35,7 @@ import (
 	managerai "github.com/oito2/perci82/internal/manager/ai"
 	"github.com/oito2/perci82/internal/manager/gitaccount"
 	"github.com/oito2/perci82/internal/selfupdate"
+	"github.com/oito2/perci82/internal/statusnotifier"
 )
 
 // TestWriteAutostartDesktopFile writes the XDG autostart .desktop entry,
@@ -157,6 +158,26 @@ func TestHandleSecondInstance(t *testing.T) {
 	}
 }
 
+// TestLaunchedHidden confirms that hiddenFlag counts only after the
+// program name and that empty arguments are accepted.
+func TestLaunchedHidden(t *testing.T) {
+	cases := []struct {
+		args []string
+		want bool
+	}{
+		{nil, false},
+		{[]string{}, false},
+		{[]string{hiddenFlag}, false},
+		{[]string{"/usr/local/bin/prci", hiddenFlag}, true},
+		{[]string{"/usr/local/bin/prci", "--other"}, false},
+	}
+	for _, c := range cases {
+		if got := launchedHidden(c.args); got != c.want {
+			t.Errorf("launchedHidden(%q) = %v, want %v", c.args, got, c.want)
+		}
+	}
+}
+
 // newTestTray returns a TrayService whose events are recorded.
 func newTestTray() (*TrayService, *recorder) {
 	rec := &recorder{done: make(chan struct{})}
@@ -266,6 +287,88 @@ func TestSetTrayEnabled_Off(t *testing.T) {
 	path, _ := autostartDesktopPath(config.AppDev)
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Error("autostart entry should be gone")
+	}
+}
+
+// fakeTrayIcon records whether it was closed.
+type fakeTrayIcon struct{ closed bool }
+
+func (f *fakeTrayIcon) SetPixmap(statusnotifier.Pixmap)   {}
+func (f *fakeTrayIcon) SetMenu([]statusnotifier.MenuItem) {}
+func (f *fakeTrayIcon) Close() error                      { f.closed = true; return nil }
+
+// fakeTrayStart replaces startTrayIcon for the test with one that returns
+// icon, or err when err is set.
+func fakeTrayStart(t *testing.T, icon *fakeTrayIcon, err error) {
+	t.Helper()
+	orig := startTrayIcon
+	startTrayIcon = func(statusnotifier.Options) (trayIcon, error) {
+		if err != nil {
+			return nil, err
+		}
+		return icon, nil
+	}
+	t.Cleanup(func() { startTrayIcon = orig })
+}
+
+// Turning the tray on when the setting cannot be saved removes the icon
+// it created and leaves no autostart entry.
+func TestSetTrayEnabled_OnRollsBackWhenSavingFails(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	if err := os.MkdirAll(filepath.Join(home, ".perci"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, ".perci", "config.yaml"), []byte("tray_enabled: [\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	icon := &fakeTrayIcon{}
+	fakeTrayStart(t, icon, nil)
+	tray, _ := newTestTray()
+
+	if err := tray.SetTrayEnabled(true); err == nil {
+		t.Fatal("SetTrayEnabled(true) succeeded with an unreadable config")
+	}
+	if !icon.closed {
+		t.Error("tray icon not removed after the save failed")
+	}
+	if tray.tray != nil {
+		t.Error("tray field still set after the save failed")
+	}
+	path, _ := autostartDesktopPath(config.AppDev)
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Error("autostart entry written although the save failed")
+	}
+}
+
+// When the icon cannot be shown, turning the tray on fails before the
+// setting is saved.
+func TestSetTrayEnabled_OnKeepsSettingWhenIconFails(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	fakeTrayStart(t, nil, errors.New("no session bus"))
+	tray, _ := newTestTray()
+
+	if err := tray.SetTrayEnabled(true); err == nil {
+		t.Fatal("SetTrayEnabled(true) succeeded without an icon")
+	}
+	if tray.GetTrayEnabled() {
+		t.Error("tray_enabled saved although the icon could not be shown")
+	}
+}
+
+// Turning the tray on with a working icon saves the setting and keeps the
+// icon.
+func TestSetTrayEnabled_On(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	icon := &fakeTrayIcon{}
+	fakeTrayStart(t, icon, nil)
+	tray, _ := newTestTray()
+
+	if err := tray.SetTrayEnabled(true); err != nil {
+		t.Fatalf("SetTrayEnabled(true): %v", err)
+	}
+	if !tray.GetTrayEnabled() || icon.closed {
+		t.Errorf("enabled=%v closed=%v, want true/false", tray.GetTrayEnabled(), icon.closed)
 	}
 }
 

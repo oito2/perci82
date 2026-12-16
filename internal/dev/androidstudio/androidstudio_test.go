@@ -115,6 +115,7 @@ func TestValidateTarballEntries(t *testing.T) {
 // then the extraction and the launch as the user — root never reads the
 // tarball.
 func TestInstall_DryRunOnePrivilegedStepThenUserExtraction(t *testing.T) {
+	tempInstallDir(t)
 	var buf bytes.Buffer
 	exe := &executor.Executor{DryRun: true, UsePolicyKit: true, Stdout: &buf, Stderr: &buf}
 	tgz := makeTarball(t, map[string]string{"android-studio/bin/studio.sh": "#!/bin/sh"})
@@ -141,6 +142,7 @@ func TestInstall_DryRunOnePrivilegedStepThenUserExtraction(t *testing.T) {
 }
 
 func TestInstall_RejectsForeignTarballBeforeAnyPrivilegedStep(t *testing.T) {
+	tempInstallDir(t)
 	var buf bytes.Buffer
 	exe := &executor.Executor{DryRun: true, UsePolicyKit: true, Stdout: &buf, Stderr: &buf}
 	tgz := makeTarball(t, map[string]string{"evil/x": "x"})
@@ -155,6 +157,7 @@ func TestInstall_RejectsForeignTarballBeforeAnyPrivilegedStep(t *testing.T) {
 // Uninstall removes both install dirs in one privileged call and the
 // user's desktop entry.
 func TestUninstall_DryRun(t *testing.T) {
+	tempInstallDir(t)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	entry := desktopFile(home)
@@ -243,5 +246,60 @@ func TestPrepareScript_NoBackupYet(t *testing.T) {
 	_, old := runPrepare(t, map[string]string{"lib/half.jar": "x"}, nil)
 	if !exists(filepath.Join(old, "lib", "half.jar")) {
 		t.Error("expected the previous directory moved to the backup")
+	}
+}
+
+// tempInstallDir points installDir at a folder inside a temporary one for
+// the test's duration.
+func tempInstallDir(t *testing.T) string {
+	t.Helper()
+	old := installDir
+	t.Cleanup(func() { installDir = old })
+	installDir = filepath.Join(t.TempDir(), "android-studio")
+	return installDir
+}
+
+// An empty backup dir, left by the unprivileged cleanup, is removed by the
+// next prepare step.
+func TestPrepareScript_RemovesEmptyBackup(t *testing.T) {
+	_, old := runPrepare(t, nil, map[string]string{})
+	if exists(old) {
+		t.Error("the empty backup dir was kept")
+	}
+}
+
+// The previous install's contents are removed without privileges, even
+// though its directory sits in a parent the user cannot write (root-owned
+// /opt): the directory itself stays, and no warning is shown.
+func TestEmptyOldDir_ParentNotWritable(t *testing.T) {
+	parent := t.TempDir()
+	oldDir := filepath.Join(parent, "android-studio.old")
+	for _, f := range []string{"bin/studio.sh", "lib/a.jar", "build.txt"} {
+		p := filepath.Join(oldDir, f)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Chmod(parent, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(parent, 0o755) })
+
+	var buf bytes.Buffer
+	emptyOldDir(&buf, oldDir)
+	if buf.Len() != 0 {
+		t.Errorf("unexpected output:\n%s", buf.String())
+	}
+	entries, err := os.ReadDir(oldDir)
+	if err != nil || len(entries) != 0 {
+		t.Errorf("old dir = %v, %v; want it empty and in place", entries, err)
+	}
+
+	emptyOldDir(&buf, filepath.Join(parent, "missing"))
+	if buf.Len() != 0 {
+		t.Errorf("a missing old dir was reported:\n%s", buf.String())
 	}
 }

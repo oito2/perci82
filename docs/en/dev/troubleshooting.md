@@ -93,4 +93,4 @@ Folders and files that an action writes to must be chosen in the app's own file 
 
 ## "Couldn't check for updates"
 
-Overview reads the newest version from the package repository site and, when it can't, from the GitHub API, which limits how often one address can ask (60 times an hour without a login; more when the GitHub CLI is logged in). Check the network connection and click **Check** again.
+Overview reads the newest version from the package repository site and, when it can't, from the GitHub API, which limits how often one address can ask (60 times an hour without a token; more when the `PERCI82_GITHUB_TOKEN` environment variable holds a GitHub token, which needs no permissions). Check the network connection and click **Check** again.

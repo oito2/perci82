@@ -26,9 +26,9 @@ import (
 
 	"github.com/oito2/perci82/internal/dev/localbin"
 	"github.com/oito2/perci82/internal/dev/nettimeout"
+	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
-	"github.com/oito2/perci82/internal/shellrc"
 	"github.com/oito2/perci82/internal/ui"
 )
 
@@ -107,9 +107,9 @@ func UninstallStarship(stdout io.Writer) error {
 		}
 	}
 
-	stripStarshipLine(filepath.Join(home, ".bashrc"), `eval "$(starship init bash)"`)
-	stripStarshipLine(filepath.Join(home, ".zshrc"), `eval "$(starship init zsh)"`)
-	stripStarshipLine(filepath.Join(home, ".config", "fish", "config.fish"), `starship init fish | source`)
+	for _, h := range starshipHooks(home) {
+		rcpath.Remove(stdout, []string{h.rc}, "", []string{h.line}, "")
+	}
 
 	ui.Info(stdout, i18n.Tr("terminal.run.starshipRemoved", nil))
 	return nil
@@ -122,37 +122,25 @@ func ConfigureStarshipShells(stdout io.Writer) {
 		return
 	}
 
-	type entry struct {
-		rc   string
-		line string
+	for _, h := range starshipHooks(home) {
+		if _, statErr := os.Stat(h.rc); statErr == nil {
+			rcpath.Add(stdout, h.rc, "", h.line, "terminal.run.starshipAdded")
+		}
 	}
-	shells := []entry{
+}
+
+// starshipHook is the line that loads Starship in one shell's rc file.
+type starshipHook struct {
+	rc   string
+	line string
+}
+
+// starshipHooks returns the Starship init line of bash, zsh and fish under
+// home.
+func starshipHooks(home string) []starshipHook {
+	return []starshipHook{
 		{filepath.Join(home, ".bashrc"), `eval "$(starship init bash)"`},
 		{filepath.Join(home, ".zshrc"), `eval "$(starship init zsh)"`},
+		{filepath.Join(home, ".config", "fish", "config.fish"), `starship init fish | source`},
 	}
-	for _, s := range shells {
-		if _, statErr := os.Stat(s.rc); statErr == nil {
-			if appendLineIfMissing(s.rc, s.line) {
-				ui.Info(stdout, i18n.Tr("terminal.run.starshipAdded", i18n.Args{"path": s.rc}))
-			}
-		}
-	}
-
-	fishConfig := filepath.Join(home, ".config", "fish", "config.fish")
-	if _, statErr := os.Stat(fishConfig); statErr == nil {
-		if appendLineIfMissing(fishConfig, `starship init fish | source`) {
-			ui.Info(stdout, i18n.Tr("terminal.run.starshipAdded", i18n.Args{"path": fishConfig}))
-		}
-	}
-}
-
-func appendLineIfMissing(path, line string) bool {
-	appended, err := shellrc.AppendIfMissing(path, "", line)
-	return err == nil && appended
-}
-
-// stripStarshipLine removes line from path, if present, via
-// shellrc.RemoveEntry. Best-effort: errors are ignored.
-func stripStarshipLine(path, line string) {
-	shellrc.RemoveEntry([]string{path}, "", line)
 }

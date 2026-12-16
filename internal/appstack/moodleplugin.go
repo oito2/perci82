@@ -562,7 +562,7 @@ func unitPath(p string) string { return strings.ReplaceAll(p, "%", "%%") }
 func mountUnitContent(plan MoodlePluginPlan) string {
 	return mountUnitHeader + "\n" +
 		"[Unit]\n" +
-		"Description=perci: " + plan.label() + " in " + plan.App + "\n" +
+		"Description=perci: " + unitPath(plan.label()+" in "+plan.App) + "\n" +
 		"RequiresMountsFor=" + unitPath(plan.DevPath) + "\n" +
 		"Before=docker.service\n" +
 		noLinkAsserts(plan.DevPath, plan.Dest) +
@@ -890,6 +890,8 @@ func containerDirIDs(ctx context.Context, exe *executor.Executor, container stri
 	// stat exits non-zero when any path is missing but still prints the
 	// others; the script swallows that status so the output is kept.
 	args := append([]string{"exec", container, "sh", "-c", `stat -c '%n %d:%i' -- "$@" 2>/dev/null || true`, "sh"}, paths...)
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
 	out, _ := exe.Output(ctx, executor.Options{}, "docker", args...)
 	for _, line := range strings.Split(out, "\n") {
 		line = strings.TrimSpace(line)

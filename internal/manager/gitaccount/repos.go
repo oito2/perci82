@@ -298,15 +298,14 @@ func ReadRepo(ctx context.Context, exe *executor.Executor, acc config.GitAccount
 	st.IdentityDiverges = (st.LocalName != "" && st.LocalName != acc.GitName) ||
 		(st.LocalEmail != "" && !strings.EqualFold(st.LocalEmail, acc.GitEmail))
 
-	out, err := exe.Output(ctx, executor.Options{}, "git", "--no-optional-locks", "-C", dir,
-		"status", "--porcelain=v2", "--branch")
+	out, err := exe.Output(ctx, executor.Options{}, "git", readOnlyGit(dir, "status", "--porcelain=v2", "--branch")...)
 	if err != nil {
 		st.Error = fmt.Sprintf("git status: %v", err)
 		return st
 	}
 	parseStatus(out, &st)
 
-	if out, err := exe.Output(ctx, executor.Options{}, "git", "-C", dir, "log", "-1", "--format=%cI%x00%s"); err == nil {
+	if out, err := exe.Output(ctx, executor.Options{}, "git", readOnlyGit(dir, "log", "-1", "--format=%cI%x00%s")...); err == nil {
 		date, subject, _ := strings.Cut(strings.TrimRight(out, "\n"), "\x00")
 		st.LastCommit, st.LastSubject = strings.TrimSpace(date), subject
 	}
@@ -316,11 +315,18 @@ func ReadRepo(ctx context.Context, exe *executor.Executor, acc config.GitAccount
 	return st
 }
 
+// readOnlyGit returns the arguments of a git query run in dir that writes
+// nothing and runs no command named by the repository's own config: the
+// fsmonitor hook is off and no optional lock (index refresh) is taken.
+func readOnlyGit(dir string, args ...string) []string {
+	return append([]string{"-c", "core.fsmonitor=false", "--no-optional-locks", "-C", dir}, args...)
+}
+
 // localConfig returns the origin URL and the user name/e-mail set in the
 // repository's own config (.git/config), keyed by their config names.
 func localConfig(ctx context.Context, exe *executor.Executor, dir string) (map[string]string, error) {
-	out, err := exe.Output(ctx, executor.Options{}, "git", "-C", dir, "config", "--local", "--get-regexp",
-		`^(remote\.origin\.url|user\.name|user\.email)$`)
+	out, err := exe.Output(ctx, executor.Options{}, "git", readOnlyGit(dir, "config", "--local", "--get-regexp",
+		`^(remote\.origin\.url|user\.name|user\.email)$`)...)
 	values := map[string]string{}
 	if exitCode(err) == gitConfigKeyMissing {
 		return values, nil

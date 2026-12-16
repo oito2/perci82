@@ -75,9 +75,10 @@ func fakeBin(t *testing.T, scripts map[string]string) string {
 func TestInstallUninstall_EveryItemAtMostOnePrompt(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	// appimagetool needs its release API; served locally below.
+	asset := amd64Asset(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, `{"assets":[{"name":%q,"digest":"sha256:%s"}]}`,
-			"appimagetool-"+appImageToolArch()+".AppImage", strings.Repeat("0", 64))
+			asset, strings.Repeat("0", 64))
 	}))
 	defer srv.Close()
 	withGitHub(t, srv.URL)
@@ -100,11 +101,19 @@ func TestInstallUninstall_EveryItemAtMostOnePrompt(t *testing.T) {
 				// appimagetool's install/update can't pass the checksum gate
 				// under DryRun (nothing is downloaded) — and must stop before
 				// root.
-				if p.ID == "appimagetool" && op != "uninstall" {
+				switch {
+				case p.ID == "appimagetool" && op != "uninstall":
 					if err == nil || !strings.Contains(err.Error(), "integrity") {
 						t.Errorf("%s %s: err = %v, want the integrity gate", family, op, err)
 					}
-				} else if err != nil {
+				case family == distro.Fedora && op == "uninstall" && removalPackagesFor(t.Context(), nil, p.ID, family) != nil:
+					// The DryRun executor prints no dnf plan, so the removal
+					// stops at its simulation, before root (the removal
+					// itself is covered with a fake dnf in remove_test.go).
+					if err == nil || strings.Contains(buf.String(), "pkexec") {
+						t.Errorf("%s %s %s: err = %v, want a refusal before root:\n%s", family, p.ID, op, err, buf.String())
+					}
+				case err != nil:
 					t.Errorf("%s %s %s: %v", family, p.ID, op, err)
 				}
 				if n := strings.Count(buf.String(), "pkexec"); n > 1 {
@@ -217,7 +226,7 @@ func TestInstallDocker_OneBatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := buf.String()
-	for _, want := range []string{"'docker.io'", "'systemctl' 'enable' '--now' 'docker'"} {
+	for _, want := range []string{"'docker.io'", "/systemctl' 'enable' '--now' 'docker'"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("batch missing %s:\n%s", want, out)
 		}
@@ -328,8 +337,40 @@ func withGitHub(t *testing.T, base string) {
 	t.Cleanup(func() { githubAPIBase, githubDownloadBase = origAPI, origDL })
 }
 
+// amd64Asset sets the architecture to amd64 for the test and returns the
+// appimagetool asset name for it.
+func amd64Asset(t *testing.T) string {
+	t.Helper()
+	old := goarch
+	t.Cleanup(func() { goarch = old })
+	goarch = "amd64"
+	return "appimagetool-x86_64.AppImage"
+}
+
+// Only amd64 and arm64 have an appimagetool; any other architecture fails
+// before anything is downloaded or run with privileges.
+func TestInstallAppImageTool_UnsupportedArchitecture(t *testing.T) {
+	amd64Asset(t)
+	if got, err := appImageToolArch(); err != nil || got != "x86_64" {
+		t.Errorf("amd64: %q, %v", got, err)
+	}
+	goarch = "arm64"
+	if got, err := appImageToolArch(); err != nil || got != "aarch64" {
+		t.Errorf("arm64: %q, %v", got, err)
+	}
+	goarch = "ppc64le"
+	var buf bytes.Buffer
+	err := installAppImageTool(context.Background(), executor.New(&buf, &buf), &buf, executor.Options{Stdout: &buf, Stderr: &buf})
+	if err == nil || !strings.Contains(err.Error(), "ppc64le") {
+		t.Errorf("err = %v, want an architecture error", err)
+	}
+	if buf.Len() != 0 {
+		t.Errorf("the install went on:\n%s", buf.String())
+	}
+}
+
 func TestAppImageToolChecksum(t *testing.T) {
-	asset := "appimagetool-" + appImageToolArch() + ".AppImage"
+	asset := amd64Asset(t)
 	for _, tc := range []struct {
 		name, body string
 		status     int

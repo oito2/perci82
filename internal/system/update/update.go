@@ -27,6 +27,7 @@ import (
 	"github.com/oito2/perci82/internal/distro"
 	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/i18n"
+	"github.com/oito2/perci82/internal/system/cleanup"
 	"github.com/oito2/perci82/internal/system/health"
 	"github.com/oito2/perci82/internal/ui"
 )
@@ -107,11 +108,7 @@ func Run(ctx context.Context, exe *executor.Executor, stdout io.Writer, opts Opt
 		}
 	}
 	if opts.CleanJournal && hasJournal {
-		steps = append(steps, executor.PrivilegedStep{
-			Announce: i18n.Tr("update.journal", nil),
-			Soft:     true, SoftReport: true, WarnMessage: i18n.Tr("update.journalFailed", nil),
-			Name: "journalctl", Args: []string{"--vacuum-time=7d"},
-		})
+		steps = append(steps, cleanup.JournalVacuumStep(i18n.Tr("update.journal", nil), i18n.Tr("update.journalFailed", nil)))
 	}
 
 	total := 1 // the privileged batch above (packages + snap + system Flatpaks + journal, whichever apply) always runs
@@ -214,11 +211,7 @@ func systemFlatpakSteps(autoremove bool) []executor.PrivilegedStep {
 		Env: flatpakEnv, Name: "flatpak", Args: []string{"update", "--system", "--noninteractive", "-y"},
 	}}
 	if autoremove {
-		steps = append(steps, executor.PrivilegedStep{
-			Announce: i18n.Tr("update.systemFlatpakUnused", nil),
-			Soft:     true, SoftReport: true, WarnMessage: i18n.Tr("update.systemFlatpakUnusedFailed", nil),
-			Env: flatpakEnv, Name: "flatpak", Args: []string{"uninstall", "--system", "--unused", "--noninteractive", "-y"},
-		})
+		steps = append(steps, cleanup.FlatpakUnusedStep("--system", i18n.Tr("update.systemFlatpakUnused", nil), i18n.Tr("update.systemFlatpakUnusedFailed", nil)))
 	}
 	return steps
 }
@@ -233,7 +226,8 @@ func updateUserFlatpak(ctx context.Context, exe *executor.Executor, stdout io.Wr
 	if !autoremove {
 		return nil
 	}
-	if err := exe.Run(ctx, opts, "flatpak", "uninstall", "--user", "--unused", "--noninteractive", "-y"); err != nil {
+	unused := cleanup.FlatpakUnusedStep("--user", "", "")
+	if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout, Env: unused.Env}, unused.Name, unused.Args...); err != nil {
 		return fmt.Errorf("flatpak uninstall --unused: %w", err)
 	}
 	return nil

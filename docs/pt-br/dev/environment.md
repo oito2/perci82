@@ -10,7 +10,7 @@ Instala, atualiza e remove as ferramentas de desenvolvimento: pré-requisitos, l
 
 Cada tela da lista lateral tem uma aba **Itens**, onde você escolhe o que fazer, e uma aba **Execução**, que mostra a saída da ação em andamento. Só uma ação roda por vez.
 
-Os pacotes vêm do `apt` (família Debian/Ubuntu) ou do `dnf` (Fedora). Instalar e remover pacotes pede a sua senha; o que vai para a sua pasta pessoal não pede. Várias ferramentas acrescentam linhas ao arquivo de inicialização do seu shell (`~/.bashrc`, `~/.zshrc` ou `~/.config/fish/config.fish`, conforme o `$SHELL`) — abra um terminal novo para usá-las. As ferramentas instaladas em `~/.local/bin` também acrescentam `export PATH="$HOME/.local/bin:$PATH"` (`fish_add_path $HOME/.local/bin` no fish) quando essa pasta ainda não está no `PATH`.
+Os pacotes vêm do `apt` (família Debian/Ubuntu) ou do `dnf` (Fedora). Instalar e remover pacotes pede a sua senha; o que vai para a sua pasta pessoal não pede. Várias ferramentas acrescentam linhas ao arquivo de inicialização do seu shell (`~/.bashrc`, `~/.zshrc` ou `~/.config/fish/config.fish`, conforme o `$SHELL`) — abra um terminal novo para usá-las. Remover o SDK do Go, do Rust ou do Flutter tira a linha do `PATH` dos três arquivos, mesmo que você tenha trocado de shell depois da instalação. As ferramentas instaladas em `~/.local/bin` também acrescentam `export PATH="$HOME/.local/bin:$PATH"` (`fish_add_path $HOME/.local/bin` no fish) quando essa pasta ainda não está no `PATH`.
 
 ## Pré-requisitos
 
@@ -36,7 +36,7 @@ Cada linha tem seus próprios botões **Instalar**, **Atualizar** e **Desinstala
 | Node.js | A versão LTS pelo nvm v0.40.8 (script oficial, conferido pelo SHA-256 antes de rodar) em `~/.nvm` | Requer Curl; sem senha. Atualizar passa para a LTS mais recente, levando os pacotes npm globais. Desinstalar apaga o `~/.nvm` inteiro (todas as versões e pacotes globais, inclusive o Codex CLI) e as linhas do nvm nos arquivos de inicialização do shell |
 | Flatpak Builder Tools | Pacotes `pipx`, `python3-aiohttp`, `python3-tomlkit`; clona o `flatpak-builder-tools` em `~/tools/flatpak-builder-tools` num commit fixo e instala o `flatpak-node-generator` com o `pipx` | Requer Git e Flatpak Builder. Desinstalar mantém os três pacotes |
 | Libfuse2 | `libfuse2t64` (`apt`) ou `fuse-libs` (`dnf`) | |
-| AppImageTool | Release 1.9.1 baixada do GitHub (SHA-256 conferido com o digest da release) para `/usr/local/bin/appimagetool` | Requer Curl |
+| AppImageTool | Release 1.9.1 baixada do GitHub (SHA-256 conferido com o digest da release) para `/usr/local/bin/appimagetool`; só x86_64 e arm64 | Requer Curl |
 | Mkcert | `mkcert` mais `libnss3-tools` (`apt`) ou `nss-tools` (`dnf`) | |
 
 **Atualizar** atualiza os pacotes (`apt-get install --only-upgrade` ou `dnf upgrade`) ou executa o instalador de novo. Antes de remover pacotes, o Perci82 Dev simula a remoção: se outros pacotes fossem junto, nada é removido e a execução os lista.
@@ -48,7 +48,7 @@ Mesmos botões e regras de [Pré-requisitos](#pré-requisitos).
 | SDK | Requer | Instalar | Desinstalar |
 |---|---|---|---|
 | Go SDK | Curl | Versão estável mais recente baixada de `dl.google.com/go` (SHA-256 conferido com o `go.dev`) para `/usr/local/go` (senha); acrescenta `/usr/local/go/bin` ao `PATH` | Remove `/usr/local/go` e a sua linha no `PATH` |
-| Rust (rustup) | Curl, Build Essential | `rustup-init` 1.29.1 de `static.rust-lang.org` (SHA-256 conferido); toolchain stable com o perfil padrão mais o `rust-analyzer`, em `~/.cargo` e `~/.rustup`; acrescenta `~/.cargo/bin` ao `PATH` | `rustup self uninstall` (remove `~/.cargo`, inclusive os programas do `cargo install`, e `~/.rustup`) e a linha no `PATH` |
+| Rust (rustup) | Curl, Build Essential | `rustup-init` 1.29.1 de `static.rust-lang.org` (SHA-256 conferido; só x86_64 e arm64); toolchain stable com o perfil padrão mais o `rust-analyzer`, em `~/.cargo` e `~/.rustup`; acrescenta `~/.cargo/bin` ao `PATH` | `rustup self uninstall` (remove `~/.cargo`, inclusive os programas do `cargo install`, e `~/.rustup`) e a linha no `PATH` |
 | Flutter + Dart SDK | Git | Veja abaixo | Remove `~/development/flutter` e a sua linha no `PATH`; o Android SDK e o wrapper do Chrome continuam |
 
 **Atualizar** instala a versão mais recente do Go (nada acontece se ela já estiver em dia), executa `rustup update` ou executa `flutter upgrade`.
@@ -109,7 +109,7 @@ Mesmos botões e regras de [Pré-requisitos](#pré-requisitos).
 Instala a partir de um `.tar.gz` que você mesmo baixa em https://developer.android.com/studio?hl=pt-br. Clique em **Selecionar arquivo**, escolha o arquivo e clique em **Instalar**; **Desinstalar** não precisa de arquivo. Não há **Atualizar**: o Android Studio se atualiza sozinho.
 
 - O arquivo precisa ser um pacote do Android Studio (todas as entradas dentro de `android-studio/`).
-- Ele é extraído em `/opt/android-studio`, que pertence ao seu usuário; a senha é pedida para preparar essa pasta. Uma instalação anterior é mantida como `/opt/android-studio.old` até a extração dar certo.
+- Ele é extraído em `/opt/android-studio`, que pertence ao seu usuário; a senha é pedida para preparar essa pasta. Uma instalação anterior é mantida como `/opt/android-studio.old` até a extração dar certo; depois o conteúdo dela é apagado, e a pasta vazia é removida na próxima vez que a senha for pedida para preparar `/opt/android-studio`.
 - O assistente de configuração abre na própria janela. Para ter um atalho no menu, escolha **Create Desktop Entry** no menu da engrenagem (ou de três pontos).
 - **Desinstalar** (senha, depois de uma confirmação) remove `/opt/android-studio` e `~/.local/share/applications/jetbrains-studio.desktop`.
 

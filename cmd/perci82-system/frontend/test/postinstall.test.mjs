@@ -15,7 +15,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadScripts, scriptOrder } from "./harness.mjs";
+import { evalIn, loadScripts, scriptOrder } from "./harness.mjs";
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -29,10 +29,11 @@ const PROFILE = {
   ],
 };
 
-async function render(status) {
+async function render(status, whileRunning = false) {
   const loaded = loadScripts(scriptOrder(), {
     fixtures: { GetPostinstallProfile: PROFILE, GetPostinstallStatus: status },
   });
+  if (whileRunning) evalIn(loaded.ctx, "running = true");
   loaded.ctx.renderPostinstallScreen();
   await tick();
   await tick();
@@ -64,4 +65,10 @@ test("Pós-instalação: Aplicar runs only its own item", async () => {
   const runs = calls.filter((c) => c.name === "RunPostinstallAction");
   assert.deepEqual(runs.map((c) => c.args), [["update-index"]]);
   assert.equal(button(1).disabled, true, "buttons stay disabled while the item runs");
+});
+
+test("Pós-instalação: reopened while an item runs, Aplicar starts disabled", async () => {
+  const { button } = await render({ "enable-repos": true }, true);
+  assert.equal(button(1).textContent, "Aplicar");
+  assert.equal(button(1).disabled, true);
 });

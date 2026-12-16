@@ -221,6 +221,21 @@ func TestRemoveBinary(t *testing.T) {
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Errorf("owned binary still there: %v", err)
 	}
+
+	// A symlink to a file with the owned checksum is not Perci's.
+	target := filepath.Join(t.TempDir(), "bin")
+	if err := os.WriteFile(target, []byte("bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, path); err != nil {
+		t.Fatal(err)
+	}
+	if err := RemoveBinary(io.Discard, exe, "build82", BinaryInfo{Version: "v1.0.0", SHA256: sumOf([]byte("bin"))}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(path); err != nil {
+		t.Errorf("a symlink was removed: %v", err)
+	}
 }
 
 func TestLatestBinaryRelease_Refusals(t *testing.T) {

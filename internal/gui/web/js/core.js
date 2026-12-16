@@ -252,8 +252,8 @@ function failRun(err) {
 // finishRun closes the run lifecycle: terminal status, then every button
 // startExecution disabled is released (whatever screen is showing now —
 // the navigation isn't locked during a run, and those buttons are shared by
-// several screens), then the screen showing now refreshes its own state
-// (ACTION_DONE_HANDLERS). The screen the run started from re-renders
+// several screens), Visão Geral's cards are marked for a new read, then the
+// screen showing now refreshes its own state (ACTION_DONE_HANDLERS). The screen the run started from re-renders
 // anyway the next time it's selected.
 function finishRun(result) {
   flushLog(); // output still waiting for its frame comes before the status line
@@ -271,6 +271,7 @@ function finishRun(result) {
   }
   if (result.ok) termProgress.value = termProgress.max;
   run.buttons.forEach(function (b) { b.disabled = false; });
+  invalidateDashboardStats();
   // A successful uninstall shows the command that removes the package,
   // whatever screen is showing now.
   if (run.actionId === "dashboard" && dashboardRunningAction === "self-uninstall" && result.ok) showUninstallDone();

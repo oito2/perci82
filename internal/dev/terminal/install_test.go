@@ -59,7 +59,15 @@ func TestInstallUninstall_AtMostOnePrompt(t *testing.T) {
 			} {
 				t.Run(family+"/"+term.Name+"/"+action, func(t *testing.T) {
 					var buf bytes.Buffer
-					if err := run(dryRun(&buf), &buf); err != nil {
+					err := run(dryRun(&buf), &buf)
+					switch {
+					case family == distro.Fedora && action == "uninstall" && (term.Cmd == "alacritty" || term.Cmd == "kgx"):
+						// The DryRun executor prints no dnf plan, so the
+						// removal stops at its simulation, before root.
+						if err == nil || strings.Contains(buf.String(), "pkexec") {
+							t.Errorf("err = %v, want a refusal before root:\n%s", err, buf.String())
+						}
+					case err != nil:
 						t.Fatal(err)
 					}
 					if n := strings.Count(buf.String(), "pkexec"); n > 1 {
@@ -130,10 +138,9 @@ func TestInstallUninstall_Commands(t *testing.T) {
 		name, family, action, want string
 	}{
 		{"Alacritty", distro.Fedora, "install", "dnf install -y -- alacritty"},
-		{"Alacritty", distro.Fedora, "uninstall", "dnf remove -y --no-autoremove -- alacritty"},
 		{"Alacritty", distro.Debian, "uninstall", "purge -y -- alacritty"},
 		{"GNOME Console", distro.Debian, "install", "'gnome-console'"},
-		{"GNOME Console", distro.Fedora, "uninstall", "dnf remove -y --no-autoremove -- gnome-console"},
+		{"GNOME Console", distro.Debian, "uninstall", "purge -y -- gnome-console"},
 		{"Black Box", distro.Debian, "install", "flatpak [install --noninteractive"},
 		{"Black Box", distro.Debian, "uninstall", "flatpak [uninstall --noninteractive"},
 	} {
@@ -198,16 +205,33 @@ func TestInstalledMap(t *testing.T) {
 	}
 }
 
-// DryRun never touches the context-menu files of the real HOME.
-func TestApply_DryRunSkipsContextMenuSync(t *testing.T) {
+// Every run ends by syncing the context-menu entries with the terminals
+// actually installed.
+func TestApply_SyncsContextMenuEntries(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	bin := t.TempDir()
+	for name, body := range map[string]string{"kitty": "", "flatpak": ""} {
+		if err := os.WriteFile(filepath.Join(bin, name), []byte("#!/bin/sh\n"+body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if bash, ok := executor.New(nil, nil).Which("bash"); ok {
+		if err := os.Symlink(bash, filepath.Join(bin, "bash")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", bin)
 	var buf bytes.Buffer
-	if err := Apply(context.Background(), dryRun(&buf), &buf, []string{"GNOME Console"}, nil); err != nil {
+	if err := Apply(context.Background(), executor.New(&buf, &buf), &buf, nil, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".local", "share")); !os.IsNotExist(err) {
-		t.Error("DryRun created context-menu files")
+	kitty := findTerminal(t, "Kitty")
+	if _, err := os.Stat(nautilusScriptPath(kitty, home)); err != nil {
+		t.Errorf("no context-menu entry for the installed Kitty: %v\n%s", err, buf.String())
+	}
+	if _, err := os.Stat(nautilusScriptPath(findTerminal(t, "Alacritty"), home)); !os.IsNotExist(err) {
+		t.Errorf("a context-menu entry for a missing terminal: %v", err)
 	}
 }
 

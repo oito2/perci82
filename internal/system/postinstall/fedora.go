@@ -53,10 +53,6 @@ func fedoraUpgradeSystem(ctx context.Context, exe *executor.Executor, stdout io.
 	return step(ctx, exe, stdout, i18n.Tr("pi.run.fedoraUpgrade", nil), "dnf", "upgrade", "--refresh", "-y")
 }
 
-func fedoraEnableRPMFusion(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	return enableRPMFusion(ctx, exe, stdout)
-}
-
 // fedoraInstallCodecs swaps Fedora's patent-free ffmpeg-free for the full
 // ffmpeg, then installs the multimedia group — one privileged batch.
 func fedoraInstallCodecs(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
@@ -75,19 +71,14 @@ func fedoraInstallEssentials(ctx context.Context, exe *executor.Executor, stdout
 	return dnfInstall(ctx, exe, stdout, fedoraPackages...)
 }
 
+// fedoraInstallNTFS installs ntfs-3g; a failure is warned and reported as
+// a completion with warnings.
 func fedoraInstallNTFS(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 	if err := dnfInstall(ctx, exe, stdout, "ntfs-3g"); err != nil {
 		ui.Warning(stdout, i18n.Tr("pi.run.noNTFS", nil))
+		return executor.ErrCompletedWithWarnings
 	}
 	return nil
-}
-
-func fedoraApplySysctl(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	return configureSysctl(ctx, exe, stdout)
-}
-
-func fedoraEnableTRIM(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
-	return step(ctx, exe, stdout, i18n.Tr("pi.run.trim", nil), "systemctl", "enable", "--now", "fstrim.timer")
 }
 
 // fedoraVAAPIIntel installs intel-media-driver (RPM Fusion nonfree, every
@@ -122,42 +113,38 @@ var fedoraProfile = Profile{
 			Run:         fedoraUpgradeSystem},
 		{ID: "enable-rpmfusion", Label: "pi.rpmFusion",
 			Description: "pi.rpmFusion.desc",
-			Applied:     func(p *Probe) bool { return p.rpmInstalled("rpmfusion-free-release", "rpmfusion-nonfree-release") },
-			Run:         fedoraEnableRPMFusion},
+			Applied: func(ctx context.Context, p *Probe) bool {
+				return p.rpmInstalled(ctx, "rpmfusion-free-release", "rpmfusion-nonfree-release")
+			},
+			Run: enableRPMFusion},
 		{ID: "install-codecs", Label: "pi.codecs",
 			Description: "pi.fedoraCodecs.desc",
 			DependsOn:   "enable-rpmfusion", Run: fedoraInstallCodecs,
-			Applied: func(p *Probe) bool {
-				return p.rpmInstalled("ffmpeg", "gstreamer1-plugin-libav", "gstreamer1-plugins-good")
+			Applied: func(ctx context.Context, p *Probe) bool {
+				return p.rpmInstalled(ctx, "ffmpeg", "gstreamer1-plugin-libav", "gstreamer1-plugins-good")
 			}},
 		{ID: "install-essentials", Label: "pi.essentials",
 			Description: "pi.fedoraEssentials.desc",
-			Applied:     func(p *Probe) bool { return p.rpmInstalled(fedoraPackages...) },
+			Applied:     func(ctx context.Context, p *Probe) bool { return p.rpmInstalled(ctx, fedoraPackages...) },
 			Run:         fedoraInstallEssentials},
 		{ID: "install-unrar", Label: "pi.unrar",
 			Description: "pi.unrar.desc",
 			DependsOn:   "enable-rpmfusion", Run: fedoraInstallUnrar,
-			Applied: func(p *Probe) bool { return p.rpmInstalled("unrar") }},
+			Applied: func(ctx context.Context, p *Probe) bool { return p.rpmInstalled(ctx, "unrar") }},
 		{ID: "install-ntfs", Label: "pi.ntfs",
 			Description: "pi.ntfs.desc",
-			Applied:     func(p *Probe) bool { return p.rpmInstalled("ntfs-3g") },
+			Applied:     func(ctx context.Context, p *Probe) bool { return p.rpmInstalled(ctx, "ntfs-3g") },
 			Run:         fedoraInstallNTFS},
-		{ID: "apply-sysctl", Label: "pi.sysctl",
-			Description: "pi.sysctl.desc",
-			Applied:     (*Probe).sysctlConfigured,
-			Run:         fedoraApplySysctl},
-		{ID: "enable-trim", Label: "pi.trim",
-			Description: "pi.trim.desc",
-			Applied:     (*Probe).trimEnabled,
-			Run:         fedoraEnableTRIM},
+		actSysctl(),
+		actTRIM(),
 		{ID: "vaapi-intel", Label: "pi.vaapiIntel",
 			Description: "pi.fedoraVaapiIntel.desc",
 			DependsOn:   "enable-rpmfusion", Run: fedoraVAAPIIntel,
-			Applied: func(p *Probe) bool { return p.rpmInstalled("intel-media-driver") }},
+			Applied: func(ctx context.Context, p *Probe) bool { return p.rpmInstalled(ctx, "intel-media-driver") }},
 		{ID: "vaapi-amd", Label: "pi.vaapiAMD",
 			Description: "pi.fedoraVaapiAMD.desc",
 			DependsOn:   "enable-rpmfusion", Run: fedoraVAAPIAMD,
-			Applied: func(p *Probe) bool { return p.rpmInstalled("mesa-va-drivers-freeworld") }},
+			Applied: func(ctx context.Context, p *Probe) bool { return p.rpmInstalled(ctx, "mesa-va-drivers-freeworld") }},
 		{ID: "cleanup", Label: "pi.cleanup",
 			Description: "pi.cleanup.desc",
 			Run:         fedoraCleanup},

@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/oito2/perci82/internal/config"
@@ -232,5 +233,33 @@ func TestListRepos(t *testing.T) {
 	}
 	if d := byPath["draft"]; d.RemoteClass != RemoteNone || d.Branch != "main" || d.Error != "" {
 		t.Errorf("draft = %+v", d)
+	}
+}
+
+// TestReadRepo_ReadOnlyGit checks that every git query of ReadRepo turns
+// off the repository's fsmonitor hook and optional locks.
+func TestReadRepo_ReadOnlyGit(t *testing.T) {
+	home := isolate(t)
+	acc := validAccount(t, home)
+	dir := filepath.Join(acc.Folder, "r")
+	if err := os.MkdirAll(filepath.Join(dir, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	log := filepath.Join(home, "git.log")
+	fakeBin(t, map[string]string{"git": `echo "$*" >> "` + log + `"`})
+
+	ReadRepo(t.Context(), quietExecutor(), acc, dir)
+	data, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if len(lines) < 3 {
+		t.Fatalf("git ran %d times:\n%s", len(lines), data)
+	}
+	for _, l := range lines {
+		if !strings.HasPrefix(l, "-c core.fsmonitor=false --no-optional-locks -C "+dir+" ") {
+			t.Errorf("git %s", l)
+		}
 	}
 }

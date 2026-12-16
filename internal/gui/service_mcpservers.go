@@ -102,11 +102,11 @@ func mcpBinaryOf(cfg *config.Config, slug string) mcpservers.BinaryInfo {
 // GetMCPServerRows lists the whole catalog with its registered state for
 // the given scope (global, or local at folder).
 func (t *DevToolsService) GetMCPServerRows(global bool, folder string) ([]MCPServerRow, error) {
-	if err := requireKnownFolderUnlessGlobal(global, folder); err != nil {
-		return nil, err
-	}
 	cfg, err := config.Load()
 	if err != nil {
+		return nil, err
+	}
+	if err := requireKnownFolderUnlessGlobalIn(cfg, global, folder); err != nil {
 		return nil, err
 	}
 	rows := make([]MCPServerRow, 0, len(mcpservers.Catalogue))
@@ -195,10 +195,11 @@ func (t *DevToolsService) removeUnusedMCPBinary(stdout io.Writer, slug string, g
 // shipped as a release binary is installed into ~/.local/bin first; when no
 // agent accepts it and no other scope uses it, the binary is removed again.
 func (t *DevToolsService) InstallMCPServer(slug string, global bool, folder, param string) error {
-	if err := requireKnownFolderUnlessGlobal(global, folder); err != nil {
+	cfg := loadConfigOrEmpty()
+	if err := requireKnownFolderUnlessGlobalIn(cfg, global, folder); err != nil {
 		return err
 	}
-	if err := requireMCPParam(slug, global, folder, param); err != nil {
+	if err := requireMCPParamIn(cfg, slug, global, folder, param); err != nil {
 		return err
 	}
 	return t.runAction(func(stdout io.Writer) error {
@@ -258,10 +259,11 @@ func (t *DevToolsService) RemoveMCPServer(slug string, global bool, folder strin
 // before updating). A server shipped as a release binary first gets the
 // latest release when it is newer than the installed one.
 func (t *DevToolsService) UpdateMCPServer(slug string, global bool, folder, param string) error {
-	if err := requireKnownFolderUnlessGlobal(global, folder); err != nil {
+	cfg := loadConfigOrEmpty()
+	if err := requireKnownFolderUnlessGlobalIn(cfg, global, folder); err != nil {
 		return err
 	}
-	if err := requireMCPParam(slug, global, folder, param); err != nil {
+	if err := requireMCPParamIn(cfg, slug, global, folder, param); err != nil {
 		return err
 	}
 	return t.runAction(func(stdout io.Writer) error {

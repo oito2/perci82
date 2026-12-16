@@ -456,6 +456,11 @@ var mu sync.Mutex
 // SetApp) fails with a *ForeignKeyError before anything is written.
 // When nothing changed, the file is not written.
 //
+// The merge works on top-level keys only: a changed key is written whole,
+// from this version's Config, so sub-keys under it that this version does
+// not know (written by a newer version, e.g. new fields under docker) are
+// dropped.
+//
 // The file holds credentials (the MariaDB root/user passwords), so it is
 // 0600 and ~/.perci is kept 0700. The data is synced to disk before the
 // rename, so a power loss cannot leave an empty config.yaml. A config.yaml

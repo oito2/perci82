@@ -16,6 +16,7 @@
 package ai
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"io"
@@ -25,6 +26,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/oito2/perci82/internal/executor"
 	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/ui"
@@ -433,15 +435,15 @@ func standardsHeader(claudeRules bool) string {
 // overwrite is true, existing files are replaced without confirmation. dir
 // empty means the current directory. Progress and warnings go to stdout
 // (the GUI's terminal panel).
-func GenerateSharedFiles(dir string, active []Model, agentIDs []string, overwrite bool, stdout io.Writer) error {
-	return generate(dir, dir, active, agentIDs, writeOpts{overwrite: overwrite, backup: true}, stdout)
+func GenerateSharedFiles(ctx context.Context, exe *executor.Executor, dir string, active []Model, agentIDs []string, overwrite bool, stdout io.Writer) error {
+	return generate(ctx, exe, dir, dir, active, agentIDs, writeOpts{overwrite: overwrite, backup: true}, stdout)
 }
 
 // RegenerateSharedFiles is GenerateSharedFiles replacing existing files;
 // with backup, a replaced file that differs is first saved as
 // <file>.perci-bak, otherwise it is replaced without a copy.
-func RegenerateSharedFiles(dir string, active []Model, agentIDs []string, backup bool, stdout io.Writer) error {
-	return generate(dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup}, stdout)
+func RegenerateSharedFiles(ctx context.Context, exe *executor.Executor, dir string, active []Model, agentIDs []string, backup bool, stdout io.Writer) error {
+	return generate(ctx, exe, dir, dir, active, agentIDs, writeOpts{overwrite: true, backup: backup}, stdout)
 }
 
 // writeOpts says how a run writes the generated files: overwrite replaces
@@ -459,8 +461,8 @@ type writeOpts struct {
 
 // generate is GenerateSharedFiles writing into dir while taking the list
 // of files git tracks from gitDir (the project itself when dir is a
-// preview copy of it).
-func generate(dir, gitDir string, active []Model, agentIDs []string, o writeOpts, stdout io.Writer) error {
+// preview copy of it). The list is taken once, through exe.
+func generate(ctx context.Context, exe *executor.Executor, dir, gitDir string, active []Model, agentIDs []string, o writeOpts, stdout io.Writer) error {
 	selected, err := agentSet(agentIDs)
 	if err != nil {
 		return err
@@ -539,7 +541,8 @@ func generate(dir, gitDir string, active []Model, agentIDs []string, o writeOpts
 		return err
 	}
 
-	if err := writeAgentFiles(dir, gitDir, selected, active, rendered, g, o, stdout); err != nil {
+	tracked := trackedFiles(ctx, exe, gitDir, stdout)
+	if err := writeAgentFiles(dir, gitDir, tracked, selected, active, rendered, g, o, stdout); err != nil {
 		return err
 	}
 
@@ -610,8 +613,9 @@ func agentsFile(active []Model, selected map[string]bool, notesDir string, g *no
 
 // writeAgentFiles writes the files of the selected agents, with what g
 // grants them, and removes those of the others while they are still what
-// Perci wrote.
-func writeAgentFiles(dir, gitDir string, selected map[string]bool, active []Model, rendered map[string]string, g grants, o writeOpts, stdout io.Writer) error {
+// Perci wrote. tracked lists the files git tracks in gitDir
+// (trackedFiles).
+func writeAgentFiles(dir, gitDir string, tracked []string, selected map[string]bool, active []Model, rendered map[string]string, g grants, o writeOpts, stdout io.Writer) error {
 	claudeStub, err := readTpl("templates/CLAUDE-STUB.md")
 	if err != nil {
 		return err
@@ -624,7 +628,7 @@ func writeAgentFiles(dir, gitDir string, selected map[string]bool, active []Mode
 	if err != nil {
 		return err
 	}
-	patterns, err := ignorePatterns(gitDir)
+	patterns, err := ignorePatterns(tracked)
 	if err != nil {
 		return err
 	}
@@ -686,7 +690,7 @@ func writeAgentFiles(dir, gitDir string, selected map[string]bool, active []Mode
 			}
 			oldIgnores = append(oldIgnores, old)
 		}
-		oldAI, oldGemini, err := legacyPatternFiles(gitDir)
+		oldAI, oldGemini, err := legacyPatternFiles(tracked)
 		if err != nil {
 			return err
 		}

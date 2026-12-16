@@ -57,8 +57,8 @@ Digite pelo menos 2 letras do nome do aplicativo e clique em **Buscar**: a tela 
 
 ![Flatpaks → Aplicativos instalados](../../img/system-flatpaks-installed.png)
 
-Lista todos os aplicativos Flatpak instalados no sistema ou para você, em ordem de nome, cada um com **atualização disponível** quando há atualização esperando e **Remover**, que pede confirmação antes. Remover mantém os dados do aplicativo na sua pasta pessoal.
+Lista todos os aplicativos Flatpak instalados no sistema ou para você, em ordem de nome, cada um com **atualização disponível** quando há atualização esperando e **Remover**, que pede confirmação antes. Remover tira o aplicativo de todos os escopos em que ele está instalado e mantém os dados dele na sua pasta pessoal.
 
 ## Escopo
 
-Quando faltam o Flatpak ou o repositório Flathub, a execução instala e adiciona os dois antes. Os aplicativos são instalados no escopo escolhido em [Configurações](settings.md): **Sistema (todos os usuários)**, o padrão, pede a sua senha; **Usuário (só você)** não pede. Um aplicativo que falha não interrompe os outros: a execução termina listando os que falharam.
+Quando faltam o Flatpak ou o repositório Flathub, a execução instala e adiciona os dois antes. Os aplicativos são instalados no escopo escolhido em [Configurações](settings.md): **Sistema (todos os usuários)**, o padrão, pede a sua senha; **Usuário (só você)** não pede. Um aplicativo que falha não interrompe os outros: a execução termina listando os que falharam, inclusive um a remover que já não está instalado.

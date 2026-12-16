@@ -93,7 +93,9 @@ const (
 
 // withYAMLExt appends ".yaml" to a save dialog's result whose name ends in
 // neither ".yaml" nor ".yml" (case-insensitive); an empty path (cancelled)
-// or an error passes through unchanged.
+// or an error passes through unchanged. It refuses when the name with
+// ".yaml" already exists, since the dialog only confirmed replacing the
+// name without it.
 func withYAMLExt(path string, err error) (string, error) {
 	if err != nil || path == "" {
 		return path, err
@@ -102,7 +104,11 @@ func withYAMLExt(path string, err error) (string, error) {
 	case ".yaml", ".yml":
 		return path, nil
 	}
-	return path + ".yaml", nil
+	withExt := path + ".yaml"
+	if _, statErr := os.Lstat(withExt); statErr == nil {
+		return "", errors.New(i18n.Tr("path.existsWithExt", i18n.Args{"path": withExt}))
+	}
+	return withExt, nil
 }
 
 // approvePath records a dialog's result (empty = cancelled) and passes it

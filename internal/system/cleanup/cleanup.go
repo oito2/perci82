@@ -183,19 +183,11 @@ func Clean(ctx context.Context, exe *executor.Executor, stdout io.Writer, ids []
 		}
 	}
 	if selected(Journal) && exe.CommandAvailable(ctx, "journalctl") {
-		steps = append(steps, executor.PrivilegedStep{
-			Announce: i18n.Tr("cleanup.run.journal", nil), Soft: true, SoftReport: true,
-			WarnMessage: i18n.Tr("cleanup.run.journalFailed", nil),
-			Name:        "journalctl", Args: []string{"--vacuum-time=7d"},
-		})
+		steps = append(steps, JournalVacuumStep(i18n.Tr("cleanup.run.journal", nil), i18n.Tr("cleanup.run.journalFailed", nil)))
 	}
 	hasFlatpak := selected(FlatpakUnused) && exe.CommandAvailable(ctx, "flatpak")
 	if hasFlatpak {
-		steps = append(steps, executor.PrivilegedStep{
-			Announce: i18n.Tr("cleanup.run.flatpakSystem", nil), Soft: true, SoftReport: true,
-			WarnMessage: i18n.Tr("cleanup.run.flatpakFailed", nil),
-			Env:         []string{"TERM=dumb"}, Name: "flatpak", Args: []string{"uninstall", "--system", "--unused", "--noninteractive", "-y"},
-		})
+		steps = append(steps, FlatpakUnusedStep("--system", i18n.Tr("cleanup.run.flatpakSystem", nil), i18n.Tr("cleanup.run.flatpakFailed", nil)))
 	}
 
 	warned := false
@@ -214,8 +206,8 @@ func Clean(ctx context.Context, exe *executor.Executor, stdout io.Writer, ids []
 	}
 	if hasFlatpak {
 		ui.Info(stdout, i18n.Tr("cleanup.run.flatpakUser", nil))
-		if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout, Env: []string{"TERM=dumb"}},
-			"flatpak", "uninstall", "--user", "--unused", "--noninteractive", "-y"); err != nil {
+		user := FlatpakUnusedStep("--user", "", "")
+		if err := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout, Env: user.Env}, user.Name, user.Args...); err != nil {
 			warn("cleanup.run.userFailed", err)
 		}
 	}
@@ -239,18 +231,48 @@ func Clean(ctx context.Context, exe *executor.Executor, stdout io.Writer, ids []
 	return nil
 }
 
+// JournalVacuumStep is the privileged step removing the journal entries
+// older than 7 days, announced with announce and warning with warn when it
+// fails, without stopping the batch.
+func JournalVacuumStep(announce, warn string) executor.PrivilegedStep {
+	return executor.PrivilegedStep{
+		Announce: announce, Soft: true, SoftReport: true, WarnMessage: warn,
+		Name: "journalctl", Args: []string{"--vacuum-time=7d"},
+	}
+}
+
+// FlatpakUnusedStep is the step removing the unused Flatpak runtimes of
+// scope ("--system" or "--user"), announced with announce and warning with
+// warn when it fails, without stopping the batch. The user scope's step
+// is run by the caller as the current user.
+func FlatpakUnusedStep(scope, announce, warn string) executor.PrivilegedStep {
+	return executor.PrivilegedStep{
+		Announce: announce, Soft: true, SoftReport: true, WarnMessage: warn,
+		Env: []string{"TERM=dumb"}, Name: "flatpak", Args: []string{"uninstall", scope, "--unused", "--noninteractive", "-y"},
+	}
+}
+
 // clearThumbnails removes what ~/.cache/thumbnails holds, keeping the
 // folder itself; the file manager creates the thumbnails again when needed.
+// A thumbnails path that is a symbolic link or not a folder is refused,
+// never followed.
 func clearThumbnails() error {
 	home, err := homeDir()
 	if err != nil {
 		return err
 	}
 	dir := filepath.Join(home, ".cache", "thumbnails")
-	entries, err := os.ReadDir(dir)
+	info, err := os.Lstat(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("%s is not a folder", dir)
+	}
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err
 	}

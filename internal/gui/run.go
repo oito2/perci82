@@ -89,10 +89,16 @@ func Bind(svc Service, registered application.Service) Bound {
 // launch with hiddenFlag (the login autostart) changes nothing; any other
 // launch calls focus to bring the main window to the front.
 func handleSecondInstance(args []string, focus func()) {
-	if len(args) > 1 && slices.Contains(args[1:], hiddenFlag) {
+	if launchedHidden(args) {
 		return
 	}
 	focus()
+}
+
+// launchedHidden reports whether args, a process's os.Args, carry
+// hiddenFlag after the program name.
+func launchedHidden(args []string) bool {
+	return len(args) > 1 && slices.Contains(args[1:], hiddenFlag)
 }
 
 // blockQuit reports whether quitting must be refused because an action is
@@ -184,7 +190,7 @@ func Run(p Profile, assets fs.FS, args []string, stdout, stderr io.Writer, servi
 	// login the application starts in the tray only. Honored only while the
 	// tray is enabled — without it, a hidden window would leave no way to
 	// reach the app.
-	startHidden := trayOn && slices.Contains(args[1:], hiddenFlag)
+	startHidden := trayOn && launchedHidden(args)
 
 	var mainWindow *application.WebviewWindow
 	focusMain := func() {

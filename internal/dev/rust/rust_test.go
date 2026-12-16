@@ -65,7 +65,11 @@ func TestInstall(t *testing.T) {
 	t.Cleanup(func() { downloadBase, rustupChecksums = oldBase, oldSums })
 	downloadBase = srv.URL
 	sum := sha256.Sum256(script)
-	rustupChecksums = map[string]string{target(): hex.EncodeToString(sum[:])}
+	tgt, err := target()
+	if err != nil {
+		t.Skip(err)
+	}
+	rustupChecksums = map[string]string{tgt: hex.EncodeToString(sum[:])}
 
 	var buf bytes.Buffer
 	exe := executor.New(&buf, &buf)
@@ -120,6 +124,29 @@ func TestUpdateAndUninstall(t *testing.T) {
 	}
 	if rc, _ := os.ReadFile(filepath.Join(home, ".bashrc")); strings.Contains(string(rc), pathEntry) {
 		t.Errorf("PATH line kept after uninstall:\n%s", rc)
+	}
+}
+
+// Only amd64 and arm64 have a rustup-init; any other architecture fails
+// before anything is downloaded.
+func TestInstall_UnsupportedArchitecture(t *testing.T) {
+	tempHome(t)
+	old := goarch
+	t.Cleanup(func() { goarch = old })
+	for arch, want := range map[string]string{"amd64": "x86_64-unknown-linux-gnu", "arm64": "aarch64-unknown-linux-gnu"} {
+		goarch = arch
+		if got, err := target(); err != nil || got != want {
+			t.Errorf("%s: target() = %q, %v", arch, got, err)
+		}
+	}
+	goarch = "riscv64"
+	var buf bytes.Buffer
+	err := Install(context.Background(), executor.New(&buf, &buf), &buf)
+	if err == nil || !strings.Contains(err.Error(), "riscv64") {
+		t.Errorf("err = %v, want an architecture error", err)
+	}
+	if buf.Len() != 0 {
+		t.Errorf("Install went on:\n%s", buf.String())
 	}
 }
 
