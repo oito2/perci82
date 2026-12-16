@@ -24,4 +24,4 @@ Coloca templates de arquivos vazios na sua pasta de modelos, para o menu **Novo 
 | PHP (.php) | `PHP.php` |
 | Shell (.sh) | `Shell.sh` |
 
-A pasta de modelos é a que o `xdg-user-dir TEMPLATES` informa; sem ela, `~/Modelos` quando essa pasta existe, senão `~/Templates`. Um arquivo que já existe é mantido como está. Não é pedida senha.
+A pasta de modelos é a que o `xdg-user-dir TEMPLATES` informa, a menos que seja a sua própria pasta pessoal; senão, `~/Modelos` quando essa pasta existe, senão `~/Templates`. Um arquivo que já existe é mantido como está. Não é pedida senha.

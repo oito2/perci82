@@ -488,7 +488,7 @@ func saveProjectNotesPath(path string) error {
 // only in its title/default filename; both save through the same
 // appstack.ExportConfig underneath.
 func (h *DevHomeService) PickUninstallBackupPath() (string, error) {
-	return approvePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("devuninstall.pickDocker", nil),
 		Filename:  "perci-backup-" + time.Now().Format("2006-01-02-150405") + ".yaml",
 		Directory: backupsDir(backupsSubExports),
@@ -500,7 +500,7 @@ func (h *DevHomeService) PickUninstallBackupPath() (string, error) {
 // the uninstall's repositories backup — the file "Repositórios ::
 // Gerenciar Repositórios" imports.
 func (h *DevHomeService) PickUninstallReposBackupPath() (string, error) {
-	return approvePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("devuninstall.pickRepos", nil),
 		Filename:  "perci-repositorios-" + time.Now().Format("2006-01-02-150405") + ".yaml",
 		Directory: backupsDir(backupsSubExports),
@@ -512,7 +512,7 @@ func (h *DevHomeService) PickUninstallReposBackupPath() (string, error) {
 // for the uninstall's AI contexts backup — the file "Contextos de IA ::
 // Exportar/Importar" imports.
 func (h *DevHomeService) PickUninstallAIContextsBackupPath() (string, error) {
-	return approvePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(withYAMLExt(h.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("devuninstall.pickAI", nil),
 		Filename:  "perci-contextos-ia-" + time.Now().Format("2006-01-02-150405") + ".yaml",
 		Directory: backupsDir(backupsSubExports),
@@ -552,7 +552,7 @@ func (h *DevHomeService) RunSelfUninstall(removeConfig, removeDocker bool, backu
 	// checked before anything destructive starts.
 	for _, p := range []string{backupPath, reposBackupPath, aiBackupPath} {
 		if p != "" {
-			if err := requireApprovedPath(p); err != nil {
+			if err := requireSavePath(p); err != nil {
 				return err
 			}
 		}

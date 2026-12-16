@@ -621,3 +621,42 @@ func TestRemove(t *testing.T) {
 		t.Errorf("unknown row: got %v, want ErrUnknownRow", err)
 	}
 }
+
+// A .gitignore versioned as a link is neither read through nor replaced:
+// the file it points to stays out of the repository.
+func TestGitignore_RefusesLink(t *testing.T) {
+	dir := t.TempDir()
+	secret := filepath.Join(t.TempDir(), "config")
+	writeFile(t, secret, "Host private\n")
+	link := filepath.Join(dir, ".gitignore")
+	if err := os.Symlink(secret, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Apply(dir, RowGitignore, ghOpts()); err == nil {
+		t.Fatal("a .gitignore link was applied")
+	}
+	if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("the link was replaced (err=%v)", err)
+	}
+	if got := readFile(t, secret); got != "Host private\n" {
+		t.Errorf("the link target changed: %q", got)
+	}
+}
+
+// Removing a row whose folder is a link to outside the repository deletes
+// nothing there.
+func TestRemove_RefusesLinkedFolderOutside(t *testing.T) {
+	dir := t.TempDir()
+	outside := t.TempDir()
+	victim := filepath.Join(outside, "pt-br", "codigo-de-conduta.md")
+	writeFile(t, victim, "not the repository's\n")
+	if err := os.Symlink(outside, filepath.Join(dir, "docs")); err != nil {
+		t.Fatal(err)
+	}
+	if err := Remove(dir, RowConduct, ghOpts()); err == nil {
+		t.Error("removal through a linked folder was not refused")
+	}
+	if got := readFile(t, victim); got != "not the repository's\n" {
+		t.Errorf("a file outside the repository was touched: %q", got)
+	}
+}

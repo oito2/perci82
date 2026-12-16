@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Perci82 Dev: Settings → Work Environment saves the backups folder and turning localhost on or off again, instead of failing with "Perci82 Dev does not write the setting". Uninstalling Perci82 Dev removes those two settings too, and the uninstall page lists them and `ai_context_groups` among the keys to delete by hand.
+- Perci82 System: Templates never uses the home folder itself as the templates folder, even when `xdg-user-dir` reports it with a trailing slash; unchecking a template there could delete a file of yours.
+- Perci82 Dev: removing a terminal's **Open in** entries deletes only the Nautilus and Nemo scripts Perci82 created. A script of yours with the same name is kept, instead of being replaced and later deleted, and one an earlier version saved as `.perci-bak` is put back.
+- Perci82 Dev: repository files never copy what a `.gitignore` link points to (such as a file in `~/.ssh`) into the repository, and **Remove** no longer deletes files outside the repository through a folder that is a link.
+- Perci82 Dev: a file picked to be opened (an SSH key, an export to import) can no longer be written to; only paths picked in a save dialog are. A new repository's folder can no longer lead outside the account folder through a link.
 
 ## [System 1.6.0] - 2026-12-15
 

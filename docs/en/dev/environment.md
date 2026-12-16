@@ -85,7 +85,7 @@ A checklist, like [AI](#ai).
 | Black Box | Flatpak `com.raggesilver.BlackBox` from Flathub, in the scope set by `flatpak_scope` in `~/.perci/config.yaml` (system by default) | Uninstalls the Flatpak |
 | GNOME Console | Package `gnome-console` (password) | Removes the package (password) |
 
-After each run, every installed terminal gets an **Open in <terminal>** entry in the folder context menu of Nautilus (Scripts submenu, `~/.local/share/nautilus/scripts/`), Nemo (`~/.local/share/nemo/scripts/`) and Dolphin (`~/.local/share/kio/servicemenus/`); removed terminals lose theirs.
+After each run, every installed terminal gets an **Open in <terminal>** entry in the folder context menu of Nautilus (Scripts submenu, `~/.local/share/nautilus/scripts/`), Nemo (`~/.local/share/nemo/scripts/`) and Dolphin (`~/.local/share/kio/servicemenus/`); removed terminals lose theirs. A Nautilus or Nemo script of the same name that Perci82 did not create is kept as it is.
 
 Two buttons below the checklist manage the Starship prompt, regardless of the checked items:
 

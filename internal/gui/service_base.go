@@ -82,6 +82,10 @@ const (
 	purposeNotes     pathPurpose = "notes"
 	purposeBackups   pathPurpose = "backups"
 	purposeMCPParam  pathPurpose = "mcp-param"
+	// purposeSave marks a path from a "save as" dialog: only such a path
+	// may be written to, so a file picked to be read (a key, an export)
+	// is never overwritten.
+	purposeSave pathPurpose = "save"
 )
 
 // withYAMLExt appends ".yaml" to a save dialog's result whose name ends in
@@ -104,6 +108,12 @@ func approvePath(path string, err error) (string, error) {
 	return approvePathFor(purposeAny, path, err)
 }
 
+// approveSavePath records the result of a "save as" dialog, the only kind
+// of path requireSavePath accepts.
+func approveSavePath(path string, err error) (string, error) {
+	return approvePathFor(purposeSave, path, err)
+}
+
 // approvePathFor is approvePath for a dialog of one purpose.
 func approvePathFor(purpose pathPurpose, path string, err error) (string, error) {
 	if err == nil && path != "" {
@@ -122,6 +132,13 @@ func approvePathFor(purpose pathPurpose, path string, err error) (string, error)
 // dialog in this session.
 func requireApprovedPath(path string) error {
 	return requireApprovedPathFor(purposeAny, path)
+}
+
+// requireSavePath rejects a path that didn't come from a "save as" dialog
+// in this session; every method that writes a file the user picked
+// checks it.
+func requireSavePath(path string) error {
+	return requireApprovedPathFor(purposeSave, path)
 }
 
 // requireApprovedPathFor rejects a path that didn't come from a native

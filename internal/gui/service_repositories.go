@@ -735,7 +735,7 @@ func (s *RepositoriesService) GetGitRepoExportItems(ctx context.Context) (RepoEx
 // PickGitRepoExportPath opens the native "Salvar Como" dialog for the
 // repositories export file.
 func (s *RepositoriesService) PickGitRepoExportPath() (string, error) {
-	return approvePath(withYAMLExt(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(withYAMLExt(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("git.dialog.export", nil),
 		Filename:  "perci-repositorios.yaml",
 		Directory: backupsDir(backupsSubExports),
@@ -746,7 +746,7 @@ func (s *RepositoriesService) PickGitRepoExportPath() (string, error) {
 // ExportGitRepos writes the picked accounts and repositories to path (only
 // a path chosen in PickGitRepoExportPath).
 func (s *RepositoriesService) ExportGitRepos(ctx context.Context, path string, picks []gitaccount.TransferPick) error {
-	if err := requireApprovedPath(path); err != nil {
+	if err := requireSavePath(path); err != nil {
 		return err
 	}
 	cfg, err := config.Load()

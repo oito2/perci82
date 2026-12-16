@@ -144,7 +144,7 @@ The **+** button opens three tabs:
 | Pull/merge request template | `.github/PULL_REQUEST_TEMPLATE.md` on GitHub, `.gitlab/merge_request_templates/Default.md` on GitLab |
 | `.github/FUNDING.yml` | **coming soon** |
 
-Each row offers **Create**, **Update** or **Remove** by its state. **Update** replaces the file and keeps the previous version as `<file>.perci-bak`, with its permissions. A file or folder that is a link to outside the repository is never written through: that file is skipped and the reason shown.
+Each row offers **Create**, **Update** or **Remove** by its state. **Update** replaces the file and keeps the previous version as `<file>.perci-bak`, with its permissions. A file or folder that is a link to outside the repository is never written through: that file is skipped and the reason shown. **Remove** stops when a file's folder is such a link, and a `.gitignore` that is a link is neither read nor changed.
 
 ### Pending repositories
 

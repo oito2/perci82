@@ -45,6 +45,7 @@ import (
 
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
+	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/ui"
 )
@@ -264,7 +265,7 @@ func planMount(cfg *config.Config, workspace, dev, folder, relPath, component st
 	if !resolvedWithin(html, dest) {
 		return MoodlePluginPlan{}, errors.New(i18n.Tr("devfolder.destOutsideAt", i18n.Args{"dest": dest, "app": folder}))
 	}
-	if within(html, devPath) || within(devPath, html) {
+	if fsutil.WithinOrSame(devPath, html) || fsutil.WithinOrSame(html, devPath) {
 		return MoodlePluginPlan{}, errors.New(i18n.Tr("devfolder.devInsideApp", i18n.Args{"app": folder}))
 	}
 	for _, p := range []string{devPath, dest} {
@@ -944,18 +945,12 @@ func resolvedWithin(root, path string) bool {
 			if err != nil {
 				return false
 			}
-			return within(root, filepath.Join(real, rest))
+			return fsutil.WithinOrSame(filepath.Join(real, rest), root)
 		}
 		if filepath.Dir(p) == p {
 			return false
 		}
 	}
-}
-
-// within reports whether path is root or below it.
-func within(root, path string) bool {
-	rel, err := filepath.Rel(root, path)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 // DevFolderMountPaths returns the host folders where cfg's development

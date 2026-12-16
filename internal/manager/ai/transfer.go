@@ -380,8 +380,8 @@ func fileFolderProblem(path string, relative bool, workspace string) string {
 	if err != nil {
 		return i18n.Tr("aic.folderTooWide", i18n.Args{"path": path})
 	}
-	home = resolveExisting(filepath.Clean(home))
-	real := resolveExisting(path)
+	home = fsutil.ResolveExisting(filepath.Clean(home))
+	real := fsutil.ResolveExisting(path)
 	if rel, err := filepath.Rel(real, home); err == nil && (rel == "." || filepath.IsLocal(rel)) {
 		return i18n.Tr("aic.folderTooWide", i18n.Args{"path": path})
 	}
@@ -391,29 +391,12 @@ func fileFolderProblem(path string, relative bool, workspace string) string {
 		}
 	}
 	if relative {
-		ws := resolveExisting(filepath.Clean(workspace))
+		ws := fsutil.ResolveExisting(filepath.Clean(workspace))
 		if rel, err := filepath.Rel(ws, real); err != nil || !filepath.IsLocal(rel) {
 			return i18n.Tr("aic.folderOutsideWorkspace", i18n.Args{"path": path})
 		}
 	}
 	return ""
-}
-
-// resolveExisting resolves the links of the deepest existing part of
-// path and joins the rest to it.
-func resolveExisting(path string) string {
-	for p := path; ; p = filepath.Dir(p) {
-		if real, err := filepath.EvalSymlinks(p); err == nil {
-			rest, err := filepath.Rel(p, path)
-			if err != nil {
-				return path
-			}
-			return filepath.Join(real, rest)
-		}
-		if filepath.Dir(p) == p {
-			return path
-		}
-	}
 }
 
 // notesConfig is the configuration of this machine with contexts as the

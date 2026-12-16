@@ -284,7 +284,7 @@ func TestAIContextExportImport(t *testing.T) {
 	if err := d.ExportAIContexts(file, []string{inside, outside}); err == nil {
 		t.Error("export to a file not picked accepted")
 	}
-	file, _ = approvePath(file, nil)
+	file, _ = approveSavePath(file, nil)
 	if err := d.ExportAIContexts(file, []string{t.TempDir()}); err == nil {
 		t.Error("export of an unregistered folder accepted")
 	}

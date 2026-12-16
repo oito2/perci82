@@ -85,7 +85,7 @@ Uma lista de seleção, como a de [IA](#ia).
 | Black Box | Flatpak `com.raggesilver.BlackBox` do Flathub, no escopo definido por `flatpak_scope` em `~/.perci/config.yaml` (sistema por padrão) | Desinstala o Flatpak |
 | GNOME Console | Pacote `gnome-console` (senha) | Remove o pacote (senha) |
 
-Depois de cada execução, cada terminal instalado ganha a opção **Abrir no <terminal>** no menu de contexto de pastas do Nautilus (submenu Scripts, `~/.local/share/nautilus/scripts/`), do Nemo (`~/.local/share/nemo/scripts/`) e do Dolphin (`~/.local/share/kio/servicemenus/`); os terminais removidos perdem a sua.
+Depois de cada execução, cada terminal instalado ganha a opção **Abrir no <terminal>** no menu de contexto de pastas do Nautilus (submenu Scripts, `~/.local/share/nautilus/scripts/`), do Nemo (`~/.local/share/nemo/scripts/`) e do Dolphin (`~/.local/share/kio/servicemenus/`); os terminais removidos perdem a sua. Um script do Nautilus ou do Nemo com o mesmo nome que não foi criado pelo Perci82 é mantido como está.
 
 Dois botões abaixo da lista cuidam do prompt Starship, independentemente dos itens marcados:
 

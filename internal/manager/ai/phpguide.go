@@ -26,11 +26,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"path/filepath"
 	"strings"
 
 	"github.com/oito2/perci82/internal/appstack"
 	"github.com/oito2/perci82/internal/config"
+	"github.com/oito2/perci82/internal/fsutil"
 )
 
 // phpPerciName is the standard's name (its ID in config and export files).
@@ -75,18 +75,6 @@ type phpApp struct {
 	selenium bool
 }
 
-// within reports whether path is root or inside it, links resolved.
-func pathWithin(root, path string) bool {
-	if r, err := filepath.EvalSymlinks(root); err == nil {
-		root = r
-	}
-	if p, err := filepath.EvalSymlinks(path); err == nil {
-		path = p
-	}
-	rel, err := filepath.Rel(root, path)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, "../")
-}
-
 // phpAppFor finds the Docker app with PHP whose project root, or one of
 // whose mounted development folders, holds dir; ok is false when none
 // does or the config can't be read.
@@ -110,11 +98,11 @@ func phpAppFor(dir string) (phpApp, bool) {
 				found.mounts = append(found.mounts, m)
 			}
 		}
-		if pathWithin(appstack.AppHTMLDir(workspace, a.Folder), dir) {
+		if fsutil.WithinOrSame(fsutil.ResolveExisting(dir), fsutil.ResolveExisting(appstack.AppHTMLDir(workspace, a.Folder))) {
 			return found, true
 		}
 		for i, m := range found.mounts {
-			if pathWithin(m.DevPath, dir) {
+			if fsutil.WithinOrSame(fsutil.ResolveExisting(dir), fsutil.ResolveExisting(m.DevPath)) {
 				found.mount = &found.mounts[i]
 				return found, true
 			}

@@ -204,7 +204,7 @@ func checkGroupFolder(cfg *config.Config, self, dir string) (string, error) {
 	if err != nil || rel == "." || !filepath.IsLocal(rel) {
 		return "", outside
 	}
-	if !within(resolveExisting(dir), resolveExisting(base)) {
+	if !fsutil.Within(fsutil.ResolveExisting(dir), fsutil.ResolveExisting(base)) {
 		return "", outside
 	}
 	info, err := os.Lstat(dir)
@@ -221,14 +221,14 @@ func checkGroupFolder(cfg *config.Config, self, dir string) (string, error) {
 	}
 	names := notesNames(cfg, "")
 	for _, c := range cfg.AIContexts {
-		if within(rel, names[c.Path]) {
+		if fsutil.Within(rel, names[c.Path]) {
 			return "", errors.New(i18n.Tr("notes.err.inUse", i18n.Args{"path": dir, "name": c.Name}))
 		}
 	}
-	real := resolveExisting(dir)
+	real := fsutil.ResolveExisting(dir)
 	for _, c := range cfg.AIContexts {
-		p := resolveExisting(c.Path)
-		if real == p || within(real, p) || within(p, real) {
+		p := fsutil.ResolveExisting(c.Path)
+		if real == p || fsutil.Within(real, p) || fsutil.Within(p, real) {
 			return "", errors.New(i18n.Tr("notes.err.project", i18n.Args{"path": dir, "project": c.Path}))
 		}
 	}

@@ -427,7 +427,7 @@ func folderTooWide(folder string) bool {
 		return true
 	}
 	home = filepath.Clean(home)
-	return folder == home || !within(folder, home)
+	return folder == home || !fsutil.WithinOrSame(folder, home)
 }
 
 // repoImportState tells what importing r into acc would do.

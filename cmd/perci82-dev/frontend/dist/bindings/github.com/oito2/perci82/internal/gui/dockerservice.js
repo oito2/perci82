@@ -342,7 +342,7 @@ export function RestoreMariaDBContainer(database, path) {
 
 /**
  * SaveTextFile writes content to path — reused by the logs export button.
- * Only to a path chosen in PickLogsExportPath (requireApprovedPath). 0o600,
+ * Only to a path chosen in PickLogsExportPath (requireSavePath). 0o600,
  * even over an existing file: content is a container log, which can carry
  * secrets (env vars, connection strings) — same permission policy
  * appstack.ExportConfig uses for its own backup export.

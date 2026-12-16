@@ -115,9 +115,9 @@ func Generate(stdout io.Writer, dir string) (string, error) {
 	sections := sectionsFor(names)
 
 	dest := filepath.Join(dir, ".gitignore")
-	existing, err := os.ReadFile(dest)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return "", fmt.Errorf("read .gitignore: %w", err)
+	existing, _, err := readExisting(dir)
+	if err != nil {
+		return "", err
 	}
 
 	addition, added := buildAddition(string(existing), sections)
@@ -154,13 +154,35 @@ func Missing(dir string) (int, bool, error) {
 	if err != nil {
 		return 0, false, fmt.Errorf("detect the project type: %w", err)
 	}
-	existing, err := os.ReadFile(filepath.Join(dir, ".gitignore"))
-	exists := err == nil
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return 0, false, fmt.Errorf("read .gitignore: %w", err)
+	existing, exists, err := readExisting(dir)
+	if err != nil {
+		return 0, false, err
 	}
 	_, added := buildAddition(string(existing), sectionsFor(names))
 	return added, exists, nil
+}
+
+// readExisting returns the contents of dir's .gitignore and whether it
+// exists. A .gitignore that is not a regular file, such as a link or a
+// folder, is refused: following a link would read a file outside the
+// repository and write it back inside it.
+func readExisting(dir string) ([]byte, bool, error) {
+	path := filepath.Join(dir, ".gitignore")
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, fmt.Errorf("read .gitignore: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		return nil, true, errors.New(i18n.Tr("gitignore.notRegular", nil))
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil, true, fmt.Errorf("read .gitignore: %w", err)
+	}
+	return content, true, nil
 }
 
 // sectionsFor returns the sections for the detected project types names:

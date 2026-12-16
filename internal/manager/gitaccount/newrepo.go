@@ -27,6 +27,7 @@ import (
 
 	"github.com/oito2/perci82/internal/config"
 	"github.com/oito2/perci82/internal/executor"
+	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
 	"github.com/oito2/perci82/internal/ui"
 )
@@ -68,7 +69,9 @@ func DestDir(acc config.GitAccount, rel string) (string, error) {
 		return "", i18n.NewError("git.relativeFolder")
 	}
 	dest := filepath.Join(acc.Folder, rel)
-	if dest == acc.Folder || !within(dest, acc.Folder) {
+	// A folder inside the account folder that is a link must not lead the
+	// new repository outside it.
+	if !fsutil.Within(dest, acc.Folder) || !fsutil.Within(fsutil.ResolveExisting(dest), fsutil.ResolveExisting(acc.Folder)) {
 		return "", errors.New(i18n.Tr("git.folderInside", i18n.Args{"folder": acc.Folder}))
 	}
 

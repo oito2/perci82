@@ -24,4 +24,4 @@ Adds empty file templates to your templates folder, so the file manager's **New 
 | PHP (.php) | `PHP.php` |
 | Shell (.sh) | `Shell.sh` |
 
-The templates folder is the one `xdg-user-dir TEMPLATES` reports; without it, `~/Modelos` when that folder exists, else `~/Templates`. A file that already exists is kept as it is. No password is needed.
+The templates folder is the one `xdg-user-dir TEMPLATES` reports, unless that is your home folder itself; otherwise, `~/Modelos` when that folder exists, else `~/Templates`. A file that already exists is kept as it is. No password is needed.

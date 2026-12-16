@@ -16,6 +16,7 @@
 package terminal
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -52,12 +53,16 @@ func AddContextMenuEntries(t Terminal, stdout io.Writer) {
 		return
 	}
 	ui.Info(stdout, i18n.Tr("terminal.run.menuAdd", i18n.Args{"name": t.Name}))
-	writeContextMenuFile(nautilusScriptPath(t, home), nautilusScript(t), 0o755, "Nautilus", stdout)
-	writeContextMenuFile(nemoScriptPath(t, home), nemoScript(t), 0o755, "Nemo", stdout)
+	writeMenuScript(nautilusScriptPath(t, home), nautilusScript(t), "Nautilus", stdout)
+	writeMenuScript(nemoScriptPath(t, home), nemoScript(t), "Nemo", stdout)
 	writeContextMenuFile(dolphinMenuPath(t, home), dolphinMenu(t), 0o755, "Dolphin", stdout)
 }
 
-// RemoveContextMenuEntries removes "Open here" entries for all file managers.
+// RemoveContextMenuEntries removes the "Open here" entries Perci82 created
+// for t in every file manager. A Nautilus or Nemo script of the same name
+// that Perci82 did not create is kept, and a user's script an earlier
+// version saved as .perci-bak is put back. The Dolphin entry, whose name
+// is Perci82's own, is removed; an edited copy saved as .perci-bak is kept.
 func RemoveContextMenuEntries(t Terminal, stdout io.Writer) {
 	if t.DirFlag == "" {
 		return
@@ -66,13 +71,62 @@ func RemoveContextMenuEntries(t Terminal, stdout io.Writer) {
 	if err != nil {
 		return
 	}
-	paths := []string{dolphinMenuPath(t, home)}
+	_ = os.Remove(dolphinMenuPath(t, home))
 	for _, locale := range i18n.Locales() {
-		paths = append(paths, nautilusScriptPathIn(t, home, locale), nemoScriptPathIn(t, home, locale))
+		removeMenuScript(nautilusScriptPathIn(t, home, locale), nautilusScript(t))
+		removeMenuScript(nemoScriptPathIn(t, home, locale), nemoScript(t))
 	}
-	for _, p := range paths {
-		_ = os.Remove(p)
-		_ = os.Remove(p + ".perci-bak")
+}
+
+// menuScriptMarker is the line that marks a file manager script as one
+// Perci82 wrote.
+const menuScriptMarker = "# Created by Perci82 (Open in terminal)."
+
+// ownMenuScript reports whether data is a script Perci82 wrote: one with
+// the marker line, or generated exactly (as before the marker existed).
+func ownMenuScript(data []byte, generated string) bool {
+	text := string(data)
+	return strings.Contains(text, "\n"+menuScriptMarker+"\n") ||
+		text == strings.Replace(generated, menuScriptMarker+"\n", "", 1)
+}
+
+// writeMenuScript writes the file manager script path when it is missing
+// or Perci82's own; a script of the same name that Perci82 did not write
+// is kept and reported, since the file manager would list a backup copy
+// as one more menu entry.
+func writeMenuScript(path, content, label string, stdout io.Writer) {
+	if data, err := os.ReadFile(path); err == nil && !ownMenuScript(data, content) {
+		ui.Warning(stdout, i18n.Tr("terminal.run.menuKept", i18n.Args{"name": label, "path": path}))
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		ui.Warning(stdout, i18n.Tr("terminal.run.menuDirFailed", i18n.Args{"name": label, "error": err.Error()}))
+		return
+	}
+	if err := fsutil.WriteThroughLink(path, []byte(content), 0o755); err != nil {
+		ui.Warning(stdout, i18n.Tr("terminal.run.menuWriteFailed", i18n.Args{"name": label, "error": err.Error()}))
+	}
+}
+
+// removeMenuScript deletes the file manager script path when Perci82 wrote
+// it. A path.perci-bak left by an earlier version is deleted when it is
+// Perci82's own too, and otherwise, being the user's script, moved back to
+// path when that name is free.
+func removeMenuScript(path, generated string) {
+	if data, err := os.ReadFile(path); err == nil && ownMenuScript(data, generated) {
+		_ = os.Remove(path)
+	}
+	bak := path + ".perci-bak"
+	data, err := os.ReadFile(bak)
+	if err != nil {
+		return
+	}
+	if ownMenuScript(data, generated) {
+		_ = os.Remove(bak)
+		return
+	}
+	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
+		_ = os.Rename(bak, path)
 	}
 }
 
@@ -130,11 +184,12 @@ func nautilusScriptPathIn(t Terminal, home, locale string) string {
 
 func nautilusScript(t Terminal) string {
 	return fmt.Sprintf(`#!/usr/bin/env bash
+%s
 URI="${NAUTILUS_SCRIPT_CURRENT_URI:-${NEMO_SCRIPT_CURRENT_URI:-}}"
 DIR=$(python3 -c "import sys,urllib.parse; u=sys.argv[1]; print(urllib.parse.unquote(u[7:] if u.startswith('file://') else u))" "$URI" 2>/dev/null)
 [[ -z "$DIR" ]] && DIR="$HOME"
 %s %s "$DIR"
-`, shellescapeWords(execCmd(t)), shellescapeWords(t.DirFlag))
+`, menuScriptMarker, shellescapeWords(execCmd(t)), shellescapeWords(t.DirFlag))
 }
 
 // ── Nemo ─────────────────────────────────────────────────────────────────────
@@ -152,11 +207,12 @@ func nemoScriptPathIn(t Terminal, home, locale string) string {
 
 func nemoScript(t Terminal) string {
 	return fmt.Sprintf(`#!/usr/bin/env bash
+%s
 URI="${NEMO_SCRIPT_CURRENT_URI:-${NAUTILUS_SCRIPT_CURRENT_URI:-}}"
 DIR=$(python3 -c "import sys,urllib.parse; u=sys.argv[1]; print(urllib.parse.unquote(u[7:] if u.startswith('file://') else u))" "$URI" 2>/dev/null)
 [[ -z "$DIR" ]] && DIR="$HOME"
 %s %s "$DIR"
-`, shellescapeWords(execCmd(t)), shellescapeWords(t.DirFlag))
+`, menuScriptMarker, shellescapeWords(execCmd(t)), shellescapeWords(t.DirFlag))
 }
 
 // ── Dolphin ───────────────────────────────────────────────────────────────────

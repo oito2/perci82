@@ -144,7 +144,7 @@ O botão **+** abre três abas:
 | Modelo de pull/merge request | `.github/PULL_REQUEST_TEMPLATE.md` no GitHub, `.gitlab/merge_request_templates/Default.md` no GitLab |
 | `.github/FUNDING.yml` | **em breve** |
 
-Cada linha oferece **Criar**, **Atualizar** ou **Remover**, conforme o estado. **Atualizar** substitui o arquivo e guarda a versão anterior em `<arquivo>.perci-bak`, com as permissões dela. Um arquivo ou pasta que é um link para fora do repositório nunca é gravado através do link: esse arquivo é pulado e o motivo é mostrado.
+Cada linha oferece **Criar**, **Atualizar** ou **Remover**, conforme o estado. **Atualizar** substitui o arquivo e guarda a versão anterior em `<arquivo>.perci-bak`, com as permissões dela. Um arquivo ou pasta que é um link para fora do repositório nunca é gravado através do link: esse arquivo é pulado e o motivo é mostrado. **Remover** para quando a pasta de um arquivo é um link assim, e um `.gitignore` que é link não é lido nem alterado.
 
 ### Repositórios pendentes
 

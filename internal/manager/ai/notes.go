@@ -69,16 +69,10 @@ func notesDirIn(cfg *config.Config, dir string) string {
 	return filepath.Join(cfg.ProjectNotesPath, notesNames(cfg, abs)[abs])
 }
 
-// within reports whether path is strictly inside dir; both are clean.
-func within(path, dir string) bool {
-	rel, err := filepath.Rel(dir, path)
-	return err == nil && rel != "." && filepath.IsLocal(rel)
-}
-
 // notesOverlap reports whether the notes folders a and b (relative to
 // project_notes_path) are the same folder or one holds the other.
 func notesOverlap(a, b string) bool {
-	return a == b || within(a, b) || within(b, a)
+	return a == b || fsutil.Within(a, b) || fsutil.Within(b, a)
 }
 
 // CheckNotesFolder checks notesDir as the notes folder of the project at
@@ -106,7 +100,7 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir, group string) (string,
 	if err != nil || rel == "." || !filepath.IsLocal(rel) {
 		return "", outside
 	}
-	if !within(resolveExisting(notesDir), resolveExisting(base)) {
+	if !fsutil.Within(fsutil.ResolveExisting(notesDir), fsutil.ResolveExisting(base)) {
 		return "", outside
 	}
 	info, err := os.Lstat(notesDir)
@@ -121,7 +115,7 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir, group string) (string,
 		if inGroup = groupRel(cfg, group); inGroup == "" {
 			return "", errors.New(i18n.Tr("notes.group.notFound", i18n.Args{"name": group}))
 		}
-		if !within(rel, inGroup) {
+		if !fsutil.Within(rel, inGroup) {
 			return "", errors.New(i18n.Tr("notes.err.outsideGroup", i18n.Args{"path": notesDir, "name": group}))
 		}
 		if rel == filepath.Join(inGroup, groupIndexName) {
@@ -149,15 +143,15 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir, group string) (string,
 			return "", errors.New(i18n.Tr("notes.err.inUse", i18n.Args{"path": notesDir, "name": c.Name}))
 		}
 	}
-	if registered && within(rel, names[path]) && names[path] != inGroup {
+	if registered && fsutil.Within(rel, names[path]) && names[path] != inGroup {
 		return "", errors.New(i18n.Tr("notes.err.insideCurrent", i18n.Args{"path": notesDir}))
 	}
-	real := resolveExisting(notesDir)
+	real := fsutil.ResolveExisting(notesDir)
 	projects := []config.AIContext{{Path: path}}
 	projects = append(projects, cfg.AIContexts...)
 	for _, c := range projects {
-		p := resolveExisting(c.Path)
-		if real == p || within(real, p) || within(p, real) {
+		p := fsutil.ResolveExisting(c.Path)
+		if real == p || fsutil.Within(real, p) || fsutil.Within(p, real) {
 			return "", errors.New(i18n.Tr("notes.err.project", i18n.Args{"path": notesDir, "project": c.Path}))
 		}
 	}
@@ -170,7 +164,7 @@ func CheckNotesFolder(cfg *config.Config, path, notesDir, group string) (string,
 // Nothing moves when to lies inside from (a group folder that was the
 // project's notes folder).
 func notesMove(from, to string) (move, keep bool) {
-	if from == "" || from == to || within(to, from) {
+	if from == "" || from == to || fsutil.Within(to, from) {
 		return false, false
 	}
 	if info, err := os.Lstat(from); err != nil || !info.IsDir() {

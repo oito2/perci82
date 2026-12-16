@@ -27,6 +27,7 @@ import (
 	"strings"
 
 	"github.com/oito2/perci82/internal/config"
+	"github.com/oito2/perci82/internal/fsutil"
 	"github.com/oito2/perci82/internal/i18n"
 )
 
@@ -187,7 +188,7 @@ func foldersOverlap(a, b string) bool {
 	if a == "" || b == "" {
 		return false
 	}
-	if within(a, b) || within(b, a) {
+	if fsutil.WithinOrSame(a, b) || fsutil.WithinOrSame(b, a) {
 		return true
 	}
 	ra, errA := filepath.EvalSymlinks(a)
@@ -195,10 +196,9 @@ func foldersOverlap(a, b string) bool {
 	if errA != nil || errB != nil {
 		return false
 	}
-	return within(ra, rb) || within(rb, ra)
+	return fsutil.WithinOrSame(ra, rb) || fsutil.WithinOrSame(rb, ra)
 }
 
-// within reports whether path is dir itself or lies below it.
 // checkGlobFree refuses a folder with a character git reads as a pattern
 // in an includeIf gitdir: rule (* ? [ \): the rule would miss the
 // account's repositories, or match other folders.
@@ -207,12 +207,4 @@ func checkGlobFree(folder string) error {
 		return errors.New(i18n.Tr("git.folderGlob", i18n.Args{"path": folder}))
 	}
 	return nil
-}
-
-func within(path, dir string) bool {
-	rel, err := filepath.Rel(dir, path)
-	if err != nil {
-		return false
-	}
-	return rel == "." || (rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)))
 }

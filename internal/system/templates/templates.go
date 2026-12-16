@@ -72,8 +72,10 @@ func Dir() (string, error) {
 	}
 
 	out, err := exec.Command("xdg-user-dir", "TEMPLATES").Output()
-	if resolved := strings.TrimSpace(string(out)); err == nil && resolved != "" && resolved != home {
-		return resolved, nil
+	if err == nil {
+		if dir, ok := reportedDir(home, string(out)); ok {
+			return dir, nil
+		}
 	}
 
 	modelos := filepath.Join(home, "Modelos")
@@ -81,6 +83,22 @@ func Dir() (string, error) {
 		return modelos, nil
 	}
 	return filepath.Join(home, "Templates"), nil
+}
+
+// reportedDir returns the cleaned folder xdg-user-dir printed in out, and
+// false when it is empty, relative or $HOME itself (written in any form,
+// such as with a trailing slash): templates are never written to, nor
+// removed from, the home folder.
+func reportedDir(home, out string) (string, bool) {
+	dir := strings.TrimSpace(out)
+	if dir == "" || !filepath.IsAbs(dir) {
+		return "", false
+	}
+	dir = filepath.Clean(dir)
+	if dir == filepath.Clean(home) {
+		return "", false
+	}
+	return dir, true
 }
 
 // PresentNames returns a set of template filenames that already exist in dir.

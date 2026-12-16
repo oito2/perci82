@@ -126,7 +126,7 @@ func TestContextMenuScriptsAreValidBash(t *testing.T) {
 }
 
 // An older 0644 Dolphin entry is rewritten executable, and an edited entry
-// is kept as .perci-bak (which Remove also cleans up).
+// is kept as .perci-bak, which removing the entry leaves in place.
 func TestAddContextMenuEntries_RewritesModeAndKeepsEdits(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -150,9 +150,54 @@ func TestAddContextMenuEntries_RewritesModeAndKeepsEdits(t *testing.T) {
 	}
 
 	RemoveContextMenuEntries(kitty, io.Discard)
-	for _, p := range []string{path, path + ".perci-bak"} {
-		if _, err := os.Stat(p); !os.IsNotExist(err) {
-			t.Errorf("%s should be removed (err=%v)", p, err)
-		}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("%s should be removed (err=%v)", path, err)
+	}
+	if _, err := os.Stat(path + ".perci-bak"); err != nil {
+		t.Errorf("the edited copy must be kept: %v", err)
+	}
+}
+
+// A Nautilus script of the same name that Perci82 did not write is neither
+// replaced nor removed, and a user's script an earlier version saved as
+// .perci-bak is put back when the entry is removed.
+func TestContextMenuScripts_KeepUserScripts(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	kitty := findTerminal(t, "Kitty")
+	path := nautilusScriptPath(kitty, home)
+	writeFile(t, path, "#!/bin/sh\nmine\n")
+
+	AddContextMenuEntries(kitty, io.Discard)
+	if got := readFile(t, path); got != "#!/bin/sh\nmine\n" {
+		t.Errorf("the user's script was replaced: %q", got)
+	}
+	RemoveContextMenuEntries(kitty, io.Discard)
+	if got := readFile(t, path); got != "#!/bin/sh\nmine\n" {
+		t.Errorf("the user's script was removed: %q", got)
+	}
+
+	// The state an earlier version left: its script in place, the user's
+	// as .perci-bak.
+	legacy := strings.Replace(nautilusScript(kitty), menuScriptMarker+"\n", "", 1)
+	writeFile(t, path+".perci-bak", "#!/bin/sh\nmine\n")
+	writeFile(t, path, legacy)
+	RemoveContextMenuEntries(kitty, io.Discard)
+	if got := readFile(t, path); got != "#!/bin/sh\nmine\n" {
+		t.Errorf("the user's script was not put back: %q", got)
+	}
+	if _, err := os.Stat(path + ".perci-bak"); !os.IsNotExist(err) {
+		t.Errorf("the backup should be gone after moving back (err=%v)", err)
+	}
+
+	// Perci82's own script is updated and removed.
+	nemo := nemoScriptPath(kitty, home)
+	AddContextMenuEntries(kitty, io.Discard)
+	if !strings.Contains(readFile(t, nemo), menuScriptMarker) {
+		t.Error("the Nemo script has no marker")
+	}
+	RemoveContextMenuEntries(kitty, io.Discard)
+	if _, err := os.Stat(nemo); !os.IsNotExist(err) {
+		t.Errorf("Perci82's Nemo script should be removed (err=%v)", err)
 	}
 }

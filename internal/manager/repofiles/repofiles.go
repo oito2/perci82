@@ -301,7 +301,7 @@ func Apply(dir, id string, opts Options) (string, error) {
 		path := filepath.Join(dir, f.rel)
 		// A repository's content is not trusted: a file or folder versioned
 		// as a link must never lead the write outside the repository.
-		if target, inside := resolvedInside(dir, path); !inside {
+		if target, inside := fsutil.InsideResolved(dir, path); !inside {
 			skipped = append(skipped, i18n.Tr("repofiles.linkOutside", i18n.Args{"file": f.rel, "target": target}))
 			continue
 		}
@@ -318,36 +318,9 @@ func Apply(dir, id string, opts Options) (string, error) {
 	return strings.Join(append([]string{i18n.Tr("repofiles.written", i18n.Args{"label": label(id, opts)})}, skipped...), " "), nil
 }
 
-// resolvedInside resolves the deepest existing part of path, following
-// links, and reports where it leads and whether that stays inside root.
-// An existing part that cannot be resolved (a dangling link) counts as
-// outside.
-func resolvedInside(root, path string) (string, bool) {
-	if r, err := filepath.EvalSymlinks(root); err == nil {
-		root = r
-	}
-	for p := path; ; p = filepath.Dir(p) {
-		if _, err := os.Lstat(p); err == nil {
-			real, err := filepath.EvalSymlinks(p)
-			if err != nil {
-				return p, false
-			}
-			rest, err := filepath.Rel(p, path)
-			if err != nil {
-				return p, false
-			}
-			target := filepath.Join(real, rest)
-			rel, err := filepath.Rel(root, target)
-			return target, err == nil && filepath.IsLocal(rel)
-		}
-		if filepath.Dir(p) == p {
-			return path, false
-		}
-	}
-}
-
 // Remove deletes the files of row id from dir, then the folders under
-// .github/ or .gitlab/ left empty. Missing files are ignored.
+// .github/ or .gitlab/ left empty. Missing files are ignored; a file whose
+// folder leads outside dir through a link stops the removal.
 func Remove(dir, id string, opts Options) error {
 	if err := check(dir, opts); err != nil {
 		return err
@@ -360,6 +333,11 @@ func Remove(dir, id string, opts Options) error {
 	}
 	for _, rel := range paths(id, opts) {
 		path := filepath.Join(dir, rel)
+		// The file itself is unlinked, never followed; a folder above it
+		// versioned as a link must not lead the removal outside dir.
+		if target, inside := fsutil.InsideResolved(dir, filepath.Dir(path)); !inside {
+			return errors.New(i18n.Tr("repofiles.linkOutsideRemove", i18n.Args{"file": rel, "target": target}))
+		}
 		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("remove %s: %w", rel, err)
 		}

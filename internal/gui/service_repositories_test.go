@@ -518,7 +518,7 @@ func TestGitAccounts_Transfer(t *testing.T) {
 	if err := svc.ExportGitRepos(ctx, file, picks); err == nil {
 		t.Error("ExportGitRepos to a path not picked in the dialog succeeded")
 	}
-	approved, _ := approvePath(file, nil)
+	approved, _ := approveSavePath(file, nil)
 	if err := svc.ExportGitRepos(ctx, approved, picks); err != nil {
 		t.Fatalf("ExportGitRepos: %v", err)
 	}

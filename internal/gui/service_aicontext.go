@@ -659,7 +659,7 @@ func (t *DevToolsService) RemoveAIContext(path string) error {
 // PickAIContextExportPath opens the native "Salvar Como" dialog for the
 // AI contexts export file.
 func (t *DevToolsService) PickAIContextExportPath() (string, error) {
-	return approvePath(withYAMLExt(t.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(withYAMLExt(t.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("aic.dialog.exportFile", nil),
 		Filename:  i18n.Tr("aic.dialog.exportName", nil),
 		Directory: backupsDir(backupsSubExports),
@@ -681,7 +681,7 @@ func aicWorkspace() (string, error) {
 // path chosen in PickAIContextExportPath); folders inside the workspace
 // get a path relative to it.
 func (t *DevToolsService) ExportAIContexts(path string, paths []string) error {
-	if err := requireApprovedPath(path); err != nil {
+	if err := requireSavePath(path); err != nil {
 		return err
 	}
 	recs, err := requireRegisteredContexts(paths)

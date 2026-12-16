@@ -62,6 +62,9 @@ func TestDestDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeFile(t, filepath.Join(acc.Folder, "notes.txt"), "x")
+	if err := os.Symlink(t.TempDir(), filepath.Join(acc.Folder, "away")); err != nil {
+		t.Fatal(err)
+	}
 
 	for rel, want := range map[string]string{
 		"apps/new": filepath.Join(acc.Folder, "apps", "new"),
@@ -72,7 +75,7 @@ func TestDestDir(t *testing.T) {
 			t.Errorf("DestDir(%q) = %q, %v; want %q", rel, got, err, want)
 		}
 	}
-	for _, bad := range []string{"", ".", "..", "../other", "/tmp/x", "labs/perci", "labs/perci/sub", "labs", "notes.txt"} {
+	for _, bad := range []string{"", ".", "..", "../other", "/tmp/x", "labs/perci", "labs/perci/sub", "labs", "notes.txt", "away/repo"} {
 		if got, err := DestDir(acc, bad); err == nil {
 			t.Errorf("DestDir(%q) = %q, want an error", bad, got)
 		}

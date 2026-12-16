@@ -63,7 +63,16 @@ func TestSaveTextFile_OnlyApprovedPathsAndMode0600(t *testing.T) {
 	if err := os.WriteFile(target, []byte("old"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// A path picked in an "open" dialog, such as a key or an export to
+	// read, is never written to.
 	_, _ = approvePath(target, nil)
+	if err := s.SaveTextFile(target, "log"); err == nil {
+		t.Fatal("SaveTextFile must refuse a path picked to be read")
+	}
+	if got, _ := os.ReadFile(target); string(got) != "old" {
+		t.Fatalf("a path picked to be read was overwritten: %q", got)
+	}
+	_, _ = approveSavePath(target, nil)
 	if err := s.SaveTextFile(target, "log"); err != nil {
 		t.Fatalf("SaveTextFile: %v", err)
 	}

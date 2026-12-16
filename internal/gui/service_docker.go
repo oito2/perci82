@@ -644,7 +644,7 @@ func (s *DockerService) GetContainerLogsSnapshot(folder string) (string, error) 
 // PickLogsExportPath opens the native "Salvar Como" dialog for exporting a
 // container's logs to a .txt file.
 func (s *DockerService) PickLogsExportPath(defaultName string) (string, error) {
-	return approvePath(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("docker.dialog.exportLogs", nil),
 		Filename:  defaultName,
 		Directory: backupsDir(backupsSubExports),
@@ -653,12 +653,12 @@ func (s *DockerService) PickLogsExportPath(defaultName string) (string, error) {
 }
 
 // SaveTextFile writes content to path — reused by the logs export button.
-// Only to a path chosen in PickLogsExportPath (requireApprovedPath). 0o600,
+// Only to a path chosen in PickLogsExportPath (requireSavePath). 0o600,
 // even over an existing file: content is a container log, which can carry
 // secrets (env vars, connection strings) — same permission policy
 // appstack.ExportConfig uses for its own backup export.
 func (s *DockerService) SaveTextFile(path, content string) error {
-	if err := requireApprovedPath(path); err != nil {
+	if err := requireSavePath(path); err != nil {
 		return err
 	}
 	return fsutil.WriteFileAtomic(path, []byte(content), 0o600)
@@ -788,7 +788,7 @@ func (s *DockerService) GetExportItems() (TransferItems, error) {
 // PickExportConfigPath opens the native "Salvar Como" dialog for
 // "Exportar" — folder AND filename in a single window.
 func (s *DockerService) PickExportConfigPath() (string, error) {
-	return approvePath(withYAMLExt(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(withYAMLExt(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("docker.dialog.exportConfig", nil),
 		Filename:  "perci-export.yaml",
 		Directory: backupsDir(backupsSubExports),
@@ -800,7 +800,7 @@ func (s *DockerService) PickExportConfigPath() (string, error) {
 // in PickExportConfigPath) — a quick operation (just writes a YAML file),
 // run synchronously without the Execução tab.
 func (s *DockerService) ExportDockerConfig(path string, sel TransferSelection) error {
-	if err := requireApprovedPath(path); err != nil {
+	if err := requireSavePath(path); err != nil {
 		return err
 	}
 	return appstack.ExportSelected(path, sel.domain())
@@ -928,7 +928,7 @@ func (s *DockerService) PickBackupPath(database string) (string, error) {
 		prefix = database
 	}
 	defaultName := prefix + "-backup-" + time.Now().Format("2006-01-02-150405") + ".sql"
-	return approvePath(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+	return approveSavePath(s.wailsApp.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:     i18n.Tr("docker.dialog.backup", nil),
 		Filename:  defaultName,
 		Directory: backupsDir(backupsSubMariaDB),
@@ -945,7 +945,7 @@ func (s *DockerService) BackupMariaDBContainer(database, path string) error {
 		if err != nil {
 			return err
 		}
-		if err := requireApprovedPath(path); err != nil {
+		if err := requireSavePath(path); err != nil {
 			return err
 		}
 		m := cfg.Docker.MariaDB
