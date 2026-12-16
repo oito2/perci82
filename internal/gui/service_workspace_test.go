@@ -23,11 +23,13 @@ import (
 	"github.com/oito2/perci82/internal/config"
 )
 
-// workspaceHome isolates HOME and saves ws as the workspace, with the
-// Docker stack registered when inUse.
+// workspaceHome isolates HOME, runs as Perci82 Dev, so only its own keys
+// can be written, and saves ws as the workspace, with the Docker stack
+// registered when inUse.
 func workspaceHome(t *testing.T, inUse bool) (ws string) {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
+	useApp(t, config.AppDev)
 	ws = filepath.Join(t.TempDir(), "ws")
 	if err := config.Update(func(cfg *config.Config) error {
 		cfg.WorkspacePath = ws

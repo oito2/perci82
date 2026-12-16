@@ -21,13 +21,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
-
-	"gopkg.in/yaml.v3"
 
 	"github.com/oito2/perci82/internal/config"
 )
@@ -287,26 +286,18 @@ func TestOwnedKeys_CoverEveryField(t *testing.T) {
 		}
 	}
 
-	full := config.Config{
-		WorkspacePath: "w", FlatpakScope: "user", GUITheme: "dark", SystemGUITheme: "dark",
-		SidebarLogo: "pink", AppIcon: "pink", TrayEnabled: true, PostinstallMachineID: "m",
-		Docker:             config.DockerConfig{NginxCreated: true},
-		GitAccounts:        []config.GitAccount{{ID: "a"}},
-		AgentSkills:        []config.AgentSkillInstall{{Slug: "s"}},
-		MCPServers:         []config.MCPServerInstall{{Slug: "m"}},
-		MoodlePlugins:      []config.MoodlePluginMount{{App: "a"}},
-		AIContexts:         []config.AIContext{{Path: "/p"}},
-		PostinstallApplied: map[string][]string{"p": {"a"}},
+	fields := reflect.TypeFor[config.Config]().NumField()
+	keys := make([]string, 0, fields)
+	for i := range fields {
+		tag := reflect.TypeFor[config.Config]().Field(i).Tag.Get("yaml")
+		if name, _, _ := strings.Cut(tag, ","); name != "" && name != "-" {
+			keys = append(keys, name)
+		}
 	}
-	var n yaml.Node
-	if err := n.Encode(full); err != nil {
-		t.Fatal(err)
+	if len(keys) == 0 {
+		t.Fatal("no yaml keys in Config")
 	}
-	if len(n.Content) == 0 {
-		t.Fatal("nothing encoded")
-	}
-	for i := 0; i < len(n.Content); i += 2 {
-		key := n.Content[i].Value
+	for _, key := range keys {
 		owners := 0
 		for _, set := range [][]string{system, dev, legacy} {
 			if slices.Contains(set, key) {
@@ -414,4 +405,22 @@ func TestLockActions(t *testing.T) {
 		t.Fatalf("lock after release: %v", err)
 	}
 	release2()
+}
+
+// The uninstall pages tell the user every key each application owns.
+func TestOwnedKeys_DocumentedForUninstall(t *testing.T) {
+	for _, app := range []config.App{config.AppSystem, config.AppDev} {
+		for _, lang := range []string{"en", "pt-br"} {
+			page := filepath.Join("..", "..", "docs", lang, string(app), "uninstallation.md")
+			raw, err := os.ReadFile(page)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, key := range config.OwnedKeys(app) {
+				if !strings.Contains(string(raw), "`"+key+"`") {
+					t.Errorf("%s doesn't mention the key %s", page, key)
+				}
+			}
+		}
+	}
 }

@@ -70,6 +70,8 @@ var ownedKeys = map[App][]string{
 		"gui_theme",
 		"language",
 		"project_notes_path",
+		"localhost_disabled",
+		"backups_path",
 	},
 }
 
