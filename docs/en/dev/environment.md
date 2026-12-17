@@ -39,7 +39,10 @@ Each row has its own **Install**, **Update** and **Uninstall** buttons. An item 
 | AppImageTool | Release 1.9.1 downloaded from GitHub (SHA-256 checked against the release's digest) into `/usr/local/bin/appimagetool`; x86_64 and arm64 only | Requires Curl |
 | Mkcert | `mkcert` plus `libnss3-tools` (`apt`) or `nss-tools` (`dnf`) | |
 | Zizmor | `pipx install` of `zizmor` 1.33.1 into `~/.local/bin`; package `pipx` first when it is missing | No password once `pipx` is installed. Uninstall keeps `pipx` |
-| Lychee | `cargo install --locked -j 2` of `lychee` 0.24.2 into `~/.cargo/bin` | Requires Rust ([Languages & SDKs](#languages--sdks)); no password; the build takes a few minutes |
+| ShellCheck, Jq | Package `shellcheck` (`apt`) or `ShellCheck` (`dnf`); package `jq` | |
+| Xmllint | `libxml2-utils` (`apt`) or `libxml2` (`dnf`) | On Fedora, uninstall removes nothing: `libxml2` is a system library |
+| Golangci-lint, Govulncheck, Actionlint, Shfmt, nFPM, Cosign | `go install` into Go's binary folder of golangci-lint v2.14.0, govulncheck v1.10.0, actionlint v1.7.12, shfmt v3.14.1, nfpm v2.48.0 and cosign v3.1.6 — the versions Perci82's CI and Makefile use, where they use one | Require Go ([Languages & SDKs](#languages--sdks)); no password |
+| Lychee, Cargo Deny, Tauri Driver | `cargo install --locked -j 2` into `~/.cargo/bin` of lychee 0.24.2, cargo-deny 0.22.3 and tauri-driver 2.2.0 | Require Rust ([Languages & SDKs](#languages--sdks)); no password; each build takes a few minutes |
 
 **Update** upgrades the packages (`apt-get install --only-upgrade` or `dnf upgrade`) or reruns the installer. Before removing packages, Perci82 Dev simulates the removal: if other packages would go with them, nothing is removed and the run lists them.
 

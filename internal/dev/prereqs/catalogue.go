@@ -116,8 +116,27 @@ var Catalogue = []Prereq{
 	{Name: "AppImageTool", ID: "appimagetool", Description: "prereq.appimagetool",
 		Requires: []string{"curl"}},
 	{Name: "Mkcert", ID: "mkcert", Description: "prereq.mkcert"},
+	{Name: "ShellCheck", ID: "shellcheck", Description: "prereq.shellcheck"},
+	{Name: "Jq", ID: "jq", Description: "prereq.jq"},
+	{Name: "Xmllint", ID: "xmllint", Description: "prereq.xmllint"},
 	{Name: "Zizmor", ID: "zizmor", Description: "prereq.zizmor"},
+	{Name: "Golangci-lint", ID: "golangci-lint", Description: "prereq.golangci-lint",
+		Requires: []string{"go"}},
+	{Name: "Govulncheck", ID: "govulncheck", Description: "prereq.govulncheck",
+		Requires: []string{"go"}},
+	{Name: "Actionlint", ID: "actionlint", Description: "prereq.actionlint",
+		Requires: []string{"go"}},
+	{Name: "Shfmt", ID: "shfmt", Description: "prereq.shfmt",
+		Requires: []string{"go"}},
+	{Name: "nFPM", ID: "nfpm", Description: "prereq.nfpm",
+		Requires: []string{"go"}},
+	{Name: "Cosign", ID: "cosign", Description: "prereq.cosign",
+		Requires: []string{"go"}},
 	{Name: "Lychee", ID: "lychee", Description: "prereq.lychee",
+		Requires: []string{"cargo"}},
+	{Name: "Cargo Deny", ID: "cargo-deny", Description: "prereq.cargo-deny",
+		Requires: []string{"cargo"}},
+	{Name: "Tauri Driver", ID: "tauri-driver", Description: "prereq.tauri-driver",
 		Requires: []string{"cargo"}},
 }
 
@@ -255,10 +274,20 @@ func isInstalled(ctx context.Context, exe *executor.Executor, id string) bool {
 		return which("appimagetool")
 	case "mkcert":
 		return which("mkcert")
+	case "shellcheck":
+		return which("shellcheck")
+	case "jq":
+		return which("jq")
+	case "xmllint":
+		return which("xmllint")
 	case "zizmor":
 		return which("zizmor") || inLocalBin("zizmor")
-	case "lychee":
-		return which("lychee") || inCargoBin("lychee")
+	}
+	if t, ok := goTools[id]; ok {
+		return goToolInstalled(ctx, exe, t)
+	}
+	if t, ok := cargoTools[id]; ok {
+		return which(t.bin) || inCargoBin(t.bin)
 	}
 	return false
 }
@@ -289,8 +318,12 @@ func installFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p
 		return installFlatpakTools(ctx, exe, stdout, family)
 	case "zizmor":
 		return installZizmor(ctx, exe, stdout, family)
-	case "lychee":
-		return installLychee(ctx, exe, stdout)
+	}
+	if t, ok := goTools[p.ID]; ok {
+		return installGoTool(ctx, exe, stdout, t)
+	}
+	if t, ok := cargoTools[p.ID]; ok {
+		return installCargoTool(ctx, exe, stdout, t)
 	}
 	if pkgs := packagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return distro.InstallPkgs(ctx, exe, stdout, family, pkgs...)
@@ -319,8 +352,17 @@ func uninstallFor(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 		return uninstallFlatpakTools(ctx, exe, stdout)
 	case "zizmor":
 		return uninstallZizmor(ctx, exe, stdout)
-	case "lychee":
-		return uninstallLychee(ctx, exe, stdout)
+	case "xmllint":
+		if family == distro.Fedora {
+			ui.Warning(stdout, i18n.Tr("prereq.run.xmllintKept", nil))
+			return nil
+		}
+	}
+	if t, ok := goTools[p.ID]; ok {
+		return uninstallGoTool(ctx, exe, t)
+	}
+	if t, ok := cargoTools[p.ID]; ok {
+		return uninstallCargoTool(ctx, exe, stdout, t)
 	}
 	if pkgs := removalPackagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return RemovePackages(ctx, exe, opts, family, pkgs...)
@@ -330,8 +372,8 @@ func uninstallFor(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 
 // UpdateOne updates a single installed prerequisite: its packages through
 // the package manager, Node.js to the latest LTS, and the items pinned to
-// a version (Wails3 CLI, AppImageTool, Flatpak Builder Tools, Zizmor,
-// Lychee) by reinstalling that version.
+// a version (Wails3 CLI, AppImageTool, Flatpak Builder Tools, Zizmor and
+// the goTools and cargoTools) by reinstalling that version.
 func UpdateOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, p Prereq) error {
 	return updateFor(ctx, exe, stdout, p, distro.Detect())
 }
@@ -352,8 +394,12 @@ func updateFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p 
 		return installFlatpakTools(ctx, exe, stdout, family)
 	case "zizmor":
 		return installZizmor(ctx, exe, stdout, family)
-	case "lychee":
-		return installLychee(ctx, exe, stdout)
+	}
+	if t, ok := goTools[p.ID]; ok {
+		return installGoTool(ctx, exe, stdout, t)
+	}
+	if t, ok := cargoTools[p.ID]; ok {
+		return installCargoTool(ctx, exe, stdout, t)
 	}
 	if pkgs := packagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return upgradePkgs(ctx, exe, stdout, family, pkgs...)
@@ -363,7 +409,7 @@ func updateFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p 
 
 // packagesFor returns the distro packages of item id on family, or nil for
 // the items not made of distro packages (Wails3 CLI, Node.js,
-// AppImageTool, Flatpak Builder Tools, Zizmor, Lychee). exe asks apt which Docker Compose
+// AppImageTool, Flatpak Builder Tools, Zizmor, goTools, cargoTools). exe asks apt which Docker Compose
 // package exists.
 func packagesFor(ctx context.Context, exe *executor.Executor, id, family string) []string {
 	fedora := family == distro.Fedora
@@ -374,8 +420,13 @@ func packagesFor(ctx context.Context, exe *executor.Executor, id, family string)
 		return []string{debian}
 	}
 	switch id {
-	case "git", "curl", "lsof", "cmake", "clang", "gnome-keyring", "flatpak", "flatpak-builder", "appstream", "gh":
+	case "git", "curl", "lsof", "cmake", "clang", "gnome-keyring", "flatpak", "flatpak-builder", "appstream", "gh", "jq":
 		return []string{id}
+	case "shellcheck":
+		return pick("shellcheck", "ShellCheck")
+	case "xmllint":
+		// On Fedora xmllint ships in libxml2 itself.
+		return pick("libxml2-utils", "libxml2")
 	case "ninja":
 		return []string{"ninja-build"}
 	case "build-essential":
@@ -425,6 +476,11 @@ func removalPackagesFor(ctx context.Context, exe *executor.Executor, id, family 
 		return slices.DeleteFunc(slices.Clone(pkgs), func(p string) bool { return p == "libsecret-1-0" || p == "libsecret" })
 	case "openssl":
 		return slices.DeleteFunc(slices.Clone(pkgs), func(p string) bool { return p == "openssl" })
+	case "xmllint":
+		// Fedora's libxml2 is the library the whole system links against.
+		if family == distro.Fedora {
+			return nil
+		}
 	}
 	return pkgs
 }

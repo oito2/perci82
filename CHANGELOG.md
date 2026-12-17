@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Perci82 Dev: **Environment → Prerequisites** installs **Zizmor** 1.33.1 (GitHub Actions security audit, with pipx) and **Lychee** 0.24.2 (link checker, with `cargo install`; requires Rust).
+- Perci82 Dev: **Environment → Prerequisites** installs the linters and release tools at fixed versions: **ShellCheck**, **Jq** and **Xmllint** (distro packages); **Zizmor** 1.33.1 (pipx); **Golangci-lint** v2.14.0, **Govulncheck** v1.10.0, **Actionlint** v1.7.12, **Shfmt** v3.14.1, **nFPM** v2.48.0 and **Cosign** v3.1.6 (`go install`, requires Go); **Lychee** 0.24.2, **Cargo Deny** 0.22.3 and **Tauri Driver** 2.2.0 (`cargo install`, requires Rust).
 - Perci82 Dev: AI Contexts has a **Rust** standard (`RUST.md`) and a **Dart** standard (`DART.md`) for code without a framework, and the project types **Rust tool (CLI or library)** and **Dart tool (CLI or package)**, suggested for a folder with `Cargo.toml` or with a `pubspec.yaml` that doesn't use Flutter.
 
 ### Changed

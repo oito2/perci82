@@ -444,7 +444,7 @@ func TestInstallLychee(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("CARGO_HOME", "")
 	var buf bytes.Buffer
-	if err := installLychee(context.Background(), dryRun(&buf), &buf); err == nil || !strings.Contains(err.Error(), "cargo não encontrado") {
+	if err := installCargoTool(context.Background(), dryRun(&buf), &buf, cargoTools["lychee"]); err == nil || !strings.Contains(err.Error(), "cargo não encontrado") {
 		t.Errorf("without cargo: err = %v", err)
 	}
 	lychee := Prereq{ID: "lychee", Name: "Lychee", Requires: []string{"cargo"}}
@@ -462,7 +462,7 @@ func TestInstallLychee(t *testing.T) {
 		t.Errorf("lychee with cargo: %v", got)
 	}
 	buf.Reset()
-	if err := installLychee(context.Background(), dryRun(&buf), &buf); err != nil {
+	if err := installCargoTool(context.Background(), dryRun(&buf), &buf, cargoTools["lychee"]); err != nil {
 		t.Fatal(err)
 	}
 	if want := "/.cargo/bin/cargo [install --locked -j 2 lychee@" + lycheeVersion + "]"; !strings.Contains(buf.String(), want) || strings.Contains(buf.String(), "pkexec") {
@@ -490,5 +490,76 @@ func TestInstallZizmor(t *testing.T) {
 		if prompts := strings.Count(out, "pkexec"); (prompts == 1) == present || prompts > 1 {
 			t.Errorf("pipx present=%v: %d password prompts:\n%s", present, prompts, out)
 		}
+	}
+}
+
+// Every Go tool installs its pinned package with go install and is found
+// in Go's binary folder; uninstalling removes only its command.
+func TestGoTools(t *testing.T) {
+	gobin := t.TempDir()
+	fakeBin(t, map[string]string{"go": `[ "$2" = GOBIN ] && echo '` + gobin + `'`})
+	exe := executor.New(nil, nil)
+	for id, tool := range goTools {
+		if !strings.HasSuffix(tool.pkg, "/"+tool.bin) || !strings.HasPrefix(tool.version, "v") {
+			t.Errorf("%s: package %s, version %s", id, tool.pkg, tool.version)
+		}
+		if !slices.ContainsFunc(Catalogue, func(p Prereq) bool { return p.ID == id && slices.Equal(p.Requires, []string{"go"}) }) {
+			t.Errorf("%s is not a catalogue item requiring Go", id)
+		}
+		if isInstalled(context.Background(), exe, id) {
+			t.Errorf("%s installed before the file exists", id)
+		}
+		bin := filepath.Join(gobin, tool.bin)
+		if err := os.WriteFile(bin, nil, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if !isInstalled(context.Background(), exe, id) {
+			t.Errorf("%s not detected in Go's binary folder", id)
+		}
+		if err := uninstallGoTool(context.Background(), exe, tool); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(bin); !os.IsNotExist(err) {
+			t.Errorf("%s not removed", id)
+		}
+	}
+	var buf bytes.Buffer
+	if err := installGoTool(context.Background(), dryRun(&buf, "go"), &buf, goTools["actionlint"]); err != nil {
+		t.Fatal(err)
+	}
+	if want := "go [install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12]"; !strings.Contains(buf.String(), want) || strings.Contains(buf.String(), "pkexec") {
+		t.Errorf("run = %s, want %s without a password", buf.String(), want)
+	}
+	if err := installGoTool(context.Background(), dryRun(&buf), &buf, goTools["shfmt"]); err == nil {
+		t.Error("installed without Go")
+	}
+}
+
+// Every Rust tool is a catalogue item requiring cargo.
+func TestCargoTools_RequireCargo(t *testing.T) {
+	for id := range cargoTools {
+		if !slices.ContainsFunc(Catalogue, func(p Prereq) bool { return p.ID == id && slices.Equal(p.Requires, []string{"cargo"}) }) {
+			t.Errorf("%s is not a catalogue item requiring cargo", id)
+		}
+	}
+}
+
+// The distro packages of ShellCheck, Jq and Xmllint; Fedora's xmllint
+// comes with libxml2, which an uninstall keeps.
+func TestLintToolPackages(t *testing.T) {
+	cases := map[string][2]string{"shellcheck": {"shellcheck", "ShellCheck"}, "jq": {"jq", "jq"}, "xmllint": {"libxml2-utils", "libxml2"}}
+	for id, want := range cases {
+		for i, family := range []string{distro.Debian, distro.Fedora} {
+			if got := packagesFor(t.Context(), nil, id, family); !slices.Equal(got, []string{want[i]}) {
+				t.Errorf("packagesFor(%s, %s) = %v", id, family, got)
+			}
+		}
+	}
+	if got := removalPackagesFor(t.Context(), nil, "xmllint", distro.Fedora); got != nil {
+		t.Errorf("Fedora xmllint removal = %v, want nothing", got)
+	}
+	var buf bytes.Buffer
+	if err := uninstallFor(t.Context(), dryRun(&buf), &buf, Prereq{ID: "xmllint", Name: "Xmllint"}, distro.Fedora); err != nil || strings.Contains(buf.String(), "pkexec") {
+		t.Errorf("Fedora xmllint uninstall: err = %v\n%s", err, buf.String())
 	}
 }
