@@ -159,6 +159,19 @@ func withoutTrackedSource(ignoreFile string, tracked []string) string {
 	return strings.Join(kept, "\n")
 }
 
+// withoutPattern returns the ignore file patterns without the lines that
+// hold exactly pattern.
+func withoutPattern(patterns, pattern string) string {
+	lines := strings.Split(patterns, "\n")
+	kept := lines[:0]
+	for _, line := range lines {
+		if strings.TrimSpace(line) != pattern {
+			kept = append(kept, line)
+		}
+	}
+	return strings.Join(kept, "\n")
+}
+
 // ignorePatterns is the canonical list of files kept out of the agents'
 // context for a project whose git-tracked files are tracked:
 // templates/ignore/patterns, without the sourceAmbiguous patterns that

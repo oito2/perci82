@@ -93,7 +93,7 @@ func TestNotes_GenerateWiresEveryAgent(t *testing.T) {
 		t.Errorf("Gemini settings = %v", gemini)
 	}
 	oc := jsonOf(t, filepath.Join(project, "opencode.json"))
-	if !slices.Contains(oc["instructions"].([]any), any(rules)) || len(oc["permissions"].([]any)) != 2 {
+	if !slices.Contains(oc["instructions"].([]any), any(rules)) || len(withoutCommandRules(oc["permissions"].([]any))) != 2 {
 		t.Errorf("opencode.json = %v", oc)
 	}
 	if !strings.Contains(readFile(t, filepath.Join(project, ".codex", "config.toml")), `writable_roots = ["`+notes+`"]`) {
@@ -123,15 +123,16 @@ func TestNotes_GenerateWiresEveryAgent(t *testing.T) {
 		t.Fatal(err)
 	}
 	perms = jsonOf(t, settings)["permissions"].(map[string]any)
-	if perms["additionalDirectories"] != nil || !slices.Equal(perms["allow"].([]any), []any{"Bash(make *)"}) {
+	if perms["additionalDirectories"] != nil || !slices.Equal(withoutCommandRules(perms["allow"].([]any)), []any{"Bash(make *)"}) {
 		t.Errorf("Claude Code grants left behind: %v", perms)
 	}
-	for _, gone := range []string{filepath.Join(".gemini", "settings.json"), filepath.Join(".codex", "config.toml")} {
-		if _, err := os.Stat(filepath.Join(project, gone)); !os.IsNotExist(err) {
-			t.Errorf("%s survived", gone)
-		}
+	if _, err := os.Stat(filepath.Join(project, ".codex", "config.toml")); !os.IsNotExist(err) {
+		t.Error(".codex/config.toml survived")
 	}
-	if oc := jsonOf(t, filepath.Join(project, "opencode.json")); oc["permissions"] != nil || !slices.Equal(oc["instructions"].([]any), []any{".instructions/PROJECT.md"}) {
+	if gemini := jsonOf(t, filepath.Join(project, ".gemini", "settings.json")); gemini["context"] != nil {
+		t.Errorf("Gemini grants left behind: %v", gemini)
+	}
+	if oc := jsonOf(t, filepath.Join(project, "opencode.json")); len(withoutCommandRules(oc["permissions"].([]any))) != 0 || !slices.Equal(oc["instructions"].([]any), []any{".instructions/PROJECT.md"}) {
 		t.Errorf("opencode.json without notes = %v", oc)
 	}
 	if !isNotesFolder(notes) {

@@ -42,11 +42,13 @@ import (
 
 // grants is what a context lets the agents reach: notesDir ("" for none),
 // or the folder of its notes group, groupDir, when there is one, and the
-// app commands they may run without asking.
+// app commands they may run without asking. rules is true when the agent
+// also gets the command rules (commandRules).
 type grants struct {
 	notesDir string
 	groupDir string
 	commands []string
+	rules    bool
 }
 
 // reach returns the folder g lets the agents write: groupDir, otherwise
@@ -235,10 +237,11 @@ func removeEmptyParents(dir string, levels int) {
 }
 
 // writeClaudeGrants gives Claude Code, in dir's .claude/settings.json, the
-// notes folder as an additional directory it may edit and the app commands
-// as Bash rules it runs without asking. g empty takes Perci's entries out.
+// notes folder as an additional directory it may edit, the app commands as
+// Bash rules it runs without asking and, when g.rules, the command rules
+// as allow, ask and deny Bash rules. g empty takes Perci's entries out.
 func writeClaudeGrants(dir string, g grants, stdout io.Writer) error {
-	var dirs, allow []string
+	var dirs, allow, ask, deny []string
 	if d := g.reach(); d != "" {
 		dirs = []string{d}
 		allow = append(allow, "Edit(/"+d+"/**)")
@@ -246,70 +249,99 @@ func writeClaudeGrants(dir string, g grants, stdout io.Writer) error {
 	for _, c := range g.commands {
 		allow = append(allow, "Bash("+c+" *)")
 	}
+	if g.rules {
+		allow = append(allow, claudeCommandRules(ruleAllow)...)
+		ask = claudeCommandRules(ruleAsk)
+		deny = claudeCommandRules(ruleDeny)
+	}
 	return writeJSONGrants(filepath.Join(dir, claudeSettingsPath), []listEdit{
 		{keys: []string{"permissions", "additionalDirectories"}, add: dirs, managed: isGrantedFolder},
 		{keys: []string{"permissions", "allow"}, add: allow, managed: func(s string) bool {
 			if m := claudeEditRule.FindStringSubmatch(s); m != nil {
 				return isGrantedFolder(m[1])
 			}
-			if m := claudeBashRule.FindStringSubmatch(s); m != nil {
-				return isAppCommand(m[1])
+			if m := claudeBashRule.FindStringSubmatch(s); m != nil && isAppCommand(m[1]) {
+				return true
 			}
-			return false
+			return isClaudeCommandRule(s)
 		}},
+		{keys: []string{"permissions", "ask"}, add: ask, managed: isClaudeCommandRule},
+		{keys: []string{"permissions", "deny"}, add: deny, managed: isClaudeCommandRule},
 	}, stdout)
 }
 
 // writeGeminiGrants gives Gemini, in dir's .gemini/settings.json, the
-// notes folder as an included directory and the app commands as shell
-// commands it runs without asking. g empty takes Perci's entries out.
+// notes folder as an included directory, the app commands as shell
+// commands it runs without asking and, when g.rules, the allow and deny
+// command rules it can match (tools.allowed, tools.exclude). Gemini CLI
+// has no per-project ask rule. g empty takes Perci's entries out.
 func writeGeminiGrants(dir string, g grants, stdout io.Writer) error {
-	var dirs, allowed []string
+	var dirs, allowed, excluded []string
 	if d := g.reach(); d != "" {
 		dirs = []string{d}
 	}
 	for _, c := range g.commands {
 		allowed = append(allowed, "run_shell_command("+c+")")
 	}
+	if g.rules {
+		allowed = append(allowed, geminiCommandRules(ruleAllow)...)
+		excluded = geminiCommandRules(ruleDeny)
+	}
 	return writeJSONGrants(filepath.Join(dir, geminiSettingsPath), []listEdit{
 		{keys: []string{"context", "includeDirectories"}, add: dirs, managed: isGrantedFolder},
 		{keys: []string{"tools", "allowed"}, add: allowed, managed: func(s string) bool {
-			m := geminiShell.FindStringSubmatch(s)
-			return m != nil && isAppCommand(m[1])
+			if m := geminiShell.FindStringSubmatch(s); m != nil && isAppCommand(m[1]) {
+				return true
+			}
+			return isGeminiCommandRule(s)
 		}},
+		{keys: []string{"tools", "exclude"}, add: excluded, managed: isGeminiCommandRule},
 	}, stdout)
 }
 
 // openCodePermission is one entry of the "permissions" list of
 // opencode.json.
 type openCodePermission struct {
-	action, resource string
+	action, resource, effect string
 }
 
 // openCodePermissions returns the "permissions" entries g needs: the notes
-// folder as an external directory OpenCode may edit, and each app command
-// as a shell command it runs without asking.
+// folder as an external directory OpenCode may edit, each app command as a
+// shell command it runs without asking and, when g.rules, the command
+// rules and the ask rules for editing its own settings.
 func openCodePermissions(g grants) []openCodePermission {
 	var out []openCodePermission
 	if d := g.reach(); d != "" {
 		out = append(out,
-			openCodePermission{"external_directory", d + "/*"},
-			openCodePermission{"edit", d + "/*"})
+			openCodePermission{"external_directory", d + "/*", "allow"},
+			openCodePermission{"edit", d + "/*", "allow"})
 	}
 	for _, c := range g.commands {
-		out = append(out, openCodePermission{"shell", c + " *"})
+		out = append(out, openCodePermission{"shell", c + " *", "allow"})
+	}
+	if g.rules {
+		out = append(out, openCodeCommandPermissions()...)
 	}
 	return out
 }
 
 // openCodePermissionManaged reports whether the "permissions" entry v is
-// one Perci writes for some notes folder or app command.
+// one Perci writes for some notes folder or app command, or for the
+// command rules.
 func openCodePermissionManaged(v any) bool {
 	obj, ok := v.(map[string]any)
-	if !ok || obj["effect"] != "allow" || len(obj) != 3 {
+	if !ok || len(obj) != 3 {
 		return false
 	}
 	resource, _ := obj["resource"].(string)
+	if slices.ContainsFunc(openCodeCommandPermissions(), func(p openCodePermission) bool {
+		return obj["action"] == p.action && resource == p.resource && obj["effect"] == p.effect
+	}) {
+		return true
+	}
+	if obj["effect"] != "allow" {
+		return false
+	}
 	switch obj["action"] {
 	case "external_directory", "edit":
 		return strings.HasSuffix(resource, "/*") && isGrantedFolder(strings.TrimSuffix(resource, "/*"))
@@ -332,7 +364,7 @@ func setOpenCodePermissions(doc map[string]any, want []openCodePermission) (chan
 	}
 	is := func(v any, p openCodePermission) bool {
 		obj, ok := v.(map[string]any)
-		return ok && obj["action"] == p.action && obj["resource"] == p.resource && obj["effect"] == "allow"
+		return ok && obj["action"] == p.action && obj["resource"] == p.resource && obj["effect"] == p.effect
 	}
 	wanted := func(v any) bool {
 		return slices.ContainsFunc(want, func(p openCodePermission) bool { return is(v, p) })
@@ -343,7 +375,7 @@ func setOpenCodePermissions(doc map[string]any, want []openCodePermission) (chan
 		if i >= 0 {
 			ours = append(ours, list[i])
 		} else {
-			ours = append(ours, map[string]any{"action": p.action, "resource": p.resource, "effect": "allow"})
+			ours = append(ours, map[string]any{"action": p.action, "resource": p.resource, "effect": p.effect})
 		}
 	}
 	for _, v := range list {
@@ -365,21 +397,24 @@ func setOpenCodePermissions(doc map[string]any, want []openCodePermission) (chan
 const codexMarker = "# Generated by Perci82 Dev"
 
 // writeCodexGrants writes, for Codex, the notes folder as a writable root
-// in dir's .codex/config.toml and the app commands as allowed prefixes in
-// .codex/rules/perci.rules. Both files are Perci's own: one without
-// codexMarker is left as it is with a warning, and each is removed when g
-// leaves it nothing to hold.
+// in dir's .codex/config.toml, and the app commands as allowed prefixes
+// and, when g.rules, the command rules in .codex/rules/perci.rules. Both
+// files are Perci's own: one without codexMarker is left as it is with a
+// warning, and each is removed when g leaves it nothing to hold.
 func writeCodexGrants(dir string, g grants, stdout io.Writer) error {
 	config := ""
 	if d := g.reach(); d != "" {
 		config = codexMarker + ": lets Codex write the project notes folder.\n\n[sandbox_workspace_write]\nwritable_roots = [" + strconv.Quote(d) + "]\n"
 	}
 	rules := ""
-	if len(g.commands) > 0 {
+	if len(g.commands) > 0 || g.rules {
 		var b strings.Builder
-		b.WriteString(codexMarker + ": the commands of this project's Docker app run without asking.\n")
+		b.WriteString(codexMarker + ": the commands Codex runs without asking, asks for or never runs in this project.\n")
 		for _, c := range g.commands {
 			fmt.Fprintf(&b, "prefix_rule(pattern=[%s], decision=\"allow\")\n", strconv.Quote(c))
+		}
+		if g.rules {
+			b.WriteString(codexCommandRules())
 		}
 		rules = b.String()
 	}

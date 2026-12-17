@@ -487,7 +487,7 @@ func generate(ctx context.Context, exe *executor.Executor, dir, gitDir string, a
 	if dropped {
 		ui.Warning(stdout, i18n.Tr("aic.run.noApp", nil))
 	}
-	g := grants{}
+	g := grants{rules: true}
 
 	// Rules hand-written into AGENTS.md move to PROJECT.md before AGENTS.md
 	// is regenerated: the notes folder's when the project has one, written
@@ -648,7 +648,13 @@ func writeAgentFiles(dir, gitDir string, tracked []string, selected map[string]b
 	if err != nil {
 		return err
 	}
-	geminiignore, err := ignoreFile("templates/ignore/geminiignore-header", patterns)
+	// Gemini CLI keeps reading its own .gemini/ folder, so it can see the
+	// settings it is asked to adjust.
+	geminiignore, err := ignoreFile("templates/ignore/geminiignore-header", withoutPattern(patterns, ".gemini/"))
+	if err != nil {
+		return err
+	}
+	fullGeminiignore, err := ignoreFile("templates/ignore/geminiignore-header", patterns)
 	if err != nil {
 		return err
 	}
@@ -707,7 +713,7 @@ func writeAgentFiles(dir, gitDir string, tracked []string, selected map[string]b
 			return err
 		}
 		oldIgnores = append(oldIgnores, oldAI...)
-		oldGemini = append([]string{geminiignore}, oldGemini...)
+		oldGemini = append([]string{geminiignore, fullGeminiignore}, oldGemini...)
 		removeIfPristine(filepath.Join(dir, ".aiexclude"), stdout, oldIgnores...)
 		removeIfPristine(filepath.Join(dir, ".geminiignore"), stdout, oldGemini...)
 	}

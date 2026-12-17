@@ -93,14 +93,14 @@ func TestPHPGuide_WrittenFromTheApp(t *testing.T) {
 		t.Errorf("Claude Code allow = %v", allow)
 	}
 	tools := jsonOf(t, filepath.Join(project, ".gemini", "settings.json"))["tools"].(map[string]any)["allowed"].([]any)
-	if !slices.Equal(tools, []any{"run_shell_command(mdle)"}) {
+	if !slices.Equal(withoutCommandRules(tools), []any{"run_shell_command(mdle)"}) {
 		t.Errorf("Gemini tools = %v", tools)
 	}
 	if !strings.Contains(readFile(t, filepath.Join(project, ".codex", "rules", "perci.rules")), `prefix_rule(pattern=["mdle"], decision="allow")`) {
 		t.Error("the Codex rule is missing")
 	}
 	perms := jsonOf(t, filepath.Join(project, "opencode.json"))["permissions"].([]any)
-	if len(perms) != 1 || perms[0].(map[string]any)["resource"] != "mdle *" {
+	if perms = withoutCommandRules(perms); len(perms) != 1 || perms[0].(map[string]any)["resource"] != "mdle *" {
 		t.Errorf("OpenCode permissions = %v", perms)
 	}
 
@@ -124,11 +124,11 @@ func TestPHPGuide_WrittenFromTheApp(t *testing.T) {
 	if err := GenerateSharedFiles(context.Background(), testExe, project, ModelsNamed([]string{"Moodle"}), AgentIDs(), true, &out); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(project, ".codex", "rules", "perci.rules")); !os.IsNotExist(err) {
+	if strings.Contains(readFile(t, filepath.Join(project, ".codex", "rules", "perci.rules")), `"mdle"`) {
 		t.Error("the Codex rule survived")
 	}
-	if _, err := os.Stat(filepath.Join(project, ".gemini", "settings.json")); !os.IsNotExist(err) {
-		t.Error("the Gemini settings survived")
+	if tools := jsonOf(t, filepath.Join(project, ".gemini", "settings.json"))["tools"].(map[string]any)["allowed"].([]any); len(withoutCommandRules(tools)) != 0 {
+		t.Errorf("the Gemini grant survived: %v", tools)
 	}
 }
 

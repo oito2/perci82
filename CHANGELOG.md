@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Perci82 Dev: AI Contexts write **command rules** into the settings of Claude Code, Gemini CLI, Codex and OpenCode: the agents read repositories, run `git fetch`/`git clone` and follow pushes, workflow runs and releases with read-only `gh` commands without asking, but are blocked from changing the local history (`git add`, `commit`, `stash`, `reset`…) and from publishing (`git push`, `gh release create`, `gh pr merge`, `gh workflow run`…); `gh api` requests that write ask first. `AGENTS.md` describes the same limits and lets an agent adjust its own settings only after the user approves, and `.geminiignore` no longer hides `.gemini/`. Existing contexts show as outdated until **Update**.
 - Perci82 Dev: the **Project documentation** standard licenses the documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`) under CC BY-SA 4.0, in a `LICENSE-DOCS` file next to the GPL-3.0 `LICENSE` of the code; the README's License section names both. Projects using it show it as outdated until **Update**.
 - Perci82 Dev: **Rust + Tauri v2** now complements **Rust** and **Dart + Flutter** complements **Dart**: the language rules moved to the new standards, and Apply adds them to projects that use Tauri or Flutter. Projects already using `TAURI.md` or `FLUTTER.md` show them as outdated until **Update**.
 
