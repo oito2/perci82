@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.11.0] - 2026-12-17
+
 ### Added
 
 - Perci82 Dev: **Environment → Prerequisites** installs the linters and release tools at fixed versions: **ShellCheck**, **Jq** and **Xmllint** (distro packages); **Zizmor** 1.33.1 (pipx); **Golangci-lint** v2.14.0, **Govulncheck** v1.10.0, **Actionlint** v1.7.12, **Shfmt** v3.14.1, **nFPM** v2.48.0 and **Cosign** v3.1.6 (`go install`, requires Go); **Lychee** 0.24.2, **Cargo Deny** 0.22.3 and **Tauri Driver** 2.2.0 (`cargo install`, requires Rust).
@@ -522,7 +524,8 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.10.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.11.0...HEAD
+[Dev 1.11.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.11.0
 [System 1.7.0]: https://github.com/oito2/perci82/releases/tag/system-v1.7.0
 [Dev 1.10.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.10.0
 [System 1.6.0]: https://github.com/oito2/perci82/releases/tag/system-v1.6.0
