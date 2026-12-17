@@ -1,13 +1,13 @@
 {
-	"repository": "oito2/oito2_ui",
-	"commit": "fe2abbd1cfafa57fe2fe5e4ef4bb5bb4164935bd",
+	"repository": "oito2/oito2_ui_flutter",
+	"commit": "2569f0fe3747db755bb51fad46c59b98884186a7",
 	"manifest": {
 		"flutter": "3.50.1",
 		"packages": {
-			"oito2_ui": "0.3.0",
-			"oito2_ui_themes": "0.3.0",
-			"oito2_ui_syntax": "0.3.0",
-			"oito2_ui_extras": "0.3.0"
+			"oito2_ui": "0.3.1",
+			"oito2_ui_themes": "0.3.1",
+			"oito2_ui_syntax": "0.3.1",
+			"oito2_ui_extras": "0.3.1"
 		},
 		"dependencies": {
 			"catppuccin_flutter": "1.0.0",

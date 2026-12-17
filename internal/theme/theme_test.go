@@ -377,7 +377,7 @@ func TestParityFixturesRecorded(t *testing.T) {
 	if err := json.Unmarshal(raw, &src); err != nil {
 		t.Fatal(err)
 	}
-	if src.Repository != "oito2/oito2_ui" || len(src.Commit) != 40 || src.Manifest["flutter"] == nil {
+	if src.Repository != "oito2/oito2_ui_flutter" || len(src.Commit) != 40 || src.Manifest["flutter"] == nil {
 		t.Errorf("source.json = %+v", src)
 	}
 }

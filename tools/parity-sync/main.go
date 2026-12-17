@@ -21,7 +21,7 @@
 //	go run ./tools/parity-sync [--from <dir>]          copy the fixtures
 //	go run ./tools/parity-sync [--from <dir>] --check  copy nothing; fail when a fixture differs
 //
-// <dir> is a checkout of oito2_ui (default: references/oito2_ui). It runs
+// <dir> is a checkout of oito2_ui_flutter (default: references/oito2_ui_flutter). It runs
 // from the repository root.
 package main
 
@@ -52,7 +52,7 @@ const (
 	sourceFolder = "tools/parity/fixtures"
 	targetFolder = "internal/theme/parity"
 	sourceRecord = "source.json"
-	repository   = "oito2/oito2_ui"
+	repository   = "oito2/oito2_ui_flutter"
 )
 
 // errStale is returned by --check when a fixture differs from oito2_ui.
@@ -66,7 +66,7 @@ func main() {
 func run(args []string, root string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("parity-sync", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	from := flags.String("from", filepath.Join("references", "oito2_ui"), "checkout of oito2_ui")
+	from := flags.String("from", filepath.Join("references", "oito2_ui_flutter"), "checkout of oito2_ui_flutter")
 	check := flags.Bool("check", false, "compare only; fail when a fixture differs")
 	if err := flags.Parse(args); err != nil {
 		return 2

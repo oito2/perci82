@@ -1,7 +1,7 @@
 name: Parity
 
 # Compares the oito2_ui fixtures copied into internal/theme/parity with
-# oito2_ui's main branch, so a change in the design system shows up here.
+# oito2_ui_flutter's main branch, so a change in the design system shows up here.
 # Updating the copies is a manual change: `make parity-sync`, then
 # `make generate`.
 on:
@@ -26,12 +26,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout oito2_ui
+      - name: Checkout oito2_ui_flutter
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: oito2/oito2_ui
+          repository: oito2/oito2_ui_flutter
           ref: main
-          path: references/oito2_ui
+          path: references/oito2_ui_flutter
           persist-credentials: false
 
       - name: Set up Go
@@ -39,5 +39,5 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Compare the fixtures with oito2_ui main
-        run: go run ./tools/parity-sync --from references/oito2_ui --check
+      - name: Compare the fixtures with oito2_ui_flutter main
+        run: go run ./tools/parity-sync --from references/oito2_ui_flutter --check

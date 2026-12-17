@@ -151,8 +151,8 @@ check-generated:
 	go run ./internal/i18n/genoito2 -l10n internal/theme/parity/l10n.json -out internal/gui/web/i18n/oito2 -check
 
 # parity-sync copies the oito2_ui fixtures Perci82 uses from a checkout of
-# oito2_ui (default references/oito2_ui; OITO2_UI=<dir> picks another) and
+# oito2_ui_flutter (default references/oito2_ui_flutter; OITO2_UI=<dir> picks another) and
 # records its commit; run `make generate` afterwards.
-OITO2_UI ?= references/oito2_ui
+OITO2_UI ?= references/oito2_ui_flutter
 parity-sync:
 	go run ./tools/parity-sync --from $(OITO2_UI)
