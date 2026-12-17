@@ -106,4 +106,4 @@ Protections:
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [GPL-3.0](LICENSE).
+By contributing, you agree that your contributions are licensed under the [GPL-3.0](LICENSE) (code) and the [CC BY-SA 4.0](LICENSE-DOCS) (documentation).

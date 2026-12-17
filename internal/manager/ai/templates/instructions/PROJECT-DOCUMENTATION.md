@@ -2,7 +2,7 @@
 
 Standard root files, README shape, license handling, GitHub community files and a documentation site under `docs/`, in English and Brazilian Portuguese side by side. Follow it whenever documentation is created or updated; generate or restructure a project's documentation only when the user asks for it.
 
-Last verified: 2026-11-04
+Last verified: 2026-12-17
 
 This is the **base** standard. Complements (`PROJECT-DOCUMENTATION-MCP.md`, `-MOODLE.md`, `-DESKTOP.md`, `-MOBILE.md`, `-WEB.md`, `-GAME.md` under `.instructions/`) add type-specific requirements. Apply both; on a conflict, the complement's more specific rule wins for its topic.
 
@@ -29,7 +29,8 @@ This is the **base** standard. Complements (`PROJECT-DOCUMENTATION-MCP.md`, `-MO
 ├── CONTRIBUTING.md              # English canon
 ├── CODE_OF_CONDUCT.md           # English canon (Contributor Covenant)
 ├── SECURITY.md                  # GitHub-hosted projects — Section 7
-├── LICENSE                      # Section 5
+├── LICENSE                      # Section 5 — code (GPL-3.0)
+├── LICENSE-DOCS                 # Section 5 — documentation (CC BY-SA 4.0)
 ├── .github/                     # GitHub-hosted projects — Section 7 (English only)
 └── docs/
     ├── en/
@@ -52,7 +53,7 @@ This is the **base** standard. Complements (`PROJECT-DOCUMENTATION-MCP.md`, `-MO
 `*` = conditional.
 
 1. **Root files** are the English canon and live only at the root. Complements may add root files of their own (e.g. `CREDITS.md` in `PROJECT-DOCUMENTATION-GAME.md`); no other files go at the root.
-2. **Portuguese mirrors of root files** live in `docs/pt-br/` as `leiame.md`, `contribuindo.md`, `codigo-de-conduta.md`, `seguranca.md` — the **only** translated filenames. `LICENSE`, complement reference files (e.g. `CREDITS.md`) and `.github/` files have no mirror.
+2. **Portuguese mirrors of root files** live in `docs/pt-br/` as `leiame.md`, `contribuindo.md`, `codigo-de-conduta.md`, `seguranca.md` — the **only** translated filenames. `LICENSE`, `LICENSE-DOCS`, complement reference files (e.g. `CREDITS.md`) and `.github/` files have no mirror.
 3. **`docs/pt-br/` mirrors `docs/en/` file-for-file**, same subfolders and filenames (`docs/pt-br/concepts/architecture.md`, never `arquitetura.md`). Add, remove or change a page in both trees in the same change; a new subfolder is created in both and added to both `index.md` files.
 4. `concepts/architecture.md` (one overview for users) and `architecture/` (per-subsystem internals for contributors) are different documents — don't merge them.
 5. Conditional files and folders (`prerequisites.md`, `uninstallation.md`, `guides/clients/`, `guides/environments/`, `prompts.md`) exist only when needed; no empty placeholders. Add other pages (migration guide, FAQ, ...) under the fitting section when the project needs them.
@@ -88,8 +89,9 @@ The README is the front door, not the full documentation. Sections in this order
    ```markdown
    ## License
 
-   GPL-3.0 — see [LICENSE](LICENSE).
+   Code: GPL-3.0 — see [LICENSE](LICENSE). Documentation: CC BY-SA 4.0 — see [LICENSE-DOCS](LICENSE-DOCS).
    ```
+   In `docs/pt-br/leiame.md`: `Código: GPL-3.0 — veja [LICENSE](../../LICENSE). Documentação: CC BY-SA 4.0 — veja [LICENSE-DOCS](../../LICENSE-DOCS).`
 
 `docs/pt-br/leiame.md` mirrors every section, translated, in the same order.
 
@@ -97,12 +99,20 @@ The README is the front door, not the full documentation. Sections in this order
 
 ## 5. License
 
-**Default: GNU GPL v3.0 or later (GPL-3.0).**
+**Default: code under the GNU GPL v3.0 or later (GPL-3.0); documentation under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).**
 
-1. **Detect first** — `LICENSE` and license fields (`composer.json`, `package.json`, `pubspec.yaml`, `version.php`, ...). None declared → GPL-3.0. GPL-3.0 declared → keep it. **Another license declared → stop, tell the user which one, and ask for explicit confirmation** before changing anything.
+| Covers | License | File |
+|---|---|---|
+| Code: source files, scripts, build and CI files, configuration, code generated from them | GPL-3.0 | `LICENSE` |
+| Documentation: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/` (both languages) and the images the project made for it | CC BY-SA 4.0 | `LICENSE-DOCS` |
+
+`CODE_OF_CONDUCT.md` keeps the Contributor Covenant's own license and attribution; third-party content (quotes, vendored files, assets) keeps its original license.
+
+1. **Detect first** — `LICENSE`, `LICENSE-DOCS` and license fields (`composer.json`, `package.json`, `pubspec.yaml`, `Cargo.toml`, `version.php`, ...). None declared → the default above. GPL-3.0 declared for the code → keep it and add the documentation license when it is missing. **Another license declared for the code or the documentation → stop, tell the user which one, and ask for explicit confirmation** before changing anything.
 2. **Confirm the copyright holder** with the user before writing — look in existing headers, manifest `author(s)` fields and `git config user.name`; never assume a default.
-3. **`LICENSE`** is the canonical, unmodified text from <https://www.gnu.org/licenses/gpl-3.0.txt> — downloaded, never retyped from memory.
-4. **Source file headers** — this notice in each language's comment syntax at the top of every source file the project owns (after a shebang or `<?php`). Current year for new headers, original year kept in existing ones. Skip generated, vendored and third-party files.
+3. **`LICENSE`** is the canonical, unmodified text from <https://www.gnu.org/licenses/gpl-3.0.txt>, and **`LICENSE-DOCS`** the canonical, unmodified text from <https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt> — both downloaded, never retyped from memory.
+4. **Package metadata** declares the code license only, as an SPDX identifier where the format has one (`GPL-3.0-or-later`).
+5. **Source file headers** — this notice in each language's comment syntax at the top of every source file the project owns (after a shebang or `<?php`). Current year for new headers, original year kept in existing ones. Skip generated, vendored and third-party files.
    ```text
    Copyright (C) {{YEAR}}  {{AUTHOR}}
 
@@ -119,7 +129,8 @@ The README is the front door, not the full documentation. Sections in this order
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <https://www.gnu.org/licenses/>.
    ```
-5. For a confirmed non-GPL license, use that license's canonical text and header convention, and adapt the README line (e.g. `MIT — see [LICENSE](LICENSE).`).
+6. Documentation files get no per-file license header; the README line and `LICENSE-DOCS` cover them.
+7. For a confirmed different license, use that license's canonical text and header convention, and adapt the README line (e.g. `Code: MIT — see [LICENSE](LICENSE).`).
 
 ---
 
@@ -222,5 +233,5 @@ grep -L '^🌐 ' $(find docs/en docs/pt-br -name '*.md' ! -name index.md)
 
 - [ ] Every command, flag, path and version checked against the code and build files.
 - [ ] README sections in order; conditional ones present only when supported; License last.
-- [ ] License detected (and confirmed when not GPL-3.0); author confirmed; headers on owned source files.
+- [ ] Licenses detected (and confirmed when not GPL-3.0 for code and CC BY-SA 4.0 for documentation); `LICENSE` and `LICENSE-DOCS` present; author confirmed; headers on owned source files.
 - [ ] Placeholders and pending items (social preview, security contact, private reporting) listed in the report.

@@ -2,7 +2,7 @@
 
 Type-specific documentation requirements for **Moodle plugins**. Complements `.instructions/PROJECT-DOCUMENTATION.md` — apply both; this file lists only what it adds.
 
-Last verified: 2026-11-04
+Last verified: 2026-12-17
 
 Source every value from the plugin itself — `version.php` (`$plugin->component`, `version`, `requires`, `supported`, `release`, `maturity`, `dependencies`), `db/`, `settings.php`, `lang/`, `classes/privacy/` — never from memory.
 
@@ -65,7 +65,7 @@ Under `docs/en/reference/`, document (when present in the plugin): admin setting
 
 ### License
 
-Moodle core is GPL v3 or later, but the GPL does not automatically extend to plugins: plugins distributed through **Moodle Marketplace** (formerly the Moodle Plugins Directory) are licensed by their developers, who must state the license accurately on the listing and, where applicable, in a license file inside the package. Apply the base standard's license rules (Section 5 — GPL-3.0 or later by default, the usual choice for Moodle plugins) and keep the license declared consistently in `LICENSE`, the file headers and the README.
+Moodle core is GPL v3 or later, but the GPL does not automatically extend to plugins: plugins distributed through **Moodle Marketplace** (formerly the Moodle Plugins Directory) are licensed by their developers, who must state the license accurately on the listing and, where applicable, in a license file inside the package. Apply the base standard's license rules (Section 5 — GPL-3.0 or later for the code by default, the usual choice for Moodle plugins, and CC BY-SA 4.0 for the documentation) and keep the licenses declared consistently in `LICENSE`, `LICENSE-DOCS`, the file headers and the README.
 
 ### Release ZIP
 

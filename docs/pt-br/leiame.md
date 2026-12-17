@@ -138,8 +138,8 @@ O script precisa de `curl`, `gpg` e `sudo`. Ele baixa a chave do repositório do
 
 ## Licença
 
-GPL-3.0 — veja [LICENSE](../../LICENSE).
+Código: GPL-3.0 — veja [LICENSE](../../LICENSE). Documentação: CC BY-SA 4.0 — veja [LICENSE-DOCS](../../LICENSE-DOCS).
 
 ## Marcas
 
-O nome OITO2 e os logos da OITO2 e do Perci82 são marcas da OITO2. A GPL-3.0 cobre o código-fonte, não essas marcas: uma versão modificada precisa usar nome e logos próprios.
+O nome OITO2 e os logos da OITO2 e do Perci82 são marcas da OITO2. As licenças cobrem o código e a documentação, não essas marcas: uma versão modificada precisa usar nome e logos próprios.

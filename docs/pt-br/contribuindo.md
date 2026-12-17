@@ -106,4 +106,4 @@ Proteções:
 
 ## Licença
 
-Ao contribuir, você concorda que as suas contribuições são licenciadas sob a [GPL-3.0](../../LICENSE).
+Ao contribuir, você concorda que as suas contribuições são licenciadas sob a [GPL-3.0](../../LICENSE) (código) e a [CC BY-SA 4.0](../../LICENSE-DOCS) (documentação).

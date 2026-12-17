@@ -138,8 +138,8 @@ The script needs `curl`, `gpg` and `sudo`. It downloads the Perci82 repository k
 
 ## License
 
-GPL-3.0 — see [LICENSE](LICENSE).
+Code: GPL-3.0 — see [LICENSE](LICENSE). Documentation: CC BY-SA 4.0 — see [LICENSE-DOCS](LICENSE-DOCS).
 
 ## Trademarks
 
-The OITO2 name and the OITO2 and Perci82 logos are trademarks of OITO2. The GPL-3.0 covers the source code, not these marks: a modified version must use its own name and logos.
+The OITO2 name and the OITO2 and Perci82 logos are trademarks of OITO2. The licenses cover the code and the documentation, not these marks: a modified version must use its own name and logos.

@@ -2,7 +2,7 @@
 
 Type-specific documentation requirements for **games** (Godot, Unity, Unreal, custom engines), including mobile games. Complements `.instructions/PROJECT-DOCUMENTATION.md` — apply both; this file lists only what it adds. For platform topics this file doesn't cover (e.g. Android runtime permissions, desktop install footprint), also apply `PROJECT-DOCUMENTATION-MOBILE.md` or `PROJECT-DOCUMENTATION-DESKTOP.md`.
 
-Last verified: 2026-11-04
+Last verified: 2026-12-17
 
 Source every version, platform and command from the project itself — the engine's project file (e.g. `config/features` in `project.godot`), export/build presets (e.g. `export_presets.cfg`), CI workflows, store metadata folders. **Document only what the project has:** no store links, platforms, controls or features that don't exist.
 
@@ -64,7 +64,7 @@ Document only the platforms the project actually exports (check the export prese
 
 ## 4. Credits and Third-Party Asset Licenses
 
-Game assets often use licenses different from the code (e.g. CC BY 4.0, CC0, OFL for fonts, a store's custom license). The root `LICENSE` covers the code; assets are listed separately:
+Game assets often use licenses different from the code (e.g. CC BY 4.0, CC0, OFL for fonts, a store's custom license). The root `LICENSE` covers the code and `LICENSE-DOCS` the documentation; assets are listed separately:
 
 - Create `CREDITS.md` at the root, in English. Like `LICENSE`, it is a reference file and is not mirrored under `docs/pt-br/`; the Portuguese docs link to it. List every third-party asset the project ships:
 

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Perci82 Dev: the **Project documentation** standard licenses the documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`) under CC BY-SA 4.0, in a `LICENSE-DOCS` file next to the GPL-3.0 `LICENSE` of the code; the README's License section names both. Projects using it show it as outdated until **Update**.
 - Perci82 Dev: **Rust + Tauri v2** now complements **Rust** and **Dart + Flutter** complements **Dart**: the language rules moved to the new standards, and Apply adds them to projects that use Tauri or Flutter. Projects already using `TAURI.md` or `FLUTTER.md` show them as outdated until **Update**.
 
 ## [System 1.7.0] - 2026-12-16
