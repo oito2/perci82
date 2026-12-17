@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Perci82 Dev: **Environment → Prerequisites** installs **Zizmor** 1.33.1 (GitHub Actions security audit, with pipx) and **Lychee** 0.24.2 (link checker, with `cargo install`; requires Rust).
 - Perci82 Dev: AI Contexts has a **Rust** standard (`RUST.md`) and a **Dart** standard (`DART.md`) for code without a framework, and the project types **Rust tool (CLI or library)** and **Dart tool (CLI or package)**, suggested for a folder with `Cargo.toml` or with a `pubspec.yaml` that doesn't use Flutter.
 
 ### Changed

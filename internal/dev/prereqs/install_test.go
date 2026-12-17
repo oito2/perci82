@@ -74,6 +74,7 @@ func fakeBin(t *testing.T, scripts map[string]string) string {
 // without error, asking for the password at most once.
 func TestInstallUninstall_EveryItemAtMostOnePrompt(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
+	t.Setenv("CARGO_HOME", "")
 	// appimagetool needs its release API; served locally below.
 	asset := amd64Asset(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -102,7 +103,7 @@ func TestInstallUninstall_EveryItemAtMostOnePrompt(t *testing.T) {
 				},
 			} {
 				var buf bytes.Buffer
-				err := run(dryRun(&buf, "go", "wails3"), &buf)
+				err := run(dryRun(&buf, "go", "wails3", "cargo", "pipx"), &buf)
 				// appimagetool's install/update can't pass the checksum gate
 				// under DryRun (nothing is downloaded) — and must stop before
 				// root.
@@ -406,5 +407,88 @@ func TestAppImageToolChecksum(t *testing.T) {
 				t.Fatalf("got %q, %v", got, err)
 			}
 		})
+	}
+}
+
+// Zizmor and Lychee are found on PATH or where pipx and cargo put them.
+func TestIsInstalled_LintTools(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CARGO_HOME", "")
+	fakeBin(t, nil)
+	exe := executor.New(nil, nil)
+	for _, id := range []string{"zizmor", "lychee"} {
+		if isInstalled(context.Background(), exe, id) {
+			t.Errorf("%s installed in an empty HOME", id)
+		}
+	}
+	for _, f := range []string{filepath.Join(home, ".local", "bin", "zizmor"), filepath.Join(home, ".cargo", "bin", "lychee")} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, nil, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, id := range []string{"zizmor", "lychee"} {
+		if !isInstalled(context.Background(), exe, id) {
+			t.Errorf("%s not detected", id)
+		}
+	}
+}
+
+// Lychee builds the pinned version with rustup's cargo, which needs no
+// PATH entry, on two jobs; without cargo it stops before anything runs.
+func TestInstallLychee(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CARGO_HOME", "")
+	var buf bytes.Buffer
+	if err := installLychee(context.Background(), dryRun(&buf), &buf); err == nil || !strings.Contains(err.Error(), "cargo não encontrado") {
+		t.Errorf("without cargo: err = %v", err)
+	}
+	lychee := Prereq{ID: "lychee", Name: "Lychee", Requires: []string{"cargo"}}
+	if got := MissingRequirements(context.Background(), dryRun(&buf), lychee, nil); !slices.Equal(got, []string{"Rust (Linguagens e SDKs)"}) {
+		t.Errorf("lychee without cargo: %v", got)
+	}
+	cargo := filepath.Join(home, ".cargo", "bin", "cargo")
+	if err := os.MkdirAll(filepath.Dir(cargo), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(cargo, nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := MissingRequirements(context.Background(), dryRun(&buf), lychee, nil); len(got) != 0 {
+		t.Errorf("lychee with cargo: %v", got)
+	}
+	buf.Reset()
+	if err := installLychee(context.Background(), dryRun(&buf), &buf); err != nil {
+		t.Fatal(err)
+	}
+	if want := "/.cargo/bin/cargo [install --locked -j 2 lychee@" + lycheeVersion + "]"; !strings.Contains(buf.String(), want) || strings.Contains(buf.String(), "pkexec") {
+		t.Errorf("run = %s, want %s without a password", buf.String(), want)
+	}
+}
+
+// Zizmor installs the pinned version with pipx, adding the pipx package
+// (one password prompt) only when pipx is missing.
+func TestInstallZizmor(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	for _, present := range []bool{true, false} {
+		var buf bytes.Buffer
+		exe := dryRun(&buf)
+		if present {
+			exe = dryRun(&buf, "pipx")
+		}
+		if err := installZizmor(context.Background(), exe, &buf, distro.Debian); err != nil {
+			t.Fatal(err)
+		}
+		out := buf.String()
+		if !strings.Contains(out, "pipx [install --force zizmor=="+zizmorVersion+"]") {
+			t.Errorf("pipx present=%v: %s", present, out)
+		}
+		if prompts := strings.Count(out, "pkexec"); (prompts == 1) == present || prompts > 1 {
+			t.Errorf("pipx present=%v: %d password prompts:\n%s", present, prompts, out)
+		}
 	}
 }

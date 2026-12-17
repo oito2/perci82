@@ -73,7 +73,8 @@ func (p Prereq) RemoveWarningText() string {
 // externalRequirements maps the requirement IDs installed outside this
 // catalogue to the message key of their label.
 var externalRequirements = map[string]string{
-	"go": "prereq.req.go",
+	"go":    "prereq.req.go",
+	"cargo": "prereq.req.cargo",
 }
 
 // Catalogue lists all prerequisites managed by perci.gnl: the items others
@@ -115,6 +116,9 @@ var Catalogue = []Prereq{
 	{Name: "AppImageTool", ID: "appimagetool", Description: "prereq.appimagetool",
 		Requires: []string{"curl"}},
 	{Name: "Mkcert", ID: "mkcert", Description: "prereq.mkcert"},
+	{Name: "Zizmor", ID: "zizmor", Description: "prereq.zizmor"},
+	{Name: "Lychee", ID: "lychee", Description: "prereq.lychee",
+		Requires: []string{"cargo"}},
 }
 
 // InstalledMap returns which prerequisites are currently installed.
@@ -144,7 +148,13 @@ func MissingRequirements(ctx context.Context, exe *executor.Executor, p Prereq, 
 	var missing []string
 	for _, req := range p.Requires {
 		if label, ok := externalRequirements[req]; ok {
-			if !exe.CommandAvailable(ctx, req) {
+			present := exe.CommandAvailable(ctx, req)
+			if req == "cargo" {
+				// rustup's cargo lives in its bin folder, often not on the
+				// app's PATH.
+				present = cargoCommand(ctx, exe) != ""
+			}
+			if !present {
 				missing = append(missing, i18n.Tr(label, nil))
 			}
 			continue
@@ -245,6 +255,10 @@ func isInstalled(ctx context.Context, exe *executor.Executor, id string) bool {
 		return which("appimagetool")
 	case "mkcert":
 		return which("mkcert")
+	case "zizmor":
+		return which("zizmor") || inLocalBin("zizmor")
+	case "lychee":
+		return which("lychee") || inCargoBin("lychee")
 	}
 	return false
 }
@@ -273,6 +287,10 @@ func installFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p
 		return installAppImageTool(ctx, exe, stdout, opts)
 	case "flatpak-builder-tools":
 		return installFlatpakTools(ctx, exe, stdout, family)
+	case "zizmor":
+		return installZizmor(ctx, exe, stdout, family)
+	case "lychee":
+		return installLychee(ctx, exe, stdout)
 	}
 	if pkgs := packagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return distro.InstallPkgs(ctx, exe, stdout, family, pkgs...)
@@ -299,6 +317,10 @@ func uninstallFor(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 		return exe.Run(ctx, opts, "rm", "-f", "--", appImageToolDest)
 	case "flatpak-builder-tools":
 		return uninstallFlatpakTools(ctx, exe, stdout)
+	case "zizmor":
+		return uninstallZizmor(ctx, exe, stdout)
+	case "lychee":
+		return uninstallLychee(ctx, exe, stdout)
 	}
 	if pkgs := removalPackagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return RemovePackages(ctx, exe, opts, family, pkgs...)
@@ -308,8 +330,8 @@ func uninstallFor(ctx context.Context, exe *executor.Executor, stdout io.Writer,
 
 // UpdateOne updates a single installed prerequisite: its packages through
 // the package manager, Node.js to the latest LTS, and the items pinned to
-// a version (Wails3 CLI, AppImageTool, Flatpak Builder Tools) by
-// reinstalling that version.
+// a version (Wails3 CLI, AppImageTool, Flatpak Builder Tools, Zizmor,
+// Lychee) by reinstalling that version.
 func UpdateOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, p Prereq) error {
 	return updateFor(ctx, exe, stdout, p, distro.Detect())
 }
@@ -328,6 +350,10 @@ func updateFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p 
 		return installAppImageTool(ctx, exe, stdout, executor.Options{RequiresSudo: true, Stdout: stdout, Stderr: stdout})
 	case "flatpak-builder-tools":
 		return installFlatpakTools(ctx, exe, stdout, family)
+	case "zizmor":
+		return installZizmor(ctx, exe, stdout, family)
+	case "lychee":
+		return installLychee(ctx, exe, stdout)
 	}
 	if pkgs := packagesFor(ctx, exe, p.ID, family); pkgs != nil {
 		return upgradePkgs(ctx, exe, stdout, family, pkgs...)
@@ -337,7 +363,7 @@ func updateFor(ctx context.Context, exe *executor.Executor, stdout io.Writer, p 
 
 // packagesFor returns the distro packages of item id on family, or nil for
 // the items not made of distro packages (Wails3 CLI, Node.js,
-// AppImageTool, Flatpak Builder Tools). exe asks apt which Docker Compose
+// AppImageTool, Flatpak Builder Tools, Zizmor, Lychee). exe asks apt which Docker Compose
 // package exists.
 func packagesFor(ctx context.Context, exe *executor.Executor, id, family string) []string {
 	fedora := family == distro.Fedora
