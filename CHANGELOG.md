@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Dev 1.12.0] - 2026-12-18
+
 ### Added
 
 - Perci82 Dev: **Environment → Terminals** has a **Starship** tab: install, update (showing the version) and uninstall Starship; apply the **oito2 Catppuccin** theme in a card, in the Latte, Frappé, Macchiato or Mocha flavor (design by Dionatan Simioni, colors by Catppuccin); and apply any preset of the installed Starship, with a link to its page. The applied theme is marked, and a configuration edited by hand is backed up before it is replaced. The checklist tab is now called **Terminals**.
@@ -532,7 +534,8 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.11.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.12.0...HEAD
+[Dev 1.12.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.12.0
 [Dev 1.11.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.11.0
 [System 1.7.0]: https://github.com/oito2/perci82/releases/tag/system-v1.7.0
 [Dev 1.10.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.10.0
