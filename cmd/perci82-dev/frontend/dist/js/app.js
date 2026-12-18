@@ -37,6 +37,15 @@ SCREENS["aicontext-groups"] = { el: aicgroupsContainer, noTerminal: true, render
 SCREENS["aicontext-library"] = { el: aiclibraryContainer, alsoShow: [tabLabelAicCustom], render: renderAicLibraryScreen };
 SCREENS["aicontext-transfer"] = { el: aictransferContainer, alsoShow: [tabLabelAicImport], render: renderAicTransferScreen };
 SCREENS.mcpservers = { el: mcpserversContainer, render: renderMCPServersScreen };
+// The terminals checklist plus its Starship tab.
+SCREENS.terminals = {
+  el: multiselectContainer,
+  alsoShow: [tabLabelStarship],
+  render: function (item) {
+    renderMultiselectScreen(item);
+    renderStarshipTab();
+  },
+};
 
 // Item table screens (Pré-requisitos, Linguagens e SDKs, IDEs): re-fetches
 // what is installed now after an action.
@@ -67,3 +76,9 @@ ACTION_DONE_HANDLERS.agentskills = function () { renderAgentSkillsTable(); };
 ACTION_DONE_HANDLERS["aicontext-define"] = function () { refreshAIContextScreen(); };
 ACTION_DONE_HANDLERS["aicontext-transfer"] = ACTION_DONE_HANDLERS["aicontext-define"];
 ACTION_DONE_HANDLERS.mcpservers = function () { renderMCPServersTable(); };
+// Terminais or a Starship action — re-enables the checklist and re-reads
+// Starship's state.
+ACTION_DONE_HANDLERS.terminals = function () {
+  btnExecutarMultiselect.disabled = false;
+  renderStarshipTab();
+};

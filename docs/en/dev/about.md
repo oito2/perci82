@@ -6,6 +6,8 @@
 
 The last tab of Perci82 Dev's window shows:
 
+![About](../../img/dev-about.png)
+
 - the OITO2 APPS logo, in the variant for the theme's light or dark background;
 - the app's name, the installed version and what the app does;
 - the copyright and the license (GPL-3.0); the license name opens its text;

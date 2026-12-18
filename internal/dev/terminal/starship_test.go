@@ -94,9 +94,34 @@ func TestUninstallStarship(t *testing.T) {
 	}
 }
 
-// fakeStarshipInstaller makes curl print an install script that drops a
-// fake starship into ~/.local/bin; that fake writes "preset <name>" to the
-// file given with -o. curl calls are counted in the returned log.
+// fakeStarshipScript is a fake starship binary: --version prints
+// "starship 9.9.9", "preset --list" prints two presets and
+// "preset <name>" prints "preset <name>".
+const fakeStarshipScript = `#!/bin/sh
+case "$1" in
+--version) echo "starship 9.9.9"; echo "branch:main" ;;
+preset)
+  case "$2" in
+  --list) printf 'alpha\nbeta\n' ;;
+  alpha|beta) printf 'preset %s\n' "$2" ;;
+  *) exit 2 ;;
+  esac ;;
+esac
+`
+
+// installFakeStarship writes the fake starship binary to ~/.local/bin.
+func installFakeStarship(t *testing.T, home string) {
+	t.Helper()
+	bin := filepath.Join(home, ".local", "bin", "starship")
+	writeFile(t, bin, fakeStarshipScript)
+	if err := os.Chmod(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// fakeStarshipInstaller makes curl print an install script that drops the
+// fake starship into ~/.local/bin. curl calls are counted in the returned
+// log.
 func fakeStarshipInstaller(t *testing.T) (curlLog string) {
 	t.Helper()
 	curlLog = filepath.Join(t.TempDir(), "curl.log")
@@ -105,15 +130,13 @@ out=""; prev=""; for a; do [ "$prev" = -o ] && out="$a"; prev="$a"; done; [ -z "
 cat <<'SCRIPT'
 mkdir -p "$HOME/.local/bin"
 cat > "$HOME/.local/bin/starship" <<'BIN'
-#!/bin/sh
-[ "$1" = preset ] && printf 'preset %s\n' "$2" > "$4"
-BIN
+` + fakeStarshipScript + `BIN
 chmod +x "$HOME/.local/bin/starship"
 SCRIPT`})
 	return curlLog
 }
 
-func TestInstallStarship_AppliesPresetAndHooks(t *testing.T) {
+func TestInstallStarship_AppliesOito2AndHooks(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	fakeStarshipInstaller(t)
@@ -121,15 +144,13 @@ func TestInstallStarship_AppliesPresetAndHooks(t *testing.T) {
 	fish := filepath.Join(home, ".config", "fish", "config.fish")
 	writeFile(t, bashrc, "alias a=b\n")
 	writeFile(t, fish, "set -x A 1\n")
-	if err := os.MkdirAll(filepath.Join(home, ".config"), 0o755); err != nil {
-		t.Fatal(err)
-	}
 
-	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard, "tokyo-night"); err != nil {
+	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if got := readFile(t, filepath.Join(home, ".config", "starship.toml")); got != "preset tokyo-night\n" {
-		t.Errorf("starship.toml = %q", got)
+	cfg := filepath.Join(home, ".config", "starship.toml")
+	if got := readFile(t, cfg); got != string(Oito2Config("mocha")) {
+		t.Errorf("starship.toml is not oito2 Catppuccin Mocha:\n%s", got)
 	}
 	if !strings.Contains(readFile(t, bashrc), `eval "$(starship init bash)"`) {
 		t.Error("bash hook missing")
@@ -141,12 +162,13 @@ func TestInstallStarship_AppliesPresetAndHooks(t *testing.T) {
 		t.Error("a missing .zshrc must not be created")
 	}
 
-	// Reapplying keeps an existing config and doesn't duplicate hooks.
-	writeFile(t, filepath.Join(home, ".config", "starship.toml"), "mine\n")
-	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard, ""); err != nil {
+	// Reinstalling (Update) keeps an existing config and doesn't duplicate
+	// hooks.
+	writeFile(t, cfg, "mine\n")
+	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if got := readFile(t, filepath.Join(home, ".config", "starship.toml")); got != "mine\n" {
+	if got := readFile(t, cfg); got != "mine\n" {
 		t.Errorf("existing config overwritten: %q", got)
 	}
 	if n := strings.Count(readFile(t, bashrc), "starship init bash"); n != 1 {
@@ -154,21 +176,10 @@ func TestInstallStarship_AppliesPresetAndHooks(t *testing.T) {
 	}
 }
 
-func TestInstallStarship_UnknownPresetDownloadsNothing(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
-	curlLog := fakeStarshipInstaller(t)
-	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard, "nope"); err == nil {
-		t.Fatal("expected an error")
-	}
-	if _, err := os.Stat(curlLog); !os.IsNotExist(err) {
-		t.Error("curl must not run for an unknown preset")
-	}
-}
-
 func TestInstallStarship_DownloadFailureFails(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	fakeBin(t, map[string]string{"curl": "exit 6"})
-	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard, ""); err == nil {
+	if err := InstallStarship(context.Background(), &executor.Executor{}, io.Discard); err == nil {
 		t.Error("expected an error")
 	}
 }
@@ -214,7 +225,7 @@ func TestInstallStarship_BoundedAndOnPath(t *testing.T) {
 	t.Setenv("SHELL", "/bin/bash")
 	var buf bytes.Buffer
 	exe := &executor.Executor{DryRun: true, Stdout: &buf, Stderr: &buf}
-	if err := InstallStarship(context.Background(), exe, &buf, ""); err != nil {
+	if err := InstallStarship(context.Background(), exe, &buf); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(buf.String(), "--connect-timeout 10 --max-time 600") {

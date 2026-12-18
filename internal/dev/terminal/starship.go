@@ -17,11 +17,9 @@ package terminal
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"slices"
 	"time"
 
 	"github.com/oito2/perci82/internal/dev/localbin"
@@ -32,22 +30,12 @@ import (
 	"github.com/oito2/perci82/internal/ui"
 )
 
-var StarshipPresets = []string{
-	"gruvbox-rainbow",
-	"tokyo-night",
-	"pastel-powerline",
-	"pure-preset",
-}
-
-// InstallStarship downloads Starship to ~/.local/bin, optionally applies a preset.
-func InstallStarship(ctx context.Context, exe *executor.Executor, stdout io.Writer, preset string) error {
-	if preset == "" {
-		preset = StarshipPresets[0]
-	}
-	// Validated before anything is downloaded.
-	if !slices.Contains(StarshipPresets, preset) {
-		return fmt.Errorf("unknown starship preset: %q", preset)
-	}
+// InstallStarship downloads Starship to ~/.local/bin with its official
+// script, writes the oito2 Catppuccin theme (Mocha) to
+// ~/.config/starship.toml when that file doesn't exist, and adds the init
+// line to each shell config that exists. Running it again updates
+// Starship and keeps the existing config.
+func InstallStarship(ctx context.Context, exe *executor.Executor, stdout io.Writer) error {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
@@ -64,12 +52,12 @@ func InstallStarship(ctx context.Context, exe *executor.Executor, stdout io.Writ
 	}
 	localbin.EnsureInPath(stdout)
 
-	if _, statErr := os.Stat(filepath.Join(home, ".config", "starship.toml")); os.IsNotExist(statErr) {
-		starshipBin := filepath.Join(home, ".local", "bin", "starship")
-		cfgPath := filepath.Join(home, ".config", "starship.toml")
-		if pErr := exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout},
-			starshipBin, "preset", preset, "-o", cfgPath); pErr != nil {
-			ui.Warning(stdout, i18n.Tr("terminal.run.presetFailed", i18n.Args{"error": pErr.Error()}))
+	cfg := starshipConfigPath(home)
+	if _, statErr := os.Stat(cfg); os.IsNotExist(statErr) {
+		if wErr := writeStarshipConfig(cfg, Oito2Config(DefaultFlavor)); wErr != nil {
+			ui.Warning(stdout, i18n.Tr("terminal.run.themeFailed", i18n.Args{"error": wErr.Error()}))
+		} else {
+			ui.Info(stdout, i18n.Tr("terminal.run.themeApplied", i18n.Args{"theme": Oito2ThemeName + " " + FlavorLabel(DefaultFlavor), "path": cfg}))
 		}
 	}
 
@@ -97,7 +85,7 @@ func UninstallStarship(stdout io.Writer) error {
 	}
 
 	_ = os.Remove(filepath.Join(home, ".local", "bin", "starship"))
-	cfg := filepath.Join(home, ".config", "starship.toml")
+	cfg := starshipConfigPath(home)
 	if _, statErr := os.Stat(cfg); statErr == nil {
 		backup := starshipBackupPath(cfg, time.Now())
 		if err := os.Rename(cfg, backup); err != nil {

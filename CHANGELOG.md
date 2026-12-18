@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: **Environment → Terminals** has a **Starship** tab: install, update (showing the version) and uninstall Starship; apply the **oito2 Catppuccin** theme in a card, in the Latte, Frappé, Macchiato or Mocha flavor (design by Dionatan Simioni, colors by Catppuccin); and apply any preset of the installed Starship, with a link to its page. The applied theme is marked, and a configuration edited by hand is backed up before it is replaced. The checklist tab is now called **Terminals**.
+
+### Changed
+
+- Perci82 Dev: installing Starship writes the oito2 Catppuccin theme (Mocha) when there is no `~/.config/starship.toml`, instead of the `gruvbox-rainbow` preset.
+
 ## [Dev 1.11.0] - 2026-12-17
 
 ### Added

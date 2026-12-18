@@ -217,7 +217,7 @@ func (d *DevSetupService) RunAIApps(selectedNames []string) error {
 	return runChecklist(&d.serviceBase, d.aiAppsChecklist(), selectedNames)
 }
 
-// ── Aplicativos: Terminais (checklist simples + botões do Starship) ─────────
+// ── Ambiente: Terminais, aba Terminais (checklist simples) ──────────────────
 
 // terminalsChecklist builds terminal.Catalogue's checklistCatalog.
 func (d *DevSetupService) terminalsChecklist() checklistCatalog[terminal.Terminal] {
@@ -246,21 +246,75 @@ func (d *DevSetupService) RunTerminals(selectedNames []string) error {
 	return runChecklist(&d.serviceBase, d.terminalsChecklist(), selectedNames)
 }
 
-// ApplyStarship downloads/installs Starship and applies a default preset
-// when there's no ~/.config/starship.toml yet — its own button, outside
-// the checklist (internal/dev/terminal.InstallStarship is idempotent:
-// reapplying it doesn't lose the existing config).
-func (d *DevSetupService) ApplyStarship() error {
-	return d.runAction(func(stdout io.Writer) error {
-		return terminal.InstallStarship(context.Background(), d.exe, stdout, "")
+// ── Ambiente: Terminais, aba Starship ───────────────────────────────────────
+
+// StarshipFlavorInfo is one Catppuccin flavor of the oito2 theme.
+type StarshipFlavorInfo struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// StarshipInfo is what the Starship tab shows: the install state and
+// version, the oito2 theme's flavors, the presets of the installed
+// Starship, and the theme the config currently holds (appliedTheme is
+// "oito2-catppuccin" with appliedFlavor, a preset name, or "").
+type StarshipInfo struct {
+	Installed     bool                 `json:"installed"`
+	Version       string               `json:"version,omitempty"`
+	Flavors       []StarshipFlavorInfo `json:"flavors"`
+	DefaultFlavor string               `json:"defaultFlavor"`
+	Presets       []string             `json:"presets"`
+	AppliedTheme  string               `json:"appliedTheme,omitempty"`
+	AppliedFlavor string               `json:"appliedFlavor,omitempty"`
+}
+
+// GetStarshipInfo reads the Starship tab's state. Nothing is changed.
+func (d *DevSetupService) GetStarshipInfo() StarshipInfo {
+	st := terminal.GetStarshipState(context.Background(), d.exe)
+	info := StarshipInfo{
+		Installed:     st.Installed,
+		Version:       st.Version,
+		DefaultFlavor: terminal.DefaultFlavor,
+		Presets:       st.Presets,
+		AppliedTheme:  st.AppliedTheme,
+		AppliedFlavor: st.AppliedFlavor,
+	}
+	if info.Presets == nil {
+		info.Presets = []string{}
+	}
+	for _, f := range terminal.CatppuccinFlavors {
+		info.Flavors = append(info.Flavors, StarshipFlavorInfo{ID: f, Label: terminal.FlavorLabel(f)})
+	}
+	return info
+}
+
+// RunStarshipAction runs op ("install", "update" or "uninstall") on
+// Starship. Install and update run the official installer (install also
+// writes the oito2 theme when there's no config); uninstall removes the
+// binary and the shell init lines and keeps ~/.config/starship.toml as
+// starship.toml.perci-bak.
+func (d *DevSetupService) RunStarshipAction(op string) error {
+	ctx := context.Background()
+	return runManagedItemAction(&d.serviceBase, "Starship", op, func(string) (managedItem, bool) {
+		install := func(w io.Writer) error { return terminal.InstallStarship(ctx, d.exe, w) }
+		return managedItem{
+			name:      "Starship",
+			installed: func() bool { return terminal.StarshipInstalled(d.exe) },
+			missing:   func() []string { return nil },
+			install:   install,
+			update:    install,
+			uninstall: terminal.UninstallStarship,
+		}, true
 	})
 }
 
-// RemoveStarship removes the Starship binary and its bash/zsh/fish init
-// hooks — the "Remover Starship" button next to "Aplicar Starship".
-// ~/.config/starship.toml is kept as starship.toml.perci-bak.
-func (d *DevSetupService) RemoveStarship() error {
-	return d.runAction(terminal.UninstallStarship)
+// ApplyStarshipTheme writes a theme to ~/.config/starship.toml: the oito2
+// Catppuccin theme in flavor when theme is "oito2-catppuccin", else the
+// Starship preset named theme. Unknown themes and flavors are refused.
+func (d *DevSetupService) ApplyStarshipTheme(theme, flavor string) error {
+	return d.runAction(func(stdout io.Writer) error {
+		return terminal.ApplyStarshipTheme(context.Background(), d.exe, stdout, theme, flavor)
+	})
 }
 
 // ── IDEs ────────────────────────────────────────────────────────────────────

@@ -17,14 +17,15 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as $models from "./models.js";
 
 /**
- * ApplyStarship downloads/installs Starship and applies a default preset
- * when there's no ~/.config/starship.toml yet — its own button, outside
- * the checklist (internal/dev/terminal.InstallStarship is idempotent:
- * reapplying it doesn't lose the existing config).
+ * ApplyStarshipTheme writes a theme to ~/.config/starship.toml: the oito2
+ * Catppuccin theme in flavor when theme is "oito2-catppuccin", else the
+ * Starship preset named theme. Unknown themes and flavors are refused.
+ * @param {string} theme
+ * @param {string} flavor
  * @returns {$CancellablePromise<void>}
  */
-export function ApplyStarship() {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevSetupService.ApplyStarship");
+export function ApplyStarshipTheme(theme, flavor) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevSetupService.ApplyStarshipTheme", theme, flavor);
 }
 
 /**
@@ -93,6 +94,16 @@ export function GetSDKsInfo() {
 }
 
 /**
+ * GetStarshipInfo reads the Starship tab's state. Nothing is changed.
+ * @returns {$CancellablePromise<$models.StarshipInfo>}
+ */
+export function GetStarshipInfo() {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevSetupService.GetStarshipInfo").then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType5($result);
+    }));
+}
+
+/**
  * GetTerminalsInfo lists the terminal catalogue (internal/dev/terminal,
  * excluding Starship) with its current installed state.
  * @returns {$CancellablePromise<$models.MultiSelectItemInfo[]>}
@@ -142,16 +153,6 @@ export function PickAntigravityIDETarball() {
 }
 
 /**
- * RemoveStarship removes the Starship binary and its bash/zsh/fish init
- * hooks — the "Remover Starship" button next to "Aplicar Starship".
- * ~/.config/starship.toml is kept as starship.toml.perci-bak.
- * @returns {$CancellablePromise<void>}
- */
-export function RemoveStarship() {
-    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevSetupService.RemoveStarship");
-}
-
-/**
  * RunAIApps installs newly checked AI apps and removes newly unchecked
  * ones.
  * @param {string[]} selectedNames
@@ -195,6 +196,19 @@ export function RunSDKAction(name, op) {
 }
 
 /**
+ * RunStarshipAction runs op ("install", "update" or "uninstall") on
+ * Starship. Install and update run the official installer (install also
+ * writes the oito2 theme when there's no config); uninstall removes the
+ * binary and the shell init lines and keeps ~/.config/starship.toml as
+ * starship.toml.perci-bak.
+ * @param {string} op
+ * @returns {$CancellablePromise<void>}
+ */
+export function RunStarshipAction(op) {
+    return $Call.ByName("github.com/oito2/perci82/internal/gui.DevSetupService.RunStarshipAction", op);
+}
+
+/**
  * RunTerminals installs newly checked terminals and removes newly
  * unchecked ones.
  * @param {string[]} selectedNames
@@ -235,3 +249,4 @@ const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = $models.SingleAppInfo.createFrom;
 const $$createType3 = $models.ManagedItemInfo.createFrom;
 const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = $models.StarshipInfo.createFrom;

@@ -129,7 +129,6 @@ const multiselectContainer = document.getElementById("multiselect-container");
 const multiselectIntro = document.getElementById("multiselect-intro");
 const multiselectItemsList = document.getElementById("multiselect-items");
 const btnExecutarMultiselect = document.getElementById("btn-executar-multiselect");
-const multiselectExtras = document.getElementById("multiselect-extras");
 const confirmModal = document.getElementById("confirm-modal");
 const confirmModalTitle = document.getElementById("confirm-modal-title");
 const confirmModalMessage = document.getElementById("confirm-modal-message");
@@ -145,9 +144,6 @@ const su2RemoveConfig = document.getElementById("su2-remove-config");
 const btnSu2Uninstall = document.getElementById("btn-su2-uninstall");
 const selfconfigContainer = document.getElementById("selfconfig-container");
 const cfgThemeGrid = document.getElementById("cfg-theme-grid");
-// Buttons built from MULTISELECT_SCREENS[actionId].extras for the screen
-// currently shown (renderMultiselectScreen).
-let multiselectExtraButtons = [];
 
 let running = false;
 

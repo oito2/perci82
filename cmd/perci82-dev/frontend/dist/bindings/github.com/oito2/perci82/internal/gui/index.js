@@ -61,6 +61,8 @@ export {
     SelfUpdateInfo,
     ServiceOption,
     SingleAppInfo,
+    StarshipFlavorInfo,
+    StarshipInfo,
     ThemeOption,
     TransferApp,
     TransferItems,

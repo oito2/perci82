@@ -8,7 +8,7 @@ Installs, updates and removes the development tools: prerequisites, languages, A
 
 ![Environment → Prerequisites](../../img/dev-environment.png)
 
-Each screen of the side list has an **Items** tab, where you choose what to do, and a **Run** tab, which shows the output of the running action. Only one action runs at a time.
+Each screen of the side list has an **Items** tab (**Terminals** in [Terminals](#terminals), which also has a **Starship** tab), where you choose what to do, and a **Run** tab, which shows the output of the running action. Only one action runs at a time.
 
 Packages come from `apt` (Debian/Ubuntu family) or `dnf` (Fedora). Package installs and removals ask for your password; what goes to your home folder doesn't. Several tools add lines to the startup file of your shell (`~/.bashrc`, `~/.zshrc` or `~/.config/fish/config.fish`, according to `$SHELL`) — open a new terminal to use them. Removing the Go, Rust or Flutter SDK takes its `PATH` line out of all three files, even if you changed shell since the install. Tools installed in `~/.local/bin` also add `export PATH="$HOME/.local/bin:$PATH"` (`fish_add_path $HOME/.local/bin` in fish) when that folder isn't in `PATH` yet.
 
@@ -81,6 +81,12 @@ None of them asks for your password.
 
 ## Terminals
 
+Two tabs: **Terminals** and **Starship**.
+
+### Terminals tab
+
+![Environment → Terminals](../../img/dev-terminals.png)
+
 A checklist, like [AI](#ai).
 
 | Terminal | Install | Uninstall |
@@ -92,10 +98,22 @@ A checklist, like [AI](#ai).
 
 After each run, every installed terminal gets an **Open in <terminal>** entry in the folder context menu of Nautilus (Scripts submenu, `~/.local/share/nautilus/scripts/`), Nemo (`~/.local/share/nemo/scripts/`) and Dolphin (`~/.local/share/kio/servicemenus/`); removed terminals lose theirs. A Nautilus or Nemo script of the same name that Perci82 did not create is kept as it is.
 
-Two buttons below the checklist manage the Starship prompt, regardless of the checked items:
+### Starship tab
 
-- **Apply Starship** installs Starship with its official script into `~/.local/bin`, creates `~/.config/starship.toml` from the `gruvbox-rainbow` preset when that file doesn't exist, and adds its startup line to `~/.bashrc`, `~/.zshrc` and `~/.config/fish/config.fish` (only the files that exist).
-- **Remove Starship** (asks for confirmation) removes the binary and those startup lines, and keeps the configuration as `~/.config/starship.toml.perci-bak`.
+![Environment → Terminals → Starship](../../img/dev-terminals-starship.png)
+
+Manages the [Starship](https://starship.rs/) prompt and its theme.
+
+- **Install** runs Starship's official script into `~/.local/bin`, writes the **oito2 Catppuccin** theme (Mocha) to `~/.config/starship.toml` when that file doesn't exist, and adds Starship's startup line to `~/.bashrc`, `~/.zshrc` and `~/.config/fish/config.fish` (only the files that exist). The row shows the installed version.
+- **Update** runs the official script again; the configuration stays as it is.
+- **Uninstall** (asks for confirmation) removes the binary and those startup lines, and keeps the configuration as `~/.config/starship.toml.perci-bak`.
+
+The themes need Starship installed, and most of them use Nerd Font icons: pick a Nerd Font in the terminal, or some icons show as squares.
+
+- **oito2 Catppuccin**, in a card above the list: a two-line prompt. The first line shows, on the left, the system icon, `user@host` (only over SSH; as root, the user in red), the folder (up to four levels) and, after a `:`, the Git branch and status; on the right, separated by `│`, the version of each language the folder uses, how long the last command took (when it took 2 s or more) and the clock. The second line holds the arrow, which turns red when the last command fails. Pick the flavor (**Latte**, **Frappé**, **Macchiato** or **Mocha**) and click **Apply**. The design comes from Dionatan Simioni's [oh-my-bash theme](https://github.com/dionatansimioni/oh-my-bash-custom-diolinux) and the colors from [Catppuccin for Starship](https://github.com/catppuccin/starship) (MIT License); the generated file credits both and carries Catppuccin's license notice.
+- **Starship presets**: the presets of the installed Starship (`starship preset --list`), each with **View**, which opens its page on starship.rs, and **Apply**.
+
+**Apply** replaces `~/.config/starship.toml`. When the current file matches none of the themes (for example, you edited it), it is first copied to `~/.config/starship.toml.perci-bak`, or to a name with the date and time when that backup already exists. The theme the file holds shows **Applied** instead of the button; a file edited by hand shows none.
 
 ## IDEs
 

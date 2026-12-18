@@ -59,10 +59,8 @@ func TestActions_ReachTheirDomainCode(t *testing.T) {
 		{"RunTerminals", func(b *serviceBase) error {
 			return (&DevSetupService{*b}).RunTerminals([]string{"Alacritty"})
 		}, []string{"alacritty"}},
-		{"ApplyStarship", func(b *serviceBase) error { return (&DevSetupService{*b}).ApplyStarship() },
+		{"RunStarshipAction", func(b *serviceBase) error { return (&DevSetupService{*b}).RunStarshipAction("install") },
 			[]string{"starship.rs/install.sh"}},
-		{"RemoveStarship", func(b *serviceBase) error { return (&DevSetupService{*b}).RemoveStarship() },
-			[]string{"Starship removidas"}},
 		// DryRun answers every shell-based "is it installed?" with yes, so
 		// an empty selection removes them all.
 		{"RunAIApps", func(b *serviceBase) error {
@@ -396,4 +394,18 @@ func mustLen[T any](rows []T, err error) int {
 		return -1
 	}
 	return len(rows)
+}
+
+// Without Starship the tab still gets the oito2 flavors and an empty preset
+// list, never null.
+func TestGetStarshipInfo_NotInstalled(t *testing.T) {
+	isolateActions(t)
+	b, _ := newTestBase(t)
+	info := (&DevSetupService{*b}).GetStarshipInfo()
+	if info.Installed || info.Presets == nil || len(info.Presets) != 0 {
+		t.Errorf("info = %+v", info)
+	}
+	if len(info.Flavors) != len(terminal.CatppuccinFlavors) || info.DefaultFlavor != "mocha" {
+		t.Errorf("flavors = %+v, default %q", info.Flavors, info.DefaultFlavor)
+	}
 }

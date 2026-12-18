@@ -410,14 +410,7 @@
           <div id="multiselect-container" class="hidden">
             <p id="multiselect-intro" class="opacity-80 mb-4" style="white-space: pre-line;"></p>
             <ul id="multiselect-items" class="space-y-2 mb-4"></ul>
-            <div class="flex gap-2">
-              <button id="btn-executar-multiselect" class="btn btn-primary" data-i18n="action.run">Executar</button>
-              <!-- Optional extra buttons (e.g. "Aplicar Starship" and
-                   "Remover Starship" in "Aplicativos: Terminais") — built
-                   per screen from MULTISELECT_SCREENS[actionId].extras;
-                   empty when a screen doesn't define any. -->
-              <div id="multiselect-extras" class="flex gap-2"></div>
-            </div>
+            <button id="btn-executar-multiselect" class="btn btn-primary" data-i18n="action.run">Executar</button>
           </div>
 
           <!-- "app externo via arquivo local install/(atualizar/)
@@ -1244,6 +1237,57 @@
             </label>
           </div>
           <button id="btn-ga-id-apply" class="btn btn-primary mt-4" data-i18n="ga.run.identity">Aplicar identidade padrão</button>
+        </div>
+
+        <!-- Own tab for "Ambiente :: Terminais": Starship's install state,
+             the featured oito2 Catppuccin theme and the presets of the
+             installed Starship. Only visible when the selected item is
+             "terminals". -->
+        <label id="tab-label-starship" class="tab flex-none hidden">
+          <input type="radio" name="content-tabs" id="tab-radio-starship" />
+          <span data-i18n="starship.tab">Starship</span>
+        </label>
+        <div id="panel-starship" class="tab-content o2-panel overflow-y-auto pr-4">
+          <p class="opacity-80 mb-4" data-i18n="starship.intro">O Starship é um prompt rápido e personalizável para bash, zsh e fish.</p>
+          <div class="o2-card flex items-center gap-3 mb-4 max-w-3xl">
+            <div class="flex-1">
+              <p class="font-medium">Starship</p>
+              <p id="ss-status" class="text-sm opacity-70"></p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-ss-install" type="button" class="btn btn-sm btn-primary" data-i18n="action.install">Instalar</button>
+              <button id="btn-ss-update" type="button" class="btn btn-sm btn-outline" data-i18n="action.update">Atualizar</button>
+              <button id="btn-ss-uninstall" type="button" class="btn btn-sm btn-outline btn-error" data-i18n="action.uninstall">Desinstalar</button>
+            </div>
+          </div>
+
+          <h3 class="font-semibold mb-1" data-i18n="starship.themes">Temas</h3>
+          <p class="text-sm opacity-70 mb-3" data-i18n="starship.nerdFont">Os temas usam ícones de Nerd Font: escolha uma Nerd Font no terminal, ou alguns ícones aparecem como quadrados.</p>
+          <p id="ss-needs-install" class="text-sm text-warning mb-3 hidden" data-i18n="starship.needsInstall">Instale o Starship para aplicar um tema.</p>
+
+          <div class="o2-card o2-card-featured mb-4 max-w-3xl">
+            <div class="flex items-start gap-3 flex-wrap">
+              <div class="flex-1 min-w-64">
+                <p class="font-semibold text-lg">oito2 Catppuccin</p>
+                <p class="text-sm opacity-80" data-i18n="starship.oito2Desc">O tema do Perci82, em duas linhas. À esquerda: ícone do sistema, usuário@máquina (só em SSH ou como root), pasta, branch e status do Git. À direita: versões das linguagens, quanto o último comando levou (a partir de 2 s) e o relógio. A seta embaixo fica vermelha quando um comando falha.</p>
+                <p class="text-sm opacity-70 mt-2">
+                  <span data-i18n="starship.creditDesign">Desenho</span>:
+                  <a href="#" class="link" data-url="https://github.com/dionatansimioni/oh-my-bash-custom-diolinux">Dionatan Simioni</a>
+                  ·
+                  <span data-i18n="starship.creditColors">Cores</span>:
+                  <a href="#" class="link" data-url="https://github.com/catppuccin/starship">Catppuccin</a>
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="ss-flavor" class="select select-sm" aria-label="Catppuccin"></select>
+                <button id="btn-ss-oito2" type="button" class="btn btn-sm btn-primary" data-i18n="starship.apply">Aplicar</button>
+                <span id="ss-oito2-applied" class="badge badge-success hidden" data-i18n="starship.applied">Aplicado</span>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="font-semibold mb-2" data-i18n="starship.presets">Presets do Starship</h3>
+          <ul id="ss-presets" class="max-w-3xl divide-y divide-base-300"></ul>
         </div>
 
         <label id="tab-label-terminal" class="tab flex-none">

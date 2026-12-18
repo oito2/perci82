@@ -6,6 +6,8 @@
 
 A última aba da janela do Perci82 Dev mostra:
 
+![Sobre](../../img/dev-about.png)
+
 - o logo do OITO2 APPS, na variante para o fundo claro ou escuro do tema;
 - o nome do aplicativo, a versão instalada e o que ele faz;
 - o copyright e a licença (GPL-3.0); o nome da licença abre o texto dela;

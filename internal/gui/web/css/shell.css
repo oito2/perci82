@@ -127,6 +127,8 @@
 .o2-card { border: 1px solid var(--color-base-300); border-radius: var(--oito2-radius-m); padding: 14px; background: var(--color-base-100); }
 .o2-card-k { font-size: 12px; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
 .o2-card-v { font-size: 16px; font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* A card set apart from the others (e.g. a featured theme). */
+.o2-card-featured { border-color: var(--color-primary); }
 
 /* A row of a form section: text that takes the free space, then actions. */
 .o2-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }

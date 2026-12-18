@@ -8,7 +8,7 @@ Instala, atualiza e remove as ferramentas de desenvolvimento: pré-requisitos, l
 
 ![Ambiente → Pré-requisitos](../../img/dev-environment.png)
 
-Cada tela da lista lateral tem uma aba **Itens**, onde você escolhe o que fazer, e uma aba **Execução**, que mostra a saída da ação em andamento. Só uma ação roda por vez.
+Cada tela da lista lateral tem uma aba **Itens** (**Terminais** em [Terminais](#terminais), que também tem a aba **Starship**), onde você escolhe o que fazer, e uma aba **Execução**, que mostra a saída da ação em andamento. Só uma ação roda por vez.
 
 Os pacotes vêm do `apt` (família Debian/Ubuntu) ou do `dnf` (Fedora). Instalar e remover pacotes pede a sua senha; o que vai para a sua pasta pessoal não pede. Várias ferramentas acrescentam linhas ao arquivo de inicialização do seu shell (`~/.bashrc`, `~/.zshrc` ou `~/.config/fish/config.fish`, conforme o `$SHELL`) — abra um terminal novo para usá-las. Remover o SDK do Go, do Rust ou do Flutter tira a linha do `PATH` dos três arquivos, mesmo que você tenha trocado de shell depois da instalação. As ferramentas instaladas em `~/.local/bin` também acrescentam `export PATH="$HOME/.local/bin:$PATH"` (`fish_add_path $HOME/.local/bin` no fish) quando essa pasta ainda não está no `PATH`.
 
@@ -81,6 +81,12 @@ Nenhum deles pede a sua senha.
 
 ## Terminais
 
+Duas abas: **Terminais** e **Starship**.
+
+### Aba Terminais
+
+![Ambiente → Terminais](../../img/dev-terminals.png)
+
 Uma lista de seleção, como a de [IA](#ia).
 
 | Terminal | Instalar | Desinstalar |
@@ -92,10 +98,22 @@ Uma lista de seleção, como a de [IA](#ia).
 
 Depois de cada execução, cada terminal instalado ganha a opção **Abrir no <terminal>** no menu de contexto de pastas do Nautilus (submenu Scripts, `~/.local/share/nautilus/scripts/`), do Nemo (`~/.local/share/nemo/scripts/`) e do Dolphin (`~/.local/share/kio/servicemenus/`); os terminais removidos perdem a sua. Um script do Nautilus ou do Nemo com o mesmo nome que não foi criado pelo Perci82 é mantido como está.
 
-Dois botões abaixo da lista cuidam do prompt Starship, independentemente dos itens marcados:
+### Aba Starship
 
-- **Aplicar Starship** instala o Starship pelo script oficial em `~/.local/bin`, cria `~/.config/starship.toml` a partir do preset `gruvbox-rainbow` quando esse arquivo não existe e acrescenta a sua linha de inicialização ao `~/.bashrc`, ao `~/.zshrc` e ao `~/.config/fish/config.fish` (só nos arquivos que existem).
-- **Remover Starship** (pede confirmação) remove o binário e essas linhas de inicialização, e preserva a configuração como `~/.config/starship.toml.perci-bak`.
+![Ambiente → Terminais → Starship](../../img/dev-terminals-starship.png)
+
+Cuida do prompt [Starship](https://starship.rs/) e do seu tema.
+
+- **Instalar** roda o script oficial do Starship em `~/.local/bin`, grava o tema **oito2 Catppuccin** (Mocha) em `~/.config/starship.toml` quando esse arquivo não existe e acrescenta a linha de inicialização do Starship ao `~/.bashrc`, ao `~/.zshrc` e ao `~/.config/fish/config.fish` (só nos arquivos que existem). A linha mostra a versão instalada.
+- **Atualizar** roda o script oficial de novo; a configuração fica como está.
+- **Desinstalar** (pede confirmação) remove o binário e essas linhas de inicialização, e preserva a configuração como `~/.config/starship.toml.perci-bak`.
+
+Os temas precisam do Starship instalado, e a maioria usa ícones de Nerd Font: escolha uma Nerd Font no terminal, ou alguns ícones aparecem como quadrados.
+
+- **oito2 Catppuccin**, num card acima da lista: um prompt de duas linhas. A primeira mostra, à esquerda, o ícone do sistema, `usuário@máquina` (só em SSH; como root, o usuário em vermelho), a pasta (até quatro níveis) e, depois de um `:`, a branch e o status do Git; à direita, separados por `│`, a versão de cada linguagem que a pasta usa, quanto o último comando levou (quando levou 2 s ou mais) e o relógio. A segunda linha traz a seta, que fica vermelha quando o último comando falha. Escolha a variação (**Latte**, **Frappé**, **Macchiato** ou **Mocha**) e clique em **Aplicar**. O desenho vem do [tema para oh-my-bash](https://github.com/dionatansimioni/oh-my-bash-custom-diolinux) de Dionatan Simioni e as cores do [Catppuccin for Starship](https://github.com/catppuccin/starship) (licença MIT); o arquivo gerado credita os dois e traz o aviso de licença do Catppuccin.
+- **Presets do Starship**: os presets do Starship instalado (`starship preset --list`), cada um com **Ver**, que abre a página dele no starship.rs, e **Aplicar**.
+
+**Aplicar** substitui o `~/.config/starship.toml`. Quando o arquivo atual não corresponde a nenhum dos temas (por exemplo, você o editou), ele é antes copiado para `~/.config/starship.toml.perci-bak`, ou para um nome com data e hora quando essa cópia já existe. O tema que o arquivo contém mostra **Aplicado** no lugar do botão; um arquivo editado à mão não mostra nenhum.
 
 ## IDEs
 

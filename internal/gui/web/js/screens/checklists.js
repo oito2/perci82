@@ -75,7 +75,7 @@ function buildChecklistItemLI(idPrefix, item, opts) {
 // multiselectButtons lists every button of the current checklist screen —
 // disabled together while one of its runs is in progress.
 function multiselectButtons() {
-  return [btnExecutarMultiselect].concat(multiselectExtraButtons);
+  return [btnExecutarMultiselect];
 }
 
 function renderMultiselectScreen(item) {
@@ -83,26 +83,6 @@ function renderMultiselectScreen(item) {
   multiselectItemsList.innerHTML = "";
 
   const cfg = MULTISELECT_SCREENS[item.actionId];
-
-  multiselectExtras.innerHTML = "";
-  multiselectExtraButtons = (cfg.extras || []).map(function (extra) {
-    const btn = document.createElement("button");
-    btn.className = "btn btn-outline";
-    btn.textContent = extra.label;
-    btn.onclick = function () {
-      if (running) return;
-      const run = function () {
-        beginRun(extra.label, extra.run, { buttons: multiselectButtons() });
-      };
-      if (extra.confirm) {
-        openConfirm(extra.label, extra.confirm, run);
-        return;
-      }
-      run();
-    };
-    multiselectExtras.appendChild(btn);
-    return btn;
-  });
 
   // The previous screen's handler must not stay armed while this screen's
   // items load.
@@ -150,6 +130,5 @@ SCREEN_FAMILIES.push({
   render: renderMultiselectScreen,
   done: function () {
     btnExecutarMultiselect.disabled = false;
-    multiselectExtraButtons.forEach(function (btn) { btn.disabled = false; });
   },
 });

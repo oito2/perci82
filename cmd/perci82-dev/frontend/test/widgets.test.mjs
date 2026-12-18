@@ -154,28 +154,51 @@ test("createScopedTable", async () => {
   assert.equal(table.folder, "");
 });
 
-// The terminals screen gets one button per extras entry; "Remover Starship"
-// asks for confirmation first, and a run disables every button of the
-// screen until it finishes.
-test("multiselect extras", async () => {
-  ctx.renderMultiselectScreen({ actionId: "terminals", title: "Aplicativos: Terminais" });
-  await tick();
-  const buttons = evalIn(ctx, "multiselectExtraButtons");
-  assert.deepEqual([...buttons].map((b) => b.textContent), ["Aplicar Starship", "Remover Starship"]);
+// The Starship tab: one row per preset with its page link, "Aplicado" for
+// the theme the config holds, the applied oito2 flavor preselected, each
+// button running its own call, and Desinstalar asking first.
+test("Starship tab", async () => {
+  const info = {
+    installed: true,
+    version: "1.26.0",
+    flavors: [{ id: "latte", label: "Latte" }, { id: "mocha", label: "Mocha" }],
+    defaultFlavor: "mocha",
+    presets: ["pure-preset", "tokyo-night"],
+    appliedTheme: "tokyo-night",
+  };
+  element("ss-flavor").value = ""; // an empty <select>, as on load
+  ctx.showStarshipInfo(info);
+  const rows = element("ss-presets").children;
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0].children.map((c) => c.textContent), ["pure-preset", "Ver", "Aplicar"]);
+  assert.equal(rows[0].children[1].dataset.url, "https://starship.rs/presets/pure-preset");
+  assert.deepEqual(rows[1].children.map((c) => c.textContent), ["tokyo-night", "Ver", "Aplicado"]);
+  assert.equal(element("ss-status").textContent, "Versão 1.26.0");
+  assert.equal(element("ss-flavor").value, "mocha", "default flavor when oito2 isn't applied");
+  assert.equal(element("btn-ss-install").disabled, true);
 
-  buttons[1].onclick();
-  assert.equal(calls.filter((c) => c.name === "RemoveStarship").length, 0, "nothing runs before confirming");
+  rows[0].children[2].listeners.click[0]();
+  assert.deepEqual(calls.filter((c) => c.name === "ApplyStarshipTheme").map((c) => c.args), [["pure-preset", ""]]);
+  evalIn(ctx, "running = false; activeRun = null");
+
+  element("ss-flavor").value = "latte";
+  element("btn-ss-oito2").listeners.click[0]();
+  assert.deepEqual(calls.filter((c) => c.name === "ApplyStarshipTheme").at(-1).args, ["oito2-catppuccin", "latte"]);
+  evalIn(ctx, "running = false; activeRun = null");
+
+  element("btn-ss-uninstall").listeners.click[0]();
+  assert.equal(calls.filter((c) => c.name === "RunStarshipAction").length, 0, "nothing runs before confirming");
   evalIn(ctx, "__confirmCallback()");
-  assert.equal(calls.filter((c) => c.name === "RemoveStarship").length, 1);
-  assert.ok(evalIn(ctx, "multiselectButtons()").every((b) => b.disabled));
-
+  assert.deepEqual(calls.filter((c) => c.name === "RunStarshipAction").map((c) => c.args), [["uninstall"]]);
   evalIn(ctx, "running = false; activeRun = null");
-  ctx.doneHandlerFor("terminals")();
-  assert.ok(evalIn(ctx, "multiselectButtons()").every((b) => !b.disabled));
 
-  buttons[0].onclick();
-  assert.equal(calls.filter((c) => c.name === "ApplyStarship").length, 1, "Aplicar runs without confirmation");
-  evalIn(ctx, "running = false; activeRun = null");
+  // Not installed: no presets, nothing can be applied, the picked flavor
+  // stays selected.
+  ctx.showStarshipInfo({ installed: false, flavors: info.flavors, defaultFlavor: "mocha", presets: [] });
+  assert.equal(element("ss-presets").children.length, 0);
+  assert.equal(element("btn-ss-oito2").disabled, true);
+  assert.equal(element("btn-ss-install").disabled, false);
+  assert.equal(element("ss-flavor").value, "latte");
   await tick();
 });
 

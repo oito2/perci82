@@ -261,12 +261,12 @@ var devCatalog = []sectionDef{
 			Tab:      "nav.tab.items",
 		},
 		{
-			// "checklist simples" mode plus the "Aplicar Starship" /
-			// "Remover Starship" buttons (MULTISELECT_SCREENS extras).
+			// "checklist simples" mode, plus the Starship tab
+			// (#panel-starship).
 			Title:    "nav.terminals",
 			Desc:     "nav.terminals.desc",
 			ActionID: "terminals",
-			Tab:      "nav.tab.items",
+			Tab:      "nav.tab.terminals",
 		},
 		{
 			// Item table mode.

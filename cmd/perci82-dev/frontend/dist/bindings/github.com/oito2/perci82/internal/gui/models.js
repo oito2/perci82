@@ -3110,6 +3110,128 @@ export class SingleAppInfo {
 }
 
 /**
+ * StarshipFlavorInfo is one Catppuccin flavor of the oito2 theme.
+ */
+export class StarshipFlavorInfo {
+    /**
+     * Creates a new StarshipFlavorInfo instance.
+     * @param {Partial<StarshipFlavorInfo>} [$$source = {}] - The source object to create the StarshipFlavorInfo.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("label" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["label"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StarshipFlavorInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StarshipFlavorInfo}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StarshipFlavorInfo(/** @type {Partial<StarshipFlavorInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * StarshipInfo is what the Starship tab shows: the install state and
+ * version, the oito2 theme's flavors, the presets of the installed
+ * Starship, and the theme the config currently holds (appliedTheme is
+ * "oito2-catppuccin" with appliedFlavor, a preset name, or "").
+ */
+export class StarshipInfo {
+    /**
+     * Creates a new StarshipInfo instance.
+     * @param {Partial<StarshipInfo>} [$$source = {}] - The source object to create the StarshipInfo.
+     */
+    constructor($$source = {}) {
+        if (!("installed" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["installed"] = false;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["version"] = undefined;
+        }
+        if (!("flavors" in $$source)) {
+            /**
+             * @member
+             * @type {StarshipFlavorInfo[]}
+             */
+            this["flavors"] = [];
+        }
+        if (!("defaultFlavor" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["defaultFlavor"] = "";
+        }
+        if (!("presets" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["presets"] = [];
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["appliedTheme"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["appliedFlavor"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StarshipInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StarshipInfo}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $$createType32;
+        const $$createField4_0 = $$createType4;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("flavors" in $$parsedSource) {
+            $$parsedSource["flavors"] = $$createField2_0($$parsedSource["flavors"]);
+        }
+        if ("presets" in $$parsedSource) {
+            $$parsedSource["presets"] = $$createField4_0($$parsedSource["presets"]);
+        }
+        return new StarshipInfo(/** @type {Partial<StarshipInfo>} */($$parsedSource));
+    }
+}
+
+/**
  * ThemeOption is one choice of the theme selector.
  */
 export class ThemeOption {
@@ -3346,8 +3468,8 @@ export class TransferItems {
      */
     static createFrom($$source = {}) {
         const $$createField4_0 = $$createType4;
-        const $$createField5_0 = $$createType32;
-        const $$createField6_0 = $$createType34;
+        const $$createField5_0 = $$createType34;
+        const $$createField6_0 = $$createType36;
         const $$createField10_0 = $$createType4;
         const $$createField11_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
@@ -3629,10 +3751,10 @@ export class WorkspaceState {
      * @returns {WorkspaceState}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType35;
-        const $$createField3_0 = $$createType35;
-        const $$createField4_0 = $$createType35;
-        const $$createField5_0 = $$createType35;
+        const $$createField0_0 = $$createType37;
+        const $$createField3_0 = $$createType37;
+        const $$createField4_0 = $$createType37;
+        const $$createField5_0 = $$createType37;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("workspace" in $$parsedSource) {
             $$parsedSource["workspace"] = $$createField0_0($$parsedSource["workspace"]);
@@ -3682,8 +3804,10 @@ const $$createType27 = repofiles$0.License.createFrom;
 const $$createType28 = $Create.Array($$createType27);
 const $$createType29 = MenuItem.createFrom;
 const $$createType30 = $Create.Array($$createType29);
-const $$createType31 = TransferApp.createFrom;
+const $$createType31 = StarshipFlavorInfo.createFrom;
 const $$createType32 = $Create.Array($$createType31);
-const $$createType33 = TransferPlugin.createFrom;
+const $$createType33 = TransferApp.createFrom;
 const $$createType34 = $Create.Array($$createType33);
-const $$createType35 = WorkspaceFolder.createFrom;
+const $$createType35 = TransferPlugin.createFrom;
+const $$createType36 = $Create.Array($$createType35);
+const $$createType37 = WorkspaceFolder.createFrom;
