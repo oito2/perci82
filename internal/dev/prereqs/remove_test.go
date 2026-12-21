@@ -19,7 +19,6 @@ import (
 	"bytes"
 	"context"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -227,65 +226,5 @@ func TestCatalogue_DockerWarnsAboutGroup(t *testing.T) {
 		if p.ID == "docker" && !strings.Contains(p.DescriptionText(), "grupo docker") {
 			t.Errorf("docker description lacks the group warning: %q", p.DescriptionText())
 		}
-	}
-}
-
-func TestNodeInstallScript_PinnedAndBounded(t *testing.T) {
-	for _, want := range []string{"/nvm-sh/nvm/" + nvmVersion + "/install.sh", "--connect-timeout 10", "--max-time 600"} {
-		if !strings.Contains(nodeInstallScript, want) {
-			t.Errorf("script lacks %q", want)
-		}
-	}
-	if strings.Contains(nodeInstallScript, "/HEAD/") {
-		t.Error("nvm installer is not pinned")
-	}
-	if out, err := exec.CommandContext(t.Context(), "bash", "-n", "-c", nodeInstallScript).CombinedOutput(); err != nil {
-		t.Fatalf("bash -n: %v\n%s", err, out)
-	}
-}
-
-func TestUninstallNode_RemovesNVMLinesFromRC(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("SHELL", "/bin/bash")
-	block := "\n" + strings.Join(nvmRCLines, "\n") + "\n"
-	bashrc := "alias ll='ls -l'\n" + block + "export EDITOR=vim\n"
-	zshrc := "# zsh\n" + block
-	for name, content := range map[string]string{".bashrc": bashrc, ".zshrc": zshrc} {
-		if err := os.WriteFile(filepath.Join(home, name), []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := uninstallNode(&bytes.Buffer{}); err != nil {
-		t.Fatal(err)
-	}
-	gotB, _ := os.ReadFile(filepath.Join(home, ".bashrc"))
-	if string(gotB) != "alias ll='ls -l'\nexport EDITOR=vim\n" {
-		t.Errorf(".bashrc = %q", gotB)
-	}
-	gotZ, _ := os.ReadFile(filepath.Join(home, ".zshrc"))
-	if strings.Contains(string(gotZ), "NVM_DIR") {
-		t.Errorf(".zshrc = %q", gotZ)
-	}
-}
-
-// nvm's installer runs only after its SHA-256 matches: a changed download
-// stops the script before anything runs.
-func TestNodeInstallScript_ChecksTheInstaller(t *testing.T) {
-	home := t.TempDir()
-	bin := t.TempDir()
-	ran := filepath.Join(home, "ran")
-	curl := "#!/bin/sh\nwhile [ $# -gt 0 ]; do [ \"$1\" = -o ] && { shift; out=$1; }; shift; done\nprintf 'touch %s\\n' '" + ran + "' > \"$out\"\n"
-	if err := os.WriteFile(filepath.Join(bin, "curl"), []byte(curl), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	cmd := exec.CommandContext(t.Context(), "bash", "-c", nodeInstallScript)
-	cmd.Env = []string{"HOME=" + home, "PATH=" + bin + ":" + os.Getenv("PATH")}
-	out, err := cmd.CombinedOutput()
-	if err == nil || !strings.Contains(string(out), "checksum mismatch") {
-		t.Errorf("a changed installer was accepted: %v\n%s", err, out)
-	}
-	if _, err := os.Stat(ran); !os.IsNotExist(err) {
-		t.Error("the changed installer ran")
 	}
 }

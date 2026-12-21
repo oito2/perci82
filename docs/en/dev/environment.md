@@ -33,7 +33,7 @@ Each row has its own **Install**, **Update** and **Uninstall** buttons. An item 
 | Librsvg Tools | `librsvg2-bin` + `librsvg2-dev` (`apt`) or `librsvg2-tools` + `librsvg2-devel` (`dnf`) | |
 | GitHub CLI (gh) | On `apt`, adds GitHub's signed repository (`/etc/apt/sources.list.d/github-cli.list`) and installs `gh`; on `dnf`, package `gh` | Requires Curl; uninstall also removes the repository |
 | Docker Engine | `docker.io`, `docker-compose-v2` (`docker-compose` on Debian), `docker-buildx` (`apt`) or `moby-engine`, `docker-compose`, `docker-buildx` (`dnf`) | Enables the `docker` service and adds you to the `docker` group (root-equivalent access); log out and back in afterwards |
-| Node.js | The LTS version through nvm v0.40.8 (official script, checked by SHA-256 before it runs) in `~/.nvm` | Requires Curl; no password. Update moves to the newest LTS, carrying over the global npm packages. Uninstall deletes the whole `~/.nvm` (every version and global package, Codex CLI included) and the nvm lines in the shell startup files |
+| Node.js | The LTS version through nvm v0.40.8 (official script, checked by SHA-256 before it runs) in `~/.nvm` | Requires Curl; no password. Update moves to the newest LTS, carrying over the global npm packages. Uninstall deletes the whole `~/.nvm` (every version and global package, Codex CLI and Gemini CLI included) and the nvm lines in the shell startup files |
 | Flatpak Builder Tools | Packages `pipx`, `python3-aiohttp`, `python3-tomlkit`; clones `flatpak-builder-tools` into `~/tools/flatpak-builder-tools` at a fixed commit and installs `flatpak-node-generator` with `pipx` | Requires Git and Flatpak Builder. Uninstall keeps the three packages |
 | Libfuse2 | `libfuse2t64` (`apt`) or `fuse-libs` (`dnf`) | |
 | AppImageTool | Release 1.9.1 downloaded from GitHub (SHA-256 checked against the release's digest) into `/usr/local/bin/appimagetool`; x86_64 and arm64 only | Requires Curl |
@@ -73,6 +73,7 @@ A checklist: check the apps you want, uncheck the ones to remove, then click **R
 | App | Install | Uninstall |
 |---|---|---|
 | Claude Code CLI | Official script `https://claude.ai/install.sh` | Removes the `claude` command and, when it points there, `~/.local/share/claude` |
+| Gemini CLI | `npm install -g @google/gemini-cli@0.72.0`, after installing [Node.js](#prerequisites) through nvm when it is missing; needs Node.js 20 or newer | `npm uninstall -g @google/gemini-cli` (`~/.gemini` stays) |
 | Antigravity CLI | Official script `https://antigravity.google/cli/install.sh` | Removes the `agy` command |
 | Codex CLI | `npm install -g @openai/codex@0.162.1` (needs [Node.js](#prerequisites)) | `npm uninstall -g @openai/codex` |
 | OpenCode CLI | Official script `https://opencode.ai/install` | Removes the `opencode` command, `~/.opencode/bin` and OpenCode's `PATH` lines in the shell startup files |

@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/oito2/perci82/internal/agentcli"
 	"github.com/oito2/perci82/internal/dev/localbin"
 	"github.com/oito2/perci82/internal/dev/nettimeout"
 	"github.com/oito2/perci82/internal/executor"
@@ -35,8 +36,10 @@ func InstallOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, l
 	ctx, cancel := nettimeout.Context(ctx)
 	defer cancel()
 	switch l.Cmd {
-	case "claude":
-		return runInstaller(ctx, exe, stdout, opts, "https://claude.ai/install.sh")
+	case agentcli.ClaudeCmd:
+		return agentcli.InstallClaude(ctx, exe, stdout)
+	case agentcli.GeminiCmd:
+		return agentcli.InstallGemini(ctx, exe, stdout)
 	case "agy":
 		return runInstaller(ctx, exe, stdout, opts, "https://antigravity.google/cli/install.sh")
 	case "codex":

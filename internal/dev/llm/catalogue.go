@@ -32,6 +32,7 @@ type LLM struct {
 // Catalogue lists all LLM CLIs managed by perci.gnl.
 var Catalogue = []LLM{
 	{Name: "Claude Code CLI", Cmd: "claude"},
+	{Name: "Gemini CLI", Cmd: "gemini"},
 	{Name: "Antigravity CLI", Cmd: "agy"},
 	{Name: "Codex CLI", Cmd: "codex"},
 	{Name: "OpenCode CLI", Cmd: "opencode"},

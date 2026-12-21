@@ -56,13 +56,14 @@ func find(t *testing.T, cmd string) LLM {
 }
 
 // Every curl-installed CLI runs its official installer without a password
-// prompt and puts ~/.local/bin on PATH; Codex goes through npm.
+// prompt and puts ~/.local/bin on PATH; Codex and Gemini go through npm.
 func TestInstallOne(t *testing.T) {
 	for cmd, wantURL := range map[string]string{
 		"claude":   "https://claude.ai/install.sh",
 		"agy":      "https://antigravity.google/cli/install.sh",
 		"opencode": "https://opencode.ai/install",
 		"codex":    "@openai/codex@0.162.1",
+		"gemini":   "@google/gemini-cli@0.72.0",
 	} {
 		t.Run(cmd, func(t *testing.T) {
 			home, _ := isolate(t)
@@ -77,12 +78,13 @@ func TestInstallOne(t *testing.T) {
 			if strings.Contains(out, "pkexec") {
 				t.Errorf("no password prompt expected:\n%s", out)
 			}
-			if cmd != "codex" && !strings.Contains(out, "--connect-timeout 10 --max-time 600") {
+			npm := cmd == "codex" || cmd == "gemini"
+			if !npm && !strings.Contains(out, "--connect-timeout 10 --max-time 600") {
 				t.Errorf("curl without time limits:\n%s", out)
 			}
 			rc, _ := os.ReadFile(filepath.Join(home, ".bashrc"))
 			hasPath := strings.Contains(string(rc), ".local/bin")
-			if cmd != "codex" && !hasPath {
+			if !npm && !hasPath {
 				t.Error("~/.local/bin not added to PATH")
 			}
 		})

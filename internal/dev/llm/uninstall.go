@@ -21,8 +21,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 
+	"github.com/oito2/perci82/internal/agentcli"
 	"github.com/oito2/perci82/internal/dev/localbin"
 	"github.com/oito2/perci82/internal/dev/rcpath"
 	"github.com/oito2/perci82/internal/executor"
@@ -33,53 +33,22 @@ import (
 // UninstallOne uninstalls a single LLM CLI tool.
 func UninstallOne(ctx context.Context, exe *executor.Executor, stdout io.Writer, l LLM) error {
 	switch l.Cmd {
-	case "claude":
-		dataDir := claudeDataDir(exe)
-		if err := removeBinary(ctx, exe, stdout, l.Cmd); err != nil {
-			return err
-		}
-		if dataDir == "" {
-			return nil
-		}
-		ui.Info(stdout, i18n.Tr("llm.run.removingVersions", i18n.Args{"dir": dataDir}))
-		return exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "rm", "-rf", "--", dataDir)
+	case agentcli.ClaudeCmd:
+		return agentcli.UninstallClaude(ctx, exe, stdout)
+	case agentcli.GeminiCmd:
+		return agentcli.UninstallGemini(ctx, exe, stdout)
 	case "opencode":
-		if err := removeBinary(ctx, exe, stdout, l.Cmd); err != nil {
+		if err := agentcli.RemoveBinary(ctx, exe, stdout, l.Cmd); err != nil {
 			return err
 		}
 		return removeOpenCodeLeftovers(ctx, exe, stdout)
 	case "agy":
 		// Removes the binary found on PATH.
-		return removeBinary(ctx, exe, stdout, l.Cmd)
+		return agentcli.RemoveBinary(ctx, exe, stdout, l.Cmd)
 	case "codex":
 		return localbin.RunNPMGlobal(ctx, exe, stdout, "uninstall", "@openai/codex")
 	}
 	return fmt.Errorf("no uninstaller for %s", l.Name)
-}
-
-// claudeDataDir returns ~/.local/share/claude when the claude found on PATH
-// is the native installer's symlink into it, since every downloaded version
-// lives there. Returns "" otherwise (e.g. installed through npm), in which
-// case only the binary is removed. User settings (~/.claude,
-// ~/.claude.json) are never touched.
-func claudeDataDir(exe *executor.Executor) string {
-	p, ok := exe.Which("claude")
-	if !ok {
-		return ""
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	target, err := filepath.EvalSymlinks(p)
-	if err != nil {
-		return ""
-	}
-	dataDir := filepath.Join(home, ".local", "share", "claude")
-	if rel, err := filepath.Rel(dataDir, target); err != nil || rel == "." || strings.HasPrefix(rel, "..") {
-		return ""
-	}
-	return dataDir
 }
 
 // removeOpenCodeLeftovers removes what OpenCode's installer adds besides
@@ -124,15 +93,4 @@ func removeOpenCodeLeftovers(ctx context.Context, exe *executor.Executor, stdout
 	rcpath.Remove(stdout, candidates, "# opencode",
 		[]string{"export PATH=" + binDir + ":$PATH", "fish_add_path " + binDir}, "llm.run.opencodePathRemoved")
 	return nil
-}
-
-// removeBinary deletes cmd's resolved path; a cmd not on PATH is reported,
-// not silently skipped.
-func removeBinary(ctx context.Context, exe *executor.Executor, stdout io.Writer, cmd string) error {
-	p, ok := exe.Which(cmd)
-	if !ok {
-		ui.Warning(stdout, i18n.Tr("llm.run.notInPath", i18n.Args{"name": cmd}))
-		return nil
-	}
-	return exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "rm", "-f", "--", p)
 }

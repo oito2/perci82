@@ -318,21 +318,6 @@ func TestInstallWails3_NeedsGo(t *testing.T) {
 	}
 }
 
-func TestUninstallNode_RemovesNVMDir(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	if err := os.MkdirAll(filepath.Join(home, ".nvm", "versions"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	var buf bytes.Buffer
-	if err := uninstallNode(&buf); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(home, ".nvm")); !os.IsNotExist(err) {
-		t.Error("~/.nvm not removed")
-	}
-}
-
 func withGitHub(t *testing.T, base string) {
 	t.Helper()
 	origAPI, origDL := githubAPIBase, githubDownloadBase

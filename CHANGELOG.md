@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Perci82 Dev: **Gemini CLI** in Environment → AI, installed with npm; Node.js is installed through nvm first when it is missing.
+
 ### Changed
 
 - Perci82 System: the **Flatpaks** tab is now called **Apps**.
