@@ -37,7 +37,7 @@ Principais recursos do Perci82 System:
 - **Visão Geral** — disco, memória, swap e tempo ligado, um aviso quando o sistema precisa reiniciar, as atualizações pendentes e o diagnóstico num relance.
 - **Pós-instalação** — a configuração recomendada do Ubuntu, Ubuntu Budgie, Linux Mint, Zorin OS, Fedora e Pop!_OS, item por item ou todos os pendentes de uma vez.
 - **Atualizar SO & Apps** — pacotes da distribuição, Snap e Flatpak atualizados de uma vez, pedindo a senha uma só vez; uma prévia do que será atualizado, um snapshot do Timeshift antes (opcional) e a atualização do firmware pelo fwupd (opcional).
-- **Flatpaks** — aplicativos sugeridos, uma busca no Flathub para instalar qualquer outro e os aplicativos instalados com as atualizações pendentes.
+- **Apps** — aplicativos sugeridos, uma busca no Flathub para instalar qualquer outro e os aplicativos instalados com as atualizações pendentes.
 - **Limpeza** e **Diagnóstico** — liberam espaço de caches e sobras, e verificam o sistema com um botão para a tela que resolve cada problema.
 - **Fontes e templates de arquivos** — listas que instalam o que você marca e removem o que você desmarca.
 - **Bandeja do sistema** com aviso de atualizações a cada 6 horas (opcional); aviso de nova versão e desinstalação na Visão Geral; interface em português e inglês; temas do OITO2.
@@ -129,7 +129,7 @@ O script precisa de `curl`, `gpg` e `sudo`. Ele baixa a chave do repositório do
 
 - [Índice da documentação](index.md)
 - [Instalar o Perci82 System](system/installation.md) e [desinstalá-lo](system/uninstallation.md)
-- Telas do Perci82 System: [Visão Geral](system/overview.md), [Pós-instalação](system/post-install.md), [Atualizar SO & Apps](system/update.md), [Fontes](system/fonts.md), [Templates](system/templates.md), [Flatpaks](system/flatpaks.md), [Limpeza](system/cleanup.md), [Diagnóstico](system/diagnostics.md), [Configurações](system/settings.md), [Sobre](system/about.md)
+- Telas do Perci82 System: [Visão Geral](system/overview.md), [Pós-instalação](system/post-install.md), [Atualizar SO & Apps](system/update.md), [Fontes](system/fonts.md), [Templates](system/templates.md), [Apps](system/flatpaks.md), [Limpeza](system/cleanup.md), [Diagnóstico](system/diagnostics.md), [Configurações](system/settings.md), [Sobre](system/about.md)
 - [Instalar o Perci82 Dev](dev/installation.md) e [desinstalá-lo](dev/uninstallation.md)
 - Telas do Perci82 Dev: [Visão Geral](dev/overview.md), [Ambiente](dev/environment.md), [Docker](dev/docker.md), [Repositórios](dev/repositories.md), [Contextos de IA](dev/ai-contexts.md), [Skills & MCPs](dev/skills-mcps.md), [Configurações](dev/settings.md), [Sobre](dev/about.md)
 - Solução de problemas: [Perci82 System](system/troubleshooting.md) e [Perci82 Dev](dev/troubleshooting.md)

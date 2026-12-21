@@ -17,7 +17,7 @@ Verifica o sistema sem alterar nada e diz o que fazer em cada problema. As verif
 | **Espaço em disco** | O espaço livre de `/` e de um `/home` separado | Menos de 10% ou menos de 5 GiB livres: **Abrir Limpeza** |
 | **Reinício** | Se o sistema pede reinício para concluir atualizações | Reinicie quando puder |
 | **Janela de senha (PolicyKit)** | Se há um agente de autenticação do PolicyKit rodando | As ações que pedem senha podem falhar logo no início: instale e inicie o agente do seu ambiente gráfico (por exemplo, `polkit-gnome` ou `lxpolkit`) |
-| **Flatpak e Flathub** | Se o Flatpak está instalado e o Flathub configurado | **Abrir Flatpaks**: instalar um aplicativo lá instala o Flatpak e adiciona o Flathub |
+| **Flatpak e Flathub** | Se o Flatpak está instalado e o Flathub configurado | **Abrir Apps**: instalar um aplicativo lá instala o Flatpak e adiciona o Flathub |
 | **Pós-instalação** | Se este sistema tem um perfil de [pós-instalação](post-install.md) | A Pós-instalação não tem itens aqui; as outras telas funcionam |
 
 Cada verificação mostra um card verde, amarelo ou vermelho. Um problema que outra tela resolve tem um botão que a abre. Uma verificação que não pôde rodar mostra **Não verificado** e o motivo.

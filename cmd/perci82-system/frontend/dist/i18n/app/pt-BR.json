@@ -60,7 +60,7 @@
 	"settings.trayOnFailed": "Não foi possível ligar a bandeja: {error}",
 	"settings.traySection": "Bandeja do sistema",
 	"sysdiag.action.cleanup": "Abrir Limpeza",
-	"sysdiag.action.flatpaks": "Abrir Flatpaks",
+	"sysdiag.action.flatpaks": "Abrir Apps",
 	"sysdiag.action.update": "Abrir Atualizar",
 	"sysdiag.card": "Diagnóstico",
 	"sysdiag.failed": "Não foi possível rodar o diagnóstico: {error}",

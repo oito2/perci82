@@ -2,7 +2,7 @@
 
 ---
 
-# Flatpaks
+# Apps
 
 Instala e remove aplicativos desktop do [Flathub](https://flathub.org). A tela tem três abas antes de **Execução**:
 
@@ -10,7 +10,7 @@ Instala e remove aplicativos desktop do [Flathub](https://flathub.org). A tela t
 - **Buscar no Flathub** — qualquer outro aplicativo.
 - **Aplicativos instalados** — todos os aplicativos Flatpak instalados, para removê-los.
 
-![Flatpaks → Aplicativos sugeridos](../../img/system-flatpaks.png)
+![Apps → Aplicativos sugeridos](../../img/system-flatpaks.png)
 
 ## Aplicativos sugeridos
 
@@ -49,13 +49,13 @@ Cada caixa de seleção mostra se o aplicativo está instalado: marque os que qu
 
 ## Buscar no Flathub
 
-![Flatpaks → Buscar no Flathub](../../img/system-flatpaks-search.png)
+![Apps → Buscar no Flathub](../../img/system-flatpaks-search.png)
 
 Digite pelo menos 2 letras do nome do aplicativo e clique em **Buscar**: a tela lista até 50 aplicativos do Flathub, com o resumo e o ID. **Instalar** instala um deles; um aplicativo já instalado mostra **Instalado**. A busca lê o catálogo do Flathub que o Flatpak guarda no disco; uma busca que não encontra nada baixa o catálogo de novo (até que isso dê certo uma vez, esperando no máximo 2 minutos) e busca mais uma vez.
 
 ## Aplicativos instalados
 
-![Flatpaks → Aplicativos instalados](../../img/system-flatpaks-installed.png)
+![Apps → Aplicativos instalados](../../img/system-flatpaks-installed.png)
 
 Lista todos os aplicativos Flatpak instalados no sistema ou para você, em ordem de nome, cada um com **atualização disponível** quando há atualização esperando e **Remover**, que pede confirmação antes. Remover tira o aplicativo de todos os escopos em que ele está instalado e mantém os dados dele na sua pasta pessoal.
 

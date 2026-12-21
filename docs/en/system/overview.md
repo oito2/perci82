@@ -10,7 +10,7 @@ The first screen of Perci82 System: what it detected, the system's health, its v
 
 ## The window
 
-Perci82 System's sections are tabs at the top of the window: **Overview**, **Post-install**, **Update**, **Fonts**, **Templates**, **Flatpaks**, **Cleanup**, **Diagnostics**, **Settings** and **About**. Screens that run actions have two inner tabs (Flatpaks has two more, see [Flatpaks](flatpaks.md)):
+Perci82 System's sections are tabs at the top of the window: **Overview**, **Post-install**, **Update**, **Fonts**, **Templates**, **Apps**, **Cleanup**, **Diagnostics**, **Settings** and **About**. Screens that run actions have two inner tabs (Apps has two more, see [Apps](flatpaks.md)):
 
 - **Items** — what to apply, install or remove, and the button that starts it.
 - **Run** — the running action: its progress bar and the commands' output.

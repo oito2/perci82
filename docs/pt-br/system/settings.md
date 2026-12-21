@@ -38,7 +38,7 @@ O ícone requer suporte a StatusNotifierItem: funciona em KDE, XFCE, Cinnamon, B
 
 ## Flatpak
 
-**Escopo de instalação** é onde os [Flatpaks](flatpaks.md) e os itens de Flatpak da [Pós-instalação](post-install.md) instalam os aplicativos:
+**Escopo de instalação** é onde [Apps](flatpaks.md) e os itens de Flatpak da [Pós-instalação](post-install.md) instalam os aplicativos:
 
 - **Sistema (todos os usuários)** — o padrão; pede a sua senha.
 - **Usuário (só você)** — instala na sua pasta pessoal, sem senha.

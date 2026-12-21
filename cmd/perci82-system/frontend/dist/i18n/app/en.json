@@ -60,7 +60,7 @@
 	"settings.trayOnFailed": "Could not turn the tray on: {error}",
 	"settings.traySection": "System tray",
 	"sysdiag.action.cleanup": "Open Cleanup",
-	"sysdiag.action.flatpaks": "Open Flatpaks",
+	"sysdiag.action.flatpaks": "Open Apps",
 	"sysdiag.action.update": "Open Update",
 	"sysdiag.card": "Diagnostics",
 	"sysdiag.failed": "Could not run the diagnostics: {error}",

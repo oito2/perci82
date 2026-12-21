@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Perci82 System: the **Flatpaks** tab is now called **Apps**.
+
 ## [Dev 1.12.0] - 2026-12-18
 
 ### Added

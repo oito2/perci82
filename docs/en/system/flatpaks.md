@@ -2,7 +2,7 @@
 
 ---
 
-# Flatpaks
+# Apps
 
 Installs and removes desktop applications from [Flathub](https://flathub.org). The screen has three tabs before **Run**:
 
@@ -10,7 +10,7 @@ Installs and removes desktop applications from [Flathub](https://flathub.org). T
 - **Search Flathub** — any other application.
 - **Installed apps** — every installed Flatpak application, to remove it.
 
-![Flatpaks → Suggested apps](../../img/system-flatpaks.png)
+![Apps → Suggested apps](../../img/system-flatpaks.png)
 
 ## Suggested apps
 
@@ -49,13 +49,13 @@ Each checkbox shows whether the application is installed: check the ones you wan
 
 ## Search Flathub
 
-![Flatpaks → Search Flathub](../../img/system-flatpaks-search.png)
+![Apps → Search Flathub](../../img/system-flatpaks-search.png)
 
 Type at least 2 letters of the application's name and click **Search**: the screen lists up to 50 Flathub applications, with their summaries and IDs. **Install** installs one; an application already installed shows **Installed**. The search reads the Flathub catalog Flatpak keeps on disk; a search that finds nothing downloads the catalog again (until that succeeds once, waiting at most 2 minutes) and searches once more.
 
 ## Installed apps
 
-![Flatpaks → Installed apps](../../img/system-flatpaks-installed.png)
+![Apps → Installed apps](../../img/system-flatpaks-installed.png)
 
 Lists every Flatpak application installed for the system or for you, sorted by name, each with **update available** when an update is waiting and **Remove**, which asks first. Removing takes the application out of every scope it is installed in and keeps its data in your home folder.
 

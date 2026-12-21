@@ -63,5 +63,5 @@ Uninstalling removes the app, not what its screens installed. Undo those first i
 |---|---|---|
 | [Fonts](fonts.md) | Packages, and `~/.local/share/fonts/perci/` for JetBrains Mono | Uncheck the fonts and click **Run** |
 | [Templates](templates.md) | Files in your templates folder | Uncheck the templates and click **Run** |
-| [Flatpaks](flatpaks.md) | Flatpak applications | Uncheck them and click **Run**, or **Remove** them in **Installed apps** |
+| [Apps](flatpaks.md) | Flatpak applications | Uncheck them and click **Run**, or **Remove** them in **Installed apps** |
 | [Post-install](post-install.md) | Packages, repositories, `/etc/sysctl.d/99-perci.conf`, `/swapfile` and its `/etc/fstab` line, the `fstrim.timer` service | By hand, with your distribution's tools — post-install has no undo |

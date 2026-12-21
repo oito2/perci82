@@ -18,7 +18,7 @@ Perci82 is two Linux desktop apps: **Perci82 System** manages the operating syst
 - [Update OS & Apps](system/update.md) — what will be updated, then packages, Snap, Flatpak and optionally the firmware updated in one run, with an optional Timeshift snapshot first.
 - [Manage Fonts](system/fonts.md) — JetBrains Mono, Carlito, Caladea and Noto fonts.
 - [Manage File Templates](system/templates.md) — empty files for the file manager's New Document menu.
-- [Flatpaks](system/flatpaks.md) — suggested desktop applications, a Flathub search and the installed applications.
+- [Apps](system/flatpaks.md) — suggested desktop applications, a Flathub search and the installed applications.
 - [Cleanup](system/cleanup.md) — downloaded packages, journal logs, unused Flatpak runtimes, thumbnails and the trash.
 - [Diagnostics](system/diagnostics.md) — checks of the package manager, packages, disk, restart, PolicyKit, Flathub and post-install.
 - [Settings](system/settings.md) — language, theme, system tray, Flatpak scope and where they are saved.

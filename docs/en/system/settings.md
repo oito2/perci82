@@ -38,7 +38,7 @@ The icon needs StatusNotifierItem support: it works on KDE, XFCE, Cinnamon, Budg
 
 ## Flatpak
 
-**Installation scope** is where [Flatpaks](flatpaks.md) and the Flatpak items of [Post-install](post-install.md) install applications:
+**Installation scope** is where [Apps](flatpaks.md) and the Flatpak items of [Post-install](post-install.md) install applications:
 
 - **System (every user)** — the default; asks for your password.
 - **User (only you)** — installs in your home folder, without a password.
