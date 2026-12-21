@@ -104,3 +104,24 @@ func TestEnsureInPath_Fish(t *testing.T) {
 		t.Errorf("config.fish = %q, want the fish syntax only", b)
 	}
 }
+
+func TestShellArgs(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("PATH", "/usr/bin:/bin")
+	bin := filepath.Join(home, ".local", "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	script := "#!/bin/sh\nprintf '%s|' \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "tool"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	out, err := executor.New(nil, nil).Output(context.Background(), executor.Options{}, "bash", ShellArgs("tool", "a b", "$HOME", "--x")...)
+	if err != nil {
+		t.Fatalf("ShellArgs: %v", err)
+	}
+	if want := "a b|$HOME|--x|"; out != want {
+		t.Errorf("got %q, want %q", out, want)
+	}
+}

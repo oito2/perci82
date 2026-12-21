@@ -138,3 +138,11 @@ npm "$1" -g "$2"
 `
 	return exe.Run(ctx, executor.Options{Stdout: stdout, Stderr: stdout}, "bash", "-c", script, "--", action, pkg, i18n.Tr("dev.npmMissing", nil))
 }
+
+// ShellArgs returns the arguments that run cmd with args through bash
+// after shellPrelude, so a command that lives under nvm or ~/.local/bin,
+// or a Node.js script that needs node on PATH, runs even when Perci's own
+// PATH lacks those folders.
+func ShellArgs(cmd string, args ...string) []string {
+	return append([]string{"-c", shellPrelude + `exec "$0" "$@"`, cmd}, args...)
+}
