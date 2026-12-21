@@ -87,6 +87,11 @@ func TestActions_ReachTheirDomainCode(t *testing.T) {
 		{"InstallAgentSkill", func(b *serviceBase) error {
 			return (&DevToolsService{*b}).InstallAgentSkill("code-review", true, "")
 		}, []string{"skills@1.7.0", "add", "code-review", "--global"}},
+		{"RunSkillSet", func(b *serviceBase) error {
+			return (&ModelingService{*b}).RunSkillSet("oito2-3d-printing", true)
+		}, []string{".claude/skills/oito2-3d-printing"}},
+		{"SetAIToolkitMCP", func(b *serviceBase) error { return (&ModelingService{*b}).SetAIToolkitMCP(false) },
+			[]string{"AI-Toolkit CAD"}},
 		{"InstallMCPServer", func(b *serviceBase) error {
 			return (&DevToolsService{*b}).InstallMCPServer("dart-flutter", true, "", "")
 		}, []string{"claude [plugin install dart-flutter@dart-flutter"}},

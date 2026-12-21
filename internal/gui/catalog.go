@@ -213,6 +213,15 @@ var systemCatalog = []sectionDef{
 		ActionID: "flatpak-apps",
 		Tab:      "nav.tab.suggestedApps",
 	}}},
+	{id: "modeling", label: "nav.modeling", icon: "box", items: []MenuItem{{
+		// "modelagem" mode (#modeling-container): Blender and
+		// CrealityPrint, with an inner tab for the AI agents, MCP servers
+		// and skills.
+		Title:    "nav.modeling",
+		Desc:     "nav.modeling.desc",
+		ActionID: "modeling",
+		Tab:      "nav.tab.programs",
+	}}},
 	{id: "cleanup", label: "nav.cleanup", icon: "trash2", items: []MenuItem{{
 		// "limpeza" mode (#cleanup-container): one checkbox per item, with
 		// its size, and "Limpar".

@@ -10,7 +10,7 @@ A primeira tela do Perci82 System: o que ele detectou, a saúde do sistema, a ve
 
 ## A janela
 
-As seções do Perci82 System são abas no alto da janela: **Visão Geral**, **Pós-instalação**, **Atualizar**, **Fontes**, **Templates**, **Apps**, **Limpeza**, **Diagnóstico**, **Configurações** e **Sobre**. As telas que executam ações têm duas abas internas (a de Apps tem mais duas, veja [Apps](flatpaks.md)):
+As seções do Perci82 System são abas no alto da janela: **Visão Geral**, **Pós-instalação**, **Atualizar**, **Fontes**, **Templates**, **Apps**, **Modelagem 3D**, **Limpeza**, **Diagnóstico**, **Configurações** e **Sobre**. As telas que executam ações têm duas abas internas (a de Apps tem mais duas e a de Modelagem 3D mais uma, veja [Apps](flatpaks.md) e [Modelagem 3D](modeling.md)):
 
 - **Itens** — o que aplicar, instalar ou remover, e o botão que inicia a ação.
 - **Execução** — a ação em andamento: a barra de progresso e a saída dos comandos.

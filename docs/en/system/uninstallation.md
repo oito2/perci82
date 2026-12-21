@@ -64,4 +64,5 @@ Uninstalling removes the app, not what its screens installed. Undo those first i
 | [Fonts](fonts.md) | Packages, and `~/.local/share/fonts/perci/` for JetBrains Mono | Uncheck the fonts and click **Run** |
 | [Templates](templates.md) | Files in your templates folder | Uncheck the templates and click **Run** |
 | [Apps](flatpaks.md) | Flatpak applications | Uncheck them and click **Run**, or **Remove** them in **Installed apps** |
+| [3D Modeling](modeling.md) | Blender, CrealityPrint, Claude Code, Gemini CLI, uv, the MCP servers in the agents and the skills | **Uninstall** each program and agent, choose **None** for the Blender MCP, **Disable** the AI-Toolkit MCP and **Remove** the skills; uv stays in `~/.local/bin` |
 | [Post-install](post-install.md) | Packages, repositories, `/etc/sysctl.d/99-perci.conf`, `/swapfile` and its `/etc/fstab` line, the `fstrim.timer` service | By hand, with your distribution's tools — post-install has no undo |

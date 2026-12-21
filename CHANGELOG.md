@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Perci82 System: **3D Modeling** tab. **Programs** installs, updates and uninstalls Blender (official release, with the 3D Print Toolbox and 3MF extensions) and CrealityPrint (official AppImage), always the latest stable release. **AI agents** installs Claude Code and the Gemini CLI, switches the Blender MCP server between MCP for Blender and the Blender Lab MCP, turns the AI-Toolkit CAD MCP server on and off, and installs 3D printing skills: Perci's own `oito2-3d-printing`, AI-Toolkit and Pixel Print Kit.
 - Perci82 Dev: **Gemini CLI** in Environment → AI, installed with npm; Node.js is installed through nvm first when it is missing.
 
 ### Changed

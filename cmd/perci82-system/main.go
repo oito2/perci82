@@ -15,7 +15,7 @@
 
 // Command perci82-system is Perci82 System, the Linux administration
 // desktop application: post-install setup, system updates, fonts, file
-// templates and Flatpak apps.
+// templates, Flatpak apps and 3D modeling.
 package main
 
 import (
@@ -46,6 +46,7 @@ func run() int {
 	}
 	home := &gui.SystemHomeService{}
 	linux := &gui.LinuxService{}
+	modeling := &gui.ModelingService{}
 	tray := &gui.TrayService{}
 	return gui.Run(gui.Profile{
 		App:        config.AppSystem,
@@ -60,6 +61,7 @@ func run() int {
 	}, dist, os.Args, os.Stdout, os.Stderr,
 		gui.Bind(home, application.NewService(home)),
 		gui.Bind(linux, application.NewService(linux)),
+		gui.Bind(modeling, application.NewService(modeling)),
 		gui.Bind(tray, application.NewService(tray)),
 	)
 }

@@ -29,7 +29,7 @@ O Perci82 é um monorepo com dois aplicativos desktop independentes, feitos em G
 
 | Aplicativo | Binário | O que faz |
 |---|---|---|
-| **Perci82 System** | `perci82-system` | Administração do Linux: pós-instalação, atualização do sistema e dos aplicativos (pacotes, Snap, Flatpak, firmware), saúde do sistema, limpeza e diagnóstico, fontes, templates de arquivos e aplicativos Flatpak; bandeja do sistema opcional com aviso de atualizações |
+| **Perci82 System** | `perci82-system` | Administração do Linux: pós-instalação, atualização do sistema e dos aplicativos (pacotes, Snap, Flatpak, firmware), saúde do sistema, limpeza e diagnóstico, fontes, templates de arquivos, aplicativos Flatpak e modelagem 3D (Blender, CrealityPrint, agentes de IA); bandeja do sistema opcional com aviso de atualizações |
 | **Perci82 Dev** | `perci82-dev` | Ambiente de desenvolvimento: pré-requisitos, linguagens e SDKs, aplicativos de IA, terminais, IDEs, contêineres Docker, repositórios e contas Git, contextos de IA, skills e servidores MCP; bandeja do sistema opcional |
 
 Principais recursos do Perci82 System:
@@ -129,7 +129,7 @@ O script precisa de `curl`, `gpg` e `sudo`. Ele baixa a chave do repositório do
 
 - [Índice da documentação](index.md)
 - [Instalar o Perci82 System](system/installation.md) e [desinstalá-lo](system/uninstallation.md)
-- Telas do Perci82 System: [Visão Geral](system/overview.md), [Pós-instalação](system/post-install.md), [Atualizar SO & Apps](system/update.md), [Fontes](system/fonts.md), [Templates](system/templates.md), [Apps](system/flatpaks.md), [Limpeza](system/cleanup.md), [Diagnóstico](system/diagnostics.md), [Configurações](system/settings.md), [Sobre](system/about.md)
+- Telas do Perci82 System: [Visão Geral](system/overview.md), [Pós-instalação](system/post-install.md), [Atualizar SO & Apps](system/update.md), [Fontes](system/fonts.md), [Templates](system/templates.md), [Apps](system/flatpaks.md), [Modelagem 3D](system/modeling.md), [Limpeza](system/cleanup.md), [Diagnóstico](system/diagnostics.md), [Configurações](system/settings.md), [Sobre](system/about.md)
 - [Instalar o Perci82 Dev](dev/installation.md) e [desinstalá-lo](dev/uninstallation.md)
 - Telas do Perci82 Dev: [Visão Geral](dev/overview.md), [Ambiente](dev/environment.md), [Docker](dev/docker.md), [Repositórios](dev/repositories.md), [Contextos de IA](dev/ai-contexts.md), [Skills & MCPs](dev/skills-mcps.md), [Configurações](dev/settings.md), [Sobre](dev/about.md)
 - Solução de problemas: [Perci82 System](system/troubleshooting.md) e [Perci82 Dev](dev/troubleshooting.md)

@@ -617,6 +617,212 @@ export class MenuItem {
 }
 
 /**
+ * ModelingInfo is everything the Modelagem 3D screen shows.
+ */
+export class ModelingInfo {
+    /**
+     * Creates a new ModelingInfo instance.
+     * @param {Partial<ModelingInfo>} [$$source = {}] - The source object to create the ModelingInfo.
+     */
+    constructor($$source = {}) {
+        if (!("programs" in $$source)) {
+            /**
+             * @member
+             * @type {ModelingProgram[]}
+             */
+            this["programs"] = [];
+        }
+        if (!("agents" in $$source)) {
+            /**
+             * @member
+             * @type {ModelingProgram[]}
+             */
+            this["agents"] = [];
+        }
+        if (!("blenderMcp" in $$source)) {
+            /**
+             * BlenderMCP is the active Blender MCP server: "mcp-for-blender",
+             * "blender-lab" or "".
+             * @member
+             * @type {string}
+             */
+            this["blenderMcp"] = "";
+        }
+        if (!("officialMcpReady" in $$source)) {
+            /**
+             * OfficialMCPReady tells whether the installed Blender runs the
+             * Blender Lab add-on.
+             * @member
+             * @type {boolean}
+             */
+            this["officialMcpReady"] = false;
+        }
+        if (!("aiToolkitMcp" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["aiToolkitMcp"] = false;
+        }
+        if (!("skillSets" in $$source)) {
+            /**
+             * @member
+             * @type {ModelingSkillSet[]}
+             */
+            this["skillSets"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ModelingInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ModelingInfo}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType8;
+        const $$createField1_0 = $$createType8;
+        const $$createField5_0 = $$createType10;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("programs" in $$parsedSource) {
+            $$parsedSource["programs"] = $$createField0_0($$parsedSource["programs"]);
+        }
+        if ("agents" in $$parsedSource) {
+            $$parsedSource["agents"] = $$createField1_0($$parsedSource["agents"]);
+        }
+        if ("skillSets" in $$parsedSource) {
+            $$parsedSource["skillSets"] = $$createField5_0($$parsedSource["skillSets"]);
+        }
+        return new ModelingInfo(/** @type {Partial<ModelingInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * ModelingProgram is one row of the Programs tab or of the agents list.
+ */
+export class ModelingProgram {
+    /**
+     * Creates a new ModelingProgram instance.
+     * @param {Partial<ModelingProgram>} [$$source = {}] - The source object to create the ModelingProgram.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("installed" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["installed"] = false;
+        }
+        if (!("version" in $$source)) {
+            /**
+             * Version is the installed version; empty when unknown or not installed.
+             * @member
+             * @type {string}
+             */
+            this["version"] = "";
+        }
+        if (!("canUpdate" in $$source)) {
+            /**
+             * CanUpdate tells whether the row has an Atualizar button.
+             * @member
+             * @type {boolean}
+             */
+            this["canUpdate"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ModelingProgram instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ModelingProgram}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ModelingProgram(/** @type {Partial<ModelingProgram>} */($$parsedSource));
+    }
+}
+
+/**
+ * ModelingSkillSet is one skill set with its install state.
+ */
+export class ModelingSkillSet {
+    /**
+     * Creates a new ModelingSkillSet instance.
+     * @param {Partial<ModelingSkillSet>} [$$source = {}] - The source object to create the ModelingSkillSet.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["url"] = "";
+        }
+        if (!("skills" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["skills"] = [];
+        }
+        if (!("installed" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["installed"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ModelingSkillSet instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ModelingSkillSet}
+     */
+    static createFrom($$source = {}) {
+        const $$createField3_0 = $$createType6;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("skills" in $$parsedSource) {
+            $$parsedSource["skills"] = $$createField3_0($$parsedSource["skills"]);
+        }
+        return new ModelingSkillSet(/** @type {Partial<ModelingSkillSet>} */($$parsedSource));
+    }
+}
+
+/**
  * MultiSelectItemInfo is one checkbox item for the "checklist simples"
  * frontend mode (#multiselect-container) — screens that toggle an
  * installed state via multi-select with no dependency between items
@@ -827,7 +1033,7 @@ export class PendingInfo {
      * @returns {PendingInfo}
      */
     static createFrom($$source = {}) {
-        const $$createField1_0 = $$createType8;
+        const $$createField1_0 = $$createType12;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("groups" in $$parsedSource) {
             $$parsedSource["groups"] = $$createField1_0($$parsedSource["groups"]);
@@ -932,7 +1138,7 @@ export class PostinstallProfileInfo {
      * @returns {PostinstallProfileInfo}
      */
     static createFrom($$source = {}) {
-        const $$createField2_0 = $$createType10;
+        const $$createField2_0 = $$createType14;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("actions" in $$parsedSource) {
             $$parsedSource["actions"] = $$createField2_0($$parsedSource["actions"]);
@@ -992,7 +1198,7 @@ export class Section {
      * @returns {Section}
      */
     static createFrom($$source = {}) {
-        const $$createField3_0 = $$createType12;
+        const $$createField3_0 = $$createType16;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("items" in $$parsedSource) {
             $$parsedSource["items"] = $$createField3_0($$parsedSource["items"]);
@@ -1256,9 +1462,13 @@ const $$createType3 = $Create.Array($$createType2);
 const $$createType4 = HealthDisk.createFrom;
 const $$createType5 = $Create.Array($$createType4);
 const $$createType6 = $Create.Array($Create.Any);
-const $$createType7 = PendingGroup.createFrom;
+const $$createType7 = ModelingProgram.createFrom;
 const $$createType8 = $Create.Array($$createType7);
-const $$createType9 = PostinstallActionInfo.createFrom;
+const $$createType9 = ModelingSkillSet.createFrom;
 const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = MenuItem.createFrom;
+const $$createType11 = PendingGroup.createFrom;
 const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = PostinstallActionInfo.createFrom;
+const $$createType14 = $Create.Array($$createType13);
+const $$createType15 = MenuItem.createFrom;
+const $$createType16 = $Create.Array($$createType15);

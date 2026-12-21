@@ -29,7 +29,7 @@ Perci82 is a monorepo with two independent desktop apps built with Go and [Wails
 
 | App | Binary | What it does |
 |---|---|---|
-| **Perci82 System** | `perci82-system` | Linux administration: post-install setup, system and app updates (packages, Snap, Flatpak, firmware), system health, cleanup and diagnostics, fonts, file templates and Flatpak apps; optional system tray with update notifications |
+| **Perci82 System** | `perci82-system` | Linux administration: post-install setup, system and app updates (packages, Snap, Flatpak, firmware), system health, cleanup and diagnostics, fonts, file templates, Flatpak apps and 3D modeling (Blender, CrealityPrint, AI agents); optional system tray with update notifications |
 | **Perci82 Dev** | `perci82-dev` | Development environment: prerequisites, languages and SDKs, AI apps, terminals, IDEs, Docker containers, Git repositories and accounts, AI contexts, skills and MCP servers; optional system tray |
 
 Perci82 System's main features:
@@ -129,7 +129,7 @@ The script needs `curl`, `gpg` and `sudo`. It downloads the Perci82 repository k
 
 - [Documentation index](docs/en/index.md)
 - [Installing Perci82 System](docs/en/system/installation.md) and [uninstalling it](docs/en/system/uninstallation.md)
-- Perci82 System's screens: [Overview](docs/en/system/overview.md), [Post-install](docs/en/system/post-install.md), [Update OS & Apps](docs/en/system/update.md), [Fonts](docs/en/system/fonts.md), [Templates](docs/en/system/templates.md), [Apps](docs/en/system/flatpaks.md), [Cleanup](docs/en/system/cleanup.md), [Diagnostics](docs/en/system/diagnostics.md), [Settings](docs/en/system/settings.md), [About](docs/en/system/about.md)
+- Perci82 System's screens: [Overview](docs/en/system/overview.md), [Post-install](docs/en/system/post-install.md), [Update OS & Apps](docs/en/system/update.md), [Fonts](docs/en/system/fonts.md), [Templates](docs/en/system/templates.md), [Apps](docs/en/system/flatpaks.md), [3D Modeling](docs/en/system/modeling.md), [Cleanup](docs/en/system/cleanup.md), [Diagnostics](docs/en/system/diagnostics.md), [Settings](docs/en/system/settings.md), [About](docs/en/system/about.md)
 - [Installing Perci82 Dev](docs/en/dev/installation.md) and [uninstalling it](docs/en/dev/uninstallation.md)
 - Perci82 Dev's screens: [Overview](docs/en/dev/overview.md), [Environment](docs/en/dev/environment.md), [Docker](docs/en/dev/docker.md), [Repositories](docs/en/dev/repositories.md), [AI Contexts](docs/en/dev/ai-contexts.md), [Skills & MCPs](docs/en/dev/skills-mcps.md), [Settings](docs/en/dev/settings.md), [About](docs/en/dev/about.md)
 - Troubleshooting: [Perci82 System](docs/en/system/troubleshooting.md) and [Perci82 Dev](docs/en/dev/troubleshooting.md)

@@ -39,6 +39,8 @@ SCREENS["flatpak-apps"] = {
   alsoShow: [tabLabelFlathubSearch, tabLabelFlatpakInstalled],
   render: renderMultiselectScreen,
 };
+// Modelagem 3D: Programas plus the Agentes de IA tab.
+SCREENS.modeling = { el: modelingContainer, alsoShow: [tabLabelModelingAI], render: renderModelingScreen };
 SCREENS.cleanup = { el: cleanupContainer, render: renderCleanupScreen };
 SCREENS["system-diagnostics"] = { el: sysdiagContainer, render: renderSysdiagScreen, noTerminal: true };
 
@@ -57,3 +59,5 @@ ACTION_DONE_HANDLERS["flatpak-apps"] = function () {
   renderMultiselectScreen(window.__selectedItem);
   if (flathubResults.children.length > 0) runFlathubSearch();
 };
+// Re-reads the programs, agents, MCP servers and skills.
+ACTION_DONE_HANDLERS.modeling = function () { refreshModelingScreen(); };

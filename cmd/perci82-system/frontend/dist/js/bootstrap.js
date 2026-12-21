@@ -23,11 +23,11 @@
 // App is a merge of the domain services — Object.assign keeps every
 // App.Method(...) call working without naming each service.
 import {
-  SystemHomeService, LinuxService, TrayService,
+  SystemHomeService, LinuxService, ModelingService, TrayService,
 } from "../bindings/github.com/oito2/perci82/internal/gui/index.js";
 import { Events, Browser, Clipboard } from "/wails/runtime.js";
 
-window.App = Object.assign({}, SystemHomeService, LinuxService, TrayService);
+window.App = Object.assign({}, SystemHomeService, LinuxService, ModelingService, TrayService);
 window.Events = Events;
 window.Browser = Browser;
 window.Clipboard = Clipboard;

@@ -17,7 +17,8 @@ description: |-
   Linux administration desktop application
   Perci82 System sets up and maintains a Linux desktop: the recommended
   post-install setup, system, Snap, Flatpak and firmware updates, system
-  health, cleanup and diagnostics, fonts, file templates and Flatpak apps.
+  health, cleanup and diagnostics, fonts, file templates, Flatpak apps and
+  3D modeling with Blender and CrealityPrint.
 
 overrides:
   deb:

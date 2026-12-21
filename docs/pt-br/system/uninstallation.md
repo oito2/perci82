@@ -64,4 +64,5 @@ Desinstalar remove o aplicativo, não o que as telas dele instalaram. Desfaça i
 | [Fontes](fonts.md) | Pacotes e `~/.local/share/fonts/perci/` da JetBrains Mono | Desmarque as fontes e clique em **Executar** |
 | [Templates](templates.md) | Arquivos na sua pasta de modelos | Desmarque os templates e clique em **Executar** |
 | [Apps](flatpaks.md) | Aplicativos Flatpak | Desmarque-os e clique em **Executar**, ou use **Remover** em **Aplicativos instalados** |
+| [Modelagem 3D](modeling.md) | Blender, CrealityPrint, Claude Code, Gemini CLI, uv, os servidores MCP nos agentes e as skills | **Desinstalar** cada programa e agente, **Nenhum** no MCP do Blender, **Desativar** o MCP do AI-Toolkit e **Remover** as skills; o uv fica em `~/.local/bin` |
 | [Pós-instalação](post-install.md) | Pacotes, repositórios, `/etc/sysctl.d/99-perci.conf`, `/swapfile` e a linha dele no `/etc/fstab`, o serviço `fstrim.timer` | Manualmente, com as ferramentas da sua distribuição — a pós-instalação não tem como desfazer |

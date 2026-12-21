@@ -122,7 +122,6 @@ func InstallSkillSet(ctx context.Context, exe *executor.Executor, stdout io.Writ
 	if !agents.Any() {
 		return errors.New(i18n.Tr("modeling.noAgent", nil))
 	}
-	ui.Info(stdout, i18n.Tr("modeling.run.skill", i18n.Args{"name": set.Name}))
 	if set.Repo == "" {
 		return installOwnSkill(stdout, home, agents)
 	}
@@ -152,7 +151,6 @@ func RemoveSkillSet(ctx context.Context, exe *executor.Executor, stdout io.Write
 	if err != nil {
 		return err
 	}
-	ui.Info(stdout, i18n.Tr("modeling.run.skillRemove", i18n.Args{"name": set.Name}))
 	if set.Repo == "" {
 		for _, dir := range skillDirs(home, OwnSkill) {
 			if err := os.RemoveAll(dir); err != nil {

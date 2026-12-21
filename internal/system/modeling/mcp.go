@@ -194,6 +194,12 @@ func CurrentBlenderMCP(home string) string {
 	return BlenderMCPNone
 }
 
+// OfficialMCPSupported reports whether Blender version runs the Blender
+// Lab MCP add-on.
+func OfficialMCPSupported(version string) bool {
+	return !distro.VersionLess(version, officialMinBlender)
+}
+
 // AIToolkitMCPEnabled reports whether the ai-toolkit CAD server is
 // registered in an agent.
 func AIToolkitMCPEnabled(home string) bool {
@@ -248,7 +254,7 @@ func SetBlenderMCP(ctx context.Context, exe *executor.Executor, stdout io.Writer
 		}
 		cfg = serverConfig{Command: "uvx", Args: []string{"mcp-for-blender"}, Env: map[string]string{"DISABLE_TELEMETRY": "true"}}
 	case BlenderMCPOfficial:
-		if distro.VersionLess(version, officialMinBlender) {
+		if !OfficialMCPSupported(version) {
 			return errors.New(i18n.Tr("modeling.officialNeedsBlender", i18n.Args{"min": officialMinBlender, "version": version}))
 		}
 		if err := ensureGit(ctx, exe, stdout); err != nil {

@@ -2,7 +2,7 @@
 
 🌐 [English](../en/index.md) | **Português** | 🏠 [Voltar ao Leiame](leiame.md)
 
-O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** administra o sistema operacional — pós-instalação, atualização do sistema e dos aplicativos, saúde do sistema, limpeza e diagnóstico, fontes, templates de arquivos e aplicativos Flatpak — e o **Perci82 Dev** prepara o ambiente de desenvolvimento. Os dois leem e gravam a mesma pasta `~/.perci`. Estas páginas tratam dos dois aplicativos.
+O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** administra o sistema operacional — pós-instalação, atualização do sistema e dos aplicativos, saúde do sistema, limpeza e diagnóstico, fontes, templates de arquivos, aplicativos Flatpak e modelagem 3D — e o **Perci82 Dev** prepara o ambiente de desenvolvimento. Os dois leem e gravam a mesma pasta `~/.perci`. Estas páginas tratam dos dois aplicativos.
 
 ## 🚀 Primeiros passos
 
@@ -19,6 +19,7 @@ O Perci82 são dois aplicativos desktop para Linux: o **Perci82 System** adminis
 - [Gerenciar Fontes](system/fonts.md) — fontes JetBrains Mono, Carlito, Caladea e Noto.
 - [Gerenciar Templates de Arquivos](system/templates.md) — arquivos vazios para o menu Novo Documento do gerenciador de arquivos.
 - [Apps](system/flatpaks.md) — aplicativos desktop sugeridos, a busca no Flathub e os aplicativos instalados.
+- [Modelagem 3D](system/modeling.md) — Blender, CrealityPrint e agentes de IA com MCPs e skills para impressão 3D.
 - [Limpeza](system/cleanup.md) — pacotes baixados, logs do journal, runtimes Flatpak sem uso, miniaturas e a lixeira.
 - [Diagnóstico](system/diagnostics.md) — verificações do gerenciador de pacotes, pacotes, disco, reinício, PolicyKit, Flathub e pós-instalação.
 - [Configurações](system/settings.md) — idioma, tema, bandeja do sistema, escopo do Flatpak e onde ficam salvos.

@@ -2,7 +2,7 @@
 
 🌐 [Português](../pt-br/index.md) | **English** | 🏠 [Back to README](../../README.md)
 
-Perci82 is two Linux desktop apps: **Perci82 System** manages the operating system — post-install setup, system and app updates, system health, cleanup and diagnostics, fonts, file templates and Flatpak apps — and **Perci82 Dev** sets up the development environment. Both read and write the same `~/.perci` folder. These pages cover both apps.
+Perci82 is two Linux desktop apps: **Perci82 System** manages the operating system — post-install setup, system and app updates, system health, cleanup and diagnostics, fonts, file templates, Flatpak apps and 3D modeling — and **Perci82 Dev** sets up the development environment. Both read and write the same `~/.perci` folder. These pages cover both apps.
 
 ## 🚀 Getting Started
 
@@ -19,6 +19,7 @@ Perci82 is two Linux desktop apps: **Perci82 System** manages the operating syst
 - [Manage Fonts](system/fonts.md) — JetBrains Mono, Carlito, Caladea and Noto fonts.
 - [Manage File Templates](system/templates.md) — empty files for the file manager's New Document menu.
 - [Apps](system/flatpaks.md) — suggested desktop applications, a Flathub search and the installed applications.
+- [3D Modeling](system/modeling.md) — Blender, CrealityPrint, and AI agents with MCP servers and skills for 3D printing.
 - [Cleanup](system/cleanup.md) — downloaded packages, journal logs, unused Flatpak runtimes, thumbnails and the trash.
 - [Diagnostics](system/diagnostics.md) — checks of the package manager, packages, disk, restart, PolicyKit, Flathub and post-install.
 - [Settings](system/settings.md) — language, theme, system tray, Flatpak scope and where they are saved.
