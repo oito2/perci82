@@ -146,7 +146,7 @@ const phpunitSelect = `case "$PHP_VERSION" in \
       7.*|8.0.*) VER=9.6.39; HASH=4c744cafd21b1a1f85f2a05e764fadba001a7e0758e2369fff71748988aa2187;; \
       8.1.*) VER=10.5.67; HASH=0635a0a340df88ea3a2c4e726a0df14160fbb542550a36cbda70921dbd756f95;; \
       8.2.*|8.3.*) VER=11.5.58; HASH=9d488cd5e62b8eea20dd50ea1e2b65ff6e3837183922f152c7264407f82c368e;; \
-      *) VER=12.5.45; HASH=2223380a477aef6b2ad4dc87d587710bbb608d53f027f2b0210e35cf246c6e72;; \
+      *) VER=12.5.48; HASH=a6c8e768b9b7693f7c92d07302af12078e673e0c5d961ad7940925372f9113c1;; \
     esac;`
 
 // phpDockerfileBody is the Dockerfile every perci-php<version> image builds

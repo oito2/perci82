@@ -221,7 +221,7 @@ func TestEnsureImage_LabelsTheBuild(t *testing.T) {
 // supported PHP version and checks the chosen PHPUnit release supports it.
 func TestPHPUnitSelect_RunsOnEverySupportedPHP(t *testing.T) {
 	// minPHP is each PHPUnit release's minimum PHP (minor * 100 + patch).
-	minPHP := map[string]int{"9.6.39": 703, "10.5.67": 801, "11.5.58": 802, "12.5.45": 803}
+	minPHP := map[string]int{"9.6.39": 703, "10.5.67": 801, "11.5.58": 802, "12.5.48": 803}
 	for _, v := range SupportedPHPVersions {
 		full := v + ".12"
 		cmd := exec.CommandContext(t.Context(), "sh", "-c", phpunitSelect+` printf '%s %s' "$VER" "$HASH"`)

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Perci82 Dev: the PHP images for PHP 8.3 and later come with PHPUnit 12.5.48. **Update image** rebuilds an existing image with it.
+
 ## [System 1.8.0] - 2026-12-22
 
 ### Added
