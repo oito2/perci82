@@ -1,9 +1,9 @@
 name: Parity
 
-# Compares the oito2_ui fixtures copied into internal/theme/parity with
-# oito2_ui_flutter's main branch, so a change in the design system shows up here.
-# Updating the copies is a manual change: `make parity-sync`, then
-# `make generate`.
+# Compares the OITO2 UI files copied into internal/theme/parity with the
+# newest release of oito2/oito2_ui, so a new release of the design system
+# shows up here. Updating the copies is a manual change:
+# `make parity-sync`, then `make generate`.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   check:
-    name: Check parity fixtures
+    name: Check the OITO2 UI files
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -26,12 +26,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout oito2_ui_flutter
+      # The whole history, so the release tags are there.
+      - name: Checkout oito2_ui
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: oito2/oito2_ui_flutter
+          repository: oito2/oito2_ui
           ref: main
-          path: references/oito2_ui_flutter
+          fetch-depth: 0
+          path: references/oito2_ui
           persist-credentials: false
 
       - name: Set up Go
@@ -39,5 +41,5 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Compare the fixtures with oito2_ui_flutter main
-        run: go run ./tools/parity-sync --from references/oito2_ui_flutter --check
+      - name: Compare the files with the newest oito2_ui release
+        run: go run ./tools/parity-sync --from references/oito2_ui --check

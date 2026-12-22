@@ -30,7 +30,7 @@ import (
 	"sync/atomic"
 )
 
-//go:generate go run ./genoito2 -l10n ../theme/parity/l10n.json -out ../gui/web/i18n/oito2
+//go:generate go run ./genoito2 -l10n ../theme/parity/l10n -out ../gui/web/i18n/oito2
 
 //go:embed catalog/*.json
 var catalogFiles embed.FS

@@ -1,0 +1,1223 @@
+{
+  "@@locale": "en",
+  "@@x-enums": {
+    "Oito2TimeUnit": {
+      "description": "The units of a relative time, from second to year.",
+      "values": {
+        "second": "Seconds.",
+        "minute": "Minutes.",
+        "hour": "Hours.",
+        "day": "Days.",
+        "week": "Weeks.",
+        "month": "Months.",
+        "year": "Years."
+      }
+    },
+    "Oito2AccentColor": {
+      "description": "The brand accent colors, named like the color.accent tokens.",
+      "values": {
+        "blue": "Blue, the brand action color and the default accent.",
+        "cyan": "Cyan, the brand secondary blue.",
+        "green": "Green.",
+        "orange": "Orange.",
+        "purple": "Purple.",
+        "pink": "Pink."
+      }
+    }
+  },
+  "minimizeWindow": "Minimize",
+  "@minimizeWindow": {
+    "description": "Label of the window button that minimizes the window."
+  },
+  "maximizeWindow": "Maximize",
+  "@maximizeWindow": {
+    "description": "Label of the window button that maximizes the window."
+  },
+  "restoreWindow": "Restore",
+  "@restoreWindow": {
+    "description": "Label of the window button that restores a maximized window."
+  },
+  "closeWindow": "Close",
+  "@closeWindow": {
+    "description": "Label of the window button that closes the window."
+  },
+  "resizePane": "Resize pane",
+  "@resizePane": {
+    "description": "Label of the handle that resizes a side pane."
+  },
+  "moreOptions": "More options",
+  "@moreOptions": {
+    "description": "Label of the arrow that opens a split button's menu."
+  },
+  "scrollBack": "Scroll back",
+  "@scrollBack": {
+    "description": "Tooltip of the arrow that scrolls a chip bar back."
+  },
+  "scrollForward": "Scroll forward",
+  "@scrollForward": {
+    "description": "Tooltip of the arrow that scrolls a chip bar forward."
+  },
+  "pageOf": "Page {page} of {count}",
+  "@pageOf": {
+    "description": "Label of a page indicator dot: page [page] of [count], counted from 1.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partOf": "Part {part} of {count}",
+  "@partOf": {
+    "description": "Label of a segment of a segmented entry: part [part] of [count], counted from 1.",
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "now",
+  "@justNow": {
+    "description": "A time so close to now that it reads as \"now\"."
+  },
+  "timeAgo": "{count, plural, =1 {1 {unit, select, second {second} minute {minute} hour {hour} day {day} week {week} month {month} year {year}}} other {{count} {unit, select, second {seconds} minute {minutes} hour {hours} day {days} week {weeks} month {months} year {years}}}} ago",
+  "@timeAgo": {
+    "description": "Returns a time [count] [unit]s in the past, such as \"3 minutes ago\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "Oito2TimeUnit"
+      }
+    }
+  },
+  "timeFromNow": "in {count, plural, =1 {1 {unit, select, second {second} minute {minute} hour {hour} day {day} week {week} month {month} year {year}}} other {{count} {unit, select, second {seconds} minute {minutes} hour {hours} day {days} week {weeks} month {months} year {years}}}}",
+  "@timeFromNow": {
+    "description": "Returns a time [count] [unit]s in the future, such as \"in 3 minutes\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "Oito2TimeUnit"
+      }
+    }
+  },
+  "commandPaletteHint": "Type a command",
+  "@commandPaletteHint": {
+    "description": "The hint of the command palette search field."
+  },
+  "noCommandsFound": "No commands found",
+  "@noCommandsFound": {
+    "description": "Shown when no command matches the command palette search."
+  },
+  "pressShortcut": "Press a shortcut",
+  "@pressShortcut": {
+    "description": "Shown by a shortcut recorder while it waits for keys."
+  },
+  "noShortcut": "No shortcut",
+  "@noShortcut": {
+    "description": "Shown by a shortcut recorder without a shortcut."
+  },
+  "clearShortcut": "Clear shortcut",
+  "@clearShortcut": {
+    "description": "Label of the button that clears a recorded shortcut."
+  },
+  "keyboardShortcuts": "Keyboard shortcuts",
+  "@keyboardShortcuts": {
+    "description": "The title of the keyboard shortcuts help, also the label of the command that opens it."
+  },
+  "searchShortcutsHint": "Search shortcuts",
+  "@searchShortcutsHint": {
+    "description": "The hint of the keyboard shortcuts help search field."
+  },
+  "noShortcutsFound": "No shortcuts found",
+  "@noShortcutsFound": {
+    "description": "Shown when no shortcut matches the keyboard shortcuts help search."
+  },
+  "generalShortcuts": "General",
+  "@generalShortcuts": {
+    "description": "The heading of the commands without a group in the keyboard shortcuts help."
+  },
+  "shortcutEntry": "{shortcuts, plural, =1 {{label}, shortcut {shortcuts}} other {{label}, shortcuts {shortcuts}}}",
+  "@shortcutEntry": {
+    "description": "Returns the accessibility label of a row of the keyboard shortcuts help: the command [label] and its [shortcuts], such as \"Open settings, shortcut Ctrl+,\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "shortcuts": {
+        "type": "List<String>",
+        "x-separator": "shortcutListSeparator"
+      }
+    }
+  },
+  "shortcutListSeparator": " or ",
+  "@shortcutListSeparator": {
+    "description": "The text between the shortcuts listed by [shortcutEntry]."
+  },
+  "noResults": "No results",
+  "@noResults": {
+    "description": "Announced when a search or autocomplete finds nothing."
+  },
+  "resultCount": "{count, plural, =1 {1 result} other {{count} results}}",
+  "@resultCount": {
+    "description": "Announced with the number of search or autocomplete results.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "close": "Close",
+  "@close": {
+    "description": "The label of a button that closes a panel, sheet or card."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "The label of a button that dismisses a notification."
+  },
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "The accessibility label of the notification area."
+  },
+  "resizeSheet": "Resize sheet",
+  "@resizeSheet": {
+    "description": "The accessibility label of a sheet's resize handle."
+  },
+  "tourBack": "Back",
+  "@tourBack": {
+    "description": "The button that returns to the previous step of a tour."
+  },
+  "tourNext": "Next",
+  "@tourNext": {
+    "description": "The button that moves to the next step of a tour."
+  },
+  "tourDone": "Done",
+  "@tourDone": {
+    "description": "The button that finishes a tour on its last step."
+  },
+  "tourSkip": "Skip tour",
+  "@tourSkip": {
+    "description": "The button that ends a tour before its last step."
+  },
+  "tourProgress": "Step {step} of {total}",
+  "@tourProgress": {
+    "description": "The position of a tour step, such as \"Step 2 of 5\".",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "The button that shows a hidden password."
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "The button that hides a shown password."
+  },
+  "capsLockOn": "Caps Lock is on",
+  "@capsLockOn": {
+    "description": "Warns that Caps Lock is on while typing a password."
+  },
+  "increase": "Increase",
+  "@increase": {
+    "description": "The button that raises a number."
+  },
+  "decrease": "Decrease",
+  "@decrease": {
+    "description": "The button that lowers a number."
+  },
+  "codeEntry": "Code of {length} characters",
+  "@codeEntry": {
+    "description": "The accessibility label of a code entry with [length] characters.",
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingValue": "{value} of {max} stars",
+  "@ratingValue": {
+    "description": "The accessibility value of a rating, such as \"3.5 of 5 stars\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "removeItem": "Remove {label}",
+  "@removeItem": {
+    "description": "The button that removes [label] from a list, such as a tag.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "editText": "Press Enter to edit",
+  "@editText": {
+    "description": "The accessibility hint of a label that can be edited."
+  },
+  "hue": "Hue",
+  "@hue": {
+    "description": "The hue of a color."
+  },
+  "saturation": "Saturation",
+  "@saturation": {
+    "description": "The saturation of a color."
+  },
+  "brightness": "Brightness",
+  "@brightness": {
+    "description": "The brightness (HSV value) of a color."
+  },
+  "lightness": "Lightness",
+  "@lightness": {
+    "description": "The lightness of a color."
+  },
+  "opacity": "Opacity",
+  "@opacity": {
+    "description": "The opacity of a color."
+  },
+  "red": "Red",
+  "@red": {
+    "description": "The red channel of a color."
+  },
+  "green": "Green",
+  "@green": {
+    "description": "The green channel of a color."
+  },
+  "blue": "Blue",
+  "@blue": {
+    "description": "The blue channel of a color."
+  },
+  "saturationAndBrightness": "Saturation and brightness",
+  "@saturationAndBrightness": {
+    "description": "The saturation and brightness area of a color picker."
+  },
+  "weekNumberHeading": "Wk",
+  "@weekNumberHeading": {
+    "description": "The heading of the week number column of a calendar."
+  },
+  "weekNumber": "Week {week}",
+  "@weekNumber": {
+    "description": "The accessibility label of a week number.",
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "copied": "Copied",
+  "@copied": {
+    "description": "Announced after a copy to the clipboard."
+  },
+  "copyFailed": "Couldn't copy",
+  "@copyFailed": {
+    "description": "Announced when the platform refuses a copy to the clipboard."
+  },
+  "moveWithArrowKeys": "Use the arrow keys to move it",
+  "@moveWithArrowKeys": {
+    "description": "The hint of a widget the arrow keys move."
+  },
+  "mainMenu": "Main menu",
+  "@mainMenu": {
+    "description": "The tooltip of the button that opens an app's main menu."
+  },
+  "searchOrRunCommand": "Search or run a command",
+  "@searchOrRunCommand": {
+    "description": "The hint of the field that opens the command palette."
+  },
+  "showSidebar": "Show sidebar",
+  "@showSidebar": {
+    "description": "The tooltip of the button that shows a hidden or collapsed sidebar."
+  },
+  "hideSidebar": "Hide sidebar",
+  "@hideSidebar": {
+    "description": "The tooltip of the button that collapses or hides a sidebar."
+  },
+  "addTo": "Add to {section}",
+  "@addTo": {
+    "description": "The tooltip of the \"+\" button of a sidebar section titled [section].",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceStyle": "Style",
+  "@appearanceStyle": {
+    "description": "The title of the group of an appearance panel with the light or dark style and the contrast."
+  },
+  "appearanceMode": "Appearance",
+  "@appearanceMode": {
+    "description": "The label of the light or dark style choice of an appearance panel."
+  },
+  "appearanceSystem": "System",
+  "@appearanceSystem": {
+    "description": "The choice of an appearance panel that follows the system setting."
+  },
+  "appearanceLight": "Light",
+  "@appearanceLight": {
+    "description": "The light style choice of an appearance panel."
+  },
+  "appearanceDark": "Dark",
+  "@appearanceDark": {
+    "description": "The dark style choice of an appearance panel."
+  },
+  "appearanceHighContrast": "High contrast",
+  "@appearanceHighContrast": {
+    "description": "The label of the high contrast switch of an appearance panel."
+  },
+  "appearanceAccentColor": "Accent color",
+  "@appearanceAccentColor": {
+    "description": "The title of the accent color group of an appearance panel."
+  },
+  "appearanceSystemAccent": "Use the system accent color",
+  "@appearanceSystemAccent": {
+    "description": "The label of the switch of an appearance panel that uses the system accent color."
+  },
+  "appearanceShapes": "Shapes",
+  "@appearanceShapes": {
+    "description": "The title of the group of an appearance panel with the corners and the spacing."
+  },
+  "appearanceCorners": "Corners",
+  "@appearanceCorners": {
+    "description": "The label of the corner roundness choice of an appearance panel."
+  },
+  "appearanceRound": "Round",
+  "@appearanceRound": {
+    "description": "The round corners choice of an appearance panel."
+  },
+  "appearanceSlightlyRound": "Slightly round",
+  "@appearanceSlightlyRound": {
+    "description": "The slightly round corners choice of an appearance panel."
+  },
+  "appearanceSquare": "Square",
+  "@appearanceSquare": {
+    "description": "The square corners choice of an appearance panel."
+  },
+  "appearanceSpacing": "Spacing",
+  "@appearanceSpacing": {
+    "description": "The label of the spacing choice of an appearance panel."
+  },
+  "appearanceCompact": "Compact",
+  "@appearanceCompact": {
+    "description": "The compact spacing choice of an appearance panel."
+  },
+  "appearanceStandard": "Standard",
+  "@appearanceStandard": {
+    "description": "The standard spacing choice of an appearance panel."
+  },
+  "appearanceSpacious": "Spacious",
+  "@appearanceSpacious": {
+    "description": "The spacious spacing choice of an appearance panel."
+  },
+  "appearanceWindow": "Window",
+  "@appearanceWindow": {
+    "description": "The title of the window group of an appearance panel."
+  },
+  "appearanceDecoration": "Title bar and borders",
+  "@appearanceDecoration": {
+    "description": "The label of the window decoration choice of an appearance panel."
+  },
+  "appearanceAutomatic": "Automatic",
+  "@appearanceAutomatic": {
+    "description": "The choice of an appearance panel that picks the window decorations for the desktop."
+  },
+  "appearanceDecorationApp": "App",
+  "@appearanceDecorationApp": {
+    "description": "The choice of an appearance panel where the app draws the title bar and borders."
+  },
+  "appearanceDecorationSystem": "System",
+  "@appearanceDecorationSystem": {
+    "description": "The choice of an appearance panel where the system draws the title bar and borders."
+  },
+  "accentName": "{accent, select, blue {Blue} cyan {Cyan} green {Green} orange {Orange} purple {Purple} pink {Pink}}",
+  "@accentName": {
+    "description": "The name of [accent], such as \"Blue\".",
+    "placeholders": {
+      "accent": {
+        "type": "Oito2AccentColor"
+      }
+    }
+  },
+  "moveUp": "Move up",
+  "@moveUp": {
+    "description": "The accessibility action that moves a widget up."
+  },
+  "moveDown": "Move down",
+  "@moveDown": {
+    "description": "The accessibility action that moves a widget down."
+  },
+  "moveLeft": "Move left",
+  "@moveLeft": {
+    "description": "The accessibility action that moves a widget left."
+  },
+  "moveRight": "Move right",
+  "@moveRight": {
+    "description": "The accessibility action that moves a widget right."
+  },
+  "activateItem": "Open",
+  "@activateItem": {
+    "description": "The accessibility action that opens, or activates, an item of a list or tree."
+  },
+  "pageNumber": "Page {page}",
+  "@pageNumber": {
+    "description": "The label of a page button, such as \"Page 3\".",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsPerPage": "Items per page",
+  "@itemsPerPage": {
+    "description": "The label of a page size selector."
+  },
+  "stepOf": "Step {step} of {count}",
+  "@stepOf": {
+    "description": "The position of a step, such as \"Step 2 of 4\".",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepCompleted": "Completed",
+  "@stepCompleted": {
+    "description": "The state of a finished step."
+  },
+  "stepCurrent": "Current",
+  "@stepCurrent": {
+    "description": "The state of the current step."
+  },
+  "stepError": "Needs attention",
+  "@stepError": {
+    "description": "The state of a step that needs attention."
+  },
+  "removeTagHint": "Press Delete to remove",
+  "@removeTagHint": {
+    "description": "How to remove a focused tag, for assistive technologies."
+  },
+  "hexColor": "Hex",
+  "@hexColor": {
+    "description": "The prefix of the hexadecimal color field."
+  },
+  "dateRange": "{start} – {end}",
+  "@dateRange": {
+    "description": "A range of two formatted dates, such as '3/1/2026 – 3/7/2026'.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "infoInformation": "Information",
+  "@infoInformation": {
+    "description": "Label of an information message for assistive technologies."
+  },
+  "infoSuccess": "Success",
+  "@infoSuccess": {
+    "description": "Label of a success message for assistive technologies."
+  },
+  "infoWarning": "Warning",
+  "@infoWarning": {
+    "description": "Label of a warning message for assistive technologies."
+  },
+  "infoDanger": "Error",
+  "@infoDanger": {
+    "description": "Label of an error message for assistive technologies."
+  },
+  "infoImportant": "Important",
+  "@infoImportant": {
+    "description": "Label of an important message for assistive technologies."
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Announced while content loads."
+  },
+  "pendingChange": "Pending change",
+  "@pendingChange": {
+    "description": "Hint of a tree row with a change not applied yet."
+  },
+  "resizeColumn": "Resize column {column}",
+  "@resizeColumn": {
+    "description": "Label of the handle that resizes the table column [column].",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "notSorted": "Not sorted",
+  "@notSorted": {
+    "description": "The state of a table column header the table isn't sorted by."
+  },
+  "sortedAscending": "Sorted ascending",
+  "@sortedAscending": {
+    "description": "The state of a table column header sorted in ascending order."
+  },
+  "sortedDescending": "Sorted descending",
+  "@sortedDescending": {
+    "description": "The state of a table column header sorted in descending order."
+  },
+  "loadingMore": "Loading more…",
+  "@loadingMore": {
+    "description": "Shown at the end of a list while its next page loads."
+  },
+  "loadFailed": "Couldn't load the items",
+  "@loadFailed": {
+    "description": "Shown at the end of a list when a page failed to load."
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "The button that tries a failed action again."
+  },
+  "noItems": "No items",
+  "@noItems": {
+    "description": "The placeholder of a list without items."
+  },
+  "showMore": "Show {count} more",
+  "@showMore": {
+    "description": "The button that shows the [count] items a list keeps hidden, such as alerts beyond the visible ones.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showFewer": "Show fewer",
+  "@showFewer": {
+    "description": "The button that hides the items shown by [showMore] again."
+  },
+  "statusOnline": "Online",
+  "@statusOnline": {
+    "description": "An online presence status."
+  },
+  "statusAway": "Away",
+  "@statusAway": {
+    "description": "An away presence status."
+  },
+  "statusBusy": "Busy",
+  "@statusBusy": {
+    "description": "A busy presence status."
+  },
+  "statusOffline": "Offline",
+  "@statusOffline": {
+    "description": "An offline presence status."
+  },
+  "moreCount": "{count} more",
+  "@moreCount": {
+    "description": "The label of a bubble standing for [count] hidden items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "qrCode": "QR code",
+  "@qrCode": {
+    "description": "The accessibility label of a QR code."
+  },
+  "qrTooLong": "Too much data for a QR code",
+  "@qrTooLong": {
+    "description": "Shown when data doesn't fit in a QR code."
+  },
+  "signature": "Signature",
+  "@signature": {
+    "description": "The accessibility label of a signature pad."
+  },
+  "signHere": "Sign here",
+  "@signHere": {
+    "description": "The placeholder of an empty signature pad."
+  },
+  "signed": "Signed",
+  "@signed": {
+    "description": "The state of a signature pad with strokes."
+  },
+  "empty": "Empty",
+  "@empty": {
+    "description": "The state of something with no content."
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "The button that undoes the last change."
+  },
+  "clear": "Clear",
+  "@clear": {
+    "description": "The button that removes all content."
+  },
+  "imageCropper": "Image cropper",
+  "@imageCropper": {
+    "description": "The accessibility label of an image cropper."
+  },
+  "rotateLeft": "Rotate left",
+  "@rotateLeft": {
+    "description": "The button that turns an image a quarter left."
+  },
+  "rotateRight": "Rotate right",
+  "@rotateRight": {
+    "description": "The button that turns an image a quarter right."
+  },
+  "flipHorizontally": "Flip horizontally",
+  "@flipHorizontally": {
+    "description": "The button that mirrors an image."
+  },
+  "zoomIn": "Zoom in",
+  "@zoomIn": {
+    "description": "The button that enlarges a view."
+  },
+  "zoomOut": "Zoom out",
+  "@zoomOut": {
+    "description": "The button that shrinks a view."
+  },
+  "reset": "Reset",
+  "@reset": {
+    "description": "The button that restores the initial state."
+  },
+  "dropFilesHere": "Drop files here",
+  "@dropFilesHere": {
+    "description": "The invitation of a file drop zone where files can be dropped."
+  },
+  "chooseFiles": "Choose files",
+  "@chooseFiles": {
+    "description": "The button that opens the file chooser for several files."
+  },
+  "chooseFile": "Choose a file",
+  "@chooseFile": {
+    "description": "The button that opens the file chooser for one file."
+  },
+  "acceptedFileTypes": "Accepted: {types}",
+  "@acceptedFileTypes": {
+    "description": "The file types a file upload accepts, listed in [types].",
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "maxFileSizeHint": "Up to {size} each",
+  "@maxFileSizeHint": {
+    "description": "The largest file a file upload accepts, as a formatted [size].",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTypeNotAccepted": "{name}: this file type is not accepted",
+  "@fileTypeNotAccepted": {
+    "description": "Why the file [name] was refused: its type isn't accepted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTooLarge": "{name}: larger than {size}",
+  "@fileTooLarge": {
+    "description": "Why the file [name] was refused: it is larger than [size].",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "tooManyFiles": "{max, plural, =1 {{name}: only 1 file can be added} other {{name}: only {max} files can be added}}",
+  "@tooManyFiles": {
+    "description": "Why the file [name] was refused: the upload already holds [max] files.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "folderNotAccepted": "{name}: folders are not accepted",
+  "@folderNotAccepted": {
+    "description": "Why [name] was refused: it is a folder, not a file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileUnreadable": "{name}: the file could not be read",
+  "@fileUnreadable": {
+    "description": "Why the file [name] was refused: its size couldn't be read.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "download": "Download",
+  "@download": {
+    "description": "The button that saves a file to the device."
+  },
+  "downloadUnavailable": "Downloads are not available on this device",
+  "@downloadUnavailable": {
+    "description": "Why a download button is disabled on platforms that can't save files."
+  },
+  "passwordStrength": "Password strength",
+  "@passwordStrength": {
+    "description": "The accessibility label of a password strength meter."
+  },
+  "passwordVeryWeak": "Very weak",
+  "@passwordVeryWeak": {
+    "description": "The lowest password strength."
+  },
+  "passwordWeak": "Weak",
+  "@passwordWeak": {
+    "description": "The second password strength."
+  },
+  "passwordFair": "Fair",
+  "@passwordFair": {
+    "description": "The middle password strength."
+  },
+  "passwordGood": "Good",
+  "@passwordGood": {
+    "description": "The fourth password strength."
+  },
+  "passwordStrong": "Strong",
+  "@passwordStrong": {
+    "description": "The highest password strength."
+  },
+  "passwordAvoidCommon": "Avoid common passwords",
+  "@passwordAvoidCommon": {
+    "description": "The password suggestion for a common password."
+  },
+  "passwordAvoidPersonalInfo": "Avoid your name or email",
+  "@passwordAvoidPersonalInfo": {
+    "description": "The password suggestion for a password with the user's name or email."
+  },
+  "passwordAvoidWords": "Avoid common words",
+  "@passwordAvoidWords": {
+    "description": "The password suggestion for a password made of a common word."
+  },
+  "passwordAvoidDates": "Avoid dates",
+  "@passwordAvoidDates": {
+    "description": "The password suggestion for a password with a year or a date."
+  },
+  "passwordAvoidSequences": "Avoid sequences",
+  "@passwordAvoidSequences": {
+    "description": "The password suggestion for a password with a run such as \"abcd\"."
+  },
+  "passwordAvoidRepeats": "Avoid repeated characters",
+  "@passwordAvoidRepeats": {
+    "description": "The password suggestion for a password with repeated characters."
+  },
+  "passwordAddLength": "Add more characters",
+  "@passwordAddLength": {
+    "description": "The password suggestion for a short password."
+  },
+  "passwordMixCharacters": "Mix letters, numbers and symbols",
+  "@passwordMixCharacters": {
+    "description": "The password suggestion for a password with few kinds of characters."
+  },
+  "weekSchedule": "Weekly schedule",
+  "@weekSchedule": {
+    "description": "The accessibility label of a weekly schedule grid."
+  },
+  "scheduleSlot": "{day} {start}–{end}, {value}",
+  "@scheduleSlot": {
+    "description": "The accessibility label of a weekly schedule cell: the [day] name, the time from [start] to [end] and the [value] label.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "usageOf": "{used} of {total}",
+  "@usageOf": {
+    "description": "The amount used of a total, both already formatted, such as \"1.2 GB of 15 GB\".",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "noData": "No data",
+  "@noData": {
+    "description": "The accessibility summary of a chart without values."
+  },
+  "trendRising": "rising",
+  "@trendRising": {
+    "description": "The trend of a series whose last value is higher than its first."
+  },
+  "trendSteady": "steady",
+  "@trendSteady": {
+    "description": "The trend of a series whose last value is about its first."
+  },
+  "trendFalling": "falling",
+  "@trendFalling": {
+    "description": "The trend of a series whose last value is lower than its first."
+  },
+  "sparklineValue": "Value {value}",
+  "@sparklineValue": {
+    "description": "Returns the accessibility summary of a sparkline with one [value], such as \"Value 5\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sparklineSummary": "Minimum {min}, maximum {max}, last {last}, {trend}",
+  "@sparklineSummary": {
+    "description": "Returns the accessibility summary of a sparkline: its [min], [max] and [last] values and its [trend] (one of [trendRising], [trendSteady] and [trendFalling]), such as \"Minimum 3, maximum 12, last 8, rising\".",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "trend": {
+        "type": "String"
+      }
+    }
+  },
+  "codeEditor": "Code editor",
+  "@codeEditor": {
+    "description": "The accessibility label of a code editor."
+  },
+  "applyingSyntaxHighlighting": "Applying syntax highlighting…",
+  "@applyingSyntaxHighlighting": {
+    "description": "Shown, and announced once, while a code block colors long code in the background."
+  },
+  "lineMessage": "Line {line}, {kind}: {message}",
+  "@lineMessage": {
+    "description": "The accessibility label of a mark on line [line] of a code editor, counted from 1: its [kind], such as \"Error\", and its [message].",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "dropFilesOrFoldersHere": "Drop files or folders here",
+  "@dropFilesOrFoldersHere": {
+    "description": "The title of a drop zone that takes files and folders."
+  },
+  "folderItem": "Folder",
+  "@folderItem": {
+    "description": "The kind of a folder in a file list."
+  },
+  "accounts": "Accounts",
+  "@accounts": {
+    "description": "The accessibility label of a list of accounts."
+  },
+  "addAccount": "Add account",
+  "@addAccount": {
+    "description": "The menu entry that adds an account."
+  },
+  "switchAccount": "Switch account, current: {current}",
+  "@switchAccount": {
+    "description": "The accessibility label of an account switcher whose [current] account is the one in use.",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingCount": "{count} pending",
+  "@pendingCount": {
+    "description": "A number of pending items, such as unread messages, shown on an account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pathBar": "Path",
+  "@pathBar": {
+    "description": "The accessibility label of a path bar."
+  },
+  "showPathSegments": "Show hidden path segments",
+  "@showPathSegments": {
+    "description": "The button that shows the hidden segments of a path bar."
+  },
+  "editPath": "Edit path",
+  "@editPath": {
+    "description": "The button that turns a path bar into a text field."
+  },
+  "currentLocation": "Current location",
+  "@currentLocation": {
+    "description": "The state of the last segment of a path bar, where the user is."
+  },
+  "dragToReorder": "Drag to reorder",
+  "@dragToReorder": {
+    "description": "The tooltip of the handle that drags a row to a new place."
+  },
+  "cantDropHere": "Can't drop here",
+  "@cantDropHere": {
+    "description": "Tells that a dragged item can't be dropped where the pointer is, or that a keyboard move isn't allowed there."
+  },
+  "dragItemCount": "{count, plural, =1 {1 item} other {{count} items}}",
+  "@dragItemCount": {
+    "description": "The label of a drag of [count] items at once.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedToPosition": "Moved {item} to position {position} of {count}",
+  "@movedToPosition": {
+    "description": "Announces that [item] moved to [position] (from 1) of the [count] items of a list.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedInto": "Moved {item} into {parent}, position {position}",
+  "@movedInto": {
+    "description": "Announces that [item] moved into the branch [parent] of a tree, at [position] (from 1) among its children.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "movedToTopLevel": "Moved {item} to the top level, position {position}",
+  "@movedToTopLevel": {
+    "description": "Announces that [item] moved to the top level of a tree, at [position] (from 1).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "indentItem": "Indent",
+  "@indentItem": {
+    "description": "The action that moves a tree node into the branch above it, as its last child."
+  },
+  "outdentItem": "Outdent",
+  "@outdentItem": {
+    "description": "The action that moves a tree node out of its branch, after it."
+  },
+  "moveColumnLeft": "Move column left",
+  "@moveColumnLeft": {
+    "description": "The action that moves a table column one place to the left."
+  },
+  "moveColumnRight": "Move column right",
+  "@moveColumnRight": {
+    "description": "The action that moves a table column one place to the right."
+  },
+  "movedColumn": "Moved column {column} to position {position} of {count}",
+  "@movedColumn": {
+    "description": "Announces that the table column [column] moved to [position] (from 1) of the [count] shown columns.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resetColumns": "Reset columns",
+  "@resetColumns": {
+    "description": "The menu item that puts the columns of a table back as the app first showed them."
+  },
+  "fieldRequired": "This field is required",
+  "@fieldRequired": {
+    "description": "The error of a required field left empty."
+  },
+  "invalidValue": "Invalid value",
+  "@invalidValue": {
+    "description": "The error of a form field whose value its validator refuses, when the validator gives no message."
+  },
+  "formErrorSummary": "{count, plural, =1 {Fix 1 error to continue} other {Fix {count} errors to continue}}",
+  "@formErrorSummary": {
+    "description": "The headline of a form error summary with [count] errors.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formErrorCount": "{count, plural, =1 {1 error in the form} other {{count} errors in the form}}",
+  "@formErrorCount": {
+    "description": "Announces that a validated form has [count] errors.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goToField": "Go to the field",
+  "@goToField": {
+    "description": "The accessibility hint of a link that leads to a form field."
+  },
+  "unsavedChangesTitle": "Discard unsaved changes?",
+  "@unsavedChangesTitle": {
+    "description": "The title of the dialog that asks whether to leave unsaved changes."
+  },
+  "unsavedChangesMessage": "The changes made here will be lost.",
+  "@unsavedChangesMessage": {
+    "description": "The message of the dialog that asks whether to leave unsaved changes."
+  },
+  "keepEditing": "Keep editing",
+  "@keepEditing": {
+    "description": "The button that stays on a page with unsaved changes."
+  },
+  "discardChanges": "Discard",
+  "@discardChanges": {
+    "description": "The button that leaves a page and drops its unsaved changes."
+  },
+  "saveChanges": "Save",
+  "@saveChanges": {
+    "description": "The button that saves the changes before leaving a page."
+  },
+  "jsonRoot": "root",
+  "@jsonRoot": {
+    "description": "The name of the root node of a JSON tree."
+  },
+  "pageCounter": "{page} / {count}",
+  "@pageCounter": {
+    "description": "A compact page counter: page [page] of [count], counted from 1.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreCountShort": "+{count}",
+  "@moreCountShort": {
+    "description": "The visible text of a bubble standing for [count] hidden items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelledError": "{label}: {message}",
+  "@labelledError": {
+    "description": "An error in a list of errors: the [label] of the field, then the error [message].",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "commandSearchLabel": "{hint}, {shortcut}",
+  "@commandSearchLabel": {
+    "description": "The accessible label of the command search: its [hint], then the label of its [shortcut].",
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      },
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "colorFormatHex": "HEX",
+  "@colorFormatHex": {
+    "description": "The choice that shows a color as a hexadecimal code."
+  },
+  "colorFormatRgb": "RGB",
+  "@colorFormatRgb": {
+    "description": "The choice that shows a color as red, green and blue channels."
+  },
+  "colorFormatHsl": "HSL",
+  "@colorFormatHsl": {
+    "description": "The choice that shows a color as hue, saturation and lightness."
+  },
+  "redShort": "R",
+  "@redShort": {
+    "description": "The one-letter label of the red channel of a color."
+  },
+  "greenShort": "G",
+  "@greenShort": {
+    "description": "The one-letter label of the green channel of a color."
+  },
+  "blueShort": "B",
+  "@blueShort": {
+    "description": "The one-letter label of the blue channel of a color."
+  },
+  "hueShort": "H",
+  "@hueShort": {
+    "description": "The one-letter label of the hue of a color."
+  },
+  "saturationShort": "S",
+  "@saturationShort": {
+    "description": "The one-letter label of the saturation of a color."
+  },
+  "lightnessShort": "L",
+  "@lightnessShort": {
+    "description": "The one-letter label of the lightness of a color."
+  }
+}

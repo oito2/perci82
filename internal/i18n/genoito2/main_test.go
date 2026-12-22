@@ -24,22 +24,41 @@ import (
 	"testing"
 )
 
-const fixture = `{
-	"en": {"material": {"ok": "OK", "cancel": "Cancel"}, "getters": {"copied": "Copied & done"}},
-	"pt-BR": {"material": {"ok": "OK", "cancel": "Cancelar"}, "getters": {"copied": "Copiado"}}
-}`
+// arbs is a text catalog in two locales: plain texts, an ICU-escaped
+// apostrophe, a message with an argument and metadata.
+var arbs = map[string]string{
+	"en": `{
+	"@@locale": "en",
+	"ok": "OK",
+	"copied": "Copied & done",
+	"dontSave": "Don''t save",
+	"pageOf": "Page {page} of {count}",
+	"@pageOf": {"placeholders": {"page": {}, "count": {}}}
+}`,
+	"pt-BR": `{
+	"@@locale": "pt-BR",
+	"ok": "OK",
+	"copied": "Copiado",
+	"dontSave": "Não salvar",
+	"pageOf": "Página {page} de {count}"
+}`,
+}
 
-func writeFixture(t *testing.T, content string) string {
+// writeCatalog writes the ARB files of catalog into a new folder and
+// returns it.
+func writeCatalog(t *testing.T, catalog map[string]string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "l10n.json")
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
+	dir := t.TempDir()
+	for locale, content := range catalog {
+		if err := os.WriteFile(filepath.Join(dir, locale+".arb"), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
-	return path
+	return dir
 }
 
 func TestRun_WritesThenChecks(t *testing.T) {
-	l10n := writeFixture(t, fixture)
+	l10n := writeCatalog(t, arbs)
 	out := t.TempDir()
 	var stderr bytes.Buffer
 
@@ -57,7 +76,7 @@ func TestRun_WritesThenChecks(t *testing.T) {
 	if err := json.Unmarshal(data, &en); err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]string{"oito2.ok": "OK", "oito2.cancel": "Cancel", "oito2.copied": "Copied & done"}
+	want := map[string]string{"oito2.ok": "OK", "oito2.copied": "Copied & done", "oito2.dontSave": "Don't save"}
 	if len(en) != len(want) {
 		t.Errorf("en got %v, want %v", en, want)
 	}
@@ -83,17 +102,30 @@ func TestRun_WritesThenChecks(t *testing.T) {
 }
 
 func TestGenerate_Errors(t *testing.T) {
-	cases := map[string]string{
-		"missing locale": `{"en": {"material": {}, "getters": {}}}`,
-		"duplicate name": `{"en": {"material": {"ok": "OK"}, "getters": {"ok": "OK"}}, "pt-BR": {"material": {}, "getters": {}}}`,
-		"invalid JSON":   `{`,
+	cases := map[string]map[string]string{
+		"missing locale":  {"en": `{"ok": "OK"}`},
+		"missing message": {"en": `{"ok": "OK", "no": "No"}`, "pt-BR": `{"ok": "OK"}`},
+		"argument in one": {"en": `{"n": "{count} items"}`, "pt-BR": `{"n": "itens"}`},
+		"not a text":      {"en": `{"ok": 1}`, "pt-BR": `{"ok": "OK"}`},
+		"invalid JSON":    {"en": `{`, "pt-BR": `{}`},
 	}
-	for name, content := range cases {
+	for name, catalog := range cases {
 		t.Run(name, func(t *testing.T) {
-			if _, err := generate([]byte(content)); err == nil {
+			in := make(map[string][]byte)
+			for locale, content := range catalog {
+				in[locale] = []byte(content)
+			}
+			if _, err := generate(in); err == nil {
 				t.Error("got nil error, want one")
 			}
 		})
+	}
+}
+
+func TestRun_MissingCatalogFails(t *testing.T) {
+	var stderr bytes.Buffer
+	if code := run([]string{"-l10n", t.TempDir(), "-out", t.TempDir()}, &stderr); code != 1 {
+		t.Errorf("got exit %d, want 1", code)
 	}
 }
 
@@ -104,10 +136,10 @@ func TestRun_Usage(t *testing.T) {
 	}
 }
 
-// The committed catalogs match the committed fixture.
+// The committed catalogs match the committed text catalog.
 func TestCommittedCatalogsUpToDate(t *testing.T) {
 	var stderr bytes.Buffer
-	args := []string{"-l10n", "../../theme/parity/l10n.json", "-out", "../../gui/web/i18n/oito2", "-check"}
+	args := []string{"-l10n", "../../theme/parity/l10n", "-out", "../../gui/web/i18n/oito2", "-check"}
 	if code := run(args, &stderr); code != 0 {
 		t.Errorf("got exit %d: %s", code, stderr.String())
 	}

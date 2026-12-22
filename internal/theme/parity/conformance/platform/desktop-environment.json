@@ -1,0 +1,175 @@
+{
+  "suite": "platform/desktop-environment",
+  "spec": "spec/platform.md#desktop-environment-detection",
+  "description": "Desktop environment detected from XDG_CURRENT_DESKTOP and DESKTOP_SESSION.",
+  "cases": [
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": null
+      },
+      "expected": "unknown"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "",
+        "desktopSession": ""
+      },
+      "expected": "unknown"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "GNOME",
+        "desktopSession": null
+      },
+      "expected": "gnome"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "ubuntu:GNOME",
+        "desktopSession": null
+      },
+      "expected": "gnome"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Budgie:GNOME",
+        "desktopSession": null
+      },
+      "expected": "budgie"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Pop:GNOME",
+        "desktopSession": null
+      },
+      "expected": "gnome"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "KDE",
+        "desktopSession": null
+      },
+      "expected": "kde"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "XFCE",
+        "desktopSession": null
+      },
+      "expected": "xfce"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "COSMIC",
+        "desktopSession": null
+      },
+      "expected": "cosmic"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "X-Cinnamon",
+        "desktopSession": null
+      },
+      "expected": "cinnamon"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "MATE",
+        "desktopSession": null
+      },
+      "expected": "mate"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "LXQt",
+        "desktopSession": null
+      },
+      "expected": "lxqt"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Pantheon",
+        "desktopSession": null
+      },
+      "expected": "pantheon"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Unity",
+        "desktopSession": null
+      },
+      "expected": "unity"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Unity:Unity7:ubuntu",
+        "desktopSession": null
+      },
+      "expected": "unity"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": " gnome ",
+        "desktopSession": null
+      },
+      "expected": "gnome"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Hyprland",
+        "desktopSession": null
+      },
+      "expected": "unknown"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": "Hyprland",
+        "desktopSession": "plasmawayland"
+      },
+      "expected": "kde"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": "budgie-desktop"
+      },
+      "expected": "budgie"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": "xubuntu"
+      },
+      "expected": "xfce"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": "lubuntu"
+      },
+      "expected": "lxqt"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": "cinnamon2d"
+      },
+      "expected": "cinnamon"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": "gnome-xorg"
+      },
+      "expected": "gnome"
+    },
+    {
+      "input": {
+        "xdgCurrentDesktop": null,
+        "desktopSession": "sway"
+      },
+      "expected": "unknown"
+    }
+  ]
+}

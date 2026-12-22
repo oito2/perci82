@@ -1,0 +1,1543 @@
+{
+  "suite": "color/contrast-ensure",
+  "spec": "spec/color.md#ensuring-a-contrast-target",
+  "description": "Adjusts a color's lightness until it reaches a contrast target against every background.",
+  "cases": [
+    {
+      "input": {
+        "color": "#008CFF",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#0089FA"
+    },
+    {
+      "input": {
+        "color": "#008CFF",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#006CC4"
+    },
+    {
+      "input": {
+        "color": "#008CFF",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#005091"
+    },
+    {
+      "input": {
+        "color": "#12C6EE",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#0D95B3"
+    },
+    {
+      "input": {
+        "color": "#12C6EE",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#0A758D"
+    },
+    {
+      "input": {
+        "color": "#12C6EE",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#075667"
+    },
+    {
+      "input": {
+        "color": "#0FA358",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#0E9C54"
+    },
+    {
+      "input": {
+        "color": "#0FA358",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#0B7B43"
+    },
+    {
+      "input": {
+        "color": "#0FA358",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#085B31"
+    },
+    {
+      "input": {
+        "color": "#F2780F",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#D76A0C"
+    },
+    {
+      "input": {
+        "color": "#F2780F",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#AB5409"
+    },
+    {
+      "input": {
+        "color": "#F2780F",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#7D3E07"
+    },
+    {
+      "input": {
+        "color": "#6A3DF0",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#6A3DF0"
+    },
+    {
+      "input": {
+        "color": "#6A3DF0",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#6A3DF0"
+    },
+    {
+      "input": {
+        "color": "#6A3DF0",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#4912EA"
+    },
+    {
+      "input": {
+        "color": "#EC2777",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#EC2777"
+    },
+    {
+      "input": {
+        "color": "#EC2777",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#D0125F"
+    },
+    {
+      "input": {
+        "color": "#EC2777",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#9A0E47"
+    },
+    {
+      "input": {
+        "color": "#127A4E",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#127A4E"
+    },
+    {
+      "input": {
+        "color": "#127A4E",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#127A4E"
+    },
+    {
+      "input": {
+        "color": "#127A4E",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#0D5939"
+    },
+    {
+      "input": {
+        "color": "#90630C",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#90630C"
+    },
+    {
+      "input": {
+        "color": "#90630C",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#90630C"
+    },
+    {
+      "input": {
+        "color": "#90630C",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#6A4909"
+    },
+    {
+      "input": {
+        "color": "#D21E24",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#D21E24"
+    },
+    {
+      "input": {
+        "color": "#D21E24",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#D21E24"
+    },
+    {
+      "input": {
+        "color": "#D21E24",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#9C161B"
+    },
+    {
+      "input": {
+        "color": "#006CC4",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#006CC4"
+    },
+    {
+      "input": {
+        "color": "#006CC4",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#006CC4"
+    },
+    {
+      "input": {
+        "color": "#006CC4",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#005091"
+    },
+    {
+      "input": {
+        "color": "#1AB271",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#179C63"
+    },
+    {
+      "input": {
+        "color": "#1AB271",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#127A4E"
+    },
+    {
+      "input": {
+        "color": "#1AB271",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#0D5939"
+    },
+    {
+      "input": {
+        "color": "#E09A12",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#B67D0F"
+    },
+    {
+      "input": {
+        "color": "#E09A12",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#90630C"
+    },
+    {
+      "input": {
+        "color": "#E09A12",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#6A4909"
+    },
+    {
+      "input": {
+        "color": "#EC777B",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#E8585D"
+    },
+    {
+      "input": {
+        "color": "#EC777B",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#D31D24"
+    },
+    {
+      "input": {
+        "color": "#EC777B",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#9D161B"
+    },
+    {
+      "input": {
+        "color": "#2BA0FF",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#0088F7"
+    },
+    {
+      "input": {
+        "color": "#2BA0FF",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#006CC4"
+    },
+    {
+      "input": {
+        "color": "#2BA0FF",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#005091"
+    },
+    {
+      "input": {
+        "color": "#7A8B9A",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#7A8B9A"
+    },
+    {
+      "input": {
+        "color": "#7A8B9A",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#5E6E7C"
+    },
+    {
+      "input": {
+        "color": "#7A8B9A",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#44505A"
+    },
+    {
+      "input": {
+        "color": "#3B5466",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 3.0
+      },
+      "expected": "#3B5466"
+    },
+    {
+      "input": {
+        "color": "#3B5466",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 4.5
+      },
+      "expected": "#3B5466"
+    },
+    {
+      "input": {
+        "color": "#3B5466",
+        "backgrounds": [
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FAFBFB",
+          "#F5F7F8",
+          "#F1F3F4",
+          "#EBEEF0",
+          "#F5F7F8"
+        ],
+        "target": 7.0
+      },
+      "expected": "#395163"
+    },
+    {
+      "input": {
+        "color": "#008CFF",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#008CFF"
+    },
+    {
+      "input": {
+        "color": "#008CFF",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#2BA0FF"
+    },
+    {
+      "input": {
+        "color": "#008CFF",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#85C8FF"
+    },
+    {
+      "input": {
+        "color": "#12C6EE",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#12C6EE"
+    },
+    {
+      "input": {
+        "color": "#12C6EE",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#12C6EE"
+    },
+    {
+      "input": {
+        "color": "#12C6EE",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#3FD1F1"
+    },
+    {
+      "input": {
+        "color": "#0FA358",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#0FA358"
+    },
+    {
+      "input": {
+        "color": "#0FA358",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#10B160"
+    },
+    {
+      "input": {
+        "color": "#0FA358",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#14DD78"
+    },
+    {
+      "input": {
+        "color": "#F2780F",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#F2780F"
+    },
+    {
+      "input": {
+        "color": "#F2780F",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#F2780F"
+    },
+    {
+      "input": {
+        "color": "#F2780F",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#F8B377"
+    },
+    {
+      "input": {
+        "color": "#6A3DF0",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#8561F3"
+    },
+    {
+      "input": {
+        "color": "#6A3DF0",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#A489F6"
+    },
+    {
+      "input": {
+        "color": "#6A3DF0",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#C9B8FA"
+    },
+    {
+      "input": {
+        "color": "#EC2777",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#EC2777"
+    },
+    {
+      "input": {
+        "color": "#EC2777",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#F26DA3"
+    },
+    {
+      "input": {
+        "color": "#EC2777",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#F8AACA"
+    },
+    {
+      "input": {
+        "color": "#127A4E",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#158E5B"
+    },
+    {
+      "input": {
+        "color": "#127A4E",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#1AB272"
+    },
+    {
+      "input": {
+        "color": "#127A4E",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#20DC8D"
+    },
+    {
+      "input": {
+        "color": "#90630C",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#A5720E"
+    },
+    {
+      "input": {
+        "color": "#90630C",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#D08F11"
+    },
+    {
+      "input": {
+        "color": "#90630C",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#F0B74A"
+    },
+    {
+      "input": {
+        "color": "#D21E24",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#E33B41"
+    },
+    {
+      "input": {
+        "color": "#D21E24",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#EC777B"
+    },
+    {
+      "input": {
+        "color": "#D21E24",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#F4AFB1"
+    },
+    {
+      "input": {
+        "color": "#006CC4",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#007DE3"
+    },
+    {
+      "input": {
+        "color": "#006CC4",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#289FFF"
+    },
+    {
+      "input": {
+        "color": "#006CC4",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#84C8FF"
+    },
+    {
+      "input": {
+        "color": "#1AB271",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#1AB271"
+    },
+    {
+      "input": {
+        "color": "#1AB271",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#1AB271"
+    },
+    {
+      "input": {
+        "color": "#1AB271",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#20DC8C"
+    },
+    {
+      "input": {
+        "color": "#E09A12",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#E09A12"
+    },
+    {
+      "input": {
+        "color": "#E09A12",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#E09A12"
+    },
+    {
+      "input": {
+        "color": "#E09A12",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#F0B849"
+    },
+    {
+      "input": {
+        "color": "#EC777B",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#EC777B"
+    },
+    {
+      "input": {
+        "color": "#EC777B",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#EC777B"
+    },
+    {
+      "input": {
+        "color": "#EC777B",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#F4AFB1"
+    },
+    {
+      "input": {
+        "color": "#2BA0FF",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#2BA0FF"
+    },
+    {
+      "input": {
+        "color": "#2BA0FF",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#2BA0FF"
+    },
+    {
+      "input": {
+        "color": "#2BA0FF",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#84C8FF"
+    },
+    {
+      "input": {
+        "color": "#8796A4",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#8796A4"
+    },
+    {
+      "input": {
+        "color": "#8796A4",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#8E9CA9"
+    },
+    {
+      "input": {
+        "color": "#8796A4",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#BAC2CA"
+    },
+    {
+      "input": {
+        "color": "#B9C4CE",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 3.0
+      },
+      "expected": "#B9C4CE"
+    },
+    {
+      "input": {
+        "color": "#B9C4CE",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 4.5
+      },
+      "expected": "#B9C4CE"
+    },
+    {
+      "input": {
+        "color": "#B9C4CE",
+        "backgrounds": [
+          "#202428",
+          "#171D24",
+          "#22282D",
+          "#242C32",
+          "#263037",
+          "#29343D",
+          "#22282D"
+        ],
+        "target": 7.0
+      },
+      "expected": "#B9C4CE"
+    }
+  ]
+}

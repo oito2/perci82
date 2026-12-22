@@ -134,7 +134,7 @@ btnSuCheck.addEventListener("click", function () {
 function copyText(button, text) {
   Clipboard.SetText(text).then(function () {
     button.textContent = t("oito2.copied");
-    setTimeout(function () { button.textContent = t("oito2.copy"); }, 1500);
+    setTimeout(function () { button.textContent = t("action.copy"); }, 1500);
   }).catch(function () { openError(t("oito2.copyFailed")); });
 }
 

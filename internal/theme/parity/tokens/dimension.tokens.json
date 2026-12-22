@@ -1,0 +1,517 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "$description": "Corner radii per roundness profile (the COSMIC Roundness scale).",
+    "round": {
+      "xs": {
+        "$description": "Check boxes, and menus and dropdown lists with their items.",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "s": {
+        "$description": "Text fields, navigation and sidebar items, chips, tooltips and islands.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "m": {
+        "$description": "Cards, popovers, dialogs and sheets.",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "l": {
+        "$description": "Large app surfaces.",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "full": {
+        "$description": "Buttons, the search field and badges: a pill at the round level.",
+        "$value": {
+          "value": 9999,
+          "unit": "px"
+        }
+      }
+    },
+    "slightlyRound": {
+      "xs": {
+        "$description": "Check boxes, and menus and dropdown lists with their items.",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "s": {
+        "$description": "Text fields, navigation and sidebar items, chips, tooltips and islands.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "m": {
+        "$description": "Cards, popovers, dialogs and sheets.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "l": {
+        "$description": "Large app surfaces.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "full": {
+        "$description": "Buttons, the search field and badges: a pill at the round level.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      }
+    },
+    "square": {
+      "xs": {
+        "$description": "Check boxes, and menus and dropdown lists with their items.",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "s": {
+        "$description": "Text fields, navigation and sidebar items, chips, tooltips and islands.",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "m": {
+        "$description": "Cards, popovers, dialogs and sheets.",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "l": {
+        "$description": "Large app surfaces.",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "full": {
+        "$description": "Buttons, the search field and badges: a pill at the round level.",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "$description": "Fixed spacing scale on a 4 px grid (2 px for xxs); page is the page margin.",
+    "xxs": {
+      "$description": "The smallest fixed spacing.",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "xs": {
+      "$description": "Extra-small fixed spacing.",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$description": "Small fixed spacing.",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$description": "Medium fixed spacing.",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$description": "Large fixed spacing.",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "page": {
+      "$description": "The default padding around page content.",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$description": "Extra-large fixed spacing.",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xxl": {
+      "$description": "Extra-extra-large fixed spacing.",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "xxxl": {
+      "$description": "The largest fixed spacing.",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    }
+  },
+  "density": {
+    "$type": "dimension",
+    "$description": "Spacing per density profile (the COSMIC Density scale); standard equals the fixed scale.",
+    "compact": {
+      "xs": {
+        "$description": "Extra-small spacing at the compact density.",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$description": "Small spacing at the compact density.",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$description": "Medium spacing at the compact density.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$description": "Large spacing at the compact density.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$description": "Extra-large spacing at the compact density.",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "xxl": {
+        "$description": "Extra-extra-large spacing at the compact density.",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "xxxl": {
+        "$description": "The largest spacing at the compact density.",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "standard": {
+      "xs": {
+        "$description": "Extra-small spacing at the standard (the default) density.",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$description": "Small spacing at the standard (the default) density.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$description": "Medium spacing at the standard (the default) density.",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$description": "Large spacing at the standard (the default) density.",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$description": "Extra-large spacing at the standard (the default) density.",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "xxl": {
+        "$description": "Extra-extra-large spacing at the standard (the default) density.",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "xxxl": {
+        "$description": "The largest spacing at the standard (the default) density.",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      }
+    },
+    "spacious": {
+      "xs": {
+        "$description": "Extra-small spacing at the spacious density.",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$description": "Small spacing at the spacious density.",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$description": "Medium spacing at the spacious density.",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$description": "Large spacing at the spacious density.",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$description": "Extra-large spacing at the spacious density.",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "xxl": {
+        "$description": "Extra-extra-large spacing at the spacious density.",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "xxxl": {
+        "$description": "The largest spacing at the spacious density.",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "$description": "Component sizes.",
+    "buttonHeight": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Height of buttons and single-line controls on pointer platforms."
+    },
+    "touchButtonHeight": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Height of buttons and single-line controls on touch platforms."
+    },
+    "titleBarHeight": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Height of the window title bar."
+    },
+    "titleBarItemHeight": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Height of controls inside the title bar on pointer platforms."
+    },
+    "statusBarHeight": {
+      "$value": {
+        "value": 26,
+        "unit": "px"
+      },
+      "$description": "Height of the status bar."
+    },
+    "iconSize": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Default icon size."
+    },
+    "iconSizeLarge": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Large icon size."
+    },
+    "iconSizeTouch": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Icon size of navigation destinations on touch platforms."
+    },
+    "progressHeight": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Thickness of linear progress indicators."
+    },
+    "focusBorderWidth": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Width of the focus ring."
+    },
+    "windowControlSize": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Size of the window control buttons (close, maximize, minimize)."
+    },
+    "windowsWindowControlWidth": {
+      "$value": {
+        "value": 46,
+        "unit": "px"
+      },
+      "$description": "Width of the window control buttons on Windows."
+    },
+    "minPointerTarget": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Minimum target size on pointer platforms."
+    },
+    "minTouchTarget": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Minimum target size on touch platforms."
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "$description": "Widths and breakpoints of the app layout: navigation rail, sidebar and master-detail panes.",
+    "railWidth": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "$description": "Width of a navigation rail with icons only."
+    },
+    "railWidthLabelled": {
+      "$value": {
+        "value": 88,
+        "unit": "px"
+      },
+      "$description": "Width of a navigation rail with labels under the icons."
+    },
+    "railWidthExpanded": {
+      "$value": {
+        "value": 240,
+        "unit": "px"
+      },
+      "$description": "Width of an expanded navigation rail, with labels beside the icons."
+    },
+    "sidebarWidth": {
+      "$value": {
+        "value": 220,
+        "unit": "px"
+      },
+      "$description": "Default width of the sidebar."
+    },
+    "sidebarWidthCollapsed": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Width of a collapsed sidebar, with icons only."
+    },
+    "masterDetailBreakpoint": {
+      "$value": {
+        "value": 620,
+        "unit": "px"
+      },
+      "$description": "Window width from which a master-detail layout shows both panes side by side."
+    },
+    "masterPaneSize": {
+      "$value": {
+        "value": 280,
+        "unit": "px"
+      },
+      "$description": "Default width of the master pane."
+    },
+    "minPaneSize": {
+      "$value": {
+        "value": 180,
+        "unit": "px"
+      },
+      "$description": "Smallest width a resizable pane can take."
+    },
+    "minPageSize": {
+      "$value": {
+        "value": 320,
+        "unit": "px"
+      },
+      "$description": "Smallest width left to the page beside a resizable pane."
+    },
+    "paneResizeStep": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Distance a pane divider moves for each arrow key press."
+    }
+  }
+}

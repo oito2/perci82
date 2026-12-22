@@ -1,0 +1,169 @@
+{
+  "suite": "color/foreground-for",
+  "spec": "spec/color.md#foreground-for-a-background",
+  "description": "Black or white, whichever contrasts more with a background.",
+  "cases": [
+    {
+      "input": {
+        "background": "#008CFF"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#12C6EE"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#0FA358"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#F2780F"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#6A3DF0"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#EC2777"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#127A4E"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#90630C"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#D21E24"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#006CC4"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#1AB271"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#E09A12"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#EC777B"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#2BA0FF"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#FFFFFF"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#FAFBFB"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#F5F7F8"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#F1F3F4"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#EBEEF0"
+      },
+      "expected": "#000000"
+    },
+    {
+      "input": {
+        "background": "#202428"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#171D24"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#22282D"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#242C32"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#263037"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#29343D"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#000000"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "input": {
+        "background": "#808080"
+      },
+      "expected": "#000000"
+    }
+  ]
+}

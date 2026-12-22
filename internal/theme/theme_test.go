@@ -26,50 +26,34 @@ import (
 	"testing"
 )
 
-// foundation is the part of foundation.json these tests replay.
-type foundation struct {
-	Contrast struct {
-		Ratio []struct {
-			A, B  string
-			Ratio float64
-		} `json:"ratio"`
-		ForegroundFor []struct {
-			Background, Foreground string
-		} `json:"foregroundFor"`
-		Ensure []struct {
-			Color       string
-			Backgrounds []string
-			Target      float64
-			Result      string
-		} `json:"ensure"`
-	} `json:"contrast"`
-	DesktopEnvironments []struct {
-		XdgCurrentDesktop *string `json:"xdgCurrentDesktop"`
-		DesktopSession    *string `json:"desktopSession"`
-		Result            string  `json:"result"`
-	} `json:"desktopEnvironments"`
-	SystemSettings []struct {
-		OS                 string  `json:"os"`
-		IsWeb              bool    `json:"isWeb"`
-		DesktopEnvironment *string `json:"desktopEnvironment"`
-		Result             struct {
-			AccentColor  *string `json:"accentColor"`
-			ColorScheme  *string `json:"colorScheme"`
-			HighContrast bool    `json:"highContrast"`
-		} `json:"result"`
-	} `json:"systemSettings"`
+// nullable is a vector value that may be null.
+func nullable(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
-func loadFoundation(t *testing.T) foundation {
+// vectors reads the cases of the conformance vector file path (under
+// parity/conformance) into cases, failing the test when it has none, and
+// returns the file's other top-level properties.
+func vectors[T any](t *testing.T, path string, cases *[]T) map[string]json.RawMessage {
 	t.Helper()
-	var f foundation
-	if err := readJSON("parity/foundation.json", &f); err != nil {
+	raw, err := os.ReadFile(filepath.Join("parity", "conformance", filepath.FromSlash(path)))
+	if err != nil {
 		t.Fatal(err)
 	}
-	if len(f.Contrast.Ratio) == 0 || len(f.DesktopEnvironments) == 0 || len(f.SystemSettings) == 0 {
-		t.Fatal("foundation.json has no cases")
+	var file map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &file); err != nil {
+		t.Fatalf("%s: %v", path, err)
 	}
-	return f
+	if err := json.Unmarshal(file["cases"], cases); err != nil {
+		t.Fatalf("%s: %v", path, err)
+	}
+	if len(*cases) == 0 {
+		t.Fatalf("%s has no cases", path)
+	}
+	return file
 }
 
 func hexes(t *testing.T, values []string) []rgb {
@@ -81,39 +65,63 @@ func hexes(t *testing.T, values []string) []rgb {
 	return out
 }
 
-// The contrast math gives oito2_ui's results for every case of
-// foundation.json.
-func TestContrast_FoundationCases(t *testing.T) {
-	f := loadFoundation(t)
-	for _, c := range f.Contrast.Ratio {
-		if got := contrastRatio(mustHex(c.A), mustHex(c.B)); math.Abs(got-c.Ratio) > 1e-9 {
-			t.Errorf("ratio(%s, %s) = %v, want %v", c.A, c.B, got, c.Ratio)
+// The contrast math gives the result of every case of the color vectors.
+func TestContrast_Vectors(t *testing.T) {
+	var ratio []struct {
+		Input    struct{ A, B string }
+		Expected float64
+	}
+	file := vectors(t, "color/contrast-ratio.json", &ratio)
+	var tolerance float64
+	if err := json.Unmarshal(file["tolerance"], &tolerance); err != nil || tolerance <= 0 {
+		t.Fatalf("contrast-ratio tolerance = %s (%v)", file["tolerance"], err)
+	}
+	for _, c := range ratio {
+		if got := contrastRatio(mustHex(c.Input.A), mustHex(c.Input.B)); math.Abs(got-c.Expected) > tolerance {
+			t.Errorf("ratio(%s, %s) = %v, want %v", c.Input.A, c.Input.B, got, c.Expected)
 		}
 	}
-	for _, c := range f.Contrast.ForegroundFor {
-		if got := foregroundFor(mustHex(c.Background)).hex(); got != c.Foreground {
-			t.Errorf("foregroundFor(%s) = %s, want %s", c.Background, got, c.Foreground)
+	var fg []struct {
+		Input    struct{ Background string }
+		Expected string
+	}
+	vectors(t, "color/foreground-for.json", &fg)
+	for _, c := range fg {
+		if got := foregroundFor(mustHex(c.Input.Background)).hex(); got != c.Expected {
+			t.Errorf("foregroundFor(%s) = %s, want %s", c.Input.Background, got, c.Expected)
 		}
 	}
-	for _, c := range f.Contrast.Ensure {
-		if got := ensureContrast(mustHex(c.Color), hexes(t, c.Backgrounds), c.Target).hex(); got != c.Result {
-			t.Errorf("ensure(%s, %v, %v) = %s, want %s", c.Color, c.Backgrounds, c.Target, got, c.Result)
+	var ensure []struct {
+		Input struct {
+			Color       string
+			Backgrounds []string
+			Target      float64
+		}
+		Expected string
+	}
+	vectors(t, "color/contrast-ensure.json", &ensure)
+	for _, c := range ensure {
+		if got := ensureContrast(mustHex(c.Input.Color), hexes(t, c.Input.Backgrounds), c.Input.Target).hex(); got != c.Expected {
+			t.Errorf("ensure(%s, %v, %v) = %s, want %s", c.Input.Color, c.Input.Backgrounds, c.Input.Target, got, c.Expected)
 		}
 	}
 }
 
-// Desktop detection gives oito2_ui's result for every case of
-// foundation.json.
-func TestDetectDesktop_FoundationCases(t *testing.T) {
-	deref := func(s *string) string {
-		if s == nil {
-			return ""
+// Desktop detection gives the result of every case of the
+// desktop-environment vectors.
+func TestDetectDesktop_Vectors(t *testing.T) {
+	var cases []struct {
+		Input struct {
+			XdgCurrentDesktop *string `json:"xdgCurrentDesktop"`
+			DesktopSession    *string `json:"desktopSession"`
 		}
-		return *s
+		Expected string
 	}
-	for _, c := range loadFoundation(t).DesktopEnvironments {
-		if got := DetectDesktop(deref(c.XdgCurrentDesktop), deref(c.DesktopSession)); got != c.Result {
-			t.Errorf("DetectDesktop(%q, %q) = %q, want %q", deref(c.XdgCurrentDesktop), deref(c.DesktopSession), got, c.Result)
+	vectors(t, "platform/desktop-environment.json", &cases)
+	for _, c := range cases {
+		xdg, session := nullable(c.Input.XdgCurrentDesktop), nullable(c.Input.DesktopSession)
+		if got := DetectDesktop(xdg, session); got != c.Expected {
+			t.Errorf("DetectDesktop(%q, %q) = %q, want %q", xdg, session, got, c.Expected)
 		}
 	}
 }
@@ -122,23 +130,30 @@ func TestDetectDesktop_FoundationCases(t *testing.T) {
 // fallback: no accent, no color scheme, normal contrast — resolved to the
 // light scheme with the blue accent.
 func TestCompose_NothingReadIsTheLinuxFallback(t *testing.T) {
+	var cases []struct {
+		Input struct {
+			OS                 string  `json:"os"`
+			IsWeb              bool    `json:"isWeb"`
+			DesktopEnvironment *string `json:"desktopEnvironment"`
+		}
+		Expected struct {
+			AccentColor  *string `json:"accentColor"`
+			ColorScheme  *string `json:"colorScheme"`
+			HighContrast bool    `json:"highContrast"`
+		}
+	}
+	vectors(t, "platform/system-settings-fallback.json", &cases)
 	checked := 0
-	for _, c := range loadFoundation(t).SystemSettings {
-		if c.OS != "linux" || c.IsWeb {
+	for _, c := range cases {
+		if c.Input.OS != "linux" || c.Input.IsWeb {
 			continue
 		}
 		de := DesktopUnknown
-		if c.DesktopEnvironment != nil {
-			de = *c.DesktopEnvironment
+		if c.Input.DesktopEnvironment != nil {
+			de = *c.Input.DesktopEnvironment
 		}
 		got := compose(context.Background(), portalValues{}, de, func(context.Context, string, string) string { return "" })
-		want := SystemSettings{HighContrast: c.Result.HighContrast}
-		if c.Result.AccentColor != nil {
-			want.Accent = *c.Result.AccentColor
-		}
-		if c.Result.ColorScheme != nil {
-			want.ColorScheme = *c.Result.ColorScheme
-		}
+		want := SystemSettings{HighContrast: c.Expected.HighContrast, Accent: nullable(c.Expected.AccentColor), ColorScheme: nullable(c.Expected.ColorScheme)}
 		if got != want {
 			t.Errorf("desktop %q: settings = %+v, want %+v", de, got, want)
 		}
@@ -148,7 +163,7 @@ func TestCompose_NothingReadIsTheLinuxFallback(t *testing.T) {
 		checked++
 	}
 	if checked == 0 {
-		t.Fatal("no Linux case in foundation.json")
+		t.Fatal("no Linux case in the system-settings-fallback vectors")
 	}
 }
 
@@ -223,7 +238,7 @@ func TestResolve_GNOMEAccents(t *testing.T) {
 	}
 }
 
-// schemes.json gives the 24 base schemes, the 13 presets in both
+// The scheme vectors give the 24 base schemes, the 13 presets in both
 // contrasts, and unique names.
 func TestSchemesAndPresets(t *testing.T) {
 	schemes := Schemes()
@@ -251,11 +266,11 @@ func TestSchemesAndPresets(t *testing.T) {
 	}
 }
 
-// tokens.json has every radius size of the corner style the apps use.
+// The design tokens have every radius size of the corner style the apps use.
 func TestRoundness(t *testing.T) {
 	radius, ok := DesignTokens().Radius[Roundness]
 	if !ok {
-		t.Fatalf("tokens.json has no corner style %q", Roundness)
+		t.Fatalf("the design tokens have no corner style %q", Roundness)
 	}
 	for _, size := range []string{"xs", "s", "m", "l", "full"} {
 		if radius[size] <= 0 {
@@ -364,20 +379,48 @@ func TestStylesheetsUseDesignRadii(t *testing.T) {
 	}
 }
 
-// The embedded fixtures are the ones parity-sync copied.
-func TestParityFixturesRecorded(t *testing.T) {
+// The embedded files are the ones parity-sync copied from an OITO2 UI
+// release.
+func TestParityFilesRecorded(t *testing.T) {
 	raw, err := os.ReadFile("parity/source.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var src struct {
-		Repository, Commit string
-		Manifest           map[string]any
-	}
+	var src struct{ Repository, Tag, Commit string }
 	if err := json.Unmarshal(raw, &src); err != nil {
 		t.Fatal(err)
 	}
-	if src.Repository != "oito2/oito2_ui_flutter" || len(src.Commit) != 40 || src.Manifest["flutter"] == nil {
+	if src.Repository != "oito2/oito2_ui" || !regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`).MatchString(src.Tag) || len(src.Commit) != 40 {
 		t.Errorf("source.json = %+v", src)
+	}
+}
+
+// The design tokens are read from the token files: dimensions in pixels,
+// colors in hex and line heights turned from ratios into pixels.
+func TestDesignTokens(t *testing.T) {
+	tok := DesignTokens()
+	if tok.Spacing["page"] != 20 || tok.Sizes["iconSize"] != 16 || tok.Radius["round"]["full"] != 9999 {
+		t.Errorf("dimensions: spacing %v, sizes %v", tok.Spacing, tok.Sizes)
+	}
+	if len(tok.Accents) != 6 || tok.Accents["pink"] != "#EC2777" || tok.Neutrals["dark"]["surface"] != "#202428" {
+		t.Errorf("colors: accents %v, dark neutrals %v", tok.Accents, tok.Neutrals["dark"])
+	}
+	body := tok.Typography.Scale["bodyMedium"]
+	if body.FontSize != 14 || math.Abs(body.LineHeight-20.02) > 1e-9 || body.FontWeight != 400 {
+		t.Errorf("bodyMedium = %+v", body)
+	}
+	if tok.Typography.EmphasisWeight != 600 || len(tok.Typography.FontFamilyFallback) == 0 || tok.Typography.Scale["displayLarge"].LetterSpacing != -0.25 {
+		t.Errorf("typography = %+v", tok.Typography)
+	}
+}
+
+// A dimension in another unit than pixels is refused.
+func TestDimension_OnlyPixels(t *testing.T) {
+	var d dimension
+	if err := json.Unmarshal([]byte(`{"value": 1, "unit": "rem"}`), &d); err == nil {
+		t.Error("a rem dimension was accepted")
+	}
+	if err := json.Unmarshal([]byte(`{"value": 4, "unit": "px"}`), &d); err != nil || d.Value != 4 {
+		t.Errorf("4px = %+v, %v", d, err)
 	}
 }

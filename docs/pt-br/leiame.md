@@ -97,7 +97,7 @@ make check-generated
 make check-bindings   # precisa do CLI wails3 da versão do Wails no go.mod
 ```
 
-As cores, medidas, presets e textos comuns da interface (OK, Cancelar, Voltar…) vêm do [oito2_ui](https://github.com/oito2/oito2_ui_flutter), copiados como fixtures em `internal/theme/parity/`. Para atualizá-los, clone o oito2_ui em `references/oito2_ui` (ou passe `OITO2_UI=<pasta>`) e rode:
+As cores, medidas, presets e textos comuns da interface (Copiado, Fechar, Tentar de novo…) vêm de uma release da [especificação OITO2 UI](https://github.com/oito2/oito2_ui): os design tokens, os vetores dos esquemas de cores e o catálogo de textos são copiados para `internal/theme/parity/`. Para atualizá-los, clone o oito2_ui em `references/oito2_ui` (ou passe `OITO2_UI=<pasta>`) e rode (ele copia a tag de release mais nova; `OITO2_UI_TAG=vX.Y.Z` escolhe outra):
 
 ```bash
 make parity-sync

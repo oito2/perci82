@@ -139,20 +139,24 @@ check-bindings:
 		diff -r "$$out" cmd/$$app/frontend/dist/bindings || { echo "cmd/$$app: bindings out of date, run make generate-bindings" >&2; exit 1; }; \
 	done
 
-# generate rewrites the generated files: those built from the oito2_ui
-# parity fixtures (internal/gui/web/css/oito2.css and the common message
-# catalogs in internal/gui/web/i18n/oito2/); check-generated fails when
-# they are out of date, without writing anything.
+# generate rewrites the generated files: those built from the OITO2 UI
+# files in internal/theme/parity (internal/gui/web/css/oito2.css and the
+# common message catalogs in internal/gui/web/i18n/oito2/);
+# check-generated fails when they are out of date, without writing
+# anything.
 generate:
 	go generate ./internal/theme ./internal/i18n
 
 check-generated:
 	go run ./internal/theme/gencss -out internal/gui/web/css/oito2.css -check
-	go run ./internal/i18n/genoito2 -l10n internal/theme/parity/l10n.json -out internal/gui/web/i18n/oito2 -check
+	go run ./internal/i18n/genoito2 -l10n internal/theme/parity/l10n -out internal/gui/web/i18n/oito2 -check
 
-# parity-sync copies the oito2_ui fixtures Perci82 uses from a checkout of
-# oito2_ui_flutter (default references/oito2_ui_flutter; OITO2_UI=<dir> picks another) and
-# records its commit; run `make generate` afterwards.
-OITO2_UI ?= references/oito2_ui_flutter
+# parity-sync copies the files Perci82 uses from a release of oito2_ui,
+# read from a git checkout (default references/oito2_ui; OITO2_UI=<dir>
+# picks another), and records the release: the newest vX.Y.Z tag, or
+# OITO2_UI_TAG=<tag>.
+# Run `make generate` afterwards.
+OITO2_UI ?= references/oito2_ui
+OITO2_UI_TAG ?=
 parity-sync:
-	go run ./tools/parity-sync --from $(OITO2_UI)
+	go run ./tools/parity-sync --from $(OITO2_UI) $(if $(OITO2_UI_TAG),--tag $(OITO2_UI_TAG))

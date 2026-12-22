@@ -51,7 +51,7 @@ func parseHex(s string) (rgb, error) {
 	return rgb{float64(v>>16&0xff) / 255, float64(v>>8&0xff) / 255, float64(v&0xff) / 255}, nil
 }
 
-// mustHex parses a color of the embedded fixtures.
+// mustHex parses a color of the embedded design data.
 func mustHex(s string) rgb {
 	c, err := parseHex(s)
 	if err != nil {

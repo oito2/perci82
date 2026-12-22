@@ -75,7 +75,8 @@ export function registerI18nTests({ distDir, evalIn, loadScripts, scriptOrder })
     const { ctx } = load();
     await evalIn(ctx, "i18nReady");
     assert.equal(ctx.t("settings.theme"), "Tema");
-    assert.equal(ctx.t("oito2.cancel"), "Cancelar");
+    assert.equal(ctx.t("modal.cancel"), "Cancelar");
+    assert.equal(ctx.t("oito2.copyFailed"), "Não foi possível copiar");
     assert.equal(ctx.t("settings.themeSaveFailed", { error: "x" }), "Falha ao salvar o tema: x");
     assert.equal(ctx.t("settings.themeSaveFailed"), "Falha ao salvar o tema: {error}");
     assert.equal(ctx.t("no.such.key"), "no.such.key");

@@ -14,8 +14,9 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Command gencss writes the oito2.css stylesheet generated from the
-// parity fixtures (theme.GenerateCSS) to the file -out. With -check it
-// writes nothing and fails when the file differs from the generated one.
+// OITO2 UI design tokens and color schemes (theme.GenerateCSS) to the
+// file -out. With -check it writes nothing and fails when the file
+// differs from the generated one.
 package main
 
 import (

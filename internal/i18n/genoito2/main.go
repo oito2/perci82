@@ -14,10 +14,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Command genoito2 writes the common frontend catalogs generated from the
-// oito2_ui l10n.json fixture: one <locale>.json per supported locale in
-// the folder -out, with the "material" and "getters" messages under the
-// key "oito2.<name>". With -check it writes nothing and fails when a file
-// differs from the generated one.
+// OITO2 UI text catalog (the folder -l10n, with one <locale>.arb per
+// locale): one <locale>.json per supported locale in the folder -out,
+// with every message that takes no argument under the key "oito2.<name>".
+// With -check it writes nothing and fails when a file differs from the
+// generated one.
 package main
 
 import (
@@ -29,6 +30,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/oito2/perci82/internal/i18n"
 )
@@ -42,22 +44,26 @@ func main() {
 func run(args []string, stderr io.Writer) int {
 	flags := flag.NewFlagSet("genoito2", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	l10nPath := flags.String("l10n", "", "oito2_ui l10n.json fixture to read")
+	l10nDir := flags.String("l10n", "", "folder of the OITO2 UI text catalog (<locale>.arb)")
 	out := flags.String("out", "", "folder of the catalogs to write")
 	check := flags.Bool("check", false, "fail when a catalog in -out differs from the generated one")
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
-	if *l10nPath == "" || *out == "" {
+	if *l10nDir == "" || *out == "" {
 		fmt.Fprintln(stderr, "Error: -l10n and -out are required")
 		return 2
 	}
-	data, err := os.ReadFile(*l10nPath)
-	if err != nil {
-		fmt.Fprintln(stderr, "Error:", err)
-		return 1
+	arbs := make(map[string][]byte)
+	for _, locale := range i18n.Locales() {
+		data, err := os.ReadFile(filepath.Join(*l10nDir, locale+".arb"))
+		if err != nil {
+			fmt.Fprintln(stderr, "Error:", err)
+			return 1
+		}
+		arbs[locale] = data
 	}
-	files, err := generate(data)
+	files, err := generate(arbs)
 	if err != nil {
 		fmt.Fprintln(stderr, "Error:", err)
 		return 1
@@ -88,41 +94,63 @@ func run(args []string, stderr io.Writer) int {
 	return 0
 }
 
-// l10nLocale is the part of one locale of l10n.json the catalogs use.
-type l10nLocale struct {
-	Material map[string]string `json:"material"`
-	Getters  map[string]string `json:"getters"`
-}
-
 // generate returns the catalog file of each supported locale built from
-// the l10n.json contents data. A locale missing from data, or a name
-// present in both "material" and "getters", is an error.
-func generate(data []byte) (map[string][]byte, error) {
-	var fixture map[string]l10nLocale
-	if err := json.Unmarshal(data, &fixture); err != nil {
-		return nil, fmt.Errorf("parse l10n.json: %w", err)
+// the ARB contents of arbs, by locale. A message that takes arguments (it
+// has a "{") is left out; it must take them in every locale. A doubled
+// apostrophe, the ICU escape, becomes one. A missing locale, or a message
+// missing from a locale, is an error.
+func generate(arbs map[string][]byte) (map[string][]byte, error) {
+	parsed := make(map[string]map[string]string)
+	for _, locale := range i18n.Locales() {
+		data, ok := arbs[locale]
+		if !ok {
+			return nil, fmt.Errorf("no %s.arb", locale)
+		}
+		var arb map[string]any
+		if err := json.Unmarshal(data, &arb); err != nil {
+			return nil, fmt.Errorf("parse %s.arb: %w", locale, err)
+		}
+		msgs := make(map[string]string)
+		for name, v := range arb {
+			if strings.HasPrefix(name, "@") {
+				continue
+			}
+			msg, ok := v.(string)
+			if !ok {
+				return nil, fmt.Errorf("%s.arb: %q is not a text", locale, name)
+			}
+			msgs[name] = msg
+		}
+		parsed[locale] = msgs
 	}
+
+	first := i18n.Locales()[0]
 	files := make(map[string][]byte)
 	for _, locale := range i18n.Locales() {
-		src, ok := fixture[locale]
-		if !ok {
-			return nil, fmt.Errorf("l10n.json has no locale %s", locale)
-		}
-		msgs := make(map[string]string, len(src.Material)+len(src.Getters))
-		for name, msg := range src.Material {
-			msgs["oito2."+name] = msg
-		}
-		for name, msg := range src.Getters {
-			if _, dup := msgs["oito2."+name]; dup {
-				return nil, fmt.Errorf("l10n.json %s: %q is both a material and a getters message", locale, name)
+		for name := range parsed[locale] {
+			if _, ok := parsed[first][name]; !ok {
+				return nil, fmt.Errorf("%s.arb has no message %q", first, name)
 			}
-			msgs["oito2."+name] = msg
+		}
+		catalog := make(map[string]string)
+		for name, ref := range parsed[first] {
+			msg, ok := parsed[locale][name]
+			if !ok {
+				return nil, fmt.Errorf("%s.arb has no message %q", locale, name)
+			}
+			if strings.Contains(ref, "{") != strings.Contains(msg, "{") {
+				return nil, fmt.Errorf("%q takes arguments in only one of %s.arb and %s.arb", name, first, locale)
+			}
+			if strings.Contains(msg, "{") {
+				continue
+			}
+			catalog["oito2."+name] = strings.ReplaceAll(msg, "''", "'")
 		}
 		var buf bytes.Buffer
 		enc := json.NewEncoder(&buf)
 		enc.SetEscapeHTML(false)
 		enc.SetIndent("", "\t")
-		if err := enc.Encode(msgs); err != nil {
+		if err := enc.Encode(catalog); err != nil {
 			return nil, fmt.Errorf("encode %s catalog: %w", locale, err)
 		}
 		files[locale] = buf.Bytes()

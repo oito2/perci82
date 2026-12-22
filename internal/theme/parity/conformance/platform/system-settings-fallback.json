@@ -1,0 +1,583 @@
+{
+  "suite": "platform/system-settings-fallback",
+  "spec": "spec/platform.md#fallback-system-settings",
+  "description": "System settings an app gets before (or without) reading the real ones.",
+  "cases": [
+    {
+      "input": {
+        "os": "android",
+        "isWeb": false,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "android",
+        "isWeb": false,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "android",
+        "isWeb": true,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "android",
+        "isWeb": true,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "fuchsia",
+        "isWeb": false,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "fuchsia",
+        "isWeb": false,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "fuchsia",
+        "isWeb": true,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "fuchsia",
+        "isWeb": true,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "ios",
+        "isWeb": false,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "ios",
+        "isWeb": false,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "ios",
+        "isWeb": true,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "ios",
+        "isWeb": true,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "linux",
+        "isWeb": false,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": "unknown",
+        "windowControlStyle": "gnome",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": [
+            "minimize",
+            "maximize",
+            "close"
+          ]
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "linux",
+        "isWeb": false,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": "kde",
+        "windowControlStyle": "breeze",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": [
+            "minimize",
+            "maximize",
+            "close"
+          ]
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "linux",
+        "isWeb": true,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "linux",
+        "isWeb": true,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "macos",
+        "isWeb": false,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "macos",
+        "windowButtonLayout": {
+          "leading": [
+            "close",
+            "minimize",
+            "maximize"
+          ],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "macos",
+        "isWeb": false,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "macos",
+        "windowButtonLayout": {
+          "leading": [
+            "close",
+            "minimize",
+            "maximize"
+          ],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "macos",
+        "isWeb": true,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "macos",
+        "isWeb": true,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "windows",
+        "isWeb": false,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "windows",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": [
+            "minimize",
+            "maximize",
+            "close"
+          ]
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "windows",
+        "isWeb": false,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "windows",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": [
+            "minimize",
+            "maximize",
+            "close"
+          ]
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "windows",
+        "isWeb": true,
+        "desktopEnvironment": null
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    },
+    {
+      "input": {
+        "os": "windows",
+        "isWeb": true,
+        "desktopEnvironment": "kde"
+      },
+      "expected": {
+        "desktopEnvironment": null,
+        "windowControlStyle": "none",
+        "windowButtonLayout": {
+          "leading": [],
+          "trailing": []
+        },
+        "accentColor": null,
+        "colorScheme": null,
+        "highContrast": false,
+        "reduceMotion": null,
+        "textScaleFactor": null,
+        "cursorSize": null,
+        "roundness": null,
+        "density": null
+      }
+    }
+  ]
+}

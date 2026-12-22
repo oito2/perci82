@@ -1,0 +1,338 @@
+{
+  "typography": {
+    "$description": "Font families, sizes and weights, and the text style scale.",
+    "fontFamily": {
+      "$type": "fontFamily",
+      "ui": {
+        "$value": "Inter",
+        "$description": "Interface font, bundled by the SDKs."
+      },
+      "mono": {
+        "$value": "JetBrains Mono",
+        "$description": "Monospace font for code, bundled by the SDKs."
+      },
+      "fallback": {
+        "$value": [
+          "Ubuntu",
+          "Cantarell",
+          "Roboto",
+          "Segoe UI",
+          "SF Pro Text",
+          "Noto Sans"
+        ],
+        "$description": "System families used for glyphs the interface font lacks, in order."
+      }
+    },
+    "fontSize": {
+      "$type": "dimension",
+      "pageTitle": {
+        "$value": {
+          "value": 22,
+          "unit": "px"
+        },
+        "$description": "Page title (titleLarge)."
+      },
+      "sectionTitle": {
+        "$value": {
+          "value": 15,
+          "unit": "px"
+        },
+        "$description": "Section title (titleMedium)."
+      },
+      "bodyLarge": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Large body text."
+      },
+      "bodyMedium": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$description": "Body text."
+      },
+      "bodySmall": {
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "Small body text."
+      },
+      "caption": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Caption (labelSmall)."
+      },
+      "mono": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Monospace text, such as code."
+      }
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "emphasis": {
+        "$value": 600,
+        "$description": "Weight of headlines, titles and labelLarge."
+      }
+    },
+    "scale": {
+      "$type": "typography",
+      "$description": "Text styles (Material 2021 scale with the oito2 sizes and weights). lineHeight is a multiplier of fontSize.",
+      "displayLarge": {
+        "$description": "The largest display text.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 57,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": -0.25,
+            "unit": "px"
+          },
+          "lineHeight": 1.12
+        }
+      },
+      "displayMedium": {
+        "$description": "Medium display text.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 45,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.16
+        }
+      },
+      "displaySmall": {
+        "$description": "Small display text.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 36,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.22
+        }
+      },
+      "headlineLarge": {
+        "$description": "The largest headline.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 32,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.25
+        }
+      },
+      "headlineMedium": {
+        "$description": "Medium headline.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 28,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.29
+        }
+      },
+      "headlineSmall": {
+        "$description": "Small headline.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 24,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.33
+        }
+      },
+      "titleLarge": {
+        "$description": "Page title.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 22,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.27
+        }
+      },
+      "titleMedium": {
+        "$description": "Section title.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 15,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0.15,
+            "unit": "px"
+          },
+          "lineHeight": 1.4666666666666666
+        }
+      },
+      "titleSmall": {
+        "$description": "Small title.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0.1,
+            "unit": "px"
+          },
+          "lineHeight": 1.43
+        }
+      },
+      "bodyLarge": {
+        "$description": "Large body text, for reading-focused content.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.5
+        }
+      },
+      "bodyMedium": {
+        "$description": "Body text, the default for the interface.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.43
+        }
+      },
+      "bodySmall": {
+        "$description": "Small body text, such as secondary lines.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3846153846153846
+        }
+      },
+      "labelLarge": {
+        "$description": "Labels of buttons and fields.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0.1,
+            "unit": "px"
+          },
+          "lineHeight": 1.43
+        }
+      },
+      "labelMedium": {
+        "$description": "Medium labels.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 12,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "letterSpacing": {
+            "value": 0.5,
+            "unit": "px"
+          },
+          "lineHeight": 1.33
+        }
+      },
+      "labelSmall": {
+        "$description": "Caption, the smallest text.",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.ui}",
+          "fontSize": {
+            "value": 12,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "letterSpacing": {
+            "value": 0.5,
+            "unit": "px"
+          },
+          "lineHeight": 1.3333333333333333
+        }
+      }
+    },
+    "codeLineHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Line height of code blocks and code editors, in pixels."
+    }
+  }
+}

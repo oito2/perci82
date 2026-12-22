@@ -59,7 +59,7 @@ make lint-shell       # ShellCheck e shfmt no install.sh e no scripts/build-page
 | `packaging/` | Ícones, entradas `.desktop`, configurações do nfpm e a chave pública de assinatura do repositório |
 | `install.sh` | O instalador: adiciona o repositório de pacotes e instala os aplicativos |
 | `scripts/build-pages.sh` | Monta o repositório apt/dnf assinado publicado no GitHub Pages |
-| `tools/` | `imagetools` (versões fixadas das ferramentas das imagens PHP), `parity-sync` (fixtures do oito2_ui), `installtest` (testes do `install.sh`) |
+| `tools/` | `imagetools` (versões fixadas das ferramentas das imagens PHP), `parity-sync` (arquivos de uma release do OITO2 UI), `installtest` (testes do `install.sh`) |
 | `docs/en`, `docs/pt-br` | A documentação, em inglês e em português |
 
 ## Fazendo uma mudança

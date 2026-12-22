@@ -59,7 +59,7 @@ make lint-shell       # ShellCheck and shfmt on install.sh and scripts/build-pag
 | `packaging/` | Icons, `.desktop` entries, nfpm configurations and the repository's public signing key |
 | `install.sh` | The installer: adds the package repository and installs the apps |
 | `scripts/build-pages.sh` | Builds the signed apt/dnf repository published on GitHub Pages |
-| `tools/` | `imagetools` (pinned tool versions of the PHP images), `parity-sync` (oito2_ui fixtures), `installtest` (tests of `install.sh`) |
+| `tools/` | `imagetools` (pinned tool versions of the PHP images), `parity-sync` (OITO2 UI release files), `installtest` (tests of `install.sh`) |
 | `docs/en`, `docs/pt-br` | The documentation, in English and Portuguese |
 
 ## Making a change

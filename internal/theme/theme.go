@@ -13,10 +13,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// Package theme holds the oito2_ui design data the Perci82 windows use:
-// the parity fixtures copied from oito2_ui (parity/), the color schemes
-// and presets built from them, the CSS generated from them, and the
-// system appearance settings ("Definido pelo sistema").
+// Package theme holds the OITO2 UI design data the Perci82 windows use:
+// the files copied from an OITO2 UI release (parity/: design tokens,
+// color scheme vectors, text catalog), the color schemes and presets
+// built from them, the CSS generated from them, and the system appearance
+// settings ("Definido pelo sistema").
 package theme
 
 import (
@@ -30,17 +31,17 @@ import (
 
 //go:generate go run ./gencss -out ../gui/web/css/oito2.css
 
-//go:embed parity/tokens.json parity/schemes.json parity/foundation.json
+//go:embed parity/tokens/*.tokens.json parity/conformance/schemes/*.json
 var parity embed.FS
 
 // SystemChoice is the theme choice that follows the system's appearance
 // settings.
 const SystemChoice = "system"
 
-// Roundness is the corner style of tokens.json the apps use.
+// Roundness is the corner style of the design tokens the apps use.
 const Roundness = "slightlyRound"
 
-// Tokens are the design measures and fixed colors of tokens.json.
+// Tokens are the design measures and fixed colors of the design tokens.
 type Tokens struct {
 	// Radius holds the corner radii of each corner style ("round",
 	// "slightlyRound", "square"), by size ("xs", "s", "m", "l", "full").
@@ -52,14 +53,14 @@ type Tokens struct {
 	Neutrals   map[string]map[string]string  `json:"neutrals"`
 }
 
-// Typography is the type scale of tokens.json.
+// Typography is the type scale of the design tokens.
 type Typography struct {
 	FontFamilyFallback []string             `json:"fontFamilyFallback"`
 	EmphasisWeight     int                  `json:"emphasisWeight"`
 	Scale              map[string]TextStyle `json:"scale"`
 }
 
-// TextStyle is one entry of the type scale.
+// TextStyle is one entry of the type scale; LineHeight is in pixels.
 type TextStyle struct {
 	FontSize      float64 `json:"fontSize"`
 	LineHeight    float64 `json:"lineHeight"`
@@ -67,7 +68,7 @@ type TextStyle struct {
 	LetterSpacing float64 `json:"letterSpacing"`
 }
 
-// ColorTheme is one resolved color scheme of schemes.json.
+// ColorTheme is one resolved color scheme of the scheme vectors.
 type ColorTheme struct {
 	Brightness   string            `json:"brightness"`
 	HighContrast bool              `json:"highContrast"`
@@ -100,53 +101,65 @@ type Preset struct {
 	Dark bool `json:"dark"`
 }
 
-type schemesFile struct {
+// schemeCases are the cases of the base and presets scheme vectors.
+type schemeCases struct {
 	Base []struct {
-		Brightness   string     `json:"brightness"`
-		Accent       string     `json:"accent"`
-		HighContrast bool       `json:"highContrast"`
-		Theme        ColorTheme `json:"theme"`
-	} `json:"base"`
+		Input struct {
+			Brightness   string `json:"brightness"`
+			Accent       string `json:"accent"`
+			HighContrast bool   `json:"highContrast"`
+		} `json:"input"`
+		Expected ColorTheme `json:"expected"`
+	}
 	Presets []struct {
-		Preset       string     `json:"preset"`
-		Label        string     `json:"label"`
-		IsDark       bool       `json:"isDark"`
-		HighContrast bool       `json:"highContrast"`
-		Theme        ColorTheme `json:"theme"`
-	} `json:"presets"`
+		Input struct {
+			Preset       string `json:"preset"`
+			HighContrast bool   `json:"highContrast"`
+		} `json:"input"`
+		Expected struct {
+			Label  string     `json:"label"`
+			IsDark bool       `json:"isDark"`
+			Theme  ColorTheme `json:"theme"`
+		} `json:"expected"`
+	}
 }
 
-// data is the design data parsed from the embedded fixtures.
+// data is the design data parsed from the embedded files.
 type data struct {
 	tokens  Tokens
 	schemes []Scheme
 	presets []Preset
 }
 
-// load parses the embedded fixtures once.
+// load parses the embedded files once.
 var load = sync.OnceValues(func() (*data, error) {
 	var d data
-	if err := readJSON("parity/tokens.json", &d.tokens); err != nil {
+	tokens, err := readTokens()
+	if err != nil {
 		return nil, err
 	}
-	var s schemesFile
-	if err := readJSON("parity/schemes.json", &s); err != nil {
+	d.tokens = tokens
+	var s schemeCases
+	if err := readCases("parity/conformance/schemes/base.json", &s.Base); err != nil {
+		return nil, err
+	}
+	if err := readCases("parity/conformance/schemes/presets.json", &s.Presets); err != nil {
 		return nil, err
 	}
 	for _, b := range s.Base {
-		d.schemes = append(d.schemes, Scheme{Name: BaseSchemeName(b.Brightness, b.Accent, b.HighContrast), Theme: b.Theme})
+		d.schemes = append(d.schemes, Scheme{Name: BaseSchemeName(b.Input.Brightness, b.Input.Accent, b.Input.HighContrast), Theme: b.Expected})
 	}
 	for _, p := range s.Presets {
-		name := kebab(p.Preset)
-		d.schemes = append(d.schemes, Scheme{Name: withContrast(name, p.HighContrast), Theme: p.Theme})
-		if !slices.ContainsFunc(d.presets, func(x Preset) bool { return x.ID == p.Preset }) {
-			d.presets = append(d.presets, Preset{ID: p.Preset, Label: p.Label, Scheme: name, Dark: p.IsDark})
+		name := kebab(p.Input.Preset)
+		d.schemes = append(d.schemes, Scheme{Name: withContrast(name, p.Input.HighContrast), Theme: p.Expected.Theme})
+		if !slices.ContainsFunc(d.presets, func(x Preset) bool { return x.ID == p.Input.Preset }) {
+			d.presets = append(d.presets, Preset{ID: p.Input.Preset, Label: p.Expected.Label, Scheme: name, Dark: p.Expected.IsDark})
 		}
 	}
 	return &d, nil
 })
 
-// readJSON decodes the embedded fixture at path into v.
+// readJSON decodes the embedded file at path into v.
 func readJSON(path string, v any) error {
 	raw, err := parity.ReadFile(path)
 	if err != nil {
@@ -158,8 +171,24 @@ func readJSON(path string, v any) error {
 	return nil
 }
 
-// mustLoad returns the parsed fixtures; they are embedded, so a failure is
-// a build defect.
+// readCases decodes the cases of the embedded vector file at path into
+// cases, failing when it has none.
+func readCases[T any](path string, cases *[]T) error {
+	var file struct {
+		Cases []T `json:"cases"`
+	}
+	if err := readJSON(path, &file); err != nil {
+		return err
+	}
+	if len(file.Cases) == 0 {
+		return fmt.Errorf("%s has no cases", path)
+	}
+	*cases = file.Cases
+	return nil
+}
+
+// mustLoad returns the parsed data; it is embedded, so a failure is a
+// build defect.
 func mustLoad() *data {
 	d, err := load()
 	if err != nil {
