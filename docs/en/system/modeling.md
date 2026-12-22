@@ -11,6 +11,8 @@ Sets up 3D printing work: **Blender** to model, **CrealityPrint** to slice, and 
 
 Everything installs for your user only, in your home folder; only CrealityPrint's FUSE 2 library asks for your password.
 
+![3D Modeling → Programs](../../img/system-modeling.png)
+
 ## Programs
 
 Each program shows its installed version and **Install**, or **Update** and **Uninstall**, which asks first.
@@ -26,6 +28,8 @@ Each program shows its installed version and **Install**, or **Update** and **Un
 - **Uninstall** removes the program, its command and its menu entry. Blender keeps `~/.config/blender`; CrealityPrint keeps its settings and the FUSE 2 library.
 
 ## AI agents
+
+![3D Modeling → AI agents](../../img/system-modeling-agents.png)
 
 ### Agents
 

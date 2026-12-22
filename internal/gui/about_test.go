@@ -59,13 +59,14 @@ func TestAboutCredits_MatchSources(t *testing.T) {
 			}
 		}
 	}
-	dev := devCredits()
-	if len(dev) <= len(commonCredits) {
-		t.Fatal("devCredits adds nothing")
-	}
-	for _, c := range dev[len(commonCredits):] {
-		if c.Name == "" || c.License == "" || !strings.HasPrefix(c.URL, "https://") {
-			t.Errorf("incomplete credit %+v", c)
+	for name, credits := range map[string][]AboutCredit{"devCredits": devCredits(), "systemCredits": systemCredits()} {
+		if len(credits) <= len(commonCredits) {
+			t.Fatalf("%s adds nothing", name)
+		}
+		for _, c := range credits[len(commonCredits):] {
+			if c.Name == "" || c.License == "" || !strings.HasPrefix(c.URL, "https://") {
+				t.Errorf("incomplete credit %+v", c)
+			}
 		}
 	}
 }

@@ -64,6 +64,24 @@ var commonCredits = []AboutCredit{
 	{Name: "xterm.js", License: "MIT", URL: "https://xtermjs.org"},
 }
 
+// systemCredits are the programs, MCP servers and skills Perci82 System's
+// 3D Modeling screen sets up, after commonCredits. They have no version:
+// the screen installs their latest release.
+func systemCredits() []AboutCredit {
+	return append(append([]AboutCredit(nil), commonCredits...),
+		AboutCredit{Name: "Blender", License: "GPL-2.0-or-later", URL: "https://www.blender.org"},
+		AboutCredit{Name: "CrealityPrint", License: "AGPL-3.0", URL: "https://github.com/CrealityOfficial/CrealityPrint"},
+		AboutCredit{Name: "Gemini CLI", License: "Apache-2.0", URL: "https://github.com/google-gemini/gemini-cli"},
+		AboutCredit{Name: "uv", License: "MIT, Apache-2.0", URL: "https://github.com/astral-sh/uv"},
+		AboutCredit{Name: "MCP for Blender", License: "GPL-3.0", URL: "https://github.com/ahujasid/mcp-for-blender"},
+		AboutCredit{Name: "Blender Lab MCP", License: "GPL-3.0-or-later", URL: "https://projects.blender.org/lab/blender_mcp"},
+		AboutCredit{Name: "AI-Toolkit", License: "MIT", URL: "https://github.com/sanchousf/ai-toolkit"},
+		AboutCredit{Name: "Pixel Print Kit", License: "MIT", URL: "https://github.com/barissinall/pixel-print-kit"},
+		AboutCredit{Name: "creality-print-skill", License: "MIT", URL: "https://github.com/KeWang0622/creality-print-skill"},
+		AboutCredit{Name: "skills", License: "MIT", URL: "https://github.com/vercel-labs/skills"},
+	)
+}
+
 // devCredits are the container images and PHP tools Perci82 Dev sets up,
 // after commonCredits.
 func devCredits() []AboutCredit {
@@ -120,7 +138,7 @@ func aboutInfo(locale, name, descKey string, credits []AboutCredit) AboutInfo {
 
 // GetAboutInfo returns what Perci82 System's "Sobre" screen shows.
 func (h *SystemHomeService) GetAboutInfo() AboutInfo {
-	return aboutInfo(h.GetLanguage().Locale, "Perci82 System", "about.systemDesc", commonCredits)
+	return aboutInfo(h.GetLanguage().Locale, "Perci82 System", "about.systemDesc", systemCredits())
 }
 
 // GetAboutInfo returns what Perci82 Dev's "Sobre" screen shows.

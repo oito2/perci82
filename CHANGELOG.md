@@ -6,14 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [System 1.8.0] - 2026-12-22
+
 ### Added
 
 - Perci82 System: **3D Modeling** tab. **Programs** installs, updates and uninstalls Blender (official release, with the 3D Print Toolbox and 3MF extensions) and CrealityPrint (official AppImage), always the latest stable release. **AI agents** installs Claude Code and the Gemini CLI, switches the Blender MCP server between MCP for Blender and the Blender Lab MCP, turns the AI-Toolkit CAD MCP server on and off, and installs 3D printing skills: Perci's own `oito2-3d-printing`, AI-Toolkit and Pixel Print Kit.
-- Perci82 Dev: **Gemini CLI** in Environment → AI, installed with npm; Node.js is installed through nvm first when it is missing.
+- Perci82 System: **About** credits what 3D Modeling sets up: Blender, CrealityPrint, Gemini CLI, uv, MCP for Blender, Blender Lab MCP, AI-Toolkit, Pixel Print Kit, creality-print-skill and the skills CLI.
 
 ### Changed
 
 - Perci82 System: the **Flatpaks** tab is now called **Apps**.
+
+## [Dev 1.13.0] - 2026-12-22
+
+### Added
+
+- Perci82 Dev: **Gemini CLI** in Environment → AI, installed with npm; Node.js is installed through nvm first when it is missing.
 
 ## [Dev 1.12.0] - 2026-12-18
 
@@ -543,7 +551,9 @@ First release of Perci82 System, split from Perci 1.9.0.
 
 - `install-system.sh` checks, when the GitHub CLI is logged in, that `checksums.txt` was attested by the release workflow (covering the binary and the menu entry archive), and extracts only menu entries and icons from the archive.
 
-[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.12.0...HEAD
+[Unreleased]: https://github.com/oito2/perci82/compare/dev-v1.13.0...HEAD
+[System 1.8.0]: https://github.com/oito2/perci82/releases/tag/system-v1.8.0
+[Dev 1.13.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.13.0
 [Dev 1.12.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.12.0
 [Dev 1.11.0]: https://github.com/oito2/perci82/releases/tag/dev-v1.11.0
 [System 1.7.0]: https://github.com/oito2/perci82/releases/tag/system-v1.7.0

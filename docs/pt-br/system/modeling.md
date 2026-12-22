@@ -11,6 +11,8 @@ Prepara o trabalho com impressão 3D: o **Blender** para modelar, o **CrealityPr
 
 Tudo é instalado só para o seu usuário, na sua pasta pessoal; só a biblioteca FUSE 2 do CrealityPrint pede a sua senha.
 
+![Modelagem 3D → Programas](../../img/system-modeling.png)
+
 ## Programas
 
 Cada programa mostra a versão instalada e **Instalar**, ou **Atualizar** e **Desinstalar**, que pergunta antes.
@@ -26,6 +28,8 @@ Cada programa mostra a versão instalada e **Instalar**, ou **Atualizar** e **De
 - **Desinstalar** remove o programa, o comando e o atalho. O Blender mantém `~/.config/blender`; o CrealityPrint mantém as configurações e a biblioteca FUSE 2.
 
 ## Agentes de IA
+
+![Modelagem 3D → Agentes de IA](../../img/system-modeling-agents.png)
 
 ### Agentes
 
